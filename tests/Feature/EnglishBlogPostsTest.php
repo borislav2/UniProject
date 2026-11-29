@@ -35,6 +35,12 @@ class EnglishBlogPostsTest extends TestCase
         return array_map('basename', glob(database_path('data/daily-*.php')));
     }
 
+    /** Week 1 on purpose: its posts are already published, so these tests do not depend on today's date. */
+    private function firstDailyFile(): string
+    {
+        return 'daily-2026-11-a.php';
+    }
+
     /** @return array<string, array> every post of every data file, by Bulgarian slug */
     private function allPosts(): array
     {
@@ -134,7 +140,7 @@ class EnglishBlogPostsTest extends TestCase
 
     public function test_import_gives_a_new_post_both_languages(): void
     {
-        $file = $this->dailyFiles()[0];
+        $file = $this->firstDailyFile();
         StarterBlogPosts::import(file: $file);
         $first = StarterBlogPosts::data($file)['posts'][0];
 
@@ -149,7 +155,7 @@ class EnglishBlogPostsTest extends TestCase
 
     public function test_fill_english_fills_blanks_only_and_never_overwrites(): void
     {
-        $file = $this->dailyFiles()[0];
+        $file = $this->firstDailyFile();
         $posts = StarterBlogPosts::data($file)['posts'];
         // Imported earlier without English, as on the live site.
         StarterBlogPosts::import(file: $file);
@@ -191,7 +197,7 @@ class EnglishBlogPostsTest extends TestCase
 
     public function test_fill_english_skips_posts_that_are_not_in_the_database(): void
     {
-        $this->assertSame(0, StarterBlogPosts::fillEnglish($this->dailyFiles()[0]));
+        $this->assertSame(0, StarterBlogPosts::fillEnglish($this->firstDailyFile()));
         $this->assertSame(0, Post::count());
     }
 
