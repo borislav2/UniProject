@@ -1,8 +1,8 @@
 Google AI Mode Changes in November and What They Mean
 google-ai-mode-changes-november-2026
-Google changed the model behind Search, added a sidebar to AI Mode and began tailoring answers to recent searches. What this means for a small business.
+Google changed the model behind Search and added a sidebar to AI Mode in November. Here is what this means for a small business and what to do.
 ---
-Google Search changed in November 2026 more than it first appears. Three separate pieces of news within about two weeks show where it is heading. A new language model answers harder questions, AI Mode got a sidebar with the history of your conversations, and answers started to adapt to your earlier searches. If you run a small business, it helps to know what is behind this.
+Google Search changed in November 2026 more than it first appears. Several separate pieces of news within a few weeks show where it is heading. A new language model answers harder questions, AI Mode got a sidebar with the history of your conversations, and connecting personal apps is optional. If you run a small business, it helps to know what is behind this.
 
 One note first. Not every feature is available in every country and language, and it is not clear which of them already work in Bulgarian. The safest approach is to check yourself by asking Google a question about your own line of work and seeing what appears.
 
@@ -18,15 +18,15 @@ On 19 November Robby Stein from Google announced that the desktop homepage gets 
 
 The rollout is gradual and can take days or weeks to reach everyone. What matters to you is that people will increasingly hold a conversation with Google instead of typing separate queries. A customer does not search for a car service in Burgas and then for the price of an oil change. They ask, then refine, and you are either part of that conversation or you are not.
 
-## Personalisation from 23 November
+## Personal apps from 23 November
 
-On 23 November Google said that answers in AI Overviews and AI Mode will adapt more to the context of your recent searches, and that connecting personal apps such as Wallet is optional. This was covered, for example, by [MacRumors](https://www.macrumors.com/2026/11/23/google-search-wallet-access/). Users can switch personalisation off in their settings.
+On 23 November Google said that connecting personal apps such as Wallet to the answers in Search is optional. This was covered, for example, by [MacRumors](https://www.macrumors.com/2026/11/23/google-search-wallet-access/).
 
-The consequence is unpleasant but honest. Two people who ask the same question may see different answers. So you cannot measure your position at a glance the way you used to, and anyone who promises you a fixed place is not being realistic.
+The consequence is simple. The more Search tries to be useful to each person individually, the harder it is to measure your position at a glance the way you used to, and anyone who promises you a fixed place is not being realistic.
 
 ## What a small business should do
 
-You do not need a revolution. A few sensible things work in all three cases.
+You do not need a revolution. A few sensible things work in all these cases.
 
 Answer your customers' real questions in separate places on your site. If people come to you asking about price, opening hours, parking or booking, each of these questions deserves a short and clear answer. Then, when the search engine splits a question into parts, one of the parts may point to your page.
 

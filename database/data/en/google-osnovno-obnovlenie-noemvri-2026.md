@@ -32,8 +32,8 @@ Check that the pages for your services say concrete things. A dentist in Varna w
 
 Make sure your address, phone and opening hours are the same everywhere. Make sure the site loads normally on a phone, because most people search from there. If you want to think this through with someone, the page about [SEO and AI visibility](/en/services/seo-and-ai-visibility) explains how we approach it. We do not promise positions, because nobody can honestly do that, but we can tell you what is standing in your way.
 
-## What is being said about December
+## How to follow the next updates
 
-Reports on the news mention that Google has also entered a new core update for December on its dashboard, announced in advance and without an exact date. If that is confirmed, the two updates come close together. The practical consequence is simple. Note the dates of both updates, and avoid changing many things on your site on the same days, so that you can tell later what affected your results.
+Google publishes the status of updates on its Search status dashboard. The practical rule is simple. Note the dates of every update, and avoid changing many things on your site on the same days, so that you can tell later what affected your results.
 
 The calm move now is to wait a week, compare your data, and fix whatever is weak anyway. If you want to begin with something concrete, run the free website check and see what comes out.
