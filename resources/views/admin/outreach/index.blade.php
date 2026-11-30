@@ -10,7 +10,8 @@
 @unless($configured)
     <div class="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900" role="alert">
         <p class="font-semibold">Пощата за първи писма не е настроена, затова изпращането е спряно.</p>
-        <p class="mt-1">Писмата до нови бизнеси се пращат от отделен домейн (напр. info@creativemoa.site), никога от creatiumlab.com. На сървъра пуснете <code class="rounded bg-yellow-100 px-1">bash deploy/configure-outreach-mail.sh</code>.</p>
+        <p class="mt-1">Писмата до нови бизнеси се пращат от отделен адрес, никога от основния на фирмата. Питайте Борислав да го настрои.</p>
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Отделният домейн е напр. info@creativemoa.site. На сървъра пуснете <code class="rounded bg-yellow-100 px-1">bash deploy/configure-outreach-mail.sh</code>.</p></details>
     </div>
 @endunless
 

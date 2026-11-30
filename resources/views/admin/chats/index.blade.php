@@ -9,7 +9,8 @@
 @else
     <div class="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900" role="status">
         <p class="font-semibold">Няма свързан AI, затова чатът отговаря само от честите въпроси на сайта.</p>
-        <p class="mt-1">Добавете в <code class="rounded bg-yellow-100 px-1">.env</code> на сървъра <code class="rounded bg-yellow-100 px-1">MISTRAL_API_KEY</code> (безплатен план от console.mistral.ai; първо изключете използването на данните за обучение) или <code class="rounded bg-yellow-100 px-1">ANTHROPIC_API_KEY</code> (Claude, плаща се на употреба).</p>
+        <p class="mt-1">Питайте Борислав да го свърже.</p>
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Добавете в <code class="rounded bg-yellow-100 px-1">.env</code> на сървъра <code class="rounded bg-yellow-100 px-1">MISTRAL_API_KEY</code> (безплатен план от console.mistral.ai; първо изключете използването на данните за обучение) или <code class="rounded bg-yellow-100 px-1">ANTHROPIC_API_KEY</code> (Claude, плаща се на употреба).</p></details>
     </div>
 @endif
 

@@ -16,7 +16,7 @@
         <a href="{{ route('admin.client-emails.create', ['template' => $key] + ($project ? ['project' => $project->id] : [])) }}"
            class="group flex flex-col rounded-lg bg-white p-5 shadow hover:shadow-md hover:ring-2 hover:ring-brand-500 transition">
             <span class="inline-flex w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold {{ isset($tpl['package']) ? 'bg-brand-950 text-white' : 'bg-gray-100 text-gray-700' }}">
-                {{ isset($tpl['package']) ? 'Оферта' : 'Първи отговор' }}
+                {{ isset($tpl['package']) ? 'Оферта' : ['inquiry-reply' => 'Отговор', 'monthly-report' => 'Отчет', 'demo-site' => 'Демо', 'site-review' => 'Преглед'][$key] ?? 'Имейл' }}
             </span>
             <span class="mt-3 font-bold text-gray-900">{{ $tpl['label'] }}</span>
             <span class="mt-1 text-sm text-gray-600 flex-1">{{ $tpl['description'] }}</span>

@@ -16,7 +16,13 @@
 <section class="td-block" data-block="{{ $block['key'] }}">
     <header>
         <h3>{{ $block['title'] }}</h3>
-        <span class="td-count {{ ($block['count'] ?? 0) > 0 ? 'hot' : 'zero' }}">{{ $block['count'] }}</span>
+        @if(isset($block['extra']['scheduled'], $block['extra']['drafts']))
+            {{-- Блог: две отделни числа вместо едно общо (чисто показване, същите редове). --}}
+            <span class="td-count {{ $block['extra']['scheduled'] > 0 ? 'hot' : 'zero' }}" title="Насрочени статии">{{ $block['extra']['scheduled'] }} насрочени</span>
+            <span class="td-count {{ $block['extra']['drafts'] > 0 ? 'hot' : 'zero' }}" title="Чернови">{{ $block['extra']['drafts'] }} чернови</span>
+        @else
+            <span class="td-count {{ ($block['count'] ?? 0) > 0 ? 'hot' : 'zero' }}">{{ $block['count'] }}</span>
+        @endif
         @if(! empty($block['url']))<a href="{{ $block['url'] }}" class="all">Виж всички →</a>@endif
     </header>
     @if(! empty($block['hint']))<p class="td-hint">{{ $block['hint'] }}</p>@endif
@@ -57,7 +63,7 @@
                             @endif
                             @if(! empty($row['sub']))<p class="td-sub {{ ($row['sub_tone'] ?? null) === 'danger' ? 'danger' : '' }}">{{ $row['sub'] }}</p>@endif
                             @if(! empty($row['detail']))<p class="mt-1 line-clamp-2 text-sm text-gray-700">{{ $row['detail'] }}</p>@endif
-                            @if(! empty($row['fix']))<p class="mt-1 text-xs text-gray-500">Оправя се с <code>{{ $row['fix'] }}</code></p>@endif
+                            @if(! empty($row['fix']))<details class="mt-1 text-xs text-gray-500"><summary class="cursor-pointer">За този, който настройва сървъра</summary><p class="mt-1">Оправя се с <code>{{ $row['fix'] }}</code></p></details>@endif
                         </div>
                         @if(! empty($row['phone']) || ! empty($row['mailto']) || ! empty($row['actions']))
                             <div class="td-actions">

@@ -5,7 +5,8 @@
 @section('content')
 @if($mailNotConfigured)
     <div class="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900">
-        <strong>Запитванията не идват по имейл.</strong> Сървърът е с <code>MAIL_MAILER={{ config('mail.default') }}</code>, затова ги гледайте тук, в „Запитвания“. Настройка: <code>bash deploy/configure-mail.sh</code> на сървъра.
+        <strong>Запитванията не идват по имейл.</strong> Гледайте ги тук, в „Запитвания“. Питайте Борислав да свърже пощата.
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Сървърът е с <code>MAIL_MAILER={{ config('mail.default') }}</code>. Настройка: <code>bash deploy/configure-mail.sh</code> на сървъра.</p></details>
     </div>
 @endif
 

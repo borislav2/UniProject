@@ -11,7 +11,8 @@
 @if($mailNotConfigured)
     <div class="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900" role="alert">
         <p class="font-semibold">Имейл известията не са настроени.</p>
-        <p class="mt-1">Сървърът е с <code class="rounded bg-yellow-100 px-1">MAIL_MAILER={{ config('mail.default') }}</code>: писмата само се записват в лога и не пристигат на {{ $notifyEmail }}. Запитванията се запазват и се виждат тук. За да почнат да идват и по имейл, пуснете на сървъра <code class="rounded bg-yellow-100 px-1">bash deploy/configure-mail.sh</code> (стъпките са в DEPLOY.md, раздел „Имейл“).</p>
+        <p class="mt-1">Запитванията се запазват и се виждат тук, но не пристигат на {{ $notifyEmail }}. Питайте Борислав да свърже пощата.</p>
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Сървърът е с <code class="rounded bg-yellow-100 px-1">MAIL_MAILER={{ config('mail.default') }}</code>: писмата само се записват в лога. Пуснете на сървъра <code class="rounded bg-yellow-100 px-1">bash deploy/configure-mail.sh</code> (стъпките са в DEPLOY.md, раздел „Имейл“).</p></details>
     </div>
 @endif
 

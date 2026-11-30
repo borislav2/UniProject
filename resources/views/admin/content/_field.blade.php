@@ -45,11 +45,28 @@
         <button type="button" data-add class="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-900"><x-icon name="plus" /> Добави</button>
     </fieldset>
 @elseif(is_array($template))
+    @php
+        // Само за целия блок: полетата на стария дизайн отиват в сгъната група под останалите (имената на полетата не се променят).
+        $legacy = $field === null ? (\App\Support\Content::LEGACY_FIELDS[$path] ?? []) : [];
+    @endphp
     <fieldset class="space-y-4 @if($label) rounded-lg border border-gray-200 p-4 @endif">
         @if($label)<legend class="px-1 text-sm font-bold text-gray-900">{{ $label }}</legend>@endif
         @foreach($template as $childField => $childTemplate)
+            @continue(in_array($childField, $legacy, true))
             @include('admin.content._field', ['name' => "{$name}[{$childField}]", 'path' => "$path.$childField", 'field' => $childField, 'template' => $childTemplate, 'value' => $value[$childField] ?? null])
         @endforeach
+        @if($legacy)
+            <details class="sx-sub">
+                <summary>Стар дизайн (резервен)</summary>
+                <p class="text-xs text-gray-500 mt-2">Тези полета се виждат само ако на сървъра е върнат старият дизайн. При основния дизайн можете да ги пропуснете.</p>
+                <div class="mt-3 space-y-4">
+                    @foreach($legacy as $childField)
+                        @continue(! array_key_exists($childField, $template))
+                        @include('admin.content._field', ['name' => "{$name}[{$childField}]", 'path' => "$path.$childField", 'field' => $childField, 'template' => $template[$childField], 'value' => $value[$childField] ?? null])
+                    @endforeach
+                </div>
+            </details>
+        @endif
     </fieldset>
 @elseif(str_ends_with((string) $field, 'image'))
     <div>
@@ -63,7 +80,9 @@
         <p class="text-xs text-gray-500 mt-1">JPG, PNG или WebP, до 5 MB.</p>
     </div>
 @elseif($field === 'icon')
-    @php($current = preg_replace('/^fa-/', '', (string) $value))
+    @php
+        $current = preg_replace('/^fa-/', '', (string) $value);
+    @endphp
     <div>
         <label for="{{ $id }}" class="block text-sm font-semibold text-gray-700 mb-1">{{ $label }}</label>
         <div class="flex items-center gap-3">

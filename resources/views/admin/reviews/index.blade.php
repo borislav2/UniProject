@@ -7,7 +7,8 @@
 @unless($usesClaude)
     <div class="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900" role="status">
         <p class="font-semibold">Claude не е свързан, затова черновите са от шаблон според звездите.</p>
-        <p class="mt-1">За отговори, които засягат точно написаното в отзива, добавете <code class="rounded bg-yellow-100 px-1">ANTHROPIC_API_KEY</code> в <code class="rounded bg-yellow-100 px-1">.env</code> на сървъра (ключ от console.anthropic.com, плаща се на употреба: под 1 стотинка на отговор).</p>
+        <p class="mt-1">За отговори, които засягат точно написаното в отзива, трябва да се свърже Claude. Питайте Борислав.</p>
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Добавете <code class="rounded bg-yellow-100 px-1">ANTHROPIC_API_KEY</code> в <code class="rounded bg-yellow-100 px-1">.env</code> на сървъра (ключ от console.anthropic.com, плаща се на употреба: под 1 стотинка на отговор).</p></details>
     </div>
 @endunless
 

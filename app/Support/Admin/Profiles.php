@@ -99,7 +99,8 @@ class Profiles
             'brand' => [
                 '' => ['today'],
                 'Съдържание' => ['posts', 'post-categories', 'content'],
-                'Комуникация' => ['client-emails', 'linkedin', 'reviews'],
+                'Комуникация' => ['client-emails', 'clients', 'linkedin', 'reviews'],
+                'Анализ' => ['seo'],
             ],
         ];
     }

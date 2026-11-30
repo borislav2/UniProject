@@ -104,8 +104,8 @@
                 </form>
                 <a href="{{ route('admin.search') }}" class="adm-search-icon" aria-label="Търсене"><x-icon name="search" class="text-lg" /></a>
 
-                <details class="adm-menu adm-hide-sm" data-adm-menu>
-                    <summary class="adm-btn sm"><x-icon name="plus" /> Ново</summary>
+                <details class="adm-menu" data-adm-menu>
+                    <summary class="adm-btn sm adm-new" aria-label="Ново"><x-icon name="plus" /> <span class="adm-new-label">Ново</span></summary>
                     <div class="adm-pop">
                         @foreach($quick as $action)<a href="{{ route($action[0]) }}">{{ $action[1] }}</a>@endforeach
                     </div>
@@ -192,6 +192,23 @@
             document.querySelectorAll('[data-adm-toggle]').forEach(function (b) { b.addEventListener('click', function () { body.classList.toggle('adm-open'); }); });
             document.querySelectorAll('[data-adm-close]').forEach(function (b) { b.addEventListener('click', function () { body.classList.remove('adm-open'); }); });
             document.querySelectorAll('.adm-side a').forEach(function (a) { a.addEventListener('click', function () { body.classList.remove('adm-open'); }); });
+
+            // Файловите полета: български бутон и име на файла вместо английското „Choose File / No file chosen“ на браузъра.
+            // Полето си остава същото (име, accept, файл), само се скрива визуално.
+            document.querySelectorAll('input[type=file]').forEach(function (inp) {
+                if (inp.dataset.admFile) return;
+                inp.dataset.admFile = '1';
+                var wrap = document.createElement('div'); wrap.className = 'adm-file';
+                var btn = document.createElement('label'); btn.className = 'adm-btn ghost sm'; btn.textContent = inp.multiple ? 'Избери файлове' : 'Избери файл';
+                if (inp.id) btn.setAttribute('for', inp.id);
+                var name = document.createElement('span'); name.className = 'adm-file-name'; name.textContent = 'Няма избран файл';
+                inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(btn); wrap.appendChild(name); wrap.appendChild(inp);
+                inp.classList.add('adm-file-input');
+                inp.addEventListener('change', function () {
+                    var n = inp.files ? inp.files.length : 0;
+                    name.textContent = n === 0 ? 'Няма избран файл' : n === 1 ? inp.files[0].name : n + ' избрани файла';
+                });
+            });
 
             // Само едно падащо меню е отворено; затваря се с клик отвън и с Esc.
             var menus = document.querySelectorAll('[data-adm-menu]');
