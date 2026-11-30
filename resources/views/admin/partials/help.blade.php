@@ -1,7 +1,7 @@
-{{-- „Какво е това?“: обяснение на екрана с прост български (App\Support\Admin\Help). Отваря се първия път, затворено остава затворено (по човек и раздел). --}}
+{{-- „Какво е това?“: обяснение на екрана с прост български (App\Support\Admin\Help). Сгънато по подразбиране до един ред; ако човекът го отвори, помним избора (по човек и раздел). --}}
 @php $help = \App\Support\Admin\Help::forRoute(request()->route()?->getName()); @endphp
 @if($help)
-    <details class="adm-help" data-adm-help="adm-help:{{ auth()->id() }}:{{ $help['key'] }}" open>
+    <details class="adm-help" data-adm-help="adm-help:{{ auth()->id() }}:{{ $help['key'] }}">
         <summary>
             <span class="adm-help-mark" aria-hidden="true">?</span>
             <span class="adm-help-line"><span class="adm-help-q">Какво е това?</span> <span class="adm-help-what">{{ $help['what'] }}</span></span>
@@ -19,9 +19,9 @@
     <script>
         (function () {
             var el = document.currentScript.previousElementSibling, key = el.getAttribute('data-adm-help');
-            try { if (localStorage.getItem(key) === 'closed') el.removeAttribute('open'); } catch (e) {}
+            try { if (localStorage.getItem(key) === 'open') el.setAttribute('open', ''); } catch (e) {}
             el.addEventListener('toggle', function () {
-                try { if (el.open) localStorage.removeItem(key); else localStorage.setItem(key, 'closed'); } catch (e) {}
+                try { if (el.open) localStorage.setItem(key, 'open'); else localStorage.removeItem(key); } catch (e) {}
             });
         })();
     </script>

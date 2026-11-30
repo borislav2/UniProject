@@ -3,6 +3,13 @@
 @section('title', 'Нов проект')
 
 @section('content')
+@php
+    // Разумни начални стойности (само във формата, проверките са същите): отговорник е този, който е влязъл, начало днес,
+    // категория „Ново запитване“, ако я има. Статусът си е „Планиране“.
+    $defaultCategory = $categories->firstWhere('name', 'Ново запитване')?->id;
+    $mainKeys = ['name', 'manager', 'category_id', 'status', 'start_date', 'description'];
+    $detailsOpen = collect($errors->keys())->diff($mainKeys)->isNotEmpty() || old('end_date') || old('client_phone') || old('client_email') || old('package') || old('monthly_fee') || old('website_url');
+@endphp
 <div class="mb-6">
     <h2 class="text-2xl font-bold text-gray-800">Нов проект</h2>
 </div>
@@ -11,6 +18,7 @@
     <form action="{{ route('admin.projects.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         
+        <h3 class="adm-eyebrow mb-4">Основно</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
                 <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Име на проекта *</label>
@@ -23,7 +31,7 @@
 
             <div>
                 <label for="manager" class="block text-sm font-medium text-gray-700 mb-2">Отговорник *</label>
-                <input type="text" name="manager" id="manager" value="{{ old('manager') }}" required
+                <input type="text" name="manager" id="manager" value="{{ old('manager', auth()->user()->name) }}" required
                        class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 @error('manager')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -36,7 +44,7 @@
                         class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="">Изберете категория</option>
                     @foreach($categories as $category)
-                        <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                        <option value="{{ $category->id }}" {{ (string) old('category_id', $defaultCategory) === (string) $category->id ? 'selected' : '' }}>
                             {{ $category->name }}
                         </option>
                     @endforeach
@@ -61,21 +69,13 @@
 
             <div>
                 <label for="start_date" class="block text-sm font-medium text-gray-700 mb-2">Начало *</label>
-                <input type="date" name="start_date" id="start_date" value="{{ old('start_date') }}" required
+                <input type="date" name="start_date" id="start_date" value="{{ old('start_date', now()->format('Y-m-d')) }}" required
                        class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 @error('start_date')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div>
-                <label for="end_date" class="block text-sm font-medium text-gray-700 mb-2">Край</label>
-                <input type="date" name="end_date" id="end_date" value="{{ old('end_date') }}"
-                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                @error('end_date')
-                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                @enderror
-            </div>
         </div>
 
         <div class="mt-6">
@@ -83,6 +83,18 @@
             <textarea name="description" id="description" rows="4" required
                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">{{ old('description') }}</textarea>
             @error('description')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <details class="sx-panel mt-8" @if($detailsOpen) open @endif>
+            <summary>Подробности <span class="text-xs font-normal text-gray-500 ml-2">край, клиент, абонамент, сайт, файлове</span></summary>
+            <div class="mt-2">
+        <div class="mt-4 max-w-sm">
+            <label for="end_date" class="block text-sm font-medium text-gray-700 mb-2">Край</label>
+            <input type="date" name="end_date" id="end_date" value="{{ old('end_date') }}"
+                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            @error('end_date')
                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
@@ -184,6 +196,9 @@
                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
+
+            </div>
+        </details>
 
         <div class="mt-8 flex justify-end space-x-4">
             <a href="{{ route('admin.projects.index') }}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">

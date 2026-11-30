@@ -10,7 +10,8 @@
 @unless($configured)
     <div class="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900" role="alert">
         <p class="font-semibold">Пощата за първи писма не е настроена, затова „Одобри и изпрати“ е спряно.</p>
-        <p class="mt-1">На сървъра пуснете <code class="rounded bg-yellow-100 px-1">bash deploy/configure-outreach-mail.sh</code>.</p>
+        <p class="mt-1">Питайте Борислав да я настрои.</p>
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">На сървъра пуснете <code class="rounded bg-yellow-100 px-1">bash deploy/configure-outreach-mail.sh</code>.</p></details>
     </div>
 @endunless
 

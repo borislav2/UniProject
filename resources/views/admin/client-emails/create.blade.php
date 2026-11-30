@@ -2,16 +2,21 @@
 
 @section('title', $tpl['label'])
 
-@php($input = 'w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500')
-@php($groups = \App\Support\ClientEmails::groups($tpl['fields']))
+@php
+    $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500';
+    $groups = \App\Support\ClientEmails::groups($tpl['fields']);
+@endphp
 
 @section('content')
 <a href="{{ route('admin.client-emails.index', $project ? ['project' => $project->id] : []) }}" class="inline-block mb-4 text-sm font-semibold text-gray-700">← Всички шаблони</a>
 
 @if($mailNotConfigured)
     <div class="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900" role="alert">
-        <p class="font-semibold">Изпращането на имейли не е настроено.</p>
-        <p class="mt-1">Сървърът е с <code class="rounded bg-yellow-100 px-1">MAIL_MAILER={{ config('mail.default') }}</code>: имейлът ще се запише само в лога и клиентът няма да го получи. Пуснете на сървъра <code class="rounded bg-yellow-100 px-1">bash deploy/configure-mail.sh</code>.</p>
+        <p class="font-semibold">Изпращането на имейли не е свързано. Клиентът няма да получи писмото. Питайте Борислав.</p>
+        <details class="mt-2">
+            <summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary>
+            <p class="mt-1">Сървърът е с <code class="rounded bg-yellow-100 px-1">MAIL_MAILER={{ config('mail.default') }}</code>: имейлът се записва само в лога. Пуснете на сървъра <code class="rounded bg-yellow-100 px-1">bash deploy/configure-mail.sh</code>.</p>
+        </details>
     </div>
 @endif
 @if(session('send_error'))
@@ -36,7 +41,9 @@
         </div>
 
         @if(count($groups) === 1 && array_key_first($groups) === '')
-            @php($plain = collect($groups[''])->except('sender')->put('sender', $tpl['fields']['sender']))
+            @php
+                $plain = collect($groups[''])->except('sender')->put('sender', $tpl['fields']['sender']);
+            @endphp
             <div class="border-t border-gray-200 pt-4 space-y-4">
                 @foreach($plain as $name => $field)
                     @include('admin.client-emails._field')
@@ -45,9 +52,12 @@
         @else
             <div class="border-t border-gray-200 pt-4 space-y-3">
                 @foreach($groups as $group => $groupFields)
-                    @php($hasError = collect($groupFields)->keys()->contains(fn ($n) => $errors->has('data.' . $n)))
-                    <details class="rounded-lg border border-gray-200" @if($loop->index < 2 || $hasError) open @endif>
-                        <summary class="cursor-pointer select-none px-4 py-3 text-sm font-bold text-gray-900 bg-gray-50 rounded-lg">{{ $group }} <span class="font-normal text-gray-400">({{ count($groupFields) }})</span></summary>
+                    @php
+                        $hasError = collect($groupFields)->keys()->contains(fn ($n) => $errors->has('data.' . $n));
+                    @endphp
+                    <details class="rounded-lg border border-gray-200" @if($loop->first || $hasError) open @endif>
+                        @php $filled = collect($groupFields)->keys()->filter(fn ($n) => trim((string) old('data.' . $n, $defaults[$n] ?? '')) !== '')->count(); @endphp
+                        <summary class="cursor-pointer select-none px-4 py-3 text-sm font-bold text-gray-900 bg-gray-50 rounded-lg">{{ $group }} <span class="font-normal text-gray-500">({{ $filled }} от {{ count($groupFields) }} попълнени)</span></summary>
                         <div class="space-y-4 border-t border-gray-200 p-4">
                             @foreach($groupFields as $name => $field)
                                 @include('admin.client-emails._field')
@@ -65,7 +75,7 @@
             @error('attachment')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
 
-        <div class="flex flex-wrap gap-3 pt-2">
+        <div class="adm-sticky-actions flex flex-wrap gap-3 pt-2">
             <button type="submit" name="send" value="1" class="adm-btn"><x-icon name="paper-plane" /> Изпрати</button>
             <button type="submit" formaction="{{ route('admin.client-emails.preview', $tpl['key']) }}" formtarget="email-preview" formnovalidate class="adm-btn ghost"><x-icon name="eye" /> Обнови прегледа</button>
         </div>

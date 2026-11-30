@@ -14,11 +14,13 @@
 @php($fb = \App\Support\Facebook\FacebookPublisher::class)
 @if(! $fb::configured())
     <div class="mb-6 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
-        <strong>Facebook не е свързан.</strong> Статиите могат да излизат сами във Facebook страницата: новите веднага, по-старите по една на ден. Свързва се веднъж на сървъра с <code class="rounded bg-gray-100 px-1">php artisan creatium:facebook-connect</code> (стъпките са в <code class="rounded bg-gray-100 px-1">tools/facebook/README.md</code>).
+        <strong>Facebook не е свързан.</strong> Статиите не излизат сами във Facebook. Питайте Борислав.
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Свързва се веднъж на сървъра с <code class="rounded bg-gray-100 px-1">php artisan creatium:facebook-connect</code> (стъпките са в <code class="rounded bg-gray-100 px-1">tools/facebook/README.md</code>).</p></details>
     </div>
 @elseif($paused = $fb::paused())
     <div class="mb-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-        <strong>Публикуването във Facebook е спряно:</strong> {{ $paused }}. Ключът вероятно е невалиден: свържете страницата пак с <code class="rounded bg-white px-1">php artisan creatium:facebook-connect</code>.
+        <strong>Публикуването във Facebook е спряно.</strong> Връзката вероятно трябва да се поднови. Питайте Борислав.
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">{{ $paused }}. Свържете страницата пак с <code class="rounded bg-white px-1">php artisan creatium:facebook-connect</code>.</p></details>
     </div>
 @else
     <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
@@ -29,24 +31,29 @@
 @php($li = \App\Support\LinkedIn\LinkedInPublisher::class)
 @if(! $li::configured())
     <div class="mb-6 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
-        <strong>LinkedIn не е свързан.</strong> Статиите могат да излизат сами в страницата на фирмата в LinkedIn. Свързва се на сървъра с <code class="rounded bg-gray-100 px-1">php artisan creatium:linkedin-connect</code> (стъпките са в <code class="rounded bg-gray-100 px-1">tools/linkedin/README.md</code>).
+        <strong>LinkedIn не е свързан.</strong> Статиите не излизат сами в LinkedIn. Питайте Борислав.
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Свързва се на сървъра с <code class="rounded bg-gray-100 px-1">php artisan creatium:linkedin-connect</code> (стъпките са в <code class="rounded bg-gray-100 px-1">tools/linkedin/README.md</code>).</p></details>
     </div>
 @elseif($li::expired())
     <div class="mb-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-        <strong>Ключът за LinkedIn е изтекъл</strong> ({{ $li::expiresOn()->format('d.m.Y') }}): статиите не излизат. Подновете го с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>.
+        <strong>Ключът за LinkedIn е изтекъл</strong> ({{ $li::expiresOn()->format('d.m.Y') }}): статиите не излизат. Питайте Борислав да го поднови.
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Подновява се с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>.</p></details>
     </div>
 @elseif($paused = $li::paused())
     <div class="mb-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-        <strong>Публикуването в LinkedIn е спряно:</strong> {{ $paused }}. Ключът вероятно е невалиден: свържете страницата пак с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>.
+        <strong>Публикуването в LinkedIn е спряно.</strong> Връзката вероятно трябва да се поднови. Питайте Борислав.
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">{{ $paused }}. Свържете страницата пак с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>.</p></details>
     </div>
 @else
     @php($left = $li::daysLeft())
     <div class="mb-6 rounded-lg border {{ $left !== null && $left < 10 ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-green-200 bg-green-50 text-green-800' }} px-4 py-3 text-sm">
         Свързано с LinkedIn страницата (организация {{ config('services.linkedin.organization_id') }}): новите статии излизат веднага, по-старите по една на ден (09:00–20:00).
         @if($left !== null)
-            Ключът изтича след <strong>{{ $left }} {{ $left === 1 ? 'ден' : 'дни' }}</strong> ({{ $li::expiresOn()->format('d.m.Y') }})@if($left < 10): подновете го с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>@endif.
+            Ключът изтича след <strong>{{ $left }} {{ $left === 1 ? 'ден' : 'дни' }}</strong> ({{ $li::expiresOn()->format('d.m.Y') }})@if($left < 10): кажете на Борислав да го поднови@endif.
+            @if($left < 10)<details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Подновява се с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>.</p></details>@endif
         @else
-            Няма записана дата на изтичане (LINKEDIN_TOKEN_EXPIRES): ключът важи 60 дни.
+            Няма записана дата на изтичане: ключът важи 60 дни.
+            <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Датата се пази в <code class="rounded bg-white px-1">LINKEDIN_TOKEN_EXPIRES</code>.</p></details>
         @endif
     </div>
 @endif

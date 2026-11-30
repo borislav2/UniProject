@@ -34,8 +34,10 @@ class ClientEmailController extends Controller
         if ($tpl['key'] === 'offer-active') {
             $defaults['valid_until'] = now()->addDays(7)->toDateString();
         }
-        if ($project) {
-            $defaults['client_name'] = str_replace('Запитване от ', '', $project->name);
+        // Името на клиента се взема само когато е името на човека (запитванията се казват „Запитване от <име>“).
+        // Името на самия проект не е име на човек: тогава полето остава празно и се попълва на ръка.
+        if ($project && str_starts_with((string) $project->name, 'Запитване от ')) {
+            $defaults['client_name'] = trim(substr($project->name, strlen('Запитване от ')));
         }
         if ($project && in_array($tpl['key'], ['monthly-report', 'demo-site'], true)) {
             $defaults['business'] = str_replace('Запитване от ', '', $project->name);
