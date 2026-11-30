@@ -80,6 +80,66 @@ class TodayBlocks
         return $at->copy()->timezone('Europe/Sofia');
     }
 
+    /**
+     * Белег „Какво да направя сега“ на ред от блок. Степен: 1 просрочено или счупено, 2 за днес по час, 3 чака отговор,
+     * 5 лесно се забравя. Вътре в степента: по-старото време първо. Шаблонът не го рисува (виж nowList).
+     */
+    private function now(int $tier, $at, string $why, string $label, string $url): array
+    {
+        return ['tier' => $tier, 'at' => $at, 'why' => $why, 'label' => $label, 'url' => $url];
+    }
+
+    /** Следваща стъпка на запитване: просрочена (степен 1) или за днес (степен 2). */
+    private function nextStepNow(Project $lead, $at, bool $overdue): array
+    {
+        $what = $lead->next_action ?: 'Свържете се';
+
+        return $this->now($overdue ? 1 : 2, $lead->next_action_at, ($overdue ? 'Просрочена стъпка от ' . $at->format('d.m') : 'Стъпка днес в ' . $at->format('H:i')) . ': ' . Str::limit($what, 50), 'Отвори', route('admin.projects.show', $lead));
+    }
+
+    /**
+     * Петте най-спешни неща от вече изчислените блокове (редовете с белег now): по степен, после по време, без повторения.
+     * Блоковете са тези от профила на човека, така че профилът и табът ?user= се спазват сами.
+     *
+     * @param array<string, array> $blocks @return list<array{title: string, why: string, label: string, url: string, tier: int}>
+     */
+    public static function nowList(array $blocks, int $max = 5): array
+    {
+        $items = [];
+        $i = 0;
+        foreach ($blocks as $block) {
+            foreach ($block['rows'] ?? [] as $row) {
+                if (empty($row['now'])) {
+                    continue;
+                }
+                $n = $row['now'];
+                $items[] = [
+                    'title' => $row['title'], 'why' => $n['why'], 'label' => $n['label'], 'url' => $n['url'], 'tier' => $n['tier'],
+                    '_at' => $n['at'] ? $n['at']->getTimestamp() : PHP_INT_MAX, '_i' => $i++,
+                ];
+            }
+        }
+        usort($items, fn ($a, $b) => [$a['tier'], $a['_at'], $a['_i']] <=> [$b['tier'], $b['_at'], $b['_i']]);
+
+        $seen = [];
+        $out = [];
+        foreach ($items as $item) {
+            // Един и същ човек или клиент в два блока (напр. непрочетено и със стъпка) се показва веднъж, с по-спешната причина.
+            $key = $item['url'] . '|' . $item['title'];
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            unset($item['_at'], $item['_i']);
+            $out[] = $item;
+            if (count($out) >= $max) {
+                break;
+            }
+        }
+
+        return $out;
+    }
+
     // ---- Продажби ----
 
     /** Бизнесите, намерени от автопилота и „Търсене“, с готова чернова: чакат само човек да одобри (или пропусне). */
@@ -193,6 +253,7 @@ class TodayBlocks
                 'tone' => $at->isToday() ? 'info' : null,
                 'sub' => Str::limit($p->serviceLabel(), 70),
                 'phone' => $p->client_phone,
+                'now' => $at->isToday() ? $this->now(2, $p->consultation_at, 'Консултация днес в ' . $at->format('H:i'), 'Отвори', route('admin.projects.show', $p)) : null,
             ];
         });
 
@@ -211,6 +272,7 @@ class TodayBlocks
             'phone' => $lead->client_phone,
             'mailto' => $lead->client_email,
             'pipeline' => $lead,
+            'now' => $this->now($lead->site_check_offer_at->lt(now()->subDay()) ? 1 : 3, $lead->site_check_offer_at, 'Поръчка след проверка чака отговор', 'Отговори', route('admin.projects.show', $lead)),
         ]);
 
         return $this->block('Поръчани след проверка', $rows, ['hint' => 'платена оферта от писмо след проверката', 'url' => route('admin.site-checks.index'), 'empty' => 'Никой не е поръчвал след проверка.']);
@@ -248,6 +310,7 @@ class TodayBlocks
                 'actions' => $actions,
                 'pipeline' => $lead,
                 'pipeline_label' => 'Обнови етапа и следващата стъпка',
+                'now' => $this->now(3, $lead->created_at, 'Ново запитване, ' . $this->waiting($lead->created_at), 'Отговори', route('admin.projects.show', $lead)),
             ];
         });
 
@@ -270,6 +333,7 @@ class TodayBlocks
                 'phone' => $lead->client_phone,
                 'pipeline' => $lead,
                 'pipeline_label' => 'Готово? Запишете следващата стъпка',
+                'now' => $this->nextStepNow($lead, $at, $overdue),
             ];
         });
 
@@ -346,6 +410,7 @@ class TodayBlocks
             'phone' => $lead->client_phone,
             'pipeline' => $lead,
             'pipeline_label' => 'Запишете следваща стъпка',
+            'now' => $this->now(5, $lead->created_at, 'Няма следваща стъпка', 'Запиши стъпка', route('admin.projects.show', $lead)),
         ]);
 
         return $this->block('Без следваща стъпка', $rows, ['hint' => 'лесно се забравят', 'url' => route('admin.inquiries.index')]);
@@ -412,6 +477,9 @@ class TodayBlocks
                 'tone' => $problems || $payment['state'] === 'late' ? 'danger' : 'warn',
                 'phone' => $client->client_phone,
                 'actions' => $actions,
+                'now' => $problems || $payment['state'] === 'late'
+                    ? $this->now(1, $payment['state'] === 'late' ? now()->subDays((int) $payment['days']) : now(), $payment['state'] === 'late' ? 'Плащането закъснява ' . $payment['days'] . ' дни' : 'Проблем със сайта: ' . array_values($problems)[0], 'Отвори', route('admin.clients.index'))
+                    : null,
             ];
         })->filter()->sortBy(fn ($r) => $r['tone'] === 'danger' ? 0 : 1)->values();
 
@@ -459,6 +527,7 @@ class TodayBlocks
                     'tone' => $overdue ? 'danger' : 'warn',
                     'phone' => $p->client_phone,
                     'actions' => [['Изпрати личния преглед', route('admin.client-emails.create', ['template' => 'site-review', 'project' => $p->id]), 'get', true]],
+                    'now' => $this->now($overdue ? 1 : 2, $p->review_due_at, ($overdue ? 'Просрочен' : 'За днес') . ' личен преглед на сайт', 'Изпрати прегледа', route('admin.client-emails.create', ['template' => 'site-review', 'project' => $p->id])),
                 ];
             });
 
@@ -484,6 +553,7 @@ class TodayBlocks
                     'phone' => $lead->client_phone,
                     'pipeline' => $lead,
                     'pipeline_label' => 'Готово? Запишете следващата стъпка',
+                    'now' => $lead->next_action_at->lte(now('Europe/Sofia')->endOfDay()->utc()) ? $this->nextStepNow($lead, $at, $overdue) : null,
                 ];
             });
 
@@ -516,6 +586,9 @@ class TodayBlocks
             'chips' => [['Насрочена', 'bg-sky-100 text-sky-800']],
             'sub' => 'Излиза ' . $this->sofia($post->published_at)->format('d.m.Y') . ' в ' . $this->sofia($post->published_at)->format('H:i'),
             'actions' => [['Редактирай', route('admin.posts.edit', $post), 'get', false]],
+            'now' => $this->sofia($post->published_at)->isToday() && ! $post->cover_image
+                ? $this->now(2, $post->published_at, 'Статия излиза днес в ' . $this->sofia($post->published_at)->format('H:i') . ' без корица', 'Добави корица', route('admin.posts.edit', $post))
+                : null,
         ])->concat($drafts->map(fn ($post) => [
             'title' => $post->trOrBg('title') ?: 'Без заглавие',
             'url' => route('admin.posts.edit', $post),
@@ -542,7 +615,7 @@ class TodayBlocks
         if (! FacebookPublisher::configured()) {
             $summary[] = 'Facebook не е свързан';
         } elseif ($fbPaused) {
-            $rows->push(['title' => 'Facebook е спрян', 'sub' => $fbPaused, 'tone' => 'danger', 'fix' => 'php artisan creatium:facebook-connect', 'url' => route('admin.posts.index')]);
+            $rows->push(['now' => $this->now(1, now(), 'Facebook не публикува', 'Виж', route('admin.posts.index')), 'title' => 'Facebook е спрян', 'sub' => $fbPaused, 'tone' => 'danger', 'fix' => 'php artisan creatium:facebook-connect', 'url' => route('admin.posts.index')]);
         } else {
             $summary[] = 'Facebook излиза автоматично';
         }
@@ -550,9 +623,9 @@ class TodayBlocks
         if (! LinkedInPublisher::configured()) {
             $summary[] = 'LinkedIn не е свързан';
         } elseif (LinkedInPublisher::expired()) {
-            $rows->push(['title' => 'Ключът за LinkedIn е изтекъл', 'sub' => 'Статиите не излизат, докато не се поднови.', 'tone' => 'danger', 'fix' => 'php artisan creatium:linkedin-connect', 'url' => route('admin.posts.index')]);
+            $rows->push(['now' => $this->now(1, now(), 'Ключът за LinkedIn е изтекъл', 'Виж', route('admin.posts.index')), 'title' => 'Ключът за LinkedIn е изтекъл', 'sub' => 'Статиите не излизат, докато не се поднови.', 'tone' => 'danger', 'fix' => 'php artisan creatium:linkedin-connect', 'url' => route('admin.posts.index')]);
         } elseif (LinkedInPublisher::paused()) {
-            $rows->push(['title' => 'LinkedIn е спрян', 'sub' => LinkedInPublisher::paused(), 'tone' => 'danger', 'fix' => 'php artisan creatium:linkedin-connect', 'url' => route('admin.posts.index')]);
+            $rows->push(['now' => $this->now(1, now(), 'LinkedIn не публикува', 'Виж', route('admin.posts.index')), 'title' => 'LinkedIn е спрян', 'sub' => LinkedInPublisher::paused(), 'tone' => 'danger', 'fix' => 'php artisan creatium:linkedin-connect', 'url' => route('admin.posts.index')]);
         } elseif ($liDays !== null && $liDays < 10) {
             $rows->push(['title' => "Ключът за LinkedIn изтича след {$liDays} " . ($liDays === 1 ? 'ден' : 'дни'), 'sub' => 'Подновете го навреме.', 'tone' => 'warn', 'fix' => 'php artisan creatium:linkedin-connect', 'url' => route('admin.posts.index')]);
         } else {
@@ -570,6 +643,7 @@ class TodayBlocks
                         'chips' => [[$name . ': грешка', 'bg-red-100 text-red-800']],
                         'sub' => Str::limit($error, 120),
                         'tone' => 'danger',
+                        'now' => $this->now(2, $post->updated_at, 'Неуспешна публикация в ' . $name, 'Опитай пак', route('admin.posts.edit', $post)),
                         'actions' => [['Опитай пак', route('admin.posts.' . $net, $post), 'post', true]],
                     ]);
                 }
@@ -596,6 +670,7 @@ class TodayBlocks
                 'sub' => ($past ? 'от ' . $c->next_action_at->format('d.m') : 'днес') . ($c->note ? ' · ' . Str::limit($c->note, 90) : ''),
                 'sub_tone' => $past ? 'danger' : null,
                 'tone' => $past ? 'danger' : null,
+                'now' => $this->now($past ? 1 : 2, $c->next_action_at, 'LinkedIn: време е да напишете на ' . $c->name, 'Отбележи', route('admin.linkedin.index', ['due' => 1, 'q' => $c->name])),
                 'actions' => [['Отбележи →', route('admin.linkedin.index', ['due' => 1, 'q' => $c->name]), 'get', false]],
             ];
         });
@@ -624,13 +699,12 @@ class TodayBlocks
     /** Абонати, на които още не е изпратен месечен отчет този месец. */
     private function blockBrandReports(): array
     {
-        $sent = ClientEmail::where('template', 'monthly-report')->whereNotNull('sent_at')
-            ->where('sent_at', '>=', now('Europe/Sofia')->startOfMonth()->utc())->pluck('project_id')->filter()->all();
-        $rows = Project::subscribers()->whereNotIn('id', $sent)->orderBy('name')->get()->map(fn ($client) => [
+        $rows = \App\Support\Admin\MonthlyReports::pending()->map(fn ($client) => [
             'title' => $client->name,
             'url' => route('admin.clients.index'),
             'sub' => collect([$client->package, $client->client_email])->filter()->join(' · '),
-            'actions' => [['Месечен отчет', route('admin.client-emails.create', ['template' => 'monthly-report', 'project' => $client->id]), 'get', true]],
+            'now' => $this->now(5, now()->startOfMonth(), 'Месечен отчет за изпращане', 'Подготви отчет', route('admin.client-emails.create', ['template' => 'monthly-report', 'project' => $client->id])),
+            'actions' => [['Подготви отчет', route('admin.client-emails.create', ['template' => 'monthly-report', 'project' => $client->id]), 'get', true]],
         ]);
 
         return $this->block('Месечни отчети за изпращане', $rows, ['hint' => $this->sofia(now())->locale('bg')->isoFormat('MMMM'), 'url' => route('admin.clients.index'), 'empty' => 'Всички отчети за месеца са изпратени.']);

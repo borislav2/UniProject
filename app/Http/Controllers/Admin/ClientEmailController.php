@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\ClientTemplateMail;
 use App\Models\ClientEmail;
 use App\Models\Project;
+use App\Support\Admin\MonthlyReports;
 use App\Support\ClientEmails;
 use App\Support\SiteCheck\SiteReviewDraft;
 use Illuminate\Http\Request;
@@ -39,15 +40,12 @@ class ClientEmailController extends Controller
         if ($project && str_starts_with((string) $project->name, 'Запитване от ')) {
             $defaults['client_name'] = trim(substr($project->name, strlen('Запитване от ')));
         }
-        if ($project && in_array($tpl['key'], ['monthly-report', 'demo-site'], true)) {
+        if ($project && $tpl['key'] === 'demo-site') {
             $defaults['business'] = str_replace('Запитване от ', '', $project->name);
         }
-        if ($project && $tpl['key'] === 'monthly-report') {
-            $problems = \App\Support\Admin\SiteMonitor::problems($project);
-            if ($project->monitor_checked_at) {
-                $defaults['site_status'] = $problems ? implode('; ', $problems) : 'Сайтът работи без прекъсвания'
-                    . ($project->ssl_expires_at ? ', SSL сертификатът е валиден до ' . $project->ssl_expires_at->format('d.m.Y') : '') . '.';
-            }
+        if ($project && $tpl['key'] === MonthlyReports::TEMPLATE) {
+            // Само полетата, които шаблонът има, и само това, което наистина знаем.
+            $defaults = array_merge($defaults, array_intersect_key(MonthlyReports::prefill($project), $tpl['fields']));
         }
 
         if ($project && $tpl['key'] === 'site-review') {
@@ -73,6 +71,11 @@ class ClientEmailController extends Controller
             'project' => $project,
             'defaults' => $defaults,
             'to' => $project?->client_email,
+            'facts' => $project && $tpl['key'] === MonthlyReports::TEMPLATE ? MonthlyReports::facts($project) : [],
+            'search' => $search = trim((string) $request->query('q', '')),
+            'matches' => $search !== '' ? $this->matches($search) : collect(),
+            'recent' => $project ? $this->recent($project, 3) : collect(),
+            'sameRecently' => $project ? $this->sameTemplateRecently($project, $tpl['key']) : null,
             'mailNotConfigured' => in_array(config('mail.default'), ['log', 'array'], true),
         ]);
     }
@@ -167,6 +170,39 @@ class ClientEmailController extends Controller
 
         return redirect()->route('admin.client-emails.index')
             ->with('success', '„' . $tpl['label'] . '“ е изпратен до ' . $validated['to'] . '.');
+    }
+
+    /** Проектите и запитванията, които пасват на думата (име, имейл, телефон, сайт), за полето „За кой клиент?“. */
+    private function matches(string $search): \Illuminate\Support\Collection
+    {
+        $like = '%' . addcslashes($search, '%_\\') . '%';
+
+        return Project::where(fn ($q) => $q->where('name', 'like', $like)->orWhere('client_email', 'like', $like)
+            ->orWhere('client_phone', 'like', $like)->orWhere('website_url', 'like', $like))
+            ->orderByDesc('created_at')->limit(8)->get();
+    }
+
+    /** Имейлите до клиента (по проекта или по имейла му), най-новите първо. */
+    private function history(Project $project)
+    {
+        return ClientEmail::query()->where(function ($q) use ($project) {
+            $q->where('project_id', $project->id);
+            if ($project->client_email) {
+                $q->orWhereRaw('lower(to_email) = ?', [mb_strtolower(trim($project->client_email))]);
+            }
+        })->latest('id');
+    }
+
+    private function recent(Project $project, int $limit)
+    {
+        return $this->history($project)->limit($limit)->get();
+    }
+
+    /** Същият шаблон, изпратен до клиента през последните 7 дни (успешно). */
+    private function sameTemplateRecently(Project $project, string $template): ?ClientEmail
+    {
+        return $this->history($project)->where('template', $template)->whereNotNull('sent_at')
+            ->where('sent_at', '>=', now()->subDays(7))->first();
     }
 
     private function template(string $key): array

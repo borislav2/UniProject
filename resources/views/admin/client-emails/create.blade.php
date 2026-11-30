@@ -23,6 +23,62 @@
     <div class="mb-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ session('send_error') }}</div>
 @endif
 
+<section class="mb-6 rounded-lg bg-white p-4 shadow sm:p-5" aria-label="За кой клиент?">
+    <form action="{{ route('admin.client-emails.create', $tpl['key']) }}" method="GET" class="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div class="min-w-0 flex-1">
+            <label for="client-q" class="mb-1 block text-sm font-semibold text-gray-700">За кой клиент?</label>
+            <input id="client-q" type="search" name="q" value="{{ $search }}" placeholder="Име, имейл, телефон или сайт" autocomplete="off" class="{{ $input }}">
+        </div>
+        <button class="adm-btn ghost">Търси</button>
+    </form>
+    @if($project)
+        <p class="mt-3 text-sm text-gray-700">Избран клиент <a href="{{ route('admin.projects.show', $project) }}" class="font-semibold text-blue-600 hover:underline">{{ $project->name }}</a>@if($project->client_email) · {{ $project->client_email }}@endif
+            · <a href="{{ route('admin.client-emails.create', $tpl['key']) }}" class="text-blue-600 hover:underline">без клиент</a></p>
+    @endif
+    @if($search !== '')
+        <ul class="mt-3 divide-y divide-gray-100 text-sm">
+            @forelse($matches as $match)
+                <li class="py-2"><a href="{{ route('admin.client-emails.create', ['template' => $tpl['key'], 'project' => $match->id]) }}" class="font-semibold text-blue-600 hover:underline">{{ $match->name }}</a>
+                    <span class="text-gray-500">{{ collect([$match->client_email, $match->client_phone])->filter()->join(' · ') ?: 'без имейл' }}</span></li>
+            @empty
+                <li class="py-2 text-gray-500">Няма клиент с „{{ $search }}“.</li>
+            @endforelse
+        </ul>
+    @endif
+
+    @if($sameRecently)
+        <div class="mt-3 rounded-lg border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-900" role="alert">
+            Внимание, „{{ $tpl['label'] }}“ вече е изпратен до този клиент на {{ $sameRecently->sent_at->timezone('Europe/Sofia')->format('d.m.Y') }}. Сигурни ли сте, че искате да го изпратите пак?
+        </div>
+    @endif
+    @if($project && $recent->isNotEmpty())
+        <div class="mt-3 text-sm">
+            <p class="font-semibold text-gray-700">Последно изпратено до този клиент</p>
+            <ul class="mt-1 space-y-1">
+                @foreach($recent as $mail)
+                    <li class="flex flex-wrap items-baseline gap-x-2">
+                        <span class="text-gray-500">{{ $mail->created_at->timezone('Europe/Sofia')->format('d.m.Y') }}</span>
+                        <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{{ $mail->templateLabel() }}</span>
+                        @if(\App\Support\ClientEmails::find($mail->template))
+                            <a href="{{ route('admin.client-emails.create', ['template' => $mail->template, 'project' => $project->id, 'from' => $mail->id]) }}" class="text-blue-600 hover:underline" title="Използвай отново">{{ $mail->subject }}</a>
+                        @else
+                            <span>{{ $mail->subject }}</span>
+                        @endif
+                        @unless($mail->sent_at)<span class="text-xs font-semibold text-red-700">не е изпратен</span>@endunless
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    @if($facts)
+        <div class="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">
+            <p class="font-semibold">Какво знаем за месеца (само за вас, не влиза в имейла)</p>
+            <ul class="mt-1 list-disc pl-5">@foreach($facts as $fact)<li>{{ $fact }}</li>@endforeach</ul>
+            <p class="mt-1 text-xs text-gray-500">Попълнени са само полетата, за които имаме данни. Останалото допишете сами.</p>
+        </div>
+    @endif
+</section>
+
 <div class="grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
     <form id="client-email-form" action="{{ route('admin.client-emails.store', $tpl['key']) }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-lg shadow p-6 space-y-4 self-start"
           data-preview="{{ route('admin.client-emails.preview', $tpl['key']) }}">

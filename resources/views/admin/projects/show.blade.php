@@ -193,15 +193,7 @@
         <textarea name="body" rows="1" required maxlength="2000" placeholder="Какво говорихте, какво иска клиентът, бюджет, срок…" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm"></textarea>
         <button class="rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">Добави</button>
     </form>
-    <ol class="mt-5 space-y-4 border-l-2 border-gray-100 pl-4">
-        @foreach($timeline as $item)
-            <li class="relative">
-                <span class="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-brand-500"></span>
-                <p class="text-xs text-gray-500"><span class="font-semibold text-gray-700">{{ $item['kind'] }}</span> · {{ $item['at']->timezone('Europe/Sofia')->format('d.m.Y H:i') }}@if($item['user']) · {{ $item['user'] }}@endif</p>
-                <p class="whitespace-pre-line text-sm text-gray-800">{{ $item['text'] }}@if($item['url']) <a href="{{ $item['url'] }}" class="text-blue-600 hover:underline">Отвори</a>@endif</p>
-            </li>
-        @endforeach
-    </ol>
+    @include('admin.projects._timeline', ['timeline' => $timeline])
 </section>
 
 <div class="mt-6">

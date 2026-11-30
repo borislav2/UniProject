@@ -277,27 +277,7 @@ class ProjectController extends Controller
     /** Историята на клиента на едно място: бележки и етапи, изпратени имейли, разговорът с Крео, писмото до бизнеса и кликовете. */
     private function timeline(Project $project): \Illuminate\Support\Collection
     {
-        $items = collect([['at' => $project->created_at, 'kind' => 'Създаден', 'text' => $project->source === 'website' ? 'Запитване от сайта' . ($project->lead_channel ? ' (' . $project->lead_channel . ')' : '') : 'Проектът е създаден', 'user' => null, 'url' => null]]);
-
-        foreach ($project->notes as $note) {
-            $items->push(['at' => $note->created_at, 'kind' => \App\Models\ProjectNote::KINDS[$note->kind] ?? $note->kind, 'text' => $note->body, 'user' => $note->user?->name, 'url' => null]);
-        }
-        foreach (\App\Models\ClientEmail::where('project_id', $project->id)->get() as $email) {
-            $items->push(['at' => $email->sent_at ?? $email->created_at, 'kind' => 'Имейл', 'text' => ($email->error ? 'Неизпратен: ' : 'Изпратен: ') . $email->subject . ' → ' . $email->to_email, 'user' => null, 'url' => null]);
-        }
-        foreach (\App\Models\ChatConversation::where('lead_id', $project->id)->get() as $chat) {
-            $items->push(['at' => $chat->created_at, 'kind' => 'Крео', 'text' => 'Разговор в чата на сайта', 'user' => null, 'url' => route('admin.chats.show', $chat)]);
-        }
-        foreach (\App\Models\OutreachProspect::where('project_id', $project->id)->get() as $prospect) {
-            if ($prospect->sent_at) {
-                $items->push(['at' => $prospect->sent_at, 'kind' => 'Писмо', 'text' => 'Първо писмо до ' . $prospect->email, 'user' => null, 'url' => null]);
-            }
-            if ($prospect->clicked_at) {
-                $items->push(['at' => $prospect->last_clicked_at, 'kind' => 'Клик', 'text' => 'Кликна: ' . (\App\Models\OutreachProspect::CLICK_LINKS[$prospect->last_click_link] ?? $prospect->last_click_link) . ($prospect->click_count > 1 ? " ({$prospect->click_count}×)" : ''), 'user' => null, 'url' => null]);
-            }
-        }
-
-        return $items->filter(fn ($item) => $item['at'])->sortByDesc('at')->values();
+        return \App\Support\Admin\ClientTimeline::for($project);
     }
 
     public function search(Request $request)

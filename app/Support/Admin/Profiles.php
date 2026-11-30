@@ -59,7 +59,8 @@ class Profiles
             'linkedin' => $item('admin.linkedin.index', 'admin.linkedin.*', 'linkedin', 'LinkedIn', 'linkedin_due'),
             'stats' => $item('admin.stats', 'admin.stats', 'chart-line', 'Статистика'),
             'reviews' => $item('admin.reviews.index', 'admin.reviews.*', 'reply', 'Отговори на отзиви'),
-            'posts' => $item('admin.posts.index', 'admin.posts.*', 'newspaper', 'Блог'),
+            'posts' => $item('admin.posts.index', ['admin.posts.index', 'admin.posts.create', 'admin.posts.store', 'admin.posts.edit', 'admin.posts.update', 'admin.posts.destroy', 'admin.posts.facebook', 'admin.posts.linkedin'], 'newspaper', 'Блог'),
+            'post-calendar' => $item('admin.posts.calendar', 'admin.posts.calendar*', 'calendar', 'Календар на блога'),
             'post-categories' => $item('admin.post-categories.index', 'admin.post-categories.*', 'tags', 'Категории на блога'),
             'content' => $item('admin.content.index', 'admin.content.*', 'pen-to-square', 'Текстове по страниците'),
             'seo' => $item('admin.seo.index', 'admin.seo.*', 'magnifying-glass', 'SEO'),
@@ -78,7 +79,7 @@ class Profiles
             '' => ['today', 'dashboard'],
             'Клиенти' => ['inquiries', 'site-checks', 'projects', 'clients', 'client-emails', 'chats'],
             'Продажби' => ['outreach', 'outreach-queue', 'outreach-search', 'outreach-autopilot', 'outreach-calls', 'calls-next', 'linkedin', 'opportunities', 'seo', 'stats', 'reviews'],
-            'Сайт' => ['posts', 'post-categories', 'content'],
+            'Сайт' => ['posts', 'post-calendar', 'post-categories', 'content'],
             'Настройки' => ['categories', 'technologies', 'users', 'health', 'profile'],
         ];
     }
@@ -98,7 +99,7 @@ class Profiles
             ],
             'brand' => [
                 '' => ['today'],
-                'Съдържание' => ['posts', 'post-categories', 'content'],
+                'Съдържание' => ['posts', 'post-calendar', 'post-categories', 'content'],
                 'Комуникация' => ['client-emails', 'clients', 'linkedin', 'reviews'],
                 'Анализ' => ['seo'],
             ],
