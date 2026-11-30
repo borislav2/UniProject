@@ -206,3 +206,30 @@ if (! function_exists('page_url')) {
         return $page <= 1 ? (string) preg_replace('/[?&]page=1(?=&|$)/', '', $url) : $url;
     }
 }
+
+if (! function_exists('page_numbers')) {
+    /**
+     * Page numbers to link under a list. Up to 15 pages every page is linked, so any page is one click from page 1 and the posts on
+     * it are at most three clicks from the home page. Beyond that: first, last, the pages around the current one and every fifth page.
+     *
+     * @return list<int>
+     */
+    function page_numbers(int $current, int $last): array
+    {
+        if ($last <= 15) {
+            return $last > 0 ? range(1, $last) : [];
+        }
+        $pages = [1, $last];
+        foreach (range(max(1, $current - 2), min($last, $current + 2)) as $n) {
+            $pages[] = $n;
+        }
+        for ($n = 5; $n < $last; $n += 5) {
+            $pages[] = $n;
+        }
+        $pages = array_values(array_unique($pages));
+        sort($pages);
+
+        return $pages;
+    }
+}
+

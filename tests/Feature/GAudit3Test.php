@@ -26,7 +26,7 @@ class GAudit3Test extends TestCase
         $this->g();
         $html = $this->get('/paketi')->assertOk()->getContent();
         foreach ([['CORE', 'Изграждане'], ['PRO', 'Ускорение'], ['ENTERPRISE', 'Партньорство']] as [$tag, $name]) {
-            $this->assertMatchesRegularExpression('~<p class="g-tier g-mono">' . $tag . '</p>\s*<h2>' . $name . '</h2>~u', $html);
+            $this->assertMatchesRegularExpression('~<h2 class="g-pk-name"><b>' . mb_convert_case($tag, MB_CASE_TITLE, 'UTF-8') . '</b>' . $name . '</h2>~u', $html);
         }
         $this->assertStringNotContainsString('Дигитален старт', $html);
         $this->assertStringContainsString('<b class="g-ptag g-mono">CORE</b> Изграждане <small>(от €500/месец)</small>', $html);

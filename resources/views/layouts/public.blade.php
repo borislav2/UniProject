@@ -45,7 +45,7 @@
         $baseTitle = trim($__env->yieldContent('title', __('Сайтове и дигитален маркетинг за бизнеси')));
         $titleNote = $pageLabel !== '' ? ', ' . $pageLabel : '';
         $pageTitle = isset($seo['meta_title'])
-            ? $seo['meta_title'] . $titleNote
+            ? ($titleNote !== '' ? \App\Support\Seo\Snippet::withNote($seo['meta_title'], $titleNote) : $seo['meta_title'])
             : \App\Support\Seo\Snippet::withSuffix($baseTitle . $titleNote);
         $pageDescription = $seo['meta_description'] ?? trim($__env->yieldContent('meta_description', __('Правим сайтове за бизнеси и се грижим хората да ги намират в Google.')));
         if ($pageLabel !== '') {

@@ -424,7 +424,7 @@ class SeoToolsTest extends TestCase
             'root' => 'https://example.test', 'sitemap' => 9, 'crawled' => 10, 'max_depth' => 2, 'counts' => ['title_length' => 1], 'rows' => [],
             'issues' => ['title_length' => [['url' => '/paketi', 'detail' => '70 знака']]],
         ]]);
-        $this->get('/admin/seo/zdrave')->assertOk()->assertSee('Заглавия извън 30 до 60 знака')->assertSee('/seo/packages', false)->assertSee('+5')->assertSee('1</b> поправени', false);
+        $this->get('/admin/seo/zdrave')->assertOk()->assertSee('Заглавия твърде дълги, твърде широки или твърде къси')->assertSee('/seo/packages', false)->assertSee('+5')->assertSee('1</b> поправени', false);
         $this->assertSame(['score' => 5, 'errors' => -1, 'warnings' => 0, 'new' => 1, 'fixed' => 1], SiteHealth::trend());
     }
 

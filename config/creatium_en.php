@@ -1153,6 +1153,11 @@ return [
         'g_subtitle' => 'From a starting idea to scaling in the market, we build a lasting digital foundation, keep it stable and secure long term growth for you. Explore our packages and choose the solution that fits your current goals exactly.',
         'g_includes_label' => 'What it includes',
         'g_yearly_note' => '2 months free',
+        // Packages page in G (November 2026): the title words in colour, the note under the cards and the big number of the guarantee.
+        'g_title_accent' => ['your business'],
+        'g_cards_note' => 'Enterprise Partnership is quoted individually. The budget for Facebook and Instagram ads is paid by you directly to Meta.',
+        'g_guarantee_days' => '60',
+        'g_guarantee_unit' => 'days',
         'g_items' => [
             [
                 'name' => 'Build',

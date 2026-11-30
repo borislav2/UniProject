@@ -75,8 +75,8 @@ class GHome3dTest extends TestCase
             $this->assertStringNotContainsString('g-laptops', $html, $path);
             $this->assertStringNotContainsString('data-g-globe', $html, $path);
         }
-        // /paketi keeps the exact markup of the shared plan cards.
-        $this->assertStringContainsString('<div class="g-plans">', $this->get('/paketi')->getContent());
+        // /paketi has its own plan cards (redesign 30.11.2026), without the home tilt.
+        $this->assertStringContainsString('<div class="g-pk-grid">', $this->get('/paketi')->getContent());
     }
 
     public function test_current_design_home_has_none_of_it(): void

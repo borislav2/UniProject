@@ -410,26 +410,24 @@ class DesignGTest extends TestCase
             ->assertSee('id="oferta"', false)
             ->assertSee('Нашите 5 стъпки')
             ->assertSee('Първичен контакт и заявка')->assertSee('Финални тестове и официален старт')
-            ->assertDontSee('Всичко включено')->assertDontSee('Как започваме')
-            ->assertDontSee('Предпочитате разговор?')->assertDontSee('Условия')->assertDontSee('Въпроси')
+            ->assertDontSee('Всичко включено')
             ->assertDontSee('data-sticky-cta', false)
             ->getContent();
-        $this->assertSame(3, substr_count($html, 'class="g-plan '));
+        // Redesign 30.11.2026: own cards, comparison table, guarantee, questions and the closing call before the one form.
+        $this->assertSame(3, substr_count($html, 'class="g-pk-card'));
         $this->assertStringContainsString('class="g-steps"', $html);
         $this->assertSame(5, substr_count($html, '<span class="g-n g-mono">0'));
         $this->assertStringContainsString('data-bv="y"', $html);
         $this->assertStringContainsString('data-bv="m"', $html);
-        $this->assertStringNotContainsString('FAQPage', $html);
-        $this->assertStringNotContainsString('<table', $html);
-        $this->assertStringContainsString('<details class="g-grp">', $html);
-        $this->assertGreaterThanOrEqual(7, substr_count($html, '<details class="g-grp">'));
+        $this->assertStringContainsString('<table', $html);
+        $this->assertStringContainsString('Предпочитате разговор?', $html);
         $nb = "\u{00A0}";
-        $this->assertStringContainsString('от</span> €500', $html);
-        $this->assertStringContainsString('от</span> €800', $html);
-        $this->assertStringContainsString("от</span> €1{$nb}200", $html);
+        $this->assertStringContainsString('от</span>', $html);
+        $this->assertStringContainsString('data-m="500" data-y="5000"', $html);
+        $this->assertStringContainsString('data-m="1200" data-y="12000"', $html);
         // Yearly default is the monthly figure times ten (2 months free) until the owners confirm their own.
-        $this->assertStringContainsString("€5{$nb}000<span class=\"g-per\">/година", $html);
-        $this->assertStringContainsString("€12{$nb}000<span class=\"g-per\">/година", $html);
+        $this->assertStringContainsString("€5{$nb}000 /година", $html);
+        $this->assertStringContainsString("€12{$nb}000 /година", $html);
         $this->assertStringContainsString('2 месеца безплатно', $html);
         // The one contact form's package choices use the new names (tag and name).
         $this->assertStringContainsString('name="g_plans[]"', $html);

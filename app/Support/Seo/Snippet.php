@@ -129,6 +129,55 @@ class Snippet
         };
     }
 
+    /**
+     * Какво е не наред с текста, за екрана „SEO здраве“: „57 знака, 568 px (над 561 px)“. Показва и знаците, и пикселите, за да е ясно
+     * защо 57 знака са „твърде дълго“: Google реже по ширина, а кирилицата е широка.
+     */
+    public static function measure(?string $text, bool $description): string
+    {
+        $text = trim((string) $text);
+        $chars = self::length($text);
+        $px = (int) round(self::width($text, $description ? self::DESC_FONT : self::TITLE_FONT));
+        [$min, $max, $maxPx] = $description ? [self::DESC_MIN, self::DESC_MAX, self::DESC_PX] : [self::TITLE_MIN, self::TITLE_MAX, self::TITLE_PX];
+        $reasons = [];
+        if ($chars > $max) {
+            $reasons[] = "над $max знака";
+        }
+        if ($px > $maxPx) {
+            $reasons[] = "над $maxPx px";
+        }
+        if ($chars < $min) {
+            $reasons[] = "под $min знака";
+        }
+
+        return "$chars знака, $px px" . ($reasons ? ' (' . implode(', ', $reasons) . ')' : '');
+    }
+
+    /**
+     * Мета заглавие, написано в администрацията, плюс бележката „, страница 2“ на страница 2 и следващите. Ако не се събира в
+     * 60 знака и 561 px, първо отпада „ | Creatium Lab“ (ако го има), после се махат думи накрая. Страница 1 не минава оттук.
+     */
+    public static function withNote(string $title, string $note): string
+    {
+        $title = trim($title);
+        $fits = fn (string $t) => mb_strlen($t) <= self::TITLE_MAX && self::width($t) <= self::TITLE_PX;
+        if ($fits($title . $note)) {
+            return $title . $note;
+        }
+        if (str_ends_with($title, self::SUFFIX)) {
+            $title = rtrim(mb_substr($title, 0, -mb_strlen(self::SUFFIX)));
+            if ($fits($title . $note)) {
+                return $title . $note;
+            }
+        }
+        $words = explode(' ', $title);
+        while (count($words) > 1 && ! $fits(rtrim(implode(' ', $words), " ,;:.-–—") . $note)) {
+            array_pop($words);
+        }
+
+        return rtrim(implode(' ', $words), " ,;:.-–—") . $note;
+    }
+
     /** Ширина на знак в px при 20px шрифт (Arial). */
     public static function charWidth(string $char, int $font = self::TITLE_FONT): float
     {

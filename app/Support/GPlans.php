@@ -30,6 +30,10 @@ class GPlans
                 'from' => (string) ($plan['from'] ?? ''),
                 'monthly' => $monthly !== null ? self::money($monthly) : null,
                 'yearly' => $yearly !== null ? self::money($yearly) : null,
+                // The bare numbers (the price on /paketi counts from one to the other) and the twelve months at the monthly price (the crossed out sum).
+                'monthly_n' => $monthly,
+                'yearly_n' => $yearly,
+                'full_year' => $monthly !== null && $yearly !== null && $yearly < $monthly * 12 ? self::money($monthly * 12) : null,
                 'audience' => (string) ($plan['audience'] ?? ''),
                 'groups' => collect((array) ($plan['groups'] ?? []))
                     ->filter(fn ($g) => filled($g['title'] ?? null))

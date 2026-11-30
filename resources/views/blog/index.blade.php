@@ -47,13 +47,13 @@
             </div>
 
             @if($posts->hasPages())
-                <nav class="mt-12 flex items-center justify-between gap-4" aria-label="{{ __('Страници') }}">
+                <nav class="mt-12 flex flex-wrap items-center justify-between gap-4" aria-label="{{ __('Страници') }}">
                     @if($posts->onFirstPage())
                         <span></span>
                     @else
                         <a href="{{ page_url($posts, $posts->currentPage() - 1) }}" rel="prev" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-5 py-2.5 font-semibold text-brand-950 hover:border-brand-300 dark:border-white/15 dark:text-white"><x-icon name="arrow-left" class="text-xs" /> {{ __('По-нови') }}</a>
                     @endif
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ __('Страница :current от :last', ['current' => $posts->currentPage(), 'last' => $posts->lastPage()]) }}</span>
+                    @include('partials.page-numbers', ['posts' => $posts, 'design' => 'current'])
                     @if($posts->hasMorePages())
                         <a href="{{ $posts->nextPageUrl() }}" rel="next" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-5 py-2.5 font-semibold text-brand-950 hover:border-brand-300 dark:border-white/15 dark:text-white">{{ __('По-стари') }} <x-icon name="arrow-right" class="text-xs" /></a>
                     @else
