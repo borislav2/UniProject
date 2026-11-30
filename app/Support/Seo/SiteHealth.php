@@ -40,8 +40,8 @@ class SiteHealth
         'hreflang' => ['warning', 'Проблеми с hreflang (БГ и EN)', 'Двата езика трябва да сочат един към друг и всеки към себе си.'],
         'canonical_missing' => ['warning', 'Страници без canonical', 'Добавете canonical към самата страница.'],
         'canonical_other' => ['warning', 'Canonical към друг адрес', 'Страницата казва на Google да брои друг адрес. Уверете се, че е нарочно.'],
-        'title_length' => ['warning', 'Заглавия извън 30 до 60 знака', 'Твърде дълго се реже в Google, твърде късо не използва мястото.'],
-        'description_length' => ['warning', 'Описания извън 70 до 155 знака', 'Твърде дълго се реже в Google, твърде късо не убеждава.'],
+        'title_length' => ['warning', 'Заглавия твърде дълги, твърде широки или твърде къси (30 до 60 знака и до 561 px)', 'Google реже по ширина в пиксели, не по знаци: кирилицата е широка и заглавие от 57 знака може да е над 561 px. Твърде късо не използва мястото. Скъсете или използвайте по-тесни думи.'],
+        'description_length' => ['warning', 'Описания твърде дълги, твърде широки или твърде къси (70 до 155 знака и до 985 px)', 'Google реже по ширина в пиксели, не по знаци: описание от 149 знака на кирилица може да е над 985 px (целете около 120 до 150 знака). Твърде късо не убеждава.'],
         'title_duplicate' => ['warning', 'Повтарящи се заглавия', 'Две страници с едно заглавие си конкурират. Направете ги различни.'],
         'description_duplicate' => ['warning', 'Повтарящи се описания', 'Всяка страница има свое описание.'],
         'multiple_h1' => ['warning', 'Повече от един h1', 'Оставете едно главно заглавие.'],
@@ -49,7 +49,7 @@ class SiteHealth
         'images_no_alt' => ['warning', 'Картинки без alt', 'Добавете alt (за украса е достатъчно alt="").'],
         'orphans' => ['warning', 'Сираци: в sitemap, но без вътрешна връзка', 'Добавете връзка към страницата отнякъде от сайта.'],
         'missing_from_sitemap' => ['warning', 'Индексируеми страници извън sitemap', 'Добавете ги в sitemap или ги изключете от индекса.'],
-        'deep_pages' => ['warning', 'Страници на повече от 3 клика от началната', 'Приближете ги с връзка от по-горна страница.'],
+        'deep_pages' => ['warning', 'Страници на повече от 3 клика от началната', 'Броят се от началната страница на езика им (/ и /en). Приближете ги с връзка от по-горна страница.'],
         'images_no_size' => ['notice', 'Картинки без ширина и височина', 'Без размери страницата подскача при зареждане.'],
         'thin_pages' => ['notice', 'Страници с малко текст (под 200 думи)', 'За информационна страница често е малко.'],
         'noindex_pages' => ['notice', 'Страници с noindex', 'Нарочно скрити от Google. Проверете, че са точно тези, които искате.'],
@@ -363,8 +363,15 @@ class SiteHealth
             }
         }
         $home = $this->norm($this->root . '/');
+        // Clicks are counted from the home page of the visitor's language: „/“ for Bulgarian and „/en“ for English. A visitor lands on
+        // the English home through hreflang, the switcher and search, so the English site does not start one click deeper.
         $depth = [$home => 0];
         $bfs = [$home];
+        $enHome = $this->norm($this->root . '/en');
+        if ($enHome && isset($this->pages[$enHome]) && $this->pages[$enHome]['status'] === 200) {
+            $depth[$enHome] = 0;
+            $bfs[] = $enHome;
+        }
         for ($i = 0; $i < count($bfs); $i++) {
             foreach ($graph[$bfs[$i]] ?? [] as $next) {
                 if (! isset($depth[$next])) {
@@ -421,8 +428,8 @@ class SiteHealth
             if ($indexable) {
                 $titleState = Snippet::titleState($p['title']);
                 $descState = Snippet::descriptionState($p['description']);
-                $titleState === 'missing' ? $add('no_title', $url) : ($titleState !== 'ok' ? $add('title_length', $url, Snippet::length($p['title']) . ' знака') : null);
-                $descState === 'missing' ? $add('no_description', $url) : ($descState !== 'ok' ? $add('description_length', $url, Snippet::length($p['description']) . ' знака') : null);
+                $titleState === 'missing' ? $add('no_title', $url) : ($titleState !== 'ok' ? $add('title_length', $url, Snippet::measure($p['title'], false)) : null);
+                $descState === 'missing' ? $add('no_description', $url) : ($descState !== 'ok' ? $add('description_length', $url, Snippet::measure($p['description'], true)) : null);
                 $titles[$url] = $p['title'];
                 $descriptions[$url] = $p['description'];
 

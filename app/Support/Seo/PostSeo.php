@@ -54,11 +54,11 @@ class PostSeo
         };
 
         $ts = Snippet::titleState($effTitle);
-        $add('title', 'Заглавие в Google (30 до 60 знака)', match ($ts) { 'ok' => 'ok', 'short' => 'warn', default => 'bad' }, $effTitle ? Snippet::length($effTitle) . ' знака' : 'няма заглавие');
+        $add('title', 'Заглавие в Google (30 до 60 знака, до 561 px)', match ($ts) { 'ok' => 'ok', 'short' => 'warn', default => 'bad' }, $effTitle ? Snippet::measure($effTitle, false) : 'няма заглавие');
         $ds = Snippet::descriptionState($effDesc);
         $own = (bool) $post->tr('meta_description', $locale);
-        $add('description', 'Meta описание (70 до 155 знака)', match ($ds) { 'ok' => 'ok', 'short' => 'warn', default => 'bad' },
-            $ds === 'missing' ? 'няма описание' : Snippet::length($effDesc) . ' знака' . ($own ? '' : ' (не е писано тук: взема се от краткото описание или от текста)'));
+        $add('description', 'Meta описание (70 до 155 знака, до 985 px)', match ($ds) { 'ok' => 'ok', 'short' => 'warn', default => 'bad' },
+            $ds === 'missing' ? 'няма описание' : Snippet::measure($effDesc, true) . ($own ? '' : ' (не е писано тук: взема се от краткото описание или от текста)'));
 
         if ($keyword === '') {
             $add('keyword', 'Ключова дума', 'warn', 'не е зададена');

@@ -184,7 +184,12 @@
 .design-g .g-post-title a { color: var(--g-ink); text-decoration: none; }
 .design-g .g-post-title a:hover { text-decoration: underline; text-decoration-color: var(--g-line-strong); text-underline-offset: 5px; text-decoration-thickness: 1px; }
 .design-g .g-post-excerpt { margin-top: 8px; color: var(--g-mute); font-size: 16px; }
-.design-g .g-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: var(--g-gap); }
+.design-g .g-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: var(--g-gap); }
+.design-g .g-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.design-g .g-page { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 8px; border: 1px solid var(--g-line); border-radius: 8px; color: var(--g-ink); font: 500 14px/1 var(--g-mono); text-decoration: none; }
+.design-g a.g-page:hover { border-color: var(--g-line-strong); }
+.design-g .g-page.is-now { background: var(--g-ink); border-color: var(--g-ink); color: var(--g-bg); }
+@media (max-width: 700px) { .design-g .g-pager .g-pages { order: 3; flex-basis: 100%; } }
 .design-g .g-post-head h1 { font-size: clamp(2rem, 4vw, 3.3rem); max-width: 18em; }
 .design-g .g-post-head .g-post-meta { margin-top: 20px; }
 .design-g .g-cover { margin-bottom: 32px; }

@@ -38,7 +38,7 @@
         <div class="td-kpi {{ $report->errors ? 'hot' : '' }}"><small>Грешки</small><b>{{ $report->errors }}</b>@if($trend)<em style="color:var(--mute)">{!! $delta($trend['errors'], true) !!}</em>@endif</div>
         <div class="td-kpi"><small>Предупреждения</small><b>{{ $report->warnings }}</b>@if($trend)<em style="color:var(--mute)">{!! $delta($trend['warnings'], true) !!}</em>@endif</div>
         <div class="td-kpi"><small>Обходени адреси</small><b>{{ $report->pages }}</b></div>
-        <div class="td-kpi"><small>Най-далеч от началната</small><b>{{ $data['max_depth'] ?? 0 }}<span> клика</span></b></div>
+        <div class="td-kpi"><small>Най-далеч от началната на езика</small><b>{{ $data['max_depth'] ?? 0 }}<span> клика</span></b></div>
     </div>
 
     @if($trend)
