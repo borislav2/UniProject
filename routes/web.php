@@ -221,6 +221,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('technologies', TechnologyController::class);
 
     // Site content: blog, page texts, SEO
+    Route::get('blog/kalendar', [\App\Http\Controllers\Admin\PostCalendarController::class, 'index'])->name('posts.calendar');
+    Route::patch('blog/kalendar/{post}', [\App\Http\Controllers\Admin\PostCalendarController::class, 'move'])->middleware('throttle:60,1')->name('posts.calendar.move');
     Route::post('posts/{post}/facebook', [PostController::class, 'facebook'])->middleware('throttle:10,1')->name('posts.facebook');
     Route::post('posts/{post}/linkedin', [PostController::class, 'linkedin'])->middleware('throttle:10,1')->name('posts.linkedin');
     Route::resource('posts', PostController::class)->except('show');

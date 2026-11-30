@@ -6,6 +6,7 @@
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
     <p class="text-gray-600">Статиите се показват на <a href="{{ lroute('blog.index', [], 'bg') }}" target="_blank" class="text-brand-700 underline">/blog</a> и <a href="{{ lroute('blog.index', [], 'en') }}" target="_blank" class="text-brand-700 underline">/en/blog</a>.</p>
     <div class="flex flex-wrap gap-2">
+        <a href="{{ route('admin.posts.calendar') }}" class="adm-btn ghost sm"><x-icon name="calendar" /> Календар</a>
         <a href="{{ route('admin.seo.posts') }}" class="adm-btn ghost sm"><x-icon name="magnifying-glass" /> SEO на статиите</a>
         <a href="{{ route('admin.posts.create') }}" class="inline-flex items-center gap-2 bg-brand-950 text-white px-4 py-2 rounded-lg font-semibold hover:bg-brand-800"><x-icon name="plus" /> Нова статия</a>
     </div>

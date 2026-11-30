@@ -34,6 +34,26 @@
     <span class="adm-eyebrow">{{ \App\Support\Admin\Profiles::label($profile) }}</span>
 </div>
 
+{{-- Какво да направя сега: най-спешното от блоковете по-долу (TodayBlocks::nowList), с едно действие на ред. --}}
+<section class="td-now" data-now aria-label="Какво да направя сега">
+    <h3>Какво да направя сега</h3>
+    @if(count($now))
+        <ol>
+            @foreach($now as $item)
+                <li class="t{{ $item['tier'] }}">
+                    <div>
+                        <b>{{ $item['title'] }}</b>
+                        <span>{{ $item['why'] }}</span>
+                    </div>
+                    <a href="{{ $item['url'] }}" class="td-act {{ $loop->first ? 'primary' : '' }}">{{ $item['label'] }}</a>
+                </li>
+            @endforeach
+        </ol>
+    @else
+        <p class="td-now-quiet">Нищо спешно в момента. Спокойно можете да работите по свой план.</p>
+    @endif
+</section>
+
 <div class="td-kpis" style="--cols: {{ count($kpis) }}">
     @foreach($kpis as $kpi)
         @php $tag = ! empty($kpi['url']) ? 'a' : 'div'; @endphp

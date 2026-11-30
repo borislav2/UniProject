@@ -21,6 +21,8 @@ class ClientController extends Controller
             'mrr' => $clients->sum('monthly_fee'),
             'paidThisMonth' => ClientPayment::where('period', $period)->whereIn('project_id', $clients->pluck('id'))->sum('amount'),
             'late' => $clients->filter(fn ($client) => $client->paymentState()['state'] === 'late')->count(),
+            'pendingReports' => \App\Support\Admin\MonthlyReports::pending(),
+            'reportMonth' => \App\Support\Admin\MonthlyReports::monthLabel(),
             'sitesWithProblems' => $clients->filter(fn ($client) => SiteMonitor::problems($client))->count(),
         ]);
     }

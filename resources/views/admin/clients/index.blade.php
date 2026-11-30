@@ -14,6 +14,24 @@
     <div class="rounded-lg bg-white p-4 shadow"><p class="text-gray-500">Сайтове с проблем</p><p class="text-2xl font-bold {{ $sitesWithProblems ? 'text-red-600' : 'text-gray-900' }}">{{ $sitesWithProblems }}</p></div>
 </div>
 
+@if($clients->isNotEmpty())
+    <section class="mb-6 rounded-lg bg-white p-4 shadow" aria-label="Месечни отчети">
+        <h2 class="text-base font-semibold text-gray-900">Месечни отчети за {{ $reportMonth }} <span class="font-normal text-gray-500">({{ $pendingReports->count() }} от {{ $clients->count() }} още не са изпратени)</span></h2>
+        @if($pendingReports->isEmpty())
+            <p class="mt-1 text-sm text-gray-500">Всички клиенти имат изпратен отчет за месеца.</p>
+        @else
+            <ul class="mt-2 divide-y divide-gray-100 text-sm">
+                @foreach($pendingReports as $pending)
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <span class="min-w-0"><a href="{{ route('admin.projects.show', $pending) }}" class="font-semibold text-gray-900 hover:text-blue-600">{{ $pending->name }}</a> <span class="text-gray-500">{{ $pending->client_email ?: 'няма имейл' }}</span></span>
+                        <a href="{{ route('admin.client-emails.create', ['template' => 'monthly-report', 'project' => $pending->id]) }}" class="adm-btn sm">Подготви отчет</a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+@endif
+
 <div class="space-y-3">
     @forelse($clients as $client)
         @php
@@ -73,7 +91,7 @@
                     @if($client->website_url)
                         <form action="{{ route('admin.clients.check', $client) }}" method="POST">@csrf<button class="adm-btn ghost sm" title="Проверява веднага дали сайтът отговаря и кога изтичат сертификатът и домейнът">Провери сега</button></form>
                     @endif
-                    <a href="{{ route('admin.client-emails.create', ['template' => 'monthly-report', 'project' => $client->id]) }}" class="adm-btn ghost sm">Месечен отчет</a>
+                    <a href="{{ route('admin.client-emails.create', ['template' => 'monthly-report', 'project' => $client->id]) }}" class="adm-btn ghost sm">Подготви отчет</a>
                 </div>
             </div>
         </article>
