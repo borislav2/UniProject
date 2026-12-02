@@ -1,202 +1,293 @@
-// Design G home, the scroll opening: the hero gives way to four steps that play beside one stage (search, three results, a phone, the
-// inquiry), then a compact closing releases the page. Markup and static fallback: resources/views/g/home.blade.php, styles: g-scroll.css.
-// Plain JS. The headline is server-rendered; this file only enhances. No pinning with prefers-reduced-motion (the CSS shows a static layout).
-// Per frame: one getBoundingClientRect (read first), then transforms and opacity only. No work while the section is off screen.
+// Design G home, the scroll intro. The big wordmark's "i" is a map pin: scrolling lifts it into a phone, four steps play (search, found, the
+// site, the inquiry), the camera goes through a portal and the dark stage gives way to the page with a short closing line.
+// Markup and static fallback: resources/views/g/home.blade.php, styles: g-scroll.css. Plain JS, no libraries. The headline is server-rendered;
+// this file only enhances. No pinning with prefers-reduced-motion (the CSS then shows the hero, the steps as a list and a still phone).
+//
+// Two independent jobs:
+//  - topo(): the contour lines behind everything drift and morph slowly (time based, 30 fps, one small canvas), paused off screen and in a hidden tab.
+//  - story(): the pinned timeline, driven only by scroll progress. Per frame: one getBoundingClientRect (read first), then transforms and opacity.
 const mq = (q) => window.matchMedia(q);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const lin = (t) => t;
 const eio = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const eo = (t) => 1 - Math.pow(1 - t, 3);
+const ei = (t) => t * t * t;
+const eob = (t) => 1 + 2.9 * Math.pow(t - 1, 3) + 1.9 * Math.pow(t - 1, 2);
 const seg = (p, a, b, f = eio) => f(clamp((p - a) / (b - a)));
+const win = (t, a, b, fi = 0.35, fo = 0.3) => Math.min(seg(t, a, a + fi, lin), 1 - seg(t, b - fo, b, lin));
 const reduce = mq('(prefers-reduced-motion: reduce)');
+const shared = { p: 0, on: false, done: false }; // scroll progress of the story, read by the contour lines (parallax)
 
 // Style writes only when a value changed.
+const touched = new Set(); // elements the script wrote to (cleared when the pinned layout is switched off)
 function put(el, prop, v) {
     const c = el._c || (el._c = {});
     if (c[prop] === v) return;
     c[prop] = v;
-    el.style[prop] = v;
+    touched.add(el);
+    if (prop.charCodeAt(0) === 45) el.style.setProperty(prop, v); else el.style[prop] = v;
 }
-const T = (el, x, y, s, o) => {
-    put(el, 'transform', `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(3)})`);
+const tf = (el, x, y, s, o) => {
+    put(el, 'transform', `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`);
     put(el, 'opacity', o.toFixed(3));
-    put(el, 'visibility', o <= 0.001 ? 'hidden' : 'visible');
 };
+const vis = (el, on) => put(el, 'visibility', on ? 'visible' : 'hidden');
 
-// ---- contour lines, drawn once (and again on a width change or a theme switch) ----
-function field(x, y) {
-    const H = [[0.2, 0.3, 0.9, 0.3, 0.22], [0.75, 0.25, 0.7, 0.2, 0.3], [0.55, 0.75, 1, 0.28, 0.2], [0.1, 0.9, 0.6, 0.2, 0.25], [0.92, 0.8, 0.8, 0.22, 0.18]];
-    let v = 0.1 * Math.sin(3.1 * x + 1.7 * Math.sin(2.2 * y)) + 0.08 * Math.sin(5.3 * y + 2.1 * x);
-    for (const [a, b, A, sx, sy] of H) v += A * Math.exp(-(((x - a) / sx) ** 2 + ((y - b) / sy) ** 2));
-    return v;
-}
-function drawTopo(cv) {
-    const W = cv.clientWidth, Hh = cv.clientHeight;
-    if (!W || !Hh) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, W < 768 ? 1.5 : 2);
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(Hh * dpr);
-    const c = cv.getContext('2d');
-    if (!c) return;
-    c.scale(dpr, dpr);
-    const dark = document.documentElement.classList.contains('dark');
-    const ink = dark ? '236,238,240' : '12,14,18';
-    const cell = W < 768 ? 18 : 14, nx = Math.ceil(W / cell) + 1, ny = Math.ceil(Hh / cell) + 1, g = [];
-    for (let j = 0; j < ny; j++) {
-        g[j] = [];
-        for (let i = 0; i < nx; i++) g[j][i] = field((i * cell) / W, (j * cell) / Hh);
-    }
-    for (let li = 0; li < 18; li++) {
-        const L = -0.05 + li * 0.075;
-        c.beginPath();
-        for (let j = 0; j < ny - 1; j++) {
-            for (let i = 0; i < nx - 1; i++) {
-                const a = g[j][i], b = g[j][i + 1], d = g[j + 1][i], e = g[j + 1][i + 1], P = [], x = i * cell, y = j * cell;
-                const t = (u, v) => (L - u) / (v - u);
-                if ((a < L) !== (b < L)) P.push([x + t(a, b) * cell, y]);
-                if ((b < L) !== (e < L)) P.push([x + cell, y + t(b, e) * cell]);
-                if ((d < L) !== (e < L)) P.push([x + t(d, e) * cell, y + cell]);
-                if ((a < L) !== (d < L)) P.push([x, y + t(a, d) * cell]);
-                for (let k = 0; k + 1 < P.length; k += 2) {
-                    c.moveTo(P[k][0], P[k][1]);
-                    c.lineTo(P[k + 1][0], P[k + 1][1]);
-                }
-            }
-        }
-        const major = li % 4 === 0;
-        c.strokeStyle = `rgba(${ink},${major ? (dark ? 0.14 : 0.09) : (dark ? 0.08 : 0.05)})`;
-        c.lineWidth = major ? 1 : 0.8;
-        c.stroke();
-    }
-}
-function topo(root) {
+// ---- contour lines: closed rings with slowly changing wobble, drawn on a small canvas at 30 fps ----
+// Each ring k has radius k * step and wobbles with three harmonics whose phase moves with time. The angle-addition formula keeps the
+// per-point work to a few multiplications (sin/cos of the phase are computed once per ring, the per-angle tables once).
+function topo(root, stage) {
     const cv = root.querySelector('.g-sc-topo');
-    if (!cv || !cv.getContext) return;
-    let w = 0, h = 0, timer = 0;
-    const run = () => {
-        w = cv.clientWidth;
-        h = cv.clientHeight;
-        drawTopo(cv);
+    const c = cv && cv.getContext && cv.getContext('2d', { alpha: true });
+    if (!c) return;
+    const N = 120, A = { c: [], s: [], c2: [], s2: [], c3: [], s3: [], c5: [], s5: [] };
+    for (let i = 0; i <= N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        A.c.push(Math.cos(a)); A.s.push(Math.sin(a));
+        A.c2.push(Math.cos(2 * a)); A.s2.push(Math.sin(2 * a));
+        A.c3.push(Math.cos(3 * a)); A.s3.push(Math.sin(3 * a));
+        A.c5.push(Math.cos(5 * a)); A.s5.push(Math.sin(5 * a));
+    }
+    let W = 0, H = 0, dpr = 1, rings = 0, step = 40, last = 0, raf = 0, seen = true, timer = 0;
+
+    function size() {
+        W = cv.clientWidth;
+        H = cv.clientHeight;
+        if (!W || !H) return false;
+        dpr = Math.min(window.devicePixelRatio || 1, W < 768 ? 1.5 : 1.25);
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        step = Math.max(26, Math.min(W, H) / 15);
+        rings = Math.min(32, Math.ceil((Math.hypot(W, H) * 0.78) / step));
+        return true;
+    }
+
+    function draw(t) {
+        if (!W) return;
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.clearRect(0, 0, W, H);
+        const P = shared.p, wide = W >= 768;
+        // The centre drifts a little with time and moves with the scroll (parallax): from the middle toward the phone, and upward.
+        const cx = W * lerp(0.5, wide ? 0.68 : 0.5, clamp(P * 7)) + Math.sin(t * 0.18) * W * 0.04;
+        const cy = H * (0.56 - P * 0.42) + Math.cos(t * 0.13) * H * 0.02;
+        const ph1 = t * 0.32, ph2 = -t * 0.24, ph3 = t * 0.17;
+        for (let k = 1; k <= rings; k++) {
+            const r = k * step, a1 = ph1 + k * 0.35, a2 = ph2 + k * 0.5;
+            const c1 = Math.cos(a1), s1 = Math.sin(a1), c2 = Math.cos(a2), s2 = Math.sin(a2), c3 = Math.cos(ph3), s3 = Math.sin(ph3);
+            c.beginPath();
+            for (let i = 0; i <= N; i++) {
+                const w = 1 + 0.11 * (A.s3[i] * c1 + A.c3[i] * s1) + 0.06 * (A.s5[i] * c2 + A.c5[i] * s2) + 0.03 * (A.s2[i] * c3 + A.c2[i] * s3);
+                const x = cx + A.c[i] * r * w, y = cy + A.s[i] * r * w * 1.18;
+                if (i) c.lineTo(x, y); else c.moveTo(x, y);
+            }
+            c.strokeStyle = k % 6 === 2 ? 'rgba(255,90,51,.26)' : `rgba(236,238,240,${(0.055 + 0.03 * Math.sin(k + t * 0.4)).toFixed(3)})`;
+            c.lineWidth = 1;
+            c.stroke();
+        }
+    }
+
+    const staticDraw = () => { if (size()) draw(3); };
+    function loop(now) {
+        raf = 0;
+        if (!seen || document.hidden || shared.done || reduce.matches) return;
+        raf = requestAnimationFrame(loop);
+        if (now - last < 33) return; // 30 fps
+        last = now;
+        draw(now / 1000);
+    }
+    const kick = () => { if (!raf && seen && !document.hidden && !shared.done && !reduce.matches && W) raf = requestAnimationFrame(loop); };
+
+    const start = () => {
+        if (!size()) return;
+        if (reduce.matches) draw(3); else kick();
     };
-    const later = () => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 200));
-    if (document.readyState === 'complete') later();
-    else window.addEventListener('load', later, { once: true });
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+    // Off screen or hidden tab: no frames at all.
+    if ('IntersectionObserver' in window) new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen) kick(); }, { rootMargin: '80px' }).observe(stage);
+    document.addEventListener('visibilitychange', kick);
     window.addEventListener('resize', () => {
         clearTimeout(timer);
-        timer = setTimeout(() => { if (cv.clientWidth !== w || Math.abs(cv.clientHeight - h) > 120) run(); }, 200);
+        timer = setTimeout(() => { if (size()) { if (reduce.matches || !raf) draw(reduce.matches ? 3 : performance.now() / 1000); kick(); } }, 150);
     });
-    // The theme switch toggles .dark on <html>: draw the lines in the other colour.
-    new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(run, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // The theme switch toggles .dark on <html>: draw once more (the stage is dark in both themes, the page around it changes).
+    new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if (size()) draw(reduce.matches ? 3 : performance.now() / 1000); }, 60); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    const change = () => { if (reduce.matches) { cancelAnimationFrame(raf); raf = 0; staticDraw(); } else kick(); };
+    reduce.addEventListener ? reduce.addEventListener('change', change) : reduce.addListener && reduce.addListener(change);
+    root.addEventListener('g-sc-done', () => { cancelAnimationFrame(raf); raf = 0; });
+    root.addEventListener('g-sc-back', kick);
 }
 
 // ---- the pinned story ----
 function story(root) {
     const $ = (s) => root.querySelector(s);
-    const stage = $('.g-sc-stage'), hero = $('.g-sc-hero'), end = $('.g-sc-end'), hint = $('.g-sc-hint'), txt = $('.g-sc-txt'), prog = $('.g-sc-prog');
-    const viz = $('.g-sc-viz'), cam = $('.g-sc-cam'), topoEl = $('.g-sc-topo');
-    if (!stage || !hero || !txt || !viz || !cam) return;
-    const stp = [...root.querySelectorAll('.g-sc-stp')], bars = prog ? [...prog.children] : [], sts = [...root.querySelectorAll('.g-sc-ph .st')];
-    const el = { q: $('.g-sc-q'), cg: $('.g-sc-cg'), cm: $('.g-sc-cm'), cc: $('.g-sc-cc'), ph: $('.g-sc-ph'), pc: $('.g-sc-ph .pc'), iq: $('.g-sc-iq'), ring: $('.g-sc-iq .ring'), tk: $('.g-sc-iq .tk'), tkp: $('.g-sc-iq .tk path'), ln: $('.g-sc-ln'), d1: $('.g-sc-dot'), d2: $('.g-sc-dot2'), typed: $('.g-sc-typed') };
-    if (stp.length !== 4 || Object.values(el).some((v) => !v)) return; // the design is made for four steps; anything else stays the static list
-    const WORD = el.typed.textContent;
-    const B = [0, 0.22, 0.44, 0.64], END = 0.82;
-    let on = false, raf = 0, cur = 0, target = 0, range = 1, VW = 0, VH = 0, ws = 1, lastP = -1, narrow = false;
+    const dark = $('.g-sc-dark'), hero = $('.g-sc-hero'), wm = $('.g-sc-wm'), ht = $('.g-sc-ht'), hint = $('.g-sc-hint'), txt = $('.g-sc-txt'), prog = $('.g-sc-prog');
+    const viz = $('.g-sc-viz'), cam = $('.g-sc-cam'), phone = $('.g-sc-ph');
+    const el = { trk: $('.g-sc-ph .trk'), thumb: $('.g-sc-ph .thumb'), typed: $('.g-sc-typed'), me: $('.g-sc-ph .row.me'), btn: $('.g-sc-ph .btn3'), btnT: $('.g-sc-ph .btn3 span'),
+        toast: $('.g-sc-ph .toast'), pin: $('.g-sc-pin'), rest: $('.g-pin-rest'), glow: $('.g-sc-glow'), rip: $('.g-sc-rip'), ring: $('.g-sc-ring'), flash: $('.g-sc-flash'),
+        paper: $('.g-sc-paper'), end: $('.g-sc-end') };
+    if (!dark || !hero || !wm || !ht || !txt || !viz || !cam || !phone || Object.values(el).some((v) => !v)) return;
+    const stp = [...root.querySelectorAll('.g-sc-stp')], bars = prog ? [...prog.children] : [], bs = [...root.querySelectorAll('.g-sc-ph .bars i')];
+    if (stp.length !== 4) return; // the design is made for four steps; anything else stays the static list
+    const pinDisc = el.pin.querySelector('i'), pinSh = el.pin.querySelector('s');
+    const WORD = el.typed.textContent, SENT = el.btnT.dataset.sent || el.btnT.textContent, LABEL = el.btnT.textContent;
+    const TT = 14; // timeline length in "seconds" (scroll progress 0..1 maps to 0..TT)
+    const PH_W = 360, PH_H = 780, VP = 44, PANEL = 736;
+    const TR = [[4.0, 4.8], [6.6, 7.4], [9.0, 9.8]]; // the three panel scrolls
+    const STEPS = [[1.9, 4.2], [4.4, 6.8], [7.0, 9.3], [9.5, 11.8]];
+    let fullW = 0, tw = 0, on = false, raf = 0, cur = 0, target = 0, range = 1, lastP = -1, VW = 0, VH = 0, ws = 1, ox = 0, oy = 0, rx = 0, ry0 = 0, rh = 48, btnW = 236, FW = 0, FH = 0, ready = false;
 
+    // Offsets by layout only (transforms of the hero do not matter): position of an element inside the dark stage.
+    const offs = (e) => { let x = 0, y = 0; for (let n = e; n && n !== dark; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x, y]; };
     function measure() { // reads only
-        range = Math.max(1, root.offsetHeight - stage.offsetHeight);
+        range = Math.max(1, root.offsetHeight - root.querySelector('.g-sc-stage').offsetHeight);
         VW = viz.clientWidth;
         VH = viz.clientHeight;
-        ws = Math.min(VW / 610, VH / 640, 1.35);
-        narrow = VW < 500; // phone: the three result cards settle earlier and sit further apart, so nothing overlaps while step 02 is read
+        ws = Math.min(VW / 400, VH / 820, 1.12);
+        ox = viz.offsetLeft + VW / 2;
+        oy = viz.offsetTop + VH / 2;
+        const [px, py] = offs(el.rest);
+        rh = el.rest.offsetHeight;
+        rx = px; // the resting pin is shifted by translate(-50%,-100%) from its layout box, so the layout corner is its tip
+        ry0 = py;
+        const keep = el.typed.textContent;
+        el.typed.textContent = WORD;
+        fullW = el.typed.offsetWidth;
+        el.typed.textContent = keep;
+        btnW = el.btn.offsetWidth;
+        FW = dark.clientWidth;
+        FH = dark.clientHeight;
     }
 
-    function textRender(q, P) {
+    // ---- the pin ----
+    // Anchors are written in phone coordinates (a point of a panel, minus the scroll) and turned into stage pixels with the camera.
+    const scrollAt = (t) => { let v = 0; TR.forEach(([a, b], i) => { if (t >= a) v = i + eio(seg(t, a, b)); }); return v; };
+    const at = (px, py, panel, s) => [ox + ws * (px - PH_W / 2), oy + ws * (VP + panel * PANEL + py - s * PANEL - PH_H / 2)];
+    const anchors = (t, s) => ({
+        rest: [rx, ry0],
+        caret: at(74 + tw, 156, 0, s),
+        card: at(282, 440, 1, s),
+        btn: at(44 + btnW * 0.72, 58 + 238 + 16, 2, s),
+        toast: at(270, 62, 3, s),
+        mid: [ox, oy],
+    });
+    const KF = [
+        { t: 0, a: 'rest', H: 0, s: 1, ry: 0, hov: 0 },
+        { t: 0.4, a: 'rest', H: 0, s: 1, ry: 0, hov: 0 },
+        { t: 2.0, a: 'caret', H: 68, ry: Math.PI * 2, hov: 7, arc: 120 },
+        { t: 3.7, a: 'caret', H: 68, ry: Math.PI * 2, hov: 7 },
+        { t: 4.9, a: 'card', H: 68, ry: Math.PI * 2, hov: 7, arc: 50 },
+        { t: 6.4, a: 'card', H: 68, ry: Math.PI * 2, hov: 3 },
+        { t: 7.5, a: 'btn', H: 68, ry: Math.PI * 2, hov: 7, arc: 50 },
+        { t: 8.8, a: 'btn', H: 68, ry: Math.PI * 2, hov: 7 },
+        { t: 9.9, a: 'toast', H: 68, ry: Math.PI * 2, hov: 7, arc: 40 },
+        { t: 11.4, a: 'toast', H: 68, ry: Math.PI * 2, hov: 7 },
+        { t: 12.1, a: 'mid', H: 100, ry: Math.PI * 2, hov: 0, arc: 30 },
+        { t: 12.7, a: 'mid', H: 620, s: 1, ry: Math.PI * 2, hov: 0, e: ei },
+    ];
+    function pinState(t, A) {
+        let i = 0;
+        while (i < KF.length - 2 && t >= KF[i + 1].t) i++;
+        const a = KF[i], b = KF[i + 1], u = clamp((t - a.t) / (b.t - a.t)), e = (b.e || eio)(u);
+        const pa = A[a.a], pb = A[b.a];
+        const Ha = a.s ? (a.H || rh) : a.H * ws, Hb = b.s ? (b.H || rh) : b.H * ws;
+        return { x: lerp(pa[0], pb[0], e), y: lerp(pa[1], pb[1], e) - Math.sin(Math.PI * u) * (b.arc || 0) * Math.max(ws, 0.7), H: lerp(Ha, Hb, e),
+            ry: lerp(a.ry, b.ry, e), hov: lerp(a.hov, b.hov, e) * ws };
+    }
+
+    function renderPin(t, s) {
+        const P = pinState(t, anchors(t, s));
+        const fade = 1 - seg(t, 12.3, 12.7, lin);
+        const sc = P.H / 48.4;
+        put(el.pin, 'transform', `translate(${P.x.toFixed(1)}px,${(P.y - P.hov).toFixed(1)}px) scale(${sc.toFixed(3)})`);
+        put(el.pin, 'opacity', fade.toFixed(3));
+        // the disc turns with the pin: it moves sideways and narrows, the other face takes over behind the edge
+        const c = Math.cos(P.ry), sn = Math.sin(P.ry);
+        put(pinDisc, 'transform', `translateX(${(sn * Math.sign(c || 1) * 0.3).toFixed(3)}em) scaleX(${Math.max(0.1, Math.abs(c)).toFixed(3)})`);
+        const down = seg(t, 2.1, 2.4, lin) * (1 - seg(t, 11.8, 12.1, lin));
+        put(pinSh, 'opacity', (down * 0.55 * clamp(1 - (P.hov / ws - 4) / 18)).toFixed(3));
+        // ripple at every touchdown
+        let ro = 0, rs = 0;
+        [2.0, 4.9, 7.5, 9.9].forEach((t0) => { const u = (t - t0) / 0.6; if (u > 0 && u < 1) { ro = Math.max(ro, (1 - u) * 0.7); rs = 0.3 + eo(u) * 1.1; } });
+        put(el.rip, 'transform', `translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px) scale(${rs.toFixed(3)})`);
+        put(el.rip, 'opacity', ro.toFixed(3));
+    }
+
+    function render(Pg) {
+        const t = Pg * TT;
+        // hero: the text goes first, then the wordmark (the pin has left it by then)
+        const ho = 1 - seg(t, 0.1, 0.9), wo = 1 - seg(t, 0.7, 1.5);
+        put(ht, 'opacity', ho.toFixed(3));
+        put(ht, 'transform', `translateY(${((1 - ho) * -18).toFixed(1)}px)`);
+        vis(ht, ho > 0.001);
+        put(wm, 'opacity', wo.toFixed(3));
+        put(wm, 'transform', `translateY(${((1 - wo) * -30).toFixed(1)}px)`);
+        vis(wm, wo > 0.001);
+        if (hint) put(hint, 'opacity', (1 - seg(Pg, 0, 0.03, lin)).toFixed(3));
+
+        // steps
         stp.forEach((e, i) => {
-            const inn = i === 0 ? seg(P, 0.065, 0.1, lin) : seg(q, B[i] - 0.004, B[i] + 0.02, lin);
-            const out = i === 3 ? seg(q, END, END + 0.04, lin) : seg(q, B[i + 1] - 0.02, B[i + 1] + 0.004, lin);
-            put(e, 'opacity', (inn * (1 - out)).toFixed(3));
-            put(e, 'transform', `translateY(${((1 - inn) * 16 - out * 16).toFixed(2)}px)`);
+            const o = win(t, STEPS[i][0], STEPS[i][1]);
+            put(e, 'opacity', o.toFixed(3));
+            put(e, 'transform', `translateY(${((1 - o) * 10).toFixed(1)}px)`);
         });
         bars.forEach((e, i) => {
-            const f = clamp((q - B[i]) / ((i === 3 ? END : B[i + 1]) - B[i])).toFixed(3);
-            if (e._f !== f) { e._f = f; e.style.setProperty('--f', f); }
+            put(e, '--f', clamp((t - STEPS[i][0]) / (STEPS[i][1] - STEPS[i][0])).toFixed(3));
         });
-        const fi = seg(P, 0.065, 0.1, lin), tOut = 1 - seg(q, END, END + 0.04, lin);
-        put(txt, 'opacity', (fi * tOut).toFixed(3));
-        put(txt, 'visibility', fi * tOut <= 0.001 ? 'hidden' : 'visible');
-        if (hint) put(hint, 'opacity', (1 - seg(P, 0, 0.035, lin)).toFixed(3));
-        const vo = fi * (1 - seg(q, END, END + 0.05, lin));
-        put(viz, 'opacity', vo.toFixed(3));
-        put(viz, 'visibility', vo <= 0 ? 'hidden' : 'visible');
-        const n = Math.round(seg(q, 0.02, 0.14, lin) * WORD.length);
+        put(prog, 'opacity', (seg(t, 1.8, 2.2, lin) * (1 - seg(t, 11.6, 12.0, lin))).toFixed(3));
+
+        // phone: rises, scrolls through its four panels, then the camera goes through it
+        const pa = eo(seg(t, 0.9, 1.9)), zoom = ei(seg(t, 11.9, 12.8)), s = scrollAt(t);
+        put(cam, 'transform', `translate(${(VW / 2).toFixed(1)}px,${(VH / 2).toFixed(1)}px) scale(${ws.toFixed(4)})`);
+        const po = seg(t, 0.95, 1.3, lin) * (1 - seg(t, 12.5, 12.8, lin));
+        put(phone, 'transform', `perspective(1400px) translateY(${((1 - pa) * 640).toFixed(1)}px) rotateX(${((1 - pa) * 16).toFixed(2)}deg) scale(${lerp(1, 5, zoom).toFixed(3)})`);
+        put(phone, 'opacity', po.toFixed(3));
+        vis(viz, po > 0.001);
+        put(el.glow, 'opacity', ((0.35 + 0.65 * pa) * (1 - zoom)).toFixed(3));
+        put(el.glow, 'transform', `scale(${(1 + zoom * 0.5).toFixed(3)})`);
+        put(el.trk, 'transform', `translateY(${(-s * PANEL).toFixed(1)}px)`);
+        const moving = TR.some(([a, b]) => t > a - 0.1 && t < b + 0.2);
+        put(el.thumb, 'top', (14 + (s / 3) * (PH_H - VP - 28 - 120)).toFixed(1) + 'px');
+        put(el.thumb, 'opacity', (moving ? 0.85 : 0.25).toFixed(2));
+
+        // step 1: typing (the pin follows the caret), step 2: the business is highlighted in place, step 3: the button is pressed, step 4: inquiry and report
+        const n = Math.round(seg(t, 2.05, 3.1, lin) * WORD.length);
         if (el.typed._n !== n) { el.typed._n = n; el.typed.textContent = WORD.slice(0, n); }
-        put(topoEl, 'transform', `translateY(${(-P * 50).toFixed(1)}px) scale(1.12)`);
-    }
+        tw = (fullW * n) / Math.max(1, WORD.length);
+        put(el.me, '--h', seg(t, 4.9, 5.7, lin).toFixed(3));
+        const pr = seg(t, 8.8, 8.95, lin) * (1 - seg(t, 8.95, 9.2, lin));
+        put(el.btn, 'transform', `scale(${(1 - 0.06 * pr).toFixed(3)})`);
+        const sent = t > 8.95 ? SENT : LABEL;
+        if (el.btnT.textContent !== sent) el.btnT.textContent = sent;
+        const ti = seg(t, 10.0, 10.55, lin);
+        put(el.toast, 'transform', `translateY(${((1 - eob(ti)) * -70).toFixed(1)}px)`);
+        put(el.toast, 'opacity', clamp(ti * 3).toFixed(3));
+        bs.forEach((e, i) => put(e, 'transform', `scaleY(${eo(seg(t, 10.5 + i * 0.08, 11.2 + i * 0.08, lin)).toFixed(3)})`));
 
-    function heroEnd(P) {
-        const t = seg(P, 0, 0.075, eio);
-        put(hero, 'opacity', (1 - t).toFixed(3));
-        put(hero, 'transform', `translate(${(-t * 64).toFixed(1)}px,${(-t * 8).toFixed(1)}px)`);
-        put(hero, 'visibility', t >= 1 ? 'hidden' : 'visible');
-        const u = seg(P, 0.885, 0.935, eo);
-        put(end, 'opacity', u.toFixed(3));
-        put(end, 'transform', `translateY(${((1 - u) * 16).toFixed(1)}px)`);
-        put(end, 'visibility', u > 0 ? 'visible' : 'hidden');
-    }
+        renderPin(t, s);
 
-    function inquiry(p, x, y, land) {
-        const a = seg(p, land - 0.01, land + 0.03, eo), pulse = seg(p, land + 0.03, land + 0.09, lin), tk = seg(p, land + 0.08, land + 0.12, eo);
-        T(el.iq, x, y + (1 - a) * 6, lerp(1.05, 1, a), a);
-        put(el.ring, 'opacity', (pulse > 0 && pulse < 1 ? (1 - pulse) * 0.55 : 0).toFixed(3));
-        put(el.ring, 'transform', `scale(${(1 + pulse * 0.16).toFixed(3)})`);
-        put(el.tk, 'opacity', tk.toFixed(3));
-        put(el.tk, 'transform', `translateY(${((1 - tk) * 8).toFixed(2)}px) scale(${lerp(0.9, 1, tk).toFixed(3)})`);
-        put(el.tkp, 'strokeDashoffset', (16 * (1 - seg(p, land + 0.1, land + 0.135, lin))).toFixed(2));
-    }
-
-    function render(P) {
-        const p = ((P - 0.1) / 0.76) * 0.82;
-        const z = ws * lerp(1.1, 1, seg(p, 0, 0.1, eo));
-        put(cam, 'transform', `translate(${VW / 2}px,${VH / 2}px) scale(${z.toFixed(4)})`);
-        const t2 = seg(p, 0.18, 0.26), t4 = seg(p, 0.6, 0.68);
-        const qy = lerp(-40, -228, t2), qs = lerp(1, 0.72, t2);
-        T(el.q, 0, qy, qs, lerp(1, 0.5, t2) * (1 - seg(p, 0.4, 0.46, lin)));
-        const top = qy + 32 * qs, tip = p < 0.2 ? lerp(top + 2, 110, seg(p, 0.08, 0.2)) : lerp(110, 250, seg(p, 0.2, 0.34));
-        const sp = (p > 0.08 ? 1 : 0) * (1 - seg(p, 0.4, 0.45, lin));
-        put(el.ln, 'top', top.toFixed(1) + 'px');
-        put(el.ln, 'height', Math.max(0, tip - top).toFixed(1) + 'px');
-        put(el.ln, 'opacity', sp.toFixed(3));
-        put(el.d1, 'transform', `translate(0px,${tip.toFixed(1)}px)`);
-        put(el.d1, 'opacity', sp.toFixed(3));
-        const card = (e, a, b, fx, fy) => {
-            const k = seg(p, a, b, eo), c = seg(p, 0.4, 0.47, eio);
-            T(e, lerp(lerp(0, fx, k), 0, c), lerp(lerp(qy, fy, k), 0, c), lerp(lerp(0.3, 1, k), 0.4, c), seg(p, a, a + 0.035, lin) * (1 - seg(p, 0.4, 0.44, lin)));
-        };
-        if (narrow) {
-            card(el.cg, 0.19, 0.24, 0, -98);
-            card(el.cm, 0.2, 0.25, -101, 100);
-            card(el.cc, 0.21, 0.26, 101, 100);
-        } else {
-            card(el.cg, 0.2, 0.27, 0, -85);
-            card(el.cm, 0.22, 0.29, -103, 88);
-            card(el.cc, 0.24, 0.31, 103, 88);
+        // portal: a ring and a flash from the middle of the phone, then the paper and the closing line
+        const ru = seg(t, 11.9, 13.0, lin), fu = seg(t, 12.1, 12.5, lin), fd = seg(t, 12.75, 13.05, lin);
+        put(el.ring, 'transform', `translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px) scale(${(0.3 + ru * 4.5).toFixed(3)})`);
+        put(el.ring, 'opacity', (ru > 0 && ru < 1 ? (1 - ru) * 0.9 : 0).toFixed(3));
+        const big = (Math.hypot(FW, FH) / 100) * 1.7;
+        put(el.flash, 'transform', `translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px) scale(${(1 + fu * big).toFixed(2)})`);
+        put(el.flash, 'opacity', (fu * (1 - fd)).toFixed(3));
+        const pp = seg(t, 12.45, 13.0, lin);
+        put(el.paper, 'opacity', pp.toFixed(3));
+        vis(el.paper, pp > 0);
+        const eu = seg(t, 12.9, 13.6, eo);
+        put(el.end, 'opacity', eu.toFixed(3));
+        put(el.end, 'transform', `translateY(${((1 - eu) * 16).toFixed(1)}px)`);
+        vis(el.end, eu > 0);
+        // once the paper covers the stage nothing behind it needs painting or drawing
+        const gone = pp >= 1;
+        if (gone !== shared.done) {
+            shared.done = gone;
+            vis(dark, !gone);
+            root.dispatchEvent(new Event(gone ? 'g-sc-done' : 'g-sc-back'));
         }
-        const pa = seg(p, 0.42, 0.5, eo);
-        T(el.ph, lerp(0, -128, t4), 0, lerp(0.7, 1, pa) * lerp(1, 0.86, t4), seg(p, 0.425, 0.455, lin) * lerp(1, 0.92, t4));
-        sts.forEach((e, i) => {
-            const u = seg(p, 0.455 + i * 0.011, 0.5 + i * 0.011, lin);
-            put(e, 'opacity', u.toFixed(3));
-            put(e, 'transform', `translateY(${((1 - u) * 8).toFixed(2)}px)`);
-        });
-        put(el.pc, 'transform', `translateY(${(-lerp(0, 16, seg(p, 0.5, 0.62))).toFixed(2)}px)`);
-        const f = seg(p, 0.62, 0.68, eio), P0 = [-128, -30], C0 = [0, -150], P2 = [132, -40];
-        const bz = (i) => (1 - f) * (1 - f) * P0[i] + 2 * (1 - f) * f * C0[i] + f * f * P2[i];
-        put(el.d2, 'transform', `translate(${bz(0).toFixed(1)}px,${bz(1).toFixed(1)}px)`);
-        put(el.d2, 'opacity', (seg(p, 0.615, 0.625, lin) * (1 - seg(p, 0.675, 0.69, lin))).toFixed(3));
-        inquiry(p, 132, -40, 0.665);
-        textRender(p, P);
-        heroEnd(P);
+        shared.p = Pg;
     }
 
     function tick() {
@@ -225,6 +316,8 @@ function story(root) {
             lastP = -1;
             render(cur);
             lastP = cur;
+            root.classList.add('is-ready'); // the flying pin sits exactly on the resting one: swap them
+            ready = true;
         });
     }
     function disable() {
@@ -232,9 +325,18 @@ function story(root) {
         on = false;
         window.removeEventListener('scroll', schedule);
         window.removeEventListener('resize', onResize);
-        root.classList.remove('is-on');
+        root.classList.remove('is-on', 'is-ready');
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
+        shared.done = false;
+        shared.p = 0;
+        // leave no inline state behind: the base layout is pure CSS
+        touched.forEach((e) => { for (const k in e._c) e.style.removeProperty(k); e._c = null; });
+        touched.clear();
+        el.typed._n = undefined;
+        el.typed.textContent = WORD;
+        el.btnT.textContent = LABEL;
+        root.dispatchEvent(new Event('g-sc-back'));
     }
     let rs = 0;
     function onResize() {
@@ -245,12 +347,13 @@ function story(root) {
     if (!reduce.matches) enable();
     const change = () => (reduce.matches ? disable() : enable());
     reduce.addEventListener ? reduce.addEventListener('change', change) : reduce.addListener && reduce.addListener(change);
-    // Fonts change the text size inside the stage: measure again once they are ready.
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on) onResize(); });
+    // Fonts change the size of the wordmark and the text: measure again once they are ready.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on && ready) onResize(); });
 }
 
 const root = document.querySelector('[data-g-scene]');
 if (root) {
-    topo(root);
+    const stage = root.querySelector('.g-sc-stage') || root;
+    topo(root, stage);
     story(root);
 }

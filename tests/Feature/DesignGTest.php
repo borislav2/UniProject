@@ -476,8 +476,9 @@ class DesignGTest extends TestCase
         $html = $this->get('/proekti')->assertOk()->assertDontSee('data-concept-chip', false)->assertDontSee('Концепция')->getContent();
         $this->assertSame(1, substr_count($html, 'data-portfolio-grid'));
         $this->assertLessThan(strpos($html, config('creatium.demos.0.name')), strpos($html, 'Реален клиент ООД'));
-        $this->assertSame(11, substr_count($html, 'class="g-case"'));
-        $this->assertSame(substr_count($html, 'class="g-frame"'), substr_count($html, 'class="g-case"'));
+        // One band for the real project, one card per industry site in the strip.
+        $this->assertSame(1, substr_count($html, 'data-g-band'));
+        $this->assertSame(count(config('creatium.demos')), substr_count($html, 'class="g-idea"'));
     }
 
     public function test_demo_image_helper_adds_the_file_version(): void
