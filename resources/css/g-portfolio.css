@@ -1,0 +1,88 @@
+/*
+ * Design G, /proekti (portfolio redesign, 02.12.2026): every real project is a full-width band with its site in a laptop and a phone mock-up;
+ * the tall full-page screenshot scrolls inside the frame (resources/js/g-portfolio.js), then the industry sites in a swipeable strip.
+ * Imported by g-inner.css. Without JavaScript or with reduced motion the frames show the top of the page (reduced motion: the frame can be scrolled by hand).
+ */
+.design-g .g-pb { position: relative; overflow: hidden; padding-block: clamp(48px, 7vw, 112px); --pb-line: var(--g-line); }
+.design-g .g-pb-dk { background: var(--g-band); color: var(--g-band-fg); --pb-line: var(--g-band-line); --pb-mute: var(--g-band-mute); }
+.design-g .g-pb-lt { background: var(--g-surface); color: var(--g-ink); --pb-mute: var(--g-mute); }
+.design-g .g-pb::before { content: attr(data-n); position: absolute; right: 2%; top: 1%; font: 300 clamp(9rem, 24vw, 24rem)/1 var(--g-head); color: transparent; -webkit-text-stroke: 1px currentColor; opacity: .09; pointer-events: none; }
+.design-g .g-pb-flip::before { right: auto; left: 2%; }
+.design-g .g-pb-g { position: relative; display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1000px) {
+    .design-g .g-pb-g { grid-template-columns: 5fr 7fr; gap: 72px; }
+    .design-g .g-pb-flip .g-pb-g { grid-template-columns: 7fr 5fr; }
+    .design-g .g-pb-flip .g-pb-t { order: 2; }
+}
+.design-g .g-pb-t, .design-g .g-pb-g > div { min-width: 0; }
+.design-g .g-pb-k { display: inline-flex; align-items: center; gap: 10px; color: var(--pb-mute); }
+.design-g .g-pb-k::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--g-accent); }
+.design-g .g-pb-name { margin: 16px 0 12px; font: 300 clamp(2.6rem, 6.4vw, 6rem)/1.02 var(--g-head); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.design-g .g-pb-text { max-width: 30em; color: var(--pb-mute); font-size: clamp(1.02rem, 1.3vw, 1.18rem); line-height: 1.5; }
+.design-g .g-pb-links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 20px; }
+.design-g .g-pb-dk .g-link { color: var(--g-band-fg); }
+.design-g .g-pb-lt .g-link { color: var(--g-ink); }
+.design-g .g-pb .g-link.g-sub { color: var(--pb-mute); }
+.design-g .g-pb-cap { margin-top: 14px; font-size: 13px; color: var(--pb-mute); max-width: 34em; }
+
+/* The scene: laptop with the phone laid over its corner (stacked below 700px so both are big enough to read) */
+.design-g .g-pb-scene { position: relative; display: grid; gap: 22px; justify-items: center; }
+.design-g .g-dev { background: #14161b; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .55), 0 0 0 1px rgba(12, 14, 18, .18); }
+.design-g .g-pb-dk .g-dev { box-shadow: 0 50px 110px -34px rgba(232, 67, 27, .4), 0 0 0 1px rgba(236, 238, 240, .16); }
+.design-g .g-dev-desk { width: 100%; border-radius: 12px; overflow: hidden; }
+.design-g .g-dev-link { display: block; color: inherit; text-decoration: none; }
+.design-g .g-dev-bar { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; background: #1b1e25; }
+.design-g .g-dev-bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a3f4a; }
+.design-g .g-dev-bar span { margin-left: 14px; flex: 1; max-width: 260px; height: 22px; border-radius: 11px; background: #0f1116; color: #8c93a0; font: 500 11px/22px var(--g-mono); text-align: center; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.design-g .g-dev-vp { position: relative; overflow: hidden; background: #fff; contain: paint; }
+.design-g .g-dev-desk .g-dev-vp { aspect-ratio: 16 / 11; }
+.design-g .g-dev-img { display: block; width: 100%; height: auto; max-width: none; will-change: transform; }
+.design-g .g-dev-vp .g-noimg { position: absolute; inset: 0; aspect-ratio: auto; }
+.design-g .g-dev-phone { width: min(74vw, 290px); padding: 6px; border-radius: 30px; }
+.design-g .g-dev-phone::before { content: ""; position: absolute; top: 12px; left: 50%; width: 26%; height: 5px; border-radius: 3px; background: #101217; transform: translateX(-50%); z-index: 2; }
+.design-g .g-dev-phone { position: relative; background: #101217; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6), 0 0 0 1px rgba(236, 238, 240, .18); }
+.design-g .g-dev-phone .g-dev-vp { aspect-ratio: 9 / 18.5; border-radius: 24px; }
+.design-g .g-dev-hint { position: absolute; left: 14px; top: 14px; z-index: 3; padding: 6px 10px; background: rgba(12, 14, 18, .82); color: #ECEEF0; pointer-events: none; transition: opacity .3s; }
+@media (hover: none) { .design-g .g-dev-hint { display: none; } }
+.design-g .g-dev.is-hot .g-dev-hint { opacity: 0; }
+@media (min-width: 700px) {
+    .design-g .g-pb-scene.has-phone { display: block; padding-bottom: 9%; }
+    .design-g .g-pb-scene.has-phone .g-dev-phone { position: absolute; right: -1%; bottom: 0; width: 25%; min-width: 128px; }
+    .design-g .g-pb-flip .g-pb-scene.has-phone .g-dev-phone { right: auto; left: -1%; }
+    .design-g .g-dev-desk .g-dev-vp { aspect-ratio: 16 / 10; }
+}
+@media (max-width: 999px) { .design-g .g-pb-scene.has-phone .g-dev-phone { right: 0; } .design-g .g-pb-flip .g-pb-scene.has-phone .g-dev-phone { left: 0; } }
+
+/* Pause button (only with JavaScript on a touch device) */
+.design-g .g-pb-tog { justify-self: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--pb-line); background: transparent; color: inherit; font: 500 14px var(--g-body); cursor: pointer; }
+.design-g .g-pb-tog:hover { border-color: currentColor; }
+@media (min-width: 700px) { .design-g .g-pb-scene.has-phone .g-pb-tog { position: absolute; left: 0; bottom: 0; } }
+
+/* Reduced motion: the frame is scrolled by hand */
+.design-g .g-dev.is-manual .g-dev-vp { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.design-g .g-dev.is-manual .g-dev-img { will-change: auto; }
+
+/* Industry strip */
+.design-g .g-ideas { padding-block: var(--g-pad) 0; background: var(--g-bg); border-top: 1px solid var(--g-line); }
+.design-g .g-ideas-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.design-g .g-ideas-head h2 { font-size: clamp(2rem, 4.4vw, 3.6rem); }
+.design-g .g-ideas-head .g-lead { margin-top: 12px; max-width: 34em; }
+.design-g .g-ideas-nav { display: flex; gap: 8px; flex: none; }
+.design-g .g-ideas-btn { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--g-line-strong); background: transparent; color: var(--g-ink); cursor: pointer; }
+.design-g .g-ideas-btn:hover { background: var(--g-ink); color: var(--g-on-ink); }
+.design-g .g-ideas-btn[disabled] { opacity: .35; cursor: default; background: transparent; color: var(--g-ink); }
+.design-g .g-ar-back { transform: scaleX(-1); }
+.design-g .g-strip { display: flex; gap: 20px; margin-top: 28px; padding: 8px max(16px, calc((100vw - 1360px) / 2 + 32px)) 32px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(16px, calc((100vw - 1360px) / 2 + 32px)); -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.design-g .g-strip::-webkit-scrollbar { display: none; }
+.design-g .g-idea { flex: 0 0 min(84vw, 520px); scroll-snap-align: start; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.design-g .g-idea-im { display: block; overflow: hidden; background: var(--g-field); box-shadow: 0 0 0 1px var(--g-line); }
+.design-g .g-idea-im img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 600; object-fit: cover; transition: transform .5s ease; }
+.design-g .g-idea:hover .g-idea-im img { transform: scale(1.04); }
+.design-g .g-idea-ind { margin-top: 6px; color: var(--g-mute); }
+.design-g .g-idea-name { font: 400 clamp(1.3rem, 1.8vw, 1.6rem)/1.2 var(--g-head); letter-spacing: -.02em; }
+.design-g .g-idea-text { color: var(--g-mute); font-size: 16px; max-width: 30em; }
+.design-g .g-idea .g-case-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.design-g .g-idea .g-link { color: var(--g-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.design-g .g-idea .g-link.g-sub { color: var(--g-mute); }
+.design-g .g-ideas .g-hint { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .design-g .g-idea-im img { transition: none; } .design-g .g-idea:hover .g-idea-im img { transform: none; } }

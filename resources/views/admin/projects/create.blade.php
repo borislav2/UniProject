@@ -162,6 +162,8 @@
             @enderror
         </div>
 
+        @include('admin.projects._shots')
+
         <div class="mt-6">
             <label for="technologies" class="block text-sm font-medium text-gray-700 mb-2">Технологии</label>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">

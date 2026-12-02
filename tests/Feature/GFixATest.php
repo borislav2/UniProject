@@ -100,14 +100,15 @@ class GFixATest extends TestCase
         $this->assertStringContainsString('lasepro-2026-11-640.webp 640w', $images[0]);
         $this->assertStringContainsString('lasepro-2026-11-960.webp 960w', $images[0]);
         $this->assertStringContainsString('lasepro-2026-11.webp 1600w', $images[0]);
-        $this->assertStringContainsString('sizes="(min-width: 1100px) min(33vw, 400px), (min-width: 760px) 50vw, calc(100vw - 50px)"', $images[0]);
+        $this->assertStringContainsString('sizes="(min-width: 1100px) 520px, (min-width: 760px) 44vw, 84vw"', $images[0]);
         $this->assertSame(1, substr_count(implode('', $images), 'fetchpriority="high"'));
         foreach (array_slice($images, 1) as $image) {
             $this->assertStringContainsString('loading="lazy"', $image);
             $this->assertStringNotContainsString('fetchpriority', $image);
         }
-        // The industry sites keep their own srcset and now have the same correct sizes.
-        $this->assertStringContainsString('sizes="(min-width: 1100px) min(33vw, 400px), (min-width: 760px) 50vw, calc(100vw - 50px)"', $images[2]);
+        // The industry strip keeps the srcset of its cards and has sizes that follow the card width.
+        $this->assertStringContainsString('sizes="(min-width: 1000px) 520px, 84vw"', $images[2]);
+        $this->assertStringContainsString('restorant-480.webp', $images[2]);
     }
 
     public function test_without_real_projects_the_first_industry_site_is_the_high_priority_image(): void

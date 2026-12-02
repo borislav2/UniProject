@@ -85,9 +85,11 @@ class ProjectController extends Controller
             'technologies.*' => 'exists:technologies,id',
             'file' => 'nullable|file|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif|max:10240',
             'screenshot' => 'nullable|' . Uploads::IMAGE_RULE,
+            'screenshot_full' => 'nullable|' . Uploads::IMAGE_RULE,
+            'screenshot_mobile' => 'nullable|' . Uploads::IMAGE_RULE,
         ]);
         
-        $data = $request->except('technologies', 'file', 'screenshot', 'remove_screenshot');
+        $data = $request->except('technologies', 'file', 'screenshot', 'remove_screenshot', 'screenshot_full', 'remove_screenshot_full', 'screenshot_mobile', 'remove_screenshot_mobile');
         $data['is_public'] = $request->boolean('is_public');
         $data['monthly_check'] = $request->boolean('monthly_check');
         
@@ -101,6 +103,11 @@ class ProjectController extends Controller
         // Снимка на сайта за публичното портфолио (/proekti).
         if ($request->hasFile('screenshot')) {
             $data['screenshot'] = Uploads::storeImage($request->file('screenshot'), 'portfolio');
+        }
+        foreach (['screenshot_full', 'screenshot_mobile'] as $field) {
+            if ($request->hasFile($field)) {
+                $data[$field] = Uploads::storeImage($request->file($field), 'portfolio');
+            }
         }
 
         $project = Project::create($data);
@@ -150,9 +157,11 @@ class ProjectController extends Controller
             'technologies.*' => 'exists:technologies,id',
             'file' => 'nullable|file|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif|max:10240',
             'screenshot' => 'nullable|' . Uploads::IMAGE_RULE,
+            'screenshot_full' => 'nullable|' . Uploads::IMAGE_RULE,
+            'screenshot_mobile' => 'nullable|' . Uploads::IMAGE_RULE,
         ]);
         
-        $data = $request->except('technologies', 'file', 'screenshot', 'remove_screenshot');
+        $data = $request->except('technologies', 'file', 'screenshot', 'remove_screenshot', 'screenshot_full', 'remove_screenshot_full', 'screenshot_mobile', 'remove_screenshot_mobile');
         $data['is_public'] = $request->boolean('is_public');
         $data['monthly_check'] = $request->boolean('monthly_check');
         
@@ -171,6 +180,14 @@ class ProjectController extends Controller
         if ($request->hasFile('screenshot') || $request->boolean('remove_screenshot')) {
             Uploads::delete($project->screenshot);
             $data['screenshot'] = $request->hasFile('screenshot') ? Uploads::storeImage($request->file('screenshot'), 'portfolio') : null;
+        }
+
+        // Високите снимки на цялата страница (рамка на лаптоп и телефон на /proekti).
+        foreach (['screenshot_full', 'screenshot_mobile'] as $field) {
+            if ($request->hasFile($field) || $request->boolean('remove_' . $field)) {
+                Uploads::delete($project->{$field});
+                $data[$field] = $request->hasFile($field) ? Uploads::storeImage($request->file($field), 'portfolio') : null;
+            }
         }
 
         $project->update($data);

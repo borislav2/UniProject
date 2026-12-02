@@ -92,6 +92,7 @@ class GHome3dTest extends TestCase
         $hero = $this->section($this->home(), '<section class="g-sc"') . '</section>';
         $this->assertStringContainsString('data-g-scene', $hero);
         $this->assertStringNotContainsString('g-topo', $hero);
+        $this->assertStringContainsString('g-sc-topo', $hero);
         foreach (['g-laptops', 'g-globe', 'data-g-tilt'] as $marker) {
             $this->assertStringNotContainsString($marker, $hero);
         }

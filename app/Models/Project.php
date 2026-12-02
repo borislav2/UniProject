@@ -26,6 +26,8 @@ class Project extends Model
         'business_size',
         'website_url',
         'screenshot',
+        'screenshot_full',
+        'screenshot_mobile',
         'read_at',
         'email_sent_at',
         'consultation_at',
