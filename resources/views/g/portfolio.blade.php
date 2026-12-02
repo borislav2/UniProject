@@ -13,9 +13,10 @@
 
 @php
     $trust = site('home_trust') ?? [];
-    $gSizes = '(min-width: 1100px) 520px, (min-width: 760px) 44vw, 84vw';
     $hasProjects = $projects->isNotEmpty();
-    $gFirstImage = true; // the first picture on the page (above the fold) is the LCP element: high priority, never lazy
+    // The first project picture on the page (above the fold) is the LCP element: high priority, never lazy; the strip below then loads lazily.
+    $priorityId = $projects->first(fn ($p) => \App\Support\ProjectShots::for($p)['desktop'] !== null)?->id;
+    $gFirstImage = $priorityId === null;
     $ideasTitle = $trust['g_ideas_title'] ?? __('Идеи за вашия бранш');
 @endphp
 
@@ -28,54 +29,7 @@
 
 <div data-portfolio-grid>
     @foreach($projects as $project)
-        @php
-            $host = preg_replace('/^www\./', '', (string) parse_url((string) $project->website_url, PHP_URL_HOST));
-            $shots = \App\Support\ProjectShots::for($project);
-            $desktop = $shots['desktop'];
-            $mobile = $shots['mobile'];
-            $industryLink = g_industry_link();
-            $label = $host !== '' ? $host : $project->name;
-        @endphp
-        <article class="g-pb {{ $loop->odd ? 'g-pb-dk' : 'g-pb-lt' }}{{ $loop->even ? ' g-pb-flip' : '' }}" id="projekt-{{ $project->id }}" data-g-band data-n="{{ sprintf('%02d', $loop->iteration) }}">
-            <div class="g-wrap g-pb-g">
-                <div class="g-pb-t">
-                    <span class="g-mono g-pb-k">{{ sprintf('%02d', $loop->iteration) }} / {{ __('Реален проект') }}</span>
-                    <h2 class="g-pb-name">{{ $project->name }}</h2>
-                    <p class="g-pb-text">{{ $project->description }}</p>
-                    <div class="g-pb-links">
-                        @if($project->website_url)<a class="g-link" href="{{ $project->website_url }}" target="_blank" rel="noopener">{{ __('Посетете сайта') }} {{ $host }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
-                        <a class="g-link g-sub" href="{{ $industryLink['href'] }}">{{ $industryLink['label'] }}</a>
-                    </div>
-                </div>
-                <div>
-                    <div class="g-pb-scene{{ $mobile ? ' has-phone' : '' }}">
-                        <div class="g-dev g-dev-desk" data-g-dev data-g-kind="desk"@if($desktop && $desktop['scroll']) data-g-scroll data-g-speed="170"@endif>
-                            @if($project->website_url)<a class="g-dev-link" href="{{ $project->website_url }}" target="_blank" rel="noopener" aria-label="{{ __('Посетете сайта') }} {{ $host }}">@endif
-                                <div class="g-dev-bar" aria-hidden="true"><i></i><i></i><i></i><span>{{ $label }}</span></div>
-                                <div class="g-dev-vp">
-                                    @if($desktop)
-                                        <img class="g-dev-img" src="{{ $desktop['src'] }}"@if($desktop['srcset']) srcset="{{ $desktop['srcset'] }}" sizes="{{ $gSizes }}"@endif alt="{{ __('Началната страница на :host', ['host' => $label]) }}" width="{{ $desktop['width'] }}" height="{{ $desktop['height'] }}" @if($gFirstImage)fetchpriority="high" @else loading="lazy" @endif decoding="async">
-                                        @php $gFirstImage = false; @endphp
-                                        @if($desktop['scroll'])<span class="g-dev-hint g-mono" aria-hidden="true">{{ __('Посочете, за да разгледате страницата') }}</span>@endif
-                                    @else
-                                        <div class="g-noimg g-mono">{{ $project->name }}</div>
-                                    @endif
-                                </div>
-                            @if($project->website_url)</a>@endif
-                        </div>
-                        @if($mobile)
-                            <div class="g-dev g-dev-phone" data-g-dev data-g-kind="phone"@if($mobile['scroll']) data-g-scroll data-g-speed="95"@endif>
-                                <div class="g-dev-vp">
-                                    <img class="g-dev-img" src="{{ $mobile['src'] }}" alt="{{ __('Мобилната версия на :host', ['host' => $label]) }}" width="{{ $mobile['width'] }}" height="{{ $mobile['height'] }}" loading="lazy" decoding="async">
-                                </div>
-                            </div>
-                        @endif
-                        <button type="button" class="g-pb-tog" data-g-toggle hidden aria-pressed="false" data-pause="{{ __('Пауза') }}" data-resume="{{ __('Продължи') }}">{{ __('Пауза') }}</button>
-                    </div>
-                    <p class="g-pb-cap">{{ __('Снимки на живия сайт. Текстовете и снимките в него са на клиента.') }}</p>
-                </div>
-            </div>
-        </article>
+        @include('partials.g.project-band', ['project' => $project, 'n' => $loop->iteration, 'level' => 'h2', 'priority' => $project->id === $priorityId])
     @endforeach
 
     @if(! empty($demos))

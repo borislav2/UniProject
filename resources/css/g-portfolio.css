@@ -86,3 +86,9 @@
 .design-g .g-idea .g-link.g-sub { color: var(--g-mute); }
 .design-g .g-ideas .g-hint { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .design-g .g-idea-im img { transition: none; } .design-g .g-idea:hover .g-idea-im img { transform: none; } }
+
+/* Home (design G): the heading block above the bands and the link row below them; the section itself has no padding so the bands run edge to edge. */
+.design-g .g-pbh { padding-block: var(--g-pad) 0; }
+.design-g .g-pbh .g-sh { margin-bottom: clamp(28px, 4vw, 56px); }
+.design-g .g-pbm { padding-block: 0 var(--g-pad); }
+.design-g .g-pbm .g-more { margin-top: clamp(28px, 4vw, 56px); }
