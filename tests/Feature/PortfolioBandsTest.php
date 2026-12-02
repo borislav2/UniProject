@@ -177,4 +177,62 @@ class PortfolioBandsTest extends TestCase
         $this->assertNotNull($project->fresh()->screenshot_mobile);
         $this->assertFileDoesNotExist($full);
     }
+
+    public function test_home_shows_the_two_newest_real_projects_as_bands_with_the_scroll_markup(): void
+    {
+        config(['creatium.design' => 'g']);
+        $this->project(['name' => 'Най-стар ЕООД', 'end_date' => now()->subMonths(5)]);
+        $this->project(['name' => 'Първи ЕООД', 'website_url' => 'https://prvi.example/', 'end_date' => now()->subDays(2), 'screenshot_full' => $this->image('hb-full.png', 1440, 5000), 'screenshot_mobile' => $this->image('hb-mobile.png', 390, 4000)]);
+        $this->project(['name' => 'Втори ЕООД', 'website_url' => 'https://vtori.example/', 'end_date' => now()->subDays(9)]);
+
+        $html = $this->get('/')->assertOk()->assertDontSee('Концепция')->getContent();
+        $start = strpos($html, 'id="proekti"');
+        $section = substr($html, $start, strpos($html, '</section>', $start) - $start);
+
+        $this->assertSame(2, substr_count($section, 'data-g-band'));
+        $this->assertStringContainsString('Първи ЕООД', $section);
+        $this->assertStringContainsString('Втори ЕООД', $section);
+        $this->assertStringNotContainsString('Най-стар ЕООД', $html);
+        $this->assertLessThan(strpos($section, 'Втори ЕООД'), strpos($section, 'Първи ЕООД'));
+        $this->assertMatchesRegularExpression('~class="g-dev g-dev-desk" data-g-dev data-g-kind="desk" data-g-scroll data-g-speed="\d+"~', $section);
+        $this->assertMatchesRegularExpression('~class="g-dev g-dev-phone" data-g-dev data-g-kind="phone" data-g-scroll data-g-speed="\d+"~', $section);
+        $this->assertStringContainsString('href="https://prvi.example/"', $section);
+        $this->assertStringContainsString('href="' . lroute('portfolio') . '"', $section);
+        $this->assertStringNotContainsString('<article class="g-card', $html);
+        // The bands sit under the section h2 as h3, and the page keeps a valid order.
+        $this->assertSame(1, substr_count($section, '<h2'));
+        $this->assertSame(2, substr_count($section, '<h3'));
+        $this->assertStringContainsString('class="g-pb ', $html);
+        // The same partial feeds both pages.
+        $this->assertStringContainsString("@include('partials.g.project-band'", file_get_contents(resource_path('views/g/home.blade.php')));
+        $this->assertStringContainsString("@include('partials.g.project-band'", file_get_contents(resource_path('views/g/portfolio.blade.php')));
+        $this->assertStringContainsString("./g-portfolio.css", file_get_contents(resource_path('css/g-lean.css')));
+    }
+
+    public function test_home_does_not_show_private_or_unfinished_projects_and_falls_back_to_the_industry_cards(): void
+    {
+        config(['creatium.design' => 'g']);
+        $this->project(['name' => 'Скрит ЕООД', 'is_public' => false]);
+        $this->project(['name' => 'В процес ЕООД', 'status' => 'In Progress']);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(0, substr_count($html, 'data-g-band'));
+        $this->assertStringNotContainsString('Скрит ЕООД', $html);
+        $this->assertStringNotContainsString('В процес ЕООД', $html);
+        $this->assertStringContainsString('data-g-laptops', $html);
+        $this->assertGreaterThan(0, substr_count($html, '<article class="g-card'));
+    }
+
+    public function test_english_home_uses_the_english_text_above_the_bands(): void
+    {
+        config(['creatium.design' => 'g']);
+        $this->project();
+
+        $html = $this->get('/en')->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'data-g-band'));
+        $this->assertStringContainsString('Real websites of our clients', $html);
+        $this->assertStringContainsString('Real project', $html);
+    }
 }

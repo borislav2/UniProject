@@ -300,6 +300,7 @@ return [
         ],
         'g_projects_title' => 'Projects built with growth in mind',
         'g_projects_subtitle' => 'Explore some of our custom solutions for different industries. Every project is built with a focus on speed, design and high conversion.',
+        'g_projects_real_text' => 'Real websites of our clients, shown on a computer and on a phone.',
         'g_portfolio_title' => 'Real projects. Open them and try them.',
         'g_portfolio_lead' => 'Websites of companies we worked for, and ideas for how the website of a business like yours can look and work.',
         'g_ideas_title' => 'Ideas for your industry',

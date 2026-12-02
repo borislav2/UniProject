@@ -146,8 +146,33 @@
 </section>
 @endif
 
-{{-- Projects right after the hero: real public projects first, then every concept site, each with one line on what is special in it --}}
-@if($projects->isNotEmpty() || ! empty($demos))
+{{-- Projects right after the hero: the real public projects as bands (at most two, the same partial as /proekti, a laptop and a phone that scroll);
+     without any real project the earlier cards of the industry sites stay, so the block is never empty. --}}
+@php $homeBands = $projects->take(2)->values(); @endphp
+@if($homeBands->isNotEmpty())
+@push('head')
+@vite('resources/js/g-portfolio.js')
+@endpush
+<section id="proekti" aria-labelledby="g-proekti-h">
+    <div class="g-pbh">
+        <div class="g-wrap">
+            <div class="g-sh g-sh-split">
+                <h2 class="g-h" id="g-proekti-h">{{ $trust['g_projects_title'] ?? __('Проекти, създадени с мисъл за растеж') }}</h2>
+                @php $realText = $trust['g_projects_real_text'] ?? null; @endphp
+                @if(filled($realText))<p class="g-sh-text g-wide">{{ $realText }}</p>@endif
+            </div>
+        </div>
+    </div>
+    @foreach($homeBands as $project)
+        @include('partials.g.project-band', ['project' => $project, 'n' => $loop->iteration, 'level' => 'h3', 'priority' => false])
+    @endforeach
+    <div class="g-pbm">
+        <div class="g-wrap g-more">
+            <a class="g-btn g-ghost" href="{{ lroute('portfolio') }}">{{ __('Всички проекти') }}<i></i></a>
+        </div>
+    </div>
+</section>
+@elseif(! empty($demos))
 <section class="g-s" id="proekti">
     <div class="g-wrap">
         <div class="g-sh g-sh-split">

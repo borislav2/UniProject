@@ -47,8 +47,9 @@ class GHome3dTest extends TestCase
         $projects = $this->section($html, 'id="proekti"');
         $this->assertStringContainsString('g-laptops', $projects);
         $this->assertStringContainsString('data-g-laptops', $projects);
+        // Without a real public project the home keeps the cards of the industry sites.
         $this->assertSame(9, substr_count($projects, '<article class="g-card'));
-        $this->assertSame(9, substr_count($projects, 'class="g-frame"'));
+        $this->assertSame(substr_count($projects, '<article class="g-card'), substr_count($projects, 'class="g-frame"'));
         // The images keep their responsive and lazy attributes.
         $this->assertStringContainsString('srcset="', $projects);
         $this->assertStringContainsString('loading="lazy"', $projects);

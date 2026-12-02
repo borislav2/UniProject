@@ -138,8 +138,9 @@ class GFixATest extends TestCase
         $this->g();
         $this->project('Lasepro', 'images/projects/lasepro-2026-11.webp');
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('~<img src="[^"]*lasepro-2026-11\.webp" srcset="[^"]*640w[^"]*" sizes="\(min-width: 1100px\)[^"]*" alt="Lasepro"[^>]*loading="lazy"~', $html);
-        $this->assertStringNotContainsString('sizes="(min-width: 760px) 33vw, 100vw"', $html);
+        // The home shows the project as a band (the same picture rules as /proekti): srcset and sizes, lazy because it is below the first screen.
+        $this->assertMatchesRegularExpression('~<img class="g-dev-img" src="[^"]*lasepro-2026-11\.webp" srcset="[^"]*640w[^"]*" sizes="\(min-width: 1100px\)[^"]*" alt="[^"]*"[^>]*loading="lazy"~', $html);
+        $this->assertStringNotContainsString('fetchpriority="high"', substr($html, strpos($html, 'id="proekti"'), 6000));
     }
 
     public function test_the_g_fonts_are_three_faces_in_six_small_files(): void

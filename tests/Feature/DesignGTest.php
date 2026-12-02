@@ -491,7 +491,7 @@ class DesignGTest extends TestCase
         $this->assertSame(asset('images/demos/missing.webp'), demo_img('missing'));
     }
 
-    public function test_g_home_shows_at_most_nine_projects_and_three_on_phones(): void
+    public function test_g_home_with_real_projects_shows_at_most_two_bands_and_no_concept_cards(): void
     {
         config(['creatium.design' => 'g']);
         $category = \App\Models\Category::create(['name' => 'Уебсайт']);
@@ -500,13 +500,11 @@ class DesignGTest extends TestCase
         }
 
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertSame(9, substr_count($html, '<article class="g-card'));
-        // 3 real projects + 6 concept sites; phones: first two real projects + one concept site
-        $this->assertSame(6, substr_count($html, 'g-m-hide'));
-        preg_match_all('/<article class="g-card([^"]*)">/', $html, $m);
-        $visible = collect($m[1])->map(fn ($c) => str_contains($c, 'g-m-hide'))->all();
-        $this->assertSame([false, false, true, false, true, true, true, true, true], $visible);
-        $this->assertSame(1, substr_count($html, 'g-t-hide'));
+        $this->assertSame(2, substr_count($html, 'data-g-band'));
+        $this->assertSame(0, substr_count($html, '<article class="g-card'));
+        $this->assertStringContainsString('Първи клиент', $html);
+        $this->assertStringContainsString('Втори клиент', $html);
+        $this->assertStringNotContainsString('Трети клиент', $html);
         $this->assertStringContainsString('/proekti', $html);
 
         $css = file_get_contents(resource_path('css/g.css'));
