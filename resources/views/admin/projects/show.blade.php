@@ -15,6 +15,9 @@
         <a href="{{ route('admin.client-emails.index', ['project' => $project->id]) }}" class="inline-flex items-center px-4 py-2 bg-brand-950 text-white rounded hover:bg-brand-800">
             <x-icon name="paper-plane" class="mr-2" />Изпрати имейл
         </a>
+        <a href="{{ route('admin.projects.brief', $project) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-800 rounded hover:bg-gray-50">
+            <x-icon name="clipboard-list" class="mr-2" />Бриф за среща
+        </a>
         <a href="{{ route('admin.projects.edit', $project) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-800 rounded hover:bg-gray-50">
             <x-icon name="edit" class="mr-2" />Редактирай
         </a>
@@ -71,9 +74,12 @@
     <div class="mb-6 -mt-3">@include('admin.inquiries._followup', ['inquiry' => $project])</div>
 @endif
 
+@include('admin.partials.offer-status', ['project' => $project])
+
 @if($project->stage)
     <div class="mb-6 rounded-lg bg-white p-5 shadow">
         <h3 class="mb-3 font-semibold text-gray-800">Продажба</h3>
+        <div class="mb-3">@include('admin.partials.sales-script')</div>
         @include('admin.projects._pipeline')
     </div>
 @endif

@@ -127,11 +127,11 @@
         </ul>
     </section>
     <section class="rounded-lg bg-white p-5 shadow">
-        <h2 class="mb-3 font-semibold text-gray-800">Защо губим</h2>
+        <h2 class="mb-3 font-semibold text-gray-800">Защо губим <span class="text-xs font-normal text-gray-500">(последните 90 дни, всички загубени запитвания)</span></h2>
         @forelse($lostReasons as $reason => $count)
             <p class="flex justify-between text-sm"><span class="text-gray-700">{{ $reason }}</span><strong>{{ $count }}</strong></p>
         @empty
-            <p class="text-sm text-gray-500">Няма загубени в периода. Записвайте причината при „Загубен“, за да се вижда тук.</p>
+            <p class="text-sm text-gray-500">Няма загубени за 90 дни. Записвайте причината при „Загубен“, за да се вижда тук.</p>
         @endforelse
     </section>
 </div>

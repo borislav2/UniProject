@@ -8,6 +8,7 @@ use App\Models\ClientEmail;
 use App\Models\Project;
 use App\Support\Admin\MonthlyReports;
 use App\Support\ClientEmails;
+use App\Support\OnlineOffers;
 use App\Support\SiteCheck\SiteReviewDraft;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -22,7 +23,7 @@ class ClientEmailController extends Controller
         return view('admin.client-emails.index', [
             'templates' => ClientEmails::all(),
             'project' => $this->project($request),
-            'emails' => ClientEmail::with(['project', 'user'])->latest()->paginate(20),
+            'emails' => ClientEmail::with(['project', 'user', 'offer'])->latest()->paginate(20),
         ]);
     }
 
@@ -100,6 +101,8 @@ class ClientEmailController extends Controller
             'data' => $data,
             'package' => $tpl['package'] ?? null,
             'subject' => ClientEmails::subject($request->input('subject') ?: $tpl['subject'], $data),
+            // В прегледа линкът е само пример: истинският се прави при изпращане.
+            'offerUrl' => OnlineOffers::isOfferTemplate($tpl['key']) ? url('/oferta/' . str_repeat('x', 40)) : null,
         ]);
     }
 
@@ -146,9 +149,13 @@ class ClientEmailController extends Controller
             'data' => $data,
         ]);
 
+        // Писмата с оферта носят линк към онлайн офертата (ADMIN-PLAN 2.1); записът се прави преди писмото, за да има адрес в него.
+        $offer = OnlineOffers::isOfferTemplate($tpl['key']) ? OnlineOffers::create($log, $tpl['key'], $data) : null;
+
         try {
-            Mail::to($validated['to'])->send(new ClientTemplateMail($tpl, $data, $validated['subject'], $pdf));
+            Mail::to($validated['to'])->send(new ClientTemplateMail($tpl, $data, $validated['subject'], $pdf, $offer ? OnlineOffers::url($offer) : null));
         } catch (Throwable $e) {
+            $offer?->delete();
             Log::error('Client email failed', ['client_email_id' => $log->id, 'error' => $e->getMessage()]);
             $log->forceFill(['error' => mb_substr($e->getMessage(), 0, 1000)])->save();
 

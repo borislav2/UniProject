@@ -14,6 +14,7 @@
     <div class="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900" role="alert">Пощата за първи писма не е настроена: можете да подготвите и прегледате писмото, но не и да го изпратите.</div>
 @endunless
 
+<form id="report-form" action="{{ route('admin.outreach.report.make', $prospect) }}" method="POST" class="hidden">@csrf</form>
 <div class="grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
     <form id="outreach-form" action="{{ route('admin.outreach.send', $prospect) }}" method="POST" class="bg-white rounded-lg shadow p-6 space-y-4 self-start" data-preview="{{ route('admin.outreach.preview', $prospect) }}">
         @csrf
@@ -21,6 +22,20 @@
             <p><strong>{{ $prospect->displayName() }}</strong> · {{ $prospect->email }} <span class="text-green-700">({{ $prospect->email_status }})</span></p>
             @if($prospect->website)<a href="{{ $prospect->website }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">{{ $prospect->website }}</a>@endif
             @include('admin.partials.business-notice', ['matches' => $matches])
+            <div class="mt-2 border-t border-gray-200 pt-2" id="doklad">
+                <span class="font-semibold text-gray-800">Личен доклад за сайта</span>
+                @if($reportLine)
+                    <span class="text-gray-600">({{ $reportLine }}@if($prospect->report_opened_at), отворен {{ $prospect->report_opened_at->timezone('Europe/Sofia')->format('d.m H:i') }}@endif)</span>
+                    <a href="{{ $reportUrl }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">Виж доклада</a>
+                    <p class="mt-1 text-xs text-gray-500">Писмото има линк към него.</p>
+                @else
+                    <span class="text-gray-600">още няма</span>
+                @endif
+                @if($reportPending)
+                    <button type="submit" form="report-form" class="ml-2 text-blue-600 hover:underline">Направи доклад</button>
+                    <p class="mt-1 text-xs text-gray-500">Пуска същата проверка като безплатната (до около минута) и добавя линк към резултата в писмото. Най-много един доклад на бизнес на 30 дни.</p>
+                @endif
+            </div>
             @if($prospect->personalization)
                 <p class="mt-2 text-gray-600"><span class="font-semibold text-gray-800">Източник:</span> {{ $prospect->personalization }}</p>
             @endif

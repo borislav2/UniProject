@@ -24,6 +24,8 @@
     @endif
 </p>
 
+<p class="mb-3 text-sm text-gray-600">Какво казваме по телефона и какво отговаряме на възраженията е в панела „Сценарий“ на всяка карта. <a href="{{ route('admin.scripts') }}" class="font-semibold text-blue-600 hover:underline">Редактирай сценариите и дежурството</a>.</p>
+
 {{-- Етапи: всяко запитване минава Ново → Свързахме се → Оферта → Спечелен / Загубен. --}}
 <nav class="mb-3 flex flex-wrap gap-2 text-sm" aria-label="Етап">
     @foreach(\App\Http\Controllers\Admin\InquiryController::TABS as $key => $label)

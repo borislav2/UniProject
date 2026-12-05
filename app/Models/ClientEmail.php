@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\ClientEmails;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ClientEmail extends Model
 {
@@ -28,6 +29,11 @@ class ClientEmail extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function offer(): HasOne
+    {
+        return $this->hasOne(ClientOffer::class);
     }
 
     public function templateLabel(): string

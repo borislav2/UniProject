@@ -59,6 +59,16 @@
 @endforeach
 </td></tr>
 
+{{-- Онлайн офертата (ADMIN-PLAN 2.1): личен линк към страница със същата оферта, с бутони „Приемам“ и „Имам въпрос“ --}}
+@if(! empty($offerUrl))
+<tr><td align="center" class="g-pad" style="padding:6px 36px 8px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td class="g-btn" bgcolor="#C4300F" style="background:#C4300F;"><a href="{{ $offerUrl }}" style="display:inline-block;padding:16px 34px;{{ $f }}font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Вижте офертата онлайн →</a></td>
+</tr></table>
+<div style="{{ $f }}font-size:13px;line-height:1.6;color:#5A6068;padding-top:10px;">Там можете да я приемете с един клик или да ни зададете въпрос. Приемането не е плащане.<br><a href="{{ $offerUrl }}" style="color:#C4300F;word-break:break-all;">{{ $offerUrl }}</a></div>
+</td></tr>
+@endif
+
 {{-- Бутон към демото (по желание) --}}
 @if($t('demo_url') !== '')
 <tr><td align="center" style="padding:6px 36px 4px;">

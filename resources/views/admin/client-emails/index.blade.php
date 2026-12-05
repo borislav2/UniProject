@@ -59,6 +59,7 @@
                         @else
                             <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800" title="{{ $email->error }}">Грешка</span>
                         @endif
+                        @if($email->offer)<div class="mt-1 flex flex-wrap gap-1">@foreach($email->offer->statusChips() as [$chipText, $chipClass])<span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $chipClass }}">{{ $chipText }}</span>@endforeach</div>@endif
                     </td>
                 </tr>
             @empty

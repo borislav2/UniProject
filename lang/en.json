@@ -946,5 +946,13 @@
     "Предишни": "Previous",
     "Следващи": "Next",
     "Сайтове по браншове": "Websites by industry",
-    "Снимки на живия сайт. Текстовете и снимките в него са на клиента.": "Screenshots of the live site. The texts and pictures in it belong to the client."
+    "Снимки на живия сайт. Текстовете и снимките в него са на клиента.": "Screenshots of the live site. The texts and pictures in it belong to the client.",
+    "Проверката на сайта ви": "The check of your website",
+    "Кратка автоматична проверка на сайта ви и трите най-важни неща за оправяне.": "A short automatic check of your website and the three most important things to fix.",
+    ":domain получи :score от 100. Ето трите най-важни неща за оправяне и какво вече е наред.": ":domain scored :score out of 100. Here are the three most important things to fix and what is already fine.",
+    "Най-важното за оправяне": "What to fix first",
+    "Не намерихме съществени проблеми. Сайтът ви е в добро състояние.": "We found no significant problems. Your website is in good shape.",
+    "Какво вече е наред": "What is already fine",
+    "Проверката е автоматична и е направена на :date. Показва технически неща по сайта и не обещава позиции в Google.": "The check is automatic and was made on :date. It shows technical points of the website and does not promise any position in Google.",
+    "Искам да ги оправите": "I want you to fix them"
 }

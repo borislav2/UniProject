@@ -52,6 +52,7 @@ class Sender
         $log->forceFill(['sent_at' => now()])->save();
         // Който натисне „изпрати“, е одобрил писмото.
         $prospect->forceFill(['status' => 'sent', 'sent_at' => now(), 'approved_by' => $userId, 'draft_at' => null])->save();
+        Cadence::start($prospect, $userId);
 
         return null;
     }

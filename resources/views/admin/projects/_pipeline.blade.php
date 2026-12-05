@@ -18,7 +18,9 @@
         @endforeach
     </div>
 
-    @php($team = \App\Models\User::orderBy('name')->get(['id', 'name']))
+    @php
+        $team = \App\Models\User::orderBy('name')->get(['id', 'name']);
+    @endphp
     @if($team->count() > 1)
         <label class="mt-3 flex items-center gap-2 text-xs text-gray-600">Води го:
             <select name="assigned_to" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm">
@@ -45,7 +47,21 @@
         @endforeach
     </div>
     <textarea name="note" rows="2" maxlength="2000" placeholder="Бележка от разговора (по желание): какво каза, какво иска, бюджет…" class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2">{{ old('note') }}</textarea>
-    <input type="text" name="lost_reason" value="{{ old('lost_reason', $project->lost_reason) }}" maxlength="255" placeholder="Защо загубихме? (цена, избра друг, не отговаря…)" class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 {{ $project->stage === 'lost' ? '' : 'hidden' }}" data-lost>
+    @php
+        // Причината е от списъка на възраженията (admin.scripts) плюс „Друго“; стар свободен текст остава като своя опция, за да не се загуби.
+        $lostOptions = \App\Support\Admin\SalesScripts::lostReasons();
+        $lostNow = old('lost_reason', $project->lost_reason);
+        if (filled($lostNow) && ! in_array($lostNow, $lostOptions, true)) {
+            array_splice($lostOptions, -1, 0, [$lostNow]);
+        }
+    @endphp
+    <div class="mt-2 grid gap-2 sm:grid-cols-2 {{ $project->stage === 'lost' ? '' : 'hidden' }}" data-lost>
+        <select name="lost_reason" aria-label="Защо загубихме?" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2">
+            <option value="">Защо загубихме? Изберете причина</option>
+            @foreach($lostOptions as $reason)<option value="{{ $reason }}" @selected($lostNow === $reason)>{{ $reason }}</option>@endforeach
+        </select>
+        <input type="text" name="lost_note" value="{{ old('lost_note') }}" maxlength="500" placeholder="Бележка към причината (по желание)" aria-label="Бележка към причината" class="w-full rounded-lg border border-gray-300 px-3 py-2">
+    </div>
 
     <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
         @if($project->stage_changed_at)

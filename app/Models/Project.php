@@ -66,6 +66,8 @@ class Project extends Model
         'monthly_check',
         'monthly_check_at',
         'expected_monthly',
+        'first_viewed_at',
+        'lead_reminded_at',
     ];
     
     protected $casts = [
@@ -92,6 +94,8 @@ class Project extends Model
         'monthly_check' => 'boolean',
         'monthly_check_at' => 'datetime',
         'expected_monthly' => 'integer',
+        'first_viewed_at' => 'datetime',
+        'lead_reminded_at' => 'datetime',
     ];
 
     /** Етапите на продажбата за запитванията. Отворените са тези, които още чакат действие от нас. */
@@ -114,6 +118,17 @@ class Project extends Model
                 $project->stage_changed_at = now();
             }
         });
+    }
+
+    /** Първо отваряне на запитването от човек от екипа (за напомнянето след 30 минути, ADMIN-PLAN 2.5). Вторият път не променя нищо. */
+    public function markViewed(): void
+    {
+        if ($this->first_viewed_at === null) {
+            $now = now();
+            static::whereKey($this->getKey())->whereNull('first_viewed_at')->toBase()->update(['first_viewed_at' => $now]);
+            $this->setAttribute('first_viewed_at', $now);
+            $this->syncOriginalAttribute('first_viewed_at');
+        }
     }
 
     public function stageLabel(): ?string

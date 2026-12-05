@@ -125,6 +125,8 @@ class OutreachMail extends Mailable
             'plain' => self::targets($this->language()),
             'prospect' => $this->prospect,
             'unsubscribeUrl' => $this->unsubscribeUrl(),
+            // Личният доклад за сайта (ADMIN-PLAN 1.1): само ако е направен, иначе писмото е както преди.
+            'reportUrl' => \App\Support\Outreach\SiteReports::has($this->prospect) ? \App\Support\Outreach\SiteReports::url($this->prospect) : null,
         ]);
     }
 }
