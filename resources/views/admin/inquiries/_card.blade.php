@@ -157,6 +157,8 @@
         <p class="mt-3 text-sm {{ $inquiry->isOverdue() ? 'font-semibold text-red-700' : 'text-gray-700' }}">→ Следваща стъпка: {{ $inquiry->next_action }}@if($inquiry->next_action_at) · {{ $inquiry->next_action_at->timezone('Europe/Sofia')->format('d.m H:i') }}@endif</p>
     @endif
 
+    <div class="mt-4">@include('admin.partials.sales-script')</div>
+
     <details class="mt-4" @if($isNew) open @endif>
         <summary class="cursor-pointer text-sm font-semibold text-gray-800">Етап, кой го води и следваща стъпка</summary>
         <div class="mt-2">@include('admin.projects._pipeline', ['project' => $inquiry])</div>
@@ -176,6 +178,7 @@
                 <button type="submit" class="adm-btn ghost sm">{{ $isNew ? 'Маркирай като прочетено' : 'Маркирай като непрочетено' }}</button>
             </form>
             <a href="{{ route('admin.projects.show', $inquiry) }}" class="adm-btn ghost sm">История</a>
+            <a href="{{ route('admin.projects.brief', $inquiry) }}" class="adm-btn ghost sm">Бриф</a>
             @if($inquiry->assigned_to !== auth()->id())
                 <form action="{{ route('admin.inquiries.take', $inquiry) }}" method="POST">
                     @csrf

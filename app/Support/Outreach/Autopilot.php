@@ -215,6 +215,7 @@ class Autopilot
     public function prepareDrafts(): int
     {
         $prepared = 0;
+        $reports = 0;
         $candidates = OutreachProspect::where('status', 'new')->whereNull('draft_at')->whereNotNull('outreach_search_id')
             ->whereNotNull('site_checked_at')->where('score', '>=', (int) config('creatium.outreach.autopilot.min_score'))
             ->orderByDesc('score')->limit(10)->get();
@@ -226,7 +227,16 @@ class Autopilot
                 Log::info('Outreach autopilot skipped a prospect', ['prospect' => $prospect->displayName(), 'reason' => $reason]);
                 continue;
             }
-            if (Drafts::prepare($prospect)) {
+            // Личен доклад за сайта (ADMIN-PLAN 1.1): всеки е пълна проверка, затова най-много report.per_step на стъпка.
+            // Останалите без доклад остават за следващата стъпка.
+            if (SiteReports::pending($prospect)) {
+                if ($reports >= (int) config('creatium.outreach.report.per_step')) {
+                    continue;
+                }
+                $reports++;
+                SiteReports::generate($prospect);
+            }
+            if (Drafts::prepare($prospect, false)) {
                 $prepared++;
             }
         }

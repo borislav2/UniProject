@@ -123,6 +123,7 @@ class ProjectController extends Controller
     public function show(Project $project)
     {
         $project->load(['category', 'technologies', 'notes.user']);
+        $project->markViewed();
 
         return view('admin.projects.show', [
             'project' => $project,
@@ -132,6 +133,14 @@ class ProjectController extends Controller
         ]);
     }
     
+    /** Бриф преди среща: една печатна страница за запитването (App\Support\Admin\MeetingBrief). */
+    public function brief(Project $project)
+    {
+        $project->markViewed();
+
+        return view('admin.projects.brief', ['brief' => \App\Support\Admin\MeetingBrief::for($project)]);
+    }
+
     public function edit(Project $project)
     {
         $categories = Category::all();
@@ -225,6 +234,7 @@ class ProjectController extends Controller
             'next_action' => 'nullable|string|max:255',
             'next_action_at' => 'nullable|date',
             'lost_reason' => 'nullable|string|max:255',
+            'lost_note' => 'nullable|string|max:500',
             'note' => 'nullable|string|max:2000',
             'assigned_to' => 'nullable|exists:users,id',
             'expected_monthly' => 'nullable|integer|min:0|max:100000',
@@ -237,6 +247,7 @@ class ProjectController extends Controller
             'next_action_at' => $closed || empty($data['next_action_at']) ? null : \Illuminate\Support\Carbon::parse($data['next_action_at'], 'Europe/Sofia')->utc(),
             'lost_reason' => $data['stage'] === 'lost' ? ($data['lost_reason'] ?? null) : null,
             'read_at' => $project->read_at ?? now(),
+            'first_viewed_at' => $project->first_viewed_at ?? now(),
         ];
         if ($request->has('assigned_to')) {
             $values['assigned_to'] = $data['assigned_to'] ?? null;
@@ -265,6 +276,10 @@ class ProjectController extends Controller
         // История: бележката от разговора и смяната на етапа/следващата стъпка.
         if (filled($data['note'] ?? null)) {
             $project->notes()->create(['user_id' => $request->user()->id, 'kind' => 'call', 'body' => trim($data['note'])]);
+        }
+        // Бележката към причината за загуба е в историята; в lost_reason остава само етикетът (Статистика го брои).
+        if ($data['stage'] === 'lost' && filled($data['lost_note'] ?? null)) {
+            $project->notes()->create(['user_id' => $request->user()->id, 'kind' => 'note', 'body' => 'Причина за загуба' . ($project->lost_reason ? ' (' . $project->lost_reason . ')' : '') . ' ' . trim($data['lost_note'])]);
         }
         if ($stageChanged || $nextChanged) {
             $text = 'Етап: ' . $project->stageLabel() . ($project->lost_reason ? ' (' . $project->lost_reason . ')' : '');

@@ -253,7 +253,8 @@ class TodayBlocks
                 'tone' => $at->isToday() ? 'info' : null,
                 'sub' => Str::limit($p->serviceLabel(), 70),
                 'phone' => $p->client_phone,
-                'now' => $at->isToday() ? $this->now(2, $p->consultation_at, 'Консултация днес в ' . $at->format('H:i'), 'Отвори', route('admin.projects.show', $p)) : null,
+                'actions' => [['Бриф за срещата', route('admin.projects.brief', $p), 'get', $at->isToday()]],
+                'now' => $at->isToday() ? $this->now(2, $p->consultation_at, 'Консултация днес в ' . $at->format('H:i'), 'Бриф', route('admin.projects.brief', $p)) : null,
             ];
         });
 
@@ -276,6 +277,37 @@ class TodayBlocks
         ]);
 
         return $this->block('Поръчани след проверка', $rows, ['hint' => 'платена оферта от писмо след проверката', 'url' => route('admin.site-checks.index'), 'empty' => 'Никой не е поръчвал след проверка.']);
+    }
+
+    /** Онлайн оферти (ADMIN-PLAN 2.1): приетите, които чакат обаждане, и отворените поне два пъти без отговор от клиента. */
+    private function blockSalesOnlineOffers(): array
+    {
+        $offers = \App\Models\ClientOffer::with('project')->whereNotNull('project_id')
+            ->where(fn ($q) => $q->whereNotNull('accepted_at')->orWhere(fn ($q) => $q->whereNull('question_at')->where('open_count', '>=', 2)))
+            ->where('created_at', '>=', now()->subDays(\App\Support\OnlineOffers::DAYS))
+            ->get()
+            ->filter(fn ($o) => $o->project && ! in_array($o->project->stage, ['won', 'lost'], true) && $o->project->status !== 'Cancelled')
+            ->sortBy(fn ($o) => [$o->accepted_at ? 0 : 1, ($o->accepted_at ?? $o->last_opened_at)?->getTimestamp()]);
+        $byProject = $this->only($offers->unique('project_id')->map(fn ($o) => $o->project->setRelation('offerRow', $o))->values());
+
+        $rows = $byProject->map(function ($p) {
+            $o = $p->offerRow;
+            $accepted = (bool) $o->accepted_at;
+            $at = $accepted ? $o->accepted_at : $o->last_opened_at;
+
+            return [
+                'title' => $o->label(),
+                'url' => route('admin.projects.show', $p),
+                'chips' => $o->statusChips() ? [$o->statusChips()[0]] : [],
+                'sub' => $accepted ? 'Приета ' . $this->sofia($at)->format('d.m H:i') . ', обадете се (приемането не е плащане)' : 'Отворена ' . $o->open_count . ' пъти, още без отговор',
+                'tone' => $accepted ? 'danger' : 'info',
+                'phone' => $p->client_phone,
+                'mailto' => $p->client_email,
+                'now' => $this->now($accepted ? 1 : 3, $at, $accepted ? 'Клиентът прие офертата онлайн' : 'Офертата е отворена ' . $o->open_count . ' пъти без отговор', $accepted ? 'Обади се' : 'Отвори', route('admin.projects.show', $p)),
+            ];
+        });
+
+        return $this->block('Онлайн оферти', $rows, ['hint' => 'приети или отваряни поне два пъти', 'url' => route('admin.client-emails.index'), 'empty' => 'Няма приети или често отваряни оферти.']);
     }
 
     private function blockSalesUnread(): array
@@ -381,6 +413,67 @@ class TodayBlocks
         });
 
         return $this->block('Кликнаха по писмото', $rows, ['hint' => 'топли контакти, обадете се или пишете', 'url' => route('admin.outreach.index', ['clicked' => 1])]);
+    }
+
+    /**
+     * Личният доклад за сайта (ADMIN-PLAN 1.1): бизнесите, които са отворили доклада си или са поискали оправянето от него.
+     * Най-горе са поръчалите (вече запитване), после отворилите през последните 14 дни. Човекът вижда своите и без отговорник.
+     */
+    private function blockSalesReports(): array
+    {
+        $id = $this->userId();
+        $base = OutreachProspect::whereNotNull('report_opened_at')->where('report_opened_at', '>=', now()->subDays(14))
+            ->when($id, fn ($q) => $q->where(fn ($w) => $w->whereRaw('coalesce(cadence_started_by, approved_by) = ?', [$id])->orWhereRaw('coalesce(cadence_started_by, approved_by) is null')))
+            ->orderByRaw('report_offer_at is null')->orderByDesc('report_opened_at')->with('project');
+        $count = (clone $base)->count();
+        $rows = (clone $base)->limit($this->limit)->get()->map(function ($p) {
+            $actions = [];
+            if ($p->project_id) {
+                $actions[] = ['Запитване →', route('admin.projects.show', $p->project_id), 'get', true];
+            } else {
+                $actions[] = ['→ Запитване', route('admin.outreach.lead', $p), 'post', true, 'Направи запитване с етапи и следваща стъпка'];
+            }
+            $ordered = (bool) $p->report_offer_at;
+
+            return [
+                'title' => $p->displayName(),
+                'chips' => $ordered ? [['Поиска оправянето', 'bg-green-100 text-green-800']] : [],
+                'sub' => 'Отвори доклада ' . $this->sofia($p->report_opened_at)->format('d.m H:i') . ($p->report_open_count > 1 ? " ({$p->report_open_count}×)" : '') . ' · ' . (\App\Support\Outreach\SiteReports::summary($p) ?? ''),
+                'phone' => $p->phone,
+                'mailto' => $p->email,
+                'tone' => $ordered ? 'danger' : 'info',
+                'actions' => $actions,
+                'now' => $this->now($ordered ? 1 : 3, $p->report_offer_at ?? $p->report_opened_at, $ordered ? 'Поиска оправянето от доклада' : 'Отвори личния си доклад', $p->project_id ? 'Запитване' : 'Виж', $p->project_id ? route('admin.projects.show', $p->project_id) : route('admin.outreach.index', ['q' => $p->company ?: $p->email])),
+            ];
+        });
+
+        return $this->block('Отвориха доклада си', $rows, ['count' => $count, 'hint' => 'личен доклад за сайта им от писмото, силен знак за интерес', 'url' => route('admin.outreach.index', ['clicked' => 1]), 'empty' => 'Още никой не е отворил доклад.']);
+    }
+
+    /** Стъпките на каденцията за днес и просрочените (ADMIN-PLAN 1.5): LinkedIn, второто писмо, обаждането. Нищо не излиза само. */
+    private function blockSalesCadence(): array
+    {
+        $tasks = \App\Support\Outreach\Cadence::tasks($this->userId());
+        $rows = $tasks->map(function ($t) {
+            $p = $t['prospect'];
+            [$kind, $label, $url] = $t['action'];
+            $actions = [[$label, $url, $kind, true]];
+            if ($t['step'] !== 'followup') {
+                $actions[] = ['Направено', route('admin.outreach.cadence.mark', ['prospect' => $p, 'step' => $t['step'], 'result' => 'done']), 'post', false];
+            }
+            $actions[] = ['Пропусни', route('admin.outreach.cadence.mark', ['prospect' => $p, 'step' => $t['step'], 'result' => 'skipped']), 'post', false];
+
+            return [
+                'title' => $p->displayName(),
+                'chips' => [[\App\Support\Outreach\Cadence::STEPS[$t['step']][0], $t['overdue'] ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800']],
+                'sub' => 'Ден ' . $t['day'] . ' от ' . (\App\Support\Outreach\Cadence::anchor($p)?->format('d.m') ?? '') . ($t['overdue'] ? ', срокът беше ' . $t['due']->format('d.m') : ', днес'),
+                'tone' => $t['overdue'] ? 'danger' : null,
+                'phone' => $t['step'] === 'call' ? $p->phone : null,
+                'actions' => $actions,
+            ];
+        });
+
+        return $this->block('Каденция', $rows, ['hint' => 'следващата стъпка след първото писмо', 'url' => route('admin.outreach.autopilot') . '#kadentsiya', 'empty' => 'Няма стъпки от каденцията за днес.']);
     }
 
     private function blockSalesFollowups(): array

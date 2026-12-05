@@ -13,14 +13,14 @@ use Illuminate\Http\Request;
  */
 class OutreachClickController extends Controller
 {
-    private const BOTS = '/bot|crawl|spider|preview|scan|safelinks|proofpoint|mimecast|barracuda|headless|python|curl|wget|java\/|go-http|okhttp/i';
+    public const BOTS = '/bot|crawl|spider|preview|scan|safelinks|proofpoint|mimecast|barracuda|headless|python|curl|wget|java\/|go-http|okhttp/i';
 
     public function __invoke(Request $request, OutreachProspect $prospect, string $link)
     {
         $targets = OutreachMail::targets($prospect->mailLanguage());
         abort_unless(isset($targets[$link]), 404);
 
-        if ($this->counts($request, $prospect)) {
+        if (self::counts($request, $prospect)) {
             if (! $prospect->clicked_at || $link === 'booking') {
                 \App\Support\Notify\Telegram::click($prospect, $link);
             }
@@ -35,7 +35,8 @@ class OutreachClickController extends Controller
         return redirect()->away($targets[$link]);
     }
 
-    private function counts(Request $request, OutreachProspect $prospect): bool
+    /** Брои ли се това посещение: не нас, не ботове, не първата минута след писмото. Ползва се и от страницата с доклада. */
+    public static function counts(Request $request, OutreachProspect $prospect): bool
     {
         $agent = (string) $request->userAgent();
 

@@ -12,6 +12,7 @@
             <a href="{{ route('admin.outreach.calls.back', $query) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-800 hover:bg-gray-50"><x-icon name="rotate-left" /> Назад към предишния</a>
         @endif
         <a href="{{ route('admin.outreach.calls.index', $query) }}" class="text-blue-600 hover:underline">Към списъка</a>
+        <a href="{{ route('admin.scripts') }}" class="text-blue-600 hover:underline">Сценарии</a>
     </span>
     <span class="text-gray-600">
         @if($query){{ collect([$filters['country'] ? \App\Support\Outreach\Markets::label($filters['country']) : null, $filters['city'], $filters['industry'] ? \App\Models\OutreachCall::INDUSTRIES[mb_strtolower($filters['industry'])] ?? $filters['industry'] : null, ['mobile' => 'само мобилни', 'landline' => 'само стационарни'][$filters['mobile']] ?? null])->filter()->join(' · ') }} · @endif
@@ -60,6 +61,8 @@
             @include('admin.partials.message-box', ['messages' => $messages])
             @if($call->note)<p class="mt-4 rounded bg-gray-50 p-3 text-sm text-gray-700"><strong>Бележка:</strong> {{ $call->note }}</p>@endif
             <div class="mt-4 text-center">@if($call->project_id)<a href="{{ route('admin.projects.show', $call->project_id) }}" class="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100">Запитване →</a>@else<form action="{{ route('admin.outreach.calls.lead', $call) }}" method="POST" class="inline">@csrf<button class="rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50" title="Прояви интерес: направи запитване с етапи и следваща стъпка">Има интерес → направи запитване</button></form>@endif</div>
+
+            <div class="mt-4">@include('admin.partials.sales-script')</div>
 
             <form action="{{ route('admin.outreach.calls.update', $call) }}" method="POST" class="mt-6 space-y-4 border-t border-gray-100 pt-5" data-call-form>
                 @csrf @method('PATCH')

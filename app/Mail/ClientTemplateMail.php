@@ -15,7 +15,7 @@ class ClientTemplateMail extends Mailable
     use AddsPlainTextPart;
 
     /** @param  array{name: string, content: string}|null  $pdf  прикачен PDF (оферта, договор), по желание */
-    public function __construct(public array $template, public array $data, public string $mailSubject, public ?array $pdf = null)
+    public function __construct(public array $template, public array $data, public string $mailSubject, public ?array $pdf = null, public ?string $offerUrl = null)
     {
     }
 
@@ -45,6 +45,7 @@ class ClientTemplateMail extends Mailable
             'data' => $this->data,
             'package' => $this->template['package'] ?? null,
             'subject' => $this->mailSubject,
+            'offerUrl' => $this->offerUrl,
         ]);
     }
 }
