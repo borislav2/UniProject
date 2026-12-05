@@ -60,6 +60,7 @@ class InquiryController extends Controller
             'kind' => $kind,
             'route' => $kind === 'site-check' ? 'admin.site-checks.index' : 'admin.inquiries.index',
             'inquiries' => $inquiries,
+            'matches' => \App\Support\Admin\BusinessMatch::forMany($inquiries),
             'tab' => $tab,
             'who' => $who,
             'unreadOnly' => $unreadOnly,

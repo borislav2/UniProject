@@ -28,6 +28,8 @@
     </div>
 </div>
 
+@include('admin.partials.business-notice', ['matches' => $matches])
+
 @if($project->client_phone || $project->client_email || $project->website_url || $project->consultation_at)
     {{-- Контактът с клиента е най-отгоре: за обаждане или имейл с едно докосване. --}}
     <div class="mb-6 grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2 lg:grid-cols-4">
@@ -36,6 +38,9 @@
                 <h4 class="text-sm font-medium text-gray-500">Телефон</h4>
                 <x-phone :number="$project->client_phone" class="text-lg" />
             </div>
+        @endif
+        @if(! empty($messages['templates']))
+            <div class="sm:col-span-2 lg:col-span-4">@include('admin.partials.message-box', ['messages' => $messages])</div>
         @endif
         @if($project->client_email)
             <div class="min-w-0">

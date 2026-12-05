@@ -2,9 +2,11 @@
 
 namespace App\Support\Outreach;
 
+use App\Models\OutreachBusiness;
 use App\Models\OutreachProspect;
 use App\Models\OutreachSearch;
 use App\Models\OutreachSetting;
+use App\Support\Admin\BusinessMatch;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -97,6 +99,26 @@ class Autopilot
     public static function pagesToday(): int
     {
         return (int) OutreachSearch::where('created_at', '>=', self::startOfDay())->sum('serper_pages');
+    }
+
+    /** Пропуснати днес, защото някой вече е говорил с бизнеса: [бизнес, причина], най-новите първо. @return list<array{name: string, reason: string, at: \Illuminate\Support\Carbon}> */
+    public static function skippedToday(int $limit = 8): array
+    {
+        $start = self::startOfDay();
+        $rows = OutreachBusiness::whereNotNull('skip_reason')->where('processed_at', '>=', $start)->latest('processed_at')->limit($limit)->get()
+            ->map(fn ($b) => ['name' => $b->name, 'reason' => $b->skip_reason, 'at' => $b->processed_at]);
+        $prospects = OutreachProspect::whereNotNull('skip_reason')->where('updated_at', '>=', $start)->latest('updated_at')->limit($limit)->get()
+            ->map(fn ($p) => ['name' => $p->displayName(), 'reason' => $p->skip_reason, 'at' => $p->updated_at]);
+
+        return $rows->concat($prospects)->sortByDesc('at')->take($limit)->values()->all();
+    }
+
+    public static function skippedCountToday(): int
+    {
+        $start = self::startOfDay();
+
+        return OutreachBusiness::whereNotNull('skip_reason')->where('processed_at', '>=', $start)->count()
+            + OutreachProspect::whereNotNull('skip_reason')->where('updated_at', '>=', $start)->count();
     }
 
     /** Подготвени чернови, които чакат човек. */
@@ -196,7 +218,14 @@ class Autopilot
         $candidates = OutreachProspect::where('status', 'new')->whereNull('draft_at')->whereNotNull('outreach_search_id')
             ->whereNotNull('site_checked_at')->where('score', '>=', (int) config('creatium.outreach.autopilot.min_score'))
             ->orderByDesc('score')->limit(10)->get();
+        // Бизнес, с който някой вече е говорил (между намирането и черновата), се пропуска и се записва защо.
+        $matches = BusinessMatch::forMany($candidates);
         foreach ($candidates as $prospect) {
+            if ($reason = BusinessMatch::talkedReason($matches[$prospect->id] ?? collect())) {
+                $prospect->forceFill(['status' => 'skipped', 'draft_at' => null, 'skip_reason' => mb_substr($reason, 0, 250)])->save();
+                Log::info('Outreach autopilot skipped a prospect', ['prospect' => $prospect->displayName(), 'reason' => $reason]);
+                continue;
+            }
             if (Drafts::prepare($prospect)) {
                 $prepared++;
             }

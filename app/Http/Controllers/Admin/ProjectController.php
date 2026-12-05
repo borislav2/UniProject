@@ -124,7 +124,12 @@ class ProjectController extends Controller
     {
         $project->load(['category', 'technologies', 'notes.user']);
 
-        return view('admin.projects.show', ['project' => $project, 'timeline' => $this->timeline($project)]);
+        return view('admin.projects.show', [
+            'project' => $project,
+            'timeline' => $this->timeline($project),
+            'matches' => \App\Support\Admin\BusinessMatch::for($project),
+            'messages' => \App\Support\Outreach\MessageTemplates::forProject($project, request()->user()),
+        ]);
     }
     
     public function edit(Project $project)
@@ -222,6 +227,7 @@ class ProjectController extends Controller
             'lost_reason' => 'nullable|string|max:255',
             'note' => 'nullable|string|max:2000',
             'assigned_to' => 'nullable|exists:users,id',
+            'expected_monthly' => 'nullable|integer|min:0|max:100000',
         ]);
 
         $closed = in_array($data['stage'], ['won', 'lost'], true);
@@ -234,6 +240,10 @@ class ProjectController extends Controller
         ];
         if ($request->has('assigned_to')) {
             $values['assigned_to'] = $data['assigned_to'] ?? null;
+        }
+        // Сумата се пази само когато формата я носи (празно поле я изчиства); предложението от пакета никога не се записва само.
+        if ($request->has('expected_monthly')) {
+            $values['expected_monthly'] = $data['expected_monthly'] ?? null;
         }
         if ($project->stage !== $data['stage']) {
             $values['stage_changed_at'] = now();

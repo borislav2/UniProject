@@ -12,6 +12,6 @@ class HealthController extends Controller
 {
     public function __invoke()
     {
-        return view('admin.health', ['checks' => SystemHealth::checks()]);
+        return view('admin.health', ['checks' => SystemHealth::checks(), 'readiness' => SystemHealth::salesReadiness()]);
     }
 }

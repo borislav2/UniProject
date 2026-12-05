@@ -33,6 +33,7 @@
     <form action="{{ route('admin.linkedin.store') }}" method="POST" class="rounded-lg bg-white p-5 shadow">
         @csrf
         <h3 class="font-bold text-gray-900">Добавяне на един</h3>
+        @include('admin.partials.business-notice', ['matches' => $formMatches])
         <label class="mt-3 block text-sm font-semibold text-gray-700" for="li-url">Адрес на профила или фирмената страница</label>
         <input id="li-url" type="text" name="profile_url" value="{{ old('profile_url') }}" required maxlength="500" placeholder="https://www.linkedin.com/in/ime-prezime" class="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm">
         @error('profile_url')<p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
@@ -85,6 +86,7 @@
                 <span class="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold {{ $p->statusClass() }}">{{ $p->statusLabel() }}</span>
                 <span class="block text-xs text-gray-500">{{ $p->kind === 'company' ? 'Фирмена страница' : 'Профил' }}@if($p->title) · {{ $p->title }}@endif</span>
                 <span class="block text-xs text-gray-500">{{ collect([$p->company, $p->city, $p->industry])->filter()->join(' · ') }}</span>
+                @include('admin.partials.business-notice', ['matches' => $matches[$p->id] ?? collect()])
                 <span class="mt-1 block text-xs">
                     @if($p->phone)<x-phone :number="$p->phone" />@endif
                     @if($p->email)<a href="mailto:{{ $p->email }}" class="ml-2 text-blue-600 hover:underline">{{ $p->email }}</a>@endif

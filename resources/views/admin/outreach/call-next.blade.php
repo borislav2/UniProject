@@ -37,6 +37,7 @@
             <h2 class="text-2xl font-bold text-gray-900">{{ $call->name }}</h2>
             <p class="mt-1 text-sm text-gray-600">{{ collect([$call->industryLabel(), $call->city, ($call->country ?: 'bg') !== 'bg' ? \App\Support\Outreach\Markets::label($call->country) : null])->filter()->join(' · ') }}</p>
             @if($call->source_url)<a href="{{ $call->source_url }}" target="_blank" rel="noopener" class="mt-1 inline-block text-sm text-blue-600 hover:underline">На картата</a>@endif
+            @include('admin.partials.business-notice', ['matches' => $matches])
 
             <div class="mt-5 flex flex-col gap-2">
                 @foreach($call->phones() as $phone)
@@ -56,6 +57,7 @@
                     @endif
                 @endforeach
             </div>
+            @include('admin.partials.message-box', ['messages' => $messages])
             @if($call->note)<p class="mt-4 rounded bg-gray-50 p-3 text-sm text-gray-700"><strong>Бележка:</strong> {{ $call->note }}</p>@endif
             <div class="mt-4 text-center">@if($call->project_id)<a href="{{ route('admin.projects.show', $call->project_id) }}" class="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100">Запитване →</a>@else<form action="{{ route('admin.outreach.calls.lead', $call) }}" method="POST" class="inline">@csrf<button class="rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50" title="Прояви интерес: направи запитване с етапи и следваща стъпка">Има интерес → направи запитване</button></form>@endif</div>
 

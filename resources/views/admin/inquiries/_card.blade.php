@@ -23,6 +23,7 @@
                 {{ $inquiry->created_at->timezone('Europe/Sofia')->format('d.m.Y H:i') }} · {{ $waiting }}@if($isNew && $hours >= 4) · чака отговор@endif
                 @unless($isNew)<span class="ml-1 text-gray-400">· прочетено</span>@endunless
             </p>
+            @include('admin.partials.business-notice', ['matches' => ($matches ?? [])[$inquiry->id] ?? collect()])
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
             @if($inquiry->leadKind())<span class="rounded-full px-2 py-1 font-semibold {{ $inquiry->leadKindClass() }}">{{ $inquiry->leadKindLabel() }}</span>@endif
@@ -130,7 +131,8 @@
 
     <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
         @if($inquiry->client_phone)
-            <div><dt class="text-xs uppercase tracking-wider text-gray-500">Телефон</dt><dd><x-phone :number="$inquiry->client_phone" /></dd></div>
+            <div><dt class="text-xs uppercase tracking-wider text-gray-500">Телефон</dt><dd><x-phone :number="$inquiry->client_phone" />
+                @if(\App\Support\Outreach\MessageTemplates::canMessage($inquiry->client_phone))@include('admin.partials.message-box', ['messages' => [], 'lazy' => route('admin.messages.panel', ['project', $inquiry->id])])@endif</dd></div>
         @endif
         @if($inquiry->client_email)
             <div><dt class="text-xs uppercase tracking-wider text-gray-500">Имейл</dt><dd class="font-semibold"><a href="mailto:{{ $inquiry->client_email }}" class="text-blue-600 hover:underline break-all">{{ $inquiry->client_email }}</a></dd></div>

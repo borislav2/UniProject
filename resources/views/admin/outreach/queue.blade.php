@@ -70,6 +70,7 @@
                                 @if($host)<a href="{{ $prospect->website }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">{{ $host }}</a>@endif
                                 @if($prospect->phone)<x-phone :number="$prospect->phone" :market="$prospect->country" class="ml-2 text-xs" />@endif
                             </p>
+                            @include('admin.partials.business-notice', ['matches' => $matches[$prospect->id] ?? collect()])
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">

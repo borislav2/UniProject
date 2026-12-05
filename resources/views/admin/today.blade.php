@@ -34,6 +34,32 @@
     <span class="adm-eyebrow">{{ \App\Support\Admin\Profiles::label($profile) }}</span>
 </div>
 
+{{-- Цел „Първите клиенти“: скрита, докато не е зададена (тогава само връзка към формата). --}}
+@if($firstClients)
+    <section class="td-block" data-first-clients style="margin-bottom: 22px; padding: 14px 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+            <h3 style="margin: 0">Първите клиенти: <b>{{ $firstClients['signed'] }}</b> от {{ $firstClients['subscriptions'] }} абонамента до {{ $firstClients['target_date']->format('d.m.Y') }}
+                <span style="font-weight: 400; color: var(--mute)">({{ $firstClients['days_left'] === 0 ? 'крайният ден е днес или е минал' : 'остават ' . $firstClients['days_left'] . ' дни' }})</span></h3>
+            <a href="{{ route('admin.today.goal') }}" style="font-size: 13px">Промени целта</a>
+        </div>
+        <div class="td-meter" style="margin: 8px 0 12px"><i style="width: {{ min(100, round($firstClients['signed'] / max(1, $firstClients['subscriptions']) * 100)) }}%"></i></div>
+        <div style="overflow-x: auto"><table style="width: 100%; font-size: 13.5px">
+            <thead><tr style="text-align: left; color: var(--mute)"><th style="padding: 4px 12px 4px 0">Тази седмица</th>@foreach(\App\Support\Admin\FirstClients::ACTIONS as [$label, $short])<th style="padding: 4px 8px">{{ $short }}</th>@endforeach</tr></thead>
+            <tbody>
+                @foreach($firstClients['rows'] as $row)
+                    <tr><td style="padding: 4px 12px 4px 0; font-weight: 600">{{ $row['name'] }}</td>
+                        @foreach(\App\Support\Admin\FirstClients::ACTIONS as $key => $meta)
+                            <td style="padding: 4px 8px">{{ $row['done'][$key] }}@if(! empty($row['target'][$key])) <span style="color: var(--mute)">/ {{ $row['target'][$key] }}</span>@endif</td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </tbody>
+        </table></div>
+    </section>
+@else
+    <p class="td-quiet" style="margin-bottom: 22px" data-first-clients-empty><span>Още няма цел „Първите клиенти“.</span> <a href="{{ route('admin.today.goal') }}">Задайте цел</a></p>
+@endif
+
 {{-- Какво да направя сега: най-спешното от блоковете по-долу (TodayBlocks::nowList), с едно действие на ред. --}}
 <section class="td-now" data-now aria-label="Какво да направя сега">
     <h3>Какво да направя сега</h3>

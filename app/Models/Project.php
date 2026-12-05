@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 class Project extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\IndexesBusinessKeys;
     
     protected $fillable = [
         'name',
@@ -64,6 +65,7 @@ class Project extends Model
         'followup_failures',
         'monthly_check',
         'monthly_check_at',
+        'expected_monthly',
     ];
     
     protected $casts = [
@@ -89,6 +91,7 @@ class Project extends Model
         'followup_stopped_at' => 'datetime',
         'monthly_check' => 'boolean',
         'monthly_check_at' => 'datetime',
+        'expected_monthly' => 'integer',
     ];
 
     /** Етапите на продажбата за запитванията. Отворените са тези, които още чакат действие от нас. */

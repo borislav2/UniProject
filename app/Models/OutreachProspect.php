@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Бизнес, намерен от Harvey, до който може да пишем първо писмо от админа („Потенциални клиенти“). */
 class OutreachProspect extends Model
 {
+    use Concerns\IndexesBusinessKeys;
+
     public const STATUSES = [
         'new' => 'Нов',
         'sent' => 'Изпратено',
@@ -43,7 +45,7 @@ class OutreachProspect extends Model
         'email', 'first_name', 'last_name', 'company', 'title', 'website', 'industry', 'city',
         'personalization', 'findings', 'site_checked_at', 'check_note', 'email_status', 'score', 'status', 'sent_at', 'unsubscribed_at',
         'clicked_at', 'last_clicked_at', 'click_count', 'last_click_link', 'phone', 'project_id', 'followup_sent_at',
-        'country', 'language', 'company_evidence', 'score_reasons', 'draft_subject', 'draft_observation', 'draft_at', 'approved_by', 'outreach_search_id',
+        'country', 'language', 'company_evidence', 'score_reasons', 'draft_subject', 'draft_observation', 'draft_at', 'approved_by', 'outreach_search_id', 'skip_reason',
     ];
 
     protected $casts = ['score_reasons' => 'array', 'draft_at' => 'datetime', 'sent_at' => 'datetime', 'unsubscribed_at' => 'datetime', 'score' => 'integer', 'findings' => 'array', 'site_checked_at' => 'datetime',
