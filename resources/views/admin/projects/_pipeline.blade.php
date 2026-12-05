@@ -4,6 +4,7 @@
 --}}
 @php
     $nextAt = old('next_action_at', $project->next_action_at?->timezone('Europe/Sofia')->format('Y-m-d\TH:i'));
+    $suggested = \App\Support\Admin\DealValue::suggestion($project);
 @endphp
 <form action="{{ route('admin.projects.pipeline', $project) }}" method="POST" class="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm" data-pipeline>
     @csrf
@@ -26,6 +27,13 @@
             </select>
         </label>
     @endif
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-600" data-deal>
+        <label for="expected-monthly-{{ $project->id }}">Очаквана сума на месец, €</label>
+        <input type="number" id="expected-monthly-{{ $project->id }}" name="expected_monthly" min="0" max="100000" step="1" inputmode="numeric" value="{{ old('expected_monthly', $project->expected_monthly) }}" placeholder="{{ $suggested ?? '' }}" class="w-28 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm">
+        @if($suggested !== null && $project->expected_monthly === null)
+            <button type="button" class="rounded-full border border-gray-300 bg-white px-2.5 py-0.5 hover:bg-gray-100" data-suggest="{{ $suggested }}">По пакета: {{ \App\Support\Admin\DealValue::money($suggested) }}, въведи</button>
+        @endif
+    </div>
     <div class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]" data-next>
         <input type="text" name="next_action" value="{{ old('next_action', $project->next_action) }}" maxlength="255" placeholder="Следваща стъпка: напр. „обади се за офертата“" class="w-full rounded-lg border border-gray-300 px-3 py-2">
         <input type="datetime-local" name="next_action_at" value="{{ $nextAt }}" class="rounded-lg border border-gray-300 px-3 py-2" aria-label="Кога">
@@ -64,6 +72,9 @@
                         if (d.getDay() === 0) d.setDate(d.getDate() + 1);
                         date.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T10:00';
                     });
+                });
+                form.querySelectorAll('[data-suggest]').forEach(function (button) {
+                    button.addEventListener('click', function () { form.querySelector('[name=expected_monthly]').value = button.dataset.suggest; });
                 });
                 function sync() {
                     var stage = (form.querySelector('[name=stage]:checked') || {}).value;

@@ -20,6 +20,7 @@
         <div class="rounded-lg bg-gray-50 p-3 text-sm">
             <p><strong>{{ $prospect->displayName() }}</strong> · {{ $prospect->email }} <span class="text-green-700">({{ $prospect->email_status }})</span></p>
             @if($prospect->website)<a href="{{ $prospect->website }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">{{ $prospect->website }}</a>@endif
+            @include('admin.partials.business-notice', ['matches' => $matches])
             @if($prospect->personalization)
                 <p class="mt-2 text-gray-600"><span class="font-semibold text-gray-800">Източник:</span> {{ $prospect->personalization }}</p>
             @endif

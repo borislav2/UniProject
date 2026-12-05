@@ -319,14 +319,15 @@ class TodayBlocks
 
     private function blockSalesDue(): array
     {
-        $rows = $this->only(Today::due())->map(function ($lead) {
+        // Подредба: по очаквана месечна сума (най-голямата първа, без сума накрая), после по час на стъпката.
+        $rows = $this->only(Today::due())->sortBy([['expected_monthly', 'desc'], ['next_action_at', 'asc']])->values()->map(function ($lead) {
             $at = $this->sofia($lead->next_action_at);
             $overdue = ! $at->isToday();
 
             return [
                 'title' => $lead->name,
                 'url' => route('admin.projects.show', $lead),
-                'chips' => [[$lead->stageLabel(), $lead->stageClass()]],
+                'chips' => array_values(array_filter([[$lead->stageLabel(), $lead->stageClass()], $lead->expected_monthly !== null ? [DealValue::money($lead->expected_monthly) . ' на месец', 'bg-emerald-100 text-emerald-800'] : null])),
                 'sub' => '→ ' . ($lead->next_action ?: 'Свържете се') . ' · ' . ($overdue ? 'от ' . $at->format('d.m') : 'днес ' . $at->format('H:i')),
                 'sub_tone' => $overdue ? 'danger' : null,
                 'tone' => $overdue ? 'danger' : null,

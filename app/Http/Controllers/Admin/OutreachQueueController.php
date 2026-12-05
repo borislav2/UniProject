@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\OutreachCall;
 use App\Models\OutreachProspect;
+use App\Support\Admin\BusinessMatch;
 use App\Support\Outreach\Drafts;
 use App\Support\Outreach\Markets;
 use App\Support\Outreach\Outreach;
@@ -27,6 +28,7 @@ class OutreachQueueController extends Controller
 
         return view('admin.outreach.queue', [
             'prospects' => $prospects,
+            'matches' => BusinessMatch::forMany($prospects),
             'country' => $country,
             'total' => OutreachProspect::awaitingApproval()->count(),
             'byCountry' => OutreachProspect::awaitingApproval()->selectRaw('country, count(*) as total')->groupBy('country')->pluck('total', 'country'),

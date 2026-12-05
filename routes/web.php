@@ -130,6 +130,8 @@ Route::post('/logout', [HomeController::class, 'logout'])->name('logout');
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('dnes', TodayController::class)->name('today');
+    Route::get('dnes/tsel', [\App\Http\Controllers\Admin\FirstClientsController::class, 'edit'])->name('today.goal');
+    Route::put('dnes/tsel', [\App\Http\Controllers\Admin\FirstClientsController::class, 'update'])->name('today.goal.update');
     Route::get('pomosht', \App\Http\Controllers\Admin\HelpController::class)->name('help');
     Route::get('tarsene', \App\Http\Controllers\Admin\SearchController::class)->name('search');
     Route::get('zdrave', \App\Http\Controllers\Admin\HealthController::class)->name('health');
@@ -171,6 +173,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('outreach-queue/{prospect}/approve', [OutreachQueueController::class, 'approve'])->middleware('throttle:20,1')->name('outreach.queue.approve');
     Route::post('outreach-queue/{prospect}/skip', [OutreachQueueController::class, 'skip'])->name('outreach.queue.skip');
     Route::post('outreach-queue/{prospect}/route', [OutreachQueueController::class, 'reroute'])->name('outreach.queue.route');
+    Route::get('outreach-messages', [\App\Http\Controllers\Admin\MessageTemplateController::class, 'index'])->name('messages.templates');
+    Route::put('outreach-messages', [\App\Http\Controllers\Admin\MessageTemplateController::class, 'update'])->name('messages.templates.update');
+    Route::get('outreach-messages/{type}/{id}', [\App\Http\Controllers\Admin\MessageTemplateController::class, 'panel'])->where('type', 'call|project')->whereNumber('id')->name('messages.panel');
+    Route::post('outreach-messages/log', [\App\Http\Controllers\Admin\MessageTemplateController::class, 'log'])->middleware('throttle:60,1')->name('messages.log');
     Route::get('outreach-autopilot', [OutreachAutopilotController::class, 'index'])->name('outreach.autopilot');
     Route::put('outreach-autopilot', [OutreachAutopilotController::class, 'update'])->name('outreach.autopilot.update');
     Route::post('outreach-autopilot/run', [OutreachAutopilotController::class, 'run'])->middleware('throttle:6,1')->name('outreach.autopilot.run');

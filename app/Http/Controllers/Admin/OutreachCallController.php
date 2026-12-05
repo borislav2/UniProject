@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\OutreachCall;
+use App\Support\Admin\BusinessMatch;
+use App\Support\Outreach\MessageTemplates;
 use App\Support\Outreach\Markets;
 use App\Support\Outreach\Outreach;
 use Illuminate\Http\Request;
@@ -31,15 +33,18 @@ class OutreachCallController extends Controller
         $path = config('creatium.outreach.harvey_no_website_csv');
         $today = OutreachCall::today();
 
-        return view('admin.outreach.calls', [
-            'calls' => $this->filtered($filters)
+        $calls = $this->filtered($filters)
                 ->when($filters['status'], fn ($q, $v) => $q->where('status', $v))
                 ->when($filters['due'], fn ($q) => $q->whereDate('callback_on', '<=', $today)->whereNotIn('status', OutreachCall::FINAL_STATUSES))
                 ->orderByRaw('case when callback_on is not null and date(callback_on) <= ? then 0 else 1 end', [$today])
                 ->orderByRaw("case when status = 'new' then 0 else 1 end")
                 ->orderByRaw('case when phone is null then 1 else 0 end')
                 ->orderByDesc('is_mobile')->orderBy('city')->orderBy('name')
-                ->paginate(50)->withQueryString(),
+                ->paginate(50)->withQueryString();
+
+        return view('admin.outreach.calls', [
+            'calls' => $calls,
+            'matches' => BusinessMatch::forMany($calls),
             'counts' => OutreachCall::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'dueCount' => OutreachCall::whereDate('callback_on', '<=', $today)->whereNotIn('status', OutreachCall::FINAL_STATUSES)->count(),
             'queueCount' => $this->filtered($filters)->queue()->count(),
@@ -88,6 +93,8 @@ class OutreachCallController extends Controller
             'today' => OutreachCall::todayStats(),
             'filters' => $filters,
             'query' => $this->filterQuery($filters),
+            'matches' => $call ? BusinessMatch::for($call) : collect(),
+            'messages' => $call ? MessageTemplates::forCall($call, $request->user()) : [],
             'canGoBack' => $session->get('outreach_calls_history', []) !== [],
             // Отворен с „Назад“: показваме записания резултат, за да се поправи.
             'revisit' => $request->boolean('back'),

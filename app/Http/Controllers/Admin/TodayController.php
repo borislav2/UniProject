@@ -43,6 +43,7 @@ class TodayController extends Controller
             'blocks' => $blocks,
             'kpis' => TodayBlocks::kpis($profile, $blocks),
             'now' => TodayBlocks::nowList($blocks),
+            'firstClients' => \App\Support\Admin\FirstClients::strip($team, $member),
             'done' => TeamActivity::entries($userId, $from),
             'doneCounts' => TeamActivity::counts($userId, $from),
             // Брояч на таба: колко има да свърши всеки (непрочетени и стъпки за днес на него или без човек).

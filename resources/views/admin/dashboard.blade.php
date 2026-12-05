@@ -75,6 +75,14 @@
         </div>
     </div>
 
+    <p class="mt-4 text-sm text-gray-600" data-sources>
+        <span class="font-semibold text-gray-700">Нови запитвания по източник:</span>
+        @foreach($months['this']['sources'] as $source)
+            <span class="ml-2">{{ $source['label'] }}: <strong>{{ $source['total'] }}</strong></span>
+        @endforeach
+        <span class="ml-2 text-gray-400">(миналия месец: @foreach($months['last']['sources'] as $source){{ $source['total'] }}@if(! $loop->last) / @endif @endforeach)</span>
+    </p>
+
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <div>
             <p class="mb-2 text-sm font-semibold text-gray-700">Отворени запитвания сега</p>
@@ -89,6 +97,14 @@
                     <a href="{{ route('admin.inquiries.index', ['tab' => $stage]) }}" class="inline-flex items-center gap-1.5 hover:text-blue-600"><span class="h-2.5 w-2.5 rounded-full {{ $color }}"></span>{{ \App\Models\Project::STAGES[$stage][0] }}: <strong>{{ $pipeline['stages'][$stage] }}</strong></a>
                 @endforeach
             </div>
+            <p class="mt-2 text-sm text-gray-700" data-deal-value>
+                Очаквана сума на месец в отворените:
+                @foreach(['new', 'contacted', 'offer'] as $stage)
+                    {{ \App\Models\Project::STAGES[$stage][0] }} <strong>{{ \App\Support\Admin\DealValue::money($pipeline['value'][$stage]) }}</strong>@if(! $loop->last) · @endif
+                @endforeach
+                · общо <strong>{{ \App\Support\Admin\DealValue::money($pipeline['value_total']) }}</strong>
+                <span class="text-gray-400">({{ $pipeline['without_value'] }} без въведена сума)</span>
+            </p>
             <p class="mt-2 text-sm {{ $pipeline['no_next_step'] || $pipeline['unassigned'] ? 'text-orange-700' : 'text-gray-500' }}">
                 {{ $pipeline['no_next_step'] }} без следваща стъпка · {{ $pipeline['unassigned'] }} без човек
             </p>
@@ -100,7 +116,7 @@
                 <span class="text-sm font-normal text-gray-500">средно до първия разговор или имейл</span>
             </p>
             <p class="mt-1 text-sm text-gray-600">{{ $response['within_hour'] }} от {{ $response['answered'] }} в рамките на час@if($response['waiting']) · <span class="font-semibold text-orange-700">{{ $response['waiting'] }} без записан отговор</span>@endif</p>
-            <p class="mt-3 mb-1 text-sm font-semibold text-gray-700">По вид <span class="font-normal text-gray-400">(30 дни)</span></p>
+            <p class="mt-3 mb-1 text-sm font-semibold text-gray-700">По вид, от сайта <span class="font-normal text-gray-400">(30 дни)</span></p>
             <div class="flex flex-wrap gap-2 text-xs">
                 @foreach(\App\Models\Project::LEAD_KINDS as $key => [$label, $class])
                     <span class="rounded-full px-2.5 py-1 font-semibold {{ $class }}">{{ $label }}: {{ $kinds[$key] }}</span>

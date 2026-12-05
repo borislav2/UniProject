@@ -44,7 +44,13 @@
             <div class="flex justify-between"><dt>Всички търсения</dt><dd><strong>{{ $usage['all_searches'] }}</strong></dd></div>
             <div class="flex justify-between"><dt>Страници от Serper (кредити)</dt><dd><strong>{{ $usage['pages'] }}</strong></dd></div>
             <div class="flex justify-between"><dt>Чакат одобрение</dt><dd><strong>{{ $usage['waiting'] }}</strong></dd></div>
+            <div class="flex justify-between"><dt>Пропуснати: вече има контакт</dt><dd><strong>{{ $usage['skipped'] }}</strong></dd></div>
         </dl>
+        @if($skipped)
+            <ul class="mt-3 space-y-1 border-t border-gray-100 pt-2 text-xs text-gray-600" aria-label="Пропуснати днес">
+                @foreach($skipped as $row)<li><strong class="text-gray-800">{{ $row['name'] }}</strong>, {{ $row['reason'] }}</li>@endforeach
+            </ul>
+        @endif
         @if(! empty($state['last_tick_at']))
             <p class="mt-3 text-xs text-gray-500">Последна стъпка {{ \Illuminate\Support\Carbon::parse($state['last_tick_at'])->timezone('Europe/Sofia')->format('d.m H:i') }}@if(! empty($state['last_search'])), {{ $state['last_search'] }}@endif.</p>
         @endif
