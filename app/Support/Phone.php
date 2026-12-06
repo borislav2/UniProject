@@ -53,8 +53,24 @@ class Phone
         return ($n = self::international($phone, $market)) ? 'viber://chat?number=%2B' . $n : null;
     }
 
-    public static function whatsapp(?string $phone, ?string $market = null): ?string
+    public static function whatsapp(?string $phone, ?string $market = null, ?string $text = null): ?string
     {
-        return ($n = self::international($phone, $market)) ? 'https://wa.me/' . $n : null;
+        if (! ($n = self::international($phone, $market))) {
+            return null;
+        }
+
+        return 'https://wa.me/' . $n . ($text !== null && $text !== '' ? '?text=' . rawurlencode($text) : '');
+    }
+
+    /** Viber не приема готов получател заедно с текст: „forward“ отваря приложението с текста и човекът избира контакта. */
+    public static function viberText(string $text): string
+    {
+        return 'viber://forward?text=' . rawurlencode($text);
+    }
+
+    /** sms:+359…?&body=…: формата с „?&“ работи и на Android, и на iPhone. */
+    public static function sms(?string $phone, ?string $market, string $text): ?string
+    {
+        return ($n = self::international($phone, $market)) ? 'sms:+' . $n . '?&body=' . rawurlencode($text) : null;
     }
 }

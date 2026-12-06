@@ -2,6 +2,7 @@
 
 namespace App\Support\Outreach;
 
+use App\Support\Admin\BusinessMatch;
 use App\Support\Opportunities\PartnerOpportunities;
 use App\Models\OutreachBusiness;
 use App\Models\OutreachCall;
@@ -10,6 +11,7 @@ use App\Models\OutreachSearch;
 use App\Models\OutreachSuppression;
 use App\Support\SiteCheck\SiteChecker;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -101,6 +103,7 @@ class ProspectFinder
     private function process(OutreachSearch $search, OutreachBusiness $business): void
     {
         $found = null;
+        $skip = null;
         try {
             if ($business->website) {
                 $found = $this->emails->find($business->website);
@@ -110,7 +113,14 @@ class ProspectFinder
                     'company_evidence' => $business->country === 'gb' && $business->website ? $this->emails->companyEvidence($business->website) : null];
             }
 
-            if ($found && $this->addProspect($search, $business, $found)) {
+            // Автопилотът не пипа бизнес, с който някой вече е говорил (обаждане с резултат, LinkedIn, запитване, изпратено писмо).
+            // Търсенията на човек не се пропускат: той вижда „Вече е в …“ и решава сам.
+            $skip = $search->user_id === null
+                ? BusinessMatch::talkedReason(BusinessMatch::forInput($business->website, $business->phone, $found['email'] ?? $business->map_email, $business->country))
+                : null;
+            if ($skip) {
+                Log::info('Outreach autopilot skipped a business', ['business' => $business->name, 'reason' => $skip]);
+            } elseif ($found && $this->addProspect($search, $business, $found)) {
                 $search->increment('emails');
             } elseif (config('creatium.outreach.search_call_list') && $this->addCall($business)) {
                 $search->increment('calls');
@@ -119,7 +129,7 @@ class ProspectFinder
             report($e);
         }
 
-        $business->update(['processed_at' => now(), 'email' => $found['email'] ?? null, 'email_page' => $found['page'] ?? null]);
+        $business->update(['processed_at' => now(), 'email' => $found['email'] ?? null, 'email_page' => $found['page'] ?? null, 'skip_reason' => $skip ?? null]);
     }
 
     private function addProspect(OutreachSearch $search, OutreachBusiness $business, array $found): bool

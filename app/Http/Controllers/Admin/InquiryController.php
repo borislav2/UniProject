@@ -60,6 +60,7 @@ class InquiryController extends Controller
             'kind' => $kind,
             'route' => $kind === 'site-check' ? 'admin.site-checks.index' : 'admin.inquiries.index',
             'inquiries' => $inquiries,
+            'matches' => \App\Support\Admin\BusinessMatch::forMany($inquiries),
             'tab' => $tab,
             'who' => $who,
             'unreadOnly' => $unreadOnly,
@@ -72,7 +73,7 @@ class InquiryController extends Controller
 
     public function read(Project $project)
     {
-        $this->website($project)->forceFill(['read_at' => $project->read_at ?? now()])->save();
+        $this->website($project)->forceFill(['read_at' => $project->read_at ?? now(), 'first_viewed_at' => $project->first_viewed_at ?? now()])->save();
 
         return back();
     }
@@ -87,7 +88,7 @@ class InquiryController extends Controller
     /** „Поемам го“: запитването става мое и се отбелязва като прочетено. */
     public function take(Request $request, Project $project)
     {
-        $this->website($project)->forceFill(['assigned_to' => $request->user()->id, 'read_at' => $project->read_at ?? now()])->save();
+        $this->website($project)->forceFill(['assigned_to' => $request->user()->id, 'read_at' => $project->read_at ?? now(), 'first_viewed_at' => $project->first_viewed_at ?? now()])->save();
         $project->notes()->create(['user_id' => $request->user()->id, 'kind' => 'stage', 'body' => 'Пое го ' . $request->user()->name . '.']);
 
         return back()->with('success', 'Запитването е ваше: ' . $project->name . '.');

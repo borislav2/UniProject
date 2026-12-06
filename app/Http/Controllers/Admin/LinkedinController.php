@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\LinkedinProspect;
 use App\Models\User;
+use App\Support\Admin\BusinessMatch;
 use App\Support\Admin\LeadConverter;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,15 +26,20 @@ class LinkedinController extends Controller
         $q = trim((string) $request->query('q'));
         $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
 
-        return view('admin.linkedin.index', [
-            'prospects' => LinkedinProspect::with(['assignee:id,name', 'project:id'])
+        $prospects = LinkedinProspect::with(['assignee:id,name', 'project:id'])
                 ->when($status && array_key_exists($status, LinkedinProspect::STATUSES), fn ($query) => $query->where('status', $status))
                 ->when($mine, fn ($query) => $query->where('assigned_to', $request->user()->id))
                 ->when($due, fn ($query) => $query->due())
                 ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('company', 'like', $like)->orWhere('city', 'like', $like)->orWhere('profile_url', 'like', $like)))
                 ->orderByRaw('case when next_action_at is not null and date(next_action_at) <= ? then 0 else 1 end', [now('Europe/Sofia')->toDateString()])
                 ->orderByDesc('id')
-                ->paginate(30)->withQueryString(),
+                ->paginate(30)->withQueryString();
+
+        return view('admin.linkedin.index', [
+            'prospects' => $prospects,
+            'matches' => BusinessMatch::forMany($prospects),
+            // Формата е попълнена с данни от „За одобрение“ (?website=&phone=&email=): ако бизнесът вече е другаде, го казваме преди добавянето.
+            'formMatches' => BusinessMatch::forInput($request->query('website'), $request->query('phone'), $request->query('email')),
             'counts' => LinkedinProspect::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'dueCount' => LinkedinProspect::due()->count(),
             'mineCount' => LinkedinProspect::where('assigned_to', $request->user()->id)->count(),
@@ -66,7 +72,7 @@ class LinkedinController extends Controller
             return back()->withInput()->withErrors(['profile_url' => 'Този профил вече е в списъка: ' . $existing->name . '.']);
         }
 
-        LinkedinProspect::create(array_filter(collect($data)->except('profile_url')->all(), fn ($v) => $v !== null) + [
+        $created = LinkedinProspect::create(array_filter(collect($data)->except('profile_url')->all(), fn ($v) => $v !== null) + [
             'profile_url' => $url['url'],
             'kind' => $url['kind'],
             'name' => filled($data['name'] ?? null) ? $data['name'] : LinkedinProspect::nameFromSlug($url['slug']),
@@ -74,7 +80,10 @@ class LinkedinController extends Controller
             'assigned_to' => $request->user()->id,
         ]);
 
-        return redirect()->route('admin.linkedin.index')->with('success', 'Добавено.');
+        // Същият бизнес на друго място (обаждане, писмо, запитване): казваме го веднага, за да не се свържат двама от нас.
+        $others = BusinessMatch::for($created);
+
+        return redirect()->route('admin.linkedin.index')->with('success', 'Добавено.' . ($others->isNotEmpty() ? ' Вече е в ' . $others->take(3)->map(fn ($m) => BusinessMatch::line($m))->join(' и в ') . '.' : ''));
     }
 
     /** Много адреси наведнъж: по един на ред, по желание „адрес | Име | Фирма“. Повторенията и грешните адреси се пропускат. */

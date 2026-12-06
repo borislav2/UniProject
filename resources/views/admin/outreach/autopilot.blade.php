@@ -44,7 +44,13 @@
             <div class="flex justify-between"><dt>Всички търсения</dt><dd><strong>{{ $usage['all_searches'] }}</strong></dd></div>
             <div class="flex justify-between"><dt>Страници от Serper (кредити)</dt><dd><strong>{{ $usage['pages'] }}</strong></dd></div>
             <div class="flex justify-between"><dt>Чакат одобрение</dt><dd><strong>{{ $usage['waiting'] }}</strong></dd></div>
+            <div class="flex justify-between"><dt>Пропуснати: вече има контакт</dt><dd><strong>{{ $usage['skipped'] }}</strong></dd></div>
         </dl>
+        @if($skipped)
+            <ul class="mt-3 space-y-1 border-t border-gray-100 pt-2 text-xs text-gray-600" aria-label="Пропуснати днес">
+                @foreach($skipped as $row)<li><strong class="text-gray-800">{{ $row['name'] }}</strong>, {{ $row['reason'] }}</li>@endforeach
+            </ul>
+        @endif
         @if(! empty($state['last_tick_at']))
             <p class="mt-3 text-xs text-gray-500">Последна стъпка {{ \Illuminate\Support\Carbon::parse($state['last_tick_at'])->timezone('Europe/Sofia')->format('d.m H:i') }}@if(! empty($state['last_search'])), {{ $state['last_search'] }}@endif.</p>
         @endif
@@ -102,4 +108,27 @@
 
     <button class="adm-btn">Запази настройките</button>
 </form>
+<form action="{{ route('admin.outreach.cadence.settings') }}" method="POST" class="mt-6 rounded-lg bg-white p-5 shadow" id="kadentsiya">
+    @csrf @method('PUT')
+    <h3 class="font-bold text-gray-900">Каденция след първото писмо</h3>
+    <p class="mt-1 text-sm text-gray-600">Нищо не се изпраща само. Всяка стъпка се появява като задача в „Днес“ на човека, който е пуснал първото писмо, в деня си (броят дни е от деня на писмото, ден 0). Спира, когато бизнесът отговори, се отпише, стане запитване или някой вече е говорил с него.</p>
+    @php
+        $cadence = \App\Support\Outreach\Cadence::settings();
+        $hints = ['linkedin' => 'само ако профилът му вече е в „LinkedIn“ (за бизнес без имейл винаги)', 'followup' => 'същото като „За напомняне“, само за бизнес, на когото се пише по имейл', 'call' => 'само ако има телефон'];
+    @endphp
+    <ul class="mt-4 divide-y divide-gray-100 text-sm">
+        <li class="flex flex-wrap items-center gap-3 py-2"><span class="w-24 font-semibold text-gray-500">Ден 0</span><span class="font-semibold text-gray-800">Първо писмо</span><span class="text-xs text-gray-500">одобрява се в „За одобрение“</span></li>
+        @foreach(\App\Support\Outreach\Cadence::STEPS as $step => [$label])
+            <li class="flex flex-wrap items-center gap-3 py-2">
+                <label class="flex w-24 items-center gap-1"><span class="font-semibold text-gray-500">Ден</span>
+                    <input type="number" name="cadence[{{ $step }}][day]" min="1" max="60" value="{{ old("cadence.$step.day", $cadence[$step]['day']) }}" class="w-16 rounded border border-gray-300 px-2 py-1"></label>
+                <label class="inline-flex items-center gap-2"><input type="checkbox" name="cadence[{{ $step }}][enabled]" value="1" @checked($cadence[$step]['enabled'])> <span class="font-semibold text-gray-800">{{ $label }}</span></label>
+                <span class="text-xs text-gray-500">{{ $hints[$step] }}</span>
+            </li>
+        @endforeach
+    </ul>
+    @error('cadence.*.day')<p class="mt-2 text-sm text-red-600">Дните са число от 1 до 60.</p>@enderror
+    <button class="adm-btn mt-4">Запази каденцията</button>
+</form>
+
 @endsection

@@ -66,7 +66,10 @@ class StatsController extends Controller
             'lost' => $group->where('stage', 'lost')->count(),
         ])->sortByDesc('total')->values();
         $pipeline = collect(Project::STAGES)->map(fn ($stage, $key) => [$stage[0], $leads->where('stage', $key)->count()])->values();
-        $lostReasons = $leads->where('stage', 'lost')->map(fn ($lead) => trim((string) $lead->lost_reason) ?: 'Без причина')->countBy()->sortDesc();
+        // Загубените запитвания по причина, последните 90 дни (по кога са станали „Загубен“, не по кога са дошли): причините са възраженията от „Сценарии“,
+        // стар свободен текст се брои като „Друго“ (SalesScripts::bucket).
+        $lostReasons = Project::where('stage', 'lost')->where(fn ($q) => $q->where('stage_changed_at', '>=', now()->subDays(90))->orWhere(fn ($q) => $q->whereNull('stage_changed_at')->where('created_at', '>=', now()->subDays(90))))->get(['lost_reason'])
+            ->map(fn ($lead) => \App\Support\Admin\SalesScripts::bucket($lead->lost_reason))->countBy()->sortDesc();
 
         // По държава: колко писма и обаждания са тръгнали в периода (без филтър).
         $byCountry = collect(Markets::codes())->map(fn ($code) => [

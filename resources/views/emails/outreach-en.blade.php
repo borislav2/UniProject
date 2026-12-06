@@ -57,6 +57,10 @@
 @endforeach
 @if($parts['items'])
 <p style="margin:0 0 14px;">These are things a business owner rarely notices, because they do not show when you open your own site. They do affect how many enquiries and calls come in, and most can be fixed within a few days without a new website.</p>
+@endif
+@if(! empty($reportUrl))
+<p style="margin:0 0 14px;">We made a short check of your website and put the result on a personal page for you. It shows the score, the three most important things to fix and what is already fine. <a href="{{ $reportUrl }}" style="{{ $link }}">See the check of your website</a></p>
+@elseif($parts['items'])
 <p style="margin:0 0 14px;">You can see the full result yourself. Our free website check emails a detailed report in about a minute. You can try it at <a href="{{ $links['check'] }}" style="{{ $link }}">{{ $links['check_label'] }}</a></p>
 @else
 <p style="margin:0 0 14px;">If you would like a technical report for your own site, our free website check emails one in about a minute. You can try it at <a href="{{ $links['check'] }}" style="{{ $link }}">{{ $links['check_label'] }}</a></p>

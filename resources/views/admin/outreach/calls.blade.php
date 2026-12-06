@@ -72,6 +72,7 @@
                 <span class="font-semibold text-gray-900">{{ $call->name }}</span>
                 <span class="block text-xs text-gray-500">{{ collect([$call->industryLabel(), $call->city, ($call->country ?: 'bg') !== 'bg' ? \App\Support\Outreach\Markets::label($call->country) : null])->filter()->join(' · ') }}</span>
                 @if($call->source_url)<a href="{{ $call->source_url }}" target="_blank" rel="noopener" class="text-xs text-blue-600 hover:underline">На картата</a>@endif
+                @include('admin.partials.business-notice', ['matches' => $matches[$call->id] ?? collect()])
             </div>
             <div class="whitespace-nowrap">
                 @forelse($call->phones() as $phone)
@@ -95,6 +96,7 @@
                     <button class="rounded bg-brand-950 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800">Запази</button>
                 </form>
                 <div class="mt-1">@if($call->project_id)<a href="{{ route('admin.projects.show', $call->project_id) }}" class="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100">Запитване →</a>@else<form action="{{ route('admin.outreach.calls.lead', $call) }}" method="POST" class="inline">@csrf<button class="rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50" title="Прояви интерес: направи запитване с етапи и следваща стъпка">→ Запитване</button></form>@endif</div>
+                @if($call->is_mobile)@include('admin.partials.message-box', ['messages' => [], 'lazy' => route('admin.messages.panel', ['call', $call->id])])@endif
                 <span class="mt-1 block text-xs text-gray-500">
                     @if($call->called_at)Последно обаждане: {{ $call->called_at->timezone('Europe/Sofia')->format('d.m.Y H:i') }}@if($call->attempts > 1) ({{ $call->attempts }} пъти)@endif @endif
                     @if($call->callback_on)<span class="{{ $call->callbackDue() ? 'font-semibold text-amber-700' : '' }}">· Обади се отново: {{ $call->callback_on->format('d.m.Y') }}</span>@endif

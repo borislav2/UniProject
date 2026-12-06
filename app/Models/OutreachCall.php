@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Бизнес без сайт, намерен от Harvey: няма имейл, затова е в списъка за обаждане („Потенциални клиенти“ → „Без сайт“). */
 class OutreachCall extends Model
 {
+    use Concerns\IndexesBusinessKeys;
+
     public const STATUSES = [
         'new' => 'За обаждане',
         'no_answer' => 'Не вдигна',

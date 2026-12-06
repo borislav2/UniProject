@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Бизнес, намерен от Harvey, до който може да пишем първо писмо от админа („Потенциални клиенти“). */
 class OutreachProspect extends Model
 {
+    use Concerns\IndexesBusinessKeys;
+
     public const STATUSES = [
         'new' => 'Нов',
         'sent' => 'Изпратено',
@@ -43,11 +45,14 @@ class OutreachProspect extends Model
         'email', 'first_name', 'last_name', 'company', 'title', 'website', 'industry', 'city',
         'personalization', 'findings', 'site_checked_at', 'check_note', 'email_status', 'score', 'status', 'sent_at', 'unsubscribed_at',
         'clicked_at', 'last_clicked_at', 'click_count', 'last_click_link', 'phone', 'project_id', 'followup_sent_at',
-        'country', 'language', 'company_evidence', 'score_reasons', 'draft_subject', 'draft_observation', 'draft_at', 'approved_by', 'outreach_search_id',
+        'country', 'language', 'company_evidence', 'score_reasons', 'draft_subject', 'draft_observation', 'draft_at', 'approved_by', 'outreach_search_id', 'skip_reason',
+        'site_report', 'site_report_at', 'report_opened_at', 'report_open_count', 'report_offer', 'report_offer_at', 'cadence_started_at', 'cadence_started_by', 'cadence_state',
     ];
 
     protected $casts = ['score_reasons' => 'array', 'draft_at' => 'datetime', 'sent_at' => 'datetime', 'unsubscribed_at' => 'datetime', 'score' => 'integer', 'findings' => 'array', 'site_checked_at' => 'datetime',
-        'clicked_at' => 'datetime', 'last_clicked_at' => 'datetime', 'click_count' => 'integer', 'followup_sent_at' => 'datetime'];
+        'clicked_at' => 'datetime', 'last_clicked_at' => 'datetime', 'click_count' => 'integer', 'followup_sent_at' => 'datetime',
+        'site_report' => 'array', 'site_report_at' => 'datetime', 'report_opened_at' => 'datetime', 'report_open_count' => 'integer', 'report_offer_at' => 'datetime',
+        'cadence_started_at' => 'datetime', 'cadence_state' => 'array'];
 
     /**
      * Бизнеси, на които може да се прати едно напомняне: първото писмо е изпратено преди поне
@@ -57,7 +62,8 @@ class OutreachProspect extends Model
     {
         return $query->where('status', 'sent')
             ->whereNull('followup_sent_at')->whereNull('unsubscribed_at')->whereNull('project_id')
-            ->where('sent_at', '<=', now()->subDays(max(1, (int) config('creatium.outreach.followup_after_days'))))
+            // Второто писмо е стъпка от каденцията (Support\Outreach\Cadence, по подразбиране followup_after_days): ден 0 е денят на първото писмо.
+            ->where('sent_at', '<=', now('Europe/Sofia')->endOfDay()->subDays(max(1, \App\Support\Outreach\Cadence::followupDays()))->utc())
             ->whereNotIn('email', OutreachSuppression::select('email'));
     }
 

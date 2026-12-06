@@ -7,9 +7,11 @@ use App\Mail\OutreachMail;
 use App\Models\ClientEmail;
 use App\Models\OutreachProspect;
 use App\Models\OutreachSuppression;
+use App\Support\Admin\BusinessMatch;
 use App\Support\Outreach\Markets;
 use App\Support\Outreach\Outreach;
 use App\Support\Outreach\Sender;
+use App\Support\Outreach\SiteReports;
 use App\Support\Outreach\ProspectChecker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -27,15 +29,22 @@ class OutreachController extends Controller
         $followup = $request->boolean('followup');
         $country = Markets::exists($request->query('country')) ? $request->query('country') : null;
         $sort = $request->query('sort') === 'date' ? 'date' : 'score';
+        $q = trim((string) $request->query('q'));
+        $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
 
-        return view('admin.outreach.index', [
-            'prospects' => OutreachProspect::query()
+        $prospects = OutreachProspect::query()
+                ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('company', 'like', $like)->orWhere('email', 'like', $like)->orWhere('website', 'like', $like)))
                 ->when($status && array_key_exists($status, OutreachProspect::STATUSES), fn ($q) => $q->where('status', $status))
                 ->when($clicked, fn ($q) => $q->whereNotNull('clicked_at')->orderByDesc('last_clicked_at'))
                 ->when($followup, fn ($q) => $q->dueForFollowUp()->orderBy('sent_at'))
                 ->when($country, fn ($q) => $q->where('country', $country))
                 ->orderByRaw("status = 'new' desc")->when($sort === 'score', fn ($q) => $q->orderByDesc('score'))->latest()
-                ->paginate(30)->withQueryString(),
+                ->paginate(30)->withQueryString();
+
+        return view('admin.outreach.index', [
+            'prospects' => $prospects,
+            'matches' => BusinessMatch::forMany($prospects),
+            'q' => $q,
             'country' => $country,
             'sort' => $sort,
             'clicked' => $clicked,
@@ -108,7 +117,26 @@ class OutreachController extends Controller
             ],
             'configured' => Outreach::configured(),
             'remaining' => Outreach::remainingToday(),
+            'matches' => BusinessMatch::for($prospect),
+            'reportLine' => SiteReports::summary($prospect),
+            'reportUrl' => SiteReports::has($prospect) ? SiteReports::url($prospect) : null,
+            'reportPending' => SiteReports::pending($prospect),
         ]);
+    }
+
+    /** „Направи доклад“: личната проверка на сайта им (ADMIN-PLAN 1.1), една на бизнес за 30 дни. Писмото после има линк към нея. */
+    public function report(OutreachProspect $prospect)
+    {
+        if (! SiteReports::eligible($prospect)) {
+            return back()->with('send_error', 'Доклад се прави само за бизнес със сайт, на който може да се пише по имейл.');
+        }
+        if (! SiteReports::pending($prospect)) {
+            return back()->with('send_error', 'Докладът за този бизнес е от ' . $prospect->site_report_at?->timezone('Europe/Sofia')->format('d.m.Y') . '. Нов се прави най-рано след ' . (int) config('creatium.outreach.report.days') . ' дни.');
+        }
+
+        return SiteReports::generate($prospect)
+            ? back()->with('success', 'Докладът за ' . $prospect->displayName() . ' е готов. Писмото вече води към него.')
+            : back()->with('send_error', 'Проверката на сайта не успя (сайтът не отговаря или е спрял). Опитайте пак след малко.');
     }
 
     public function preview(Request $request, OutreachProspect $prospect)

@@ -143,6 +143,48 @@ class SystemHealth
         return $checks;
     }
 
+    /**
+     * „Готовност за продажби“: само настройките от config, нищо не се праща и не се пише. Всеки ред казва на български
+     * какво липсва и коя настройка или команда го оправя (без стойности на ключове).
+     *
+     * @return list<array{name: string, ok: bool, text: string, fix: ?string}>
+     */
+    public static function salesReadiness(): array
+    {
+        $row = fn (string $name, bool $ok, string $okText, string $missing, string $fix) => ['name' => $name, 'ok' => $ok, 'text' => $ok ? $okText : $missing, 'fix' => $ok ? null : $fix];
+
+        return [
+            $row('Поща за първите писма', Outreach::configured(),
+                'Отделната поща за писма до потенциални клиенти е настроена.',
+                'Няма настроена отделна поща: писмата до потенциални клиенти не могат да тръгнат.',
+                'bash deploy/configure-outreach-mail.sh (задава OUTREACH_MAIL_* в .env), после php artisan config:cache и php artisan creatium:test-mail'),
+            $row('Търсене в Google Maps', filled(config('services.serper.key')),
+                'Търсенето на бизнеси е през Google Maps.',
+                'Няма ключ за Google Maps: търсенето е в OpenStreetMap и намира по-малко бизнеси със сайт.',
+                'SERPER_API_KEY=... в .env, после php artisan config:cache'),
+            $row('Автопилот', (bool) config('creatium.outreach.autopilot.enabled'),
+                'Автопилотът е включен и подготвя чернови за одобрение (нищо не се праща без човек).',
+                'Автопилотът е изключен: никой не търси и не подготвя нови потенциални клиенти сам.',
+                'OUTREACH_AUTOPILOT=true в .env, после php artisan config:cache; плановете са в „Автопилот“ в админа'),
+            $row('Telegram', Telegram::configured(),
+                'Новите запитвания и кликовете идват в Telegram.',
+                'Telegram не е свързан: за запитване или клик научавате само ако отворите админа.',
+                'php artisan creatium:telegram-connect (tools/telegram/README.md)'),
+            $row('Защита на формите', \App\Support\Turnstile::enabled(),
+                'Cloudflare Turnstile пази формите от ботове.',
+                'Формите нямат Turnstile: ботове могат да пращат фалшиви запитвания.',
+                'TURNSTILE_SITE_KEY=... и TURNSTILE_SECRET_KEY=... в .env, после php artisan config:cache'),
+            $row('Писма след проверка на сайт', (bool) config('creatium.site_check.followups.enabled'),
+                'Три кратки писма след проверката на сайт са включени.',
+                'Писмата след проверката са изключени: хората, поискали проверка, не получават напомняне.',
+                'SITE_CHECK_FOLLOWUPS=true в .env, после php artisan config:cache'),
+            $row('Отзиви в Google', (int) config('creatium.google_reviews.count') > 0,
+                'Броят отзиви е въведен, рейтингът може да се показва.',
+                'Още няма въведени отзиви: рейтингът не се показва на сайта (така е правилно, докато няма реални отзиви).',
+                'GOOGLE_REVIEWS_COUNT=..., GOOGLE_REVIEWS_RATING=... и GOOGLE_REVIEWS_URL=... в .env, после php artisan config:cache'),
+        ];
+    }
+
     /** Само предупрежденията (state = warn), плоско, за „Днес“. */
     public static function warnings(): array
     {

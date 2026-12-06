@@ -15,6 +15,9 @@
         <a href="{{ route('admin.client-emails.index', ['project' => $project->id]) }}" class="inline-flex items-center px-4 py-2 bg-brand-950 text-white rounded hover:bg-brand-800">
             <x-icon name="paper-plane" class="mr-2" />Изпрати имейл
         </a>
+        <a href="{{ route('admin.projects.brief', $project) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-800 rounded hover:bg-gray-50">
+            <x-icon name="clipboard-list" class="mr-2" />Бриф за среща
+        </a>
         <a href="{{ route('admin.projects.edit', $project) }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-800 rounded hover:bg-gray-50">
             <x-icon name="edit" class="mr-2" />Редактирай
         </a>
@@ -28,6 +31,8 @@
     </div>
 </div>
 
+@include('admin.partials.business-notice', ['matches' => $matches])
+
 @if($project->client_phone || $project->client_email || $project->website_url || $project->consultation_at)
     {{-- Контактът с клиента е най-отгоре: за обаждане или имейл с едно докосване. --}}
     <div class="mb-6 grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2 lg:grid-cols-4">
@@ -36,6 +41,9 @@
                 <h4 class="text-sm font-medium text-gray-500">Телефон</h4>
                 <x-phone :number="$project->client_phone" class="text-lg" />
             </div>
+        @endif
+        @if(! empty($messages['templates']))
+            <div class="sm:col-span-2 lg:col-span-4">@include('admin.partials.message-box', ['messages' => $messages])</div>
         @endif
         @if($project->client_email)
             <div class="min-w-0">
@@ -66,9 +74,12 @@
     <div class="mb-6 -mt-3">@include('admin.inquiries._followup', ['inquiry' => $project])</div>
 @endif
 
+@include('admin.partials.offer-status', ['project' => $project])
+
 @if($project->stage)
     <div class="mb-6 rounded-lg bg-white p-5 shadow">
         <h3 class="mb-3 font-semibold text-gray-800">Продажба</h3>
+        <div class="mb-3">@include('admin.partials.sales-script')</div>
         @include('admin.projects._pipeline')
     </div>
 @endif

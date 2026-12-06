@@ -17,6 +17,30 @@
     <div class="td-kpi"><small>Работи</small><b>{{ $all->where('state', 'ok')->count() }}</b></div>
     <div class="td-kpi"><small>Изключено по желание</small><b>{{ $all->where('state', 'off')->count() }}</b></div>
 </div>
+<section class="mb-6 rounded-lg bg-white shadow" data-readiness>
+    @php $missing = collect($readiness)->where('ok', false)->count(); @endphp
+    <h2 class="flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-3 font-semibold text-gray-800">
+        <span>Готовност за продажби</span>
+        <span class="text-sm font-normal {{ $missing ? 'text-amber-700' : 'text-green-700' }}">{{ $missing ? $missing . ' от ' . count($readiness) . ' още не са настроени' : 'Всичко е настроено' }}</span>
+    </h2>
+    <ul class="divide-y">
+        @foreach($readiness as $item)
+            <li class="flex items-start justify-between gap-3 px-5 py-3 text-sm" @if(! $item['ok']) style="box-shadow: inset 3px 0 0 var(--accent)" @endif>
+                <div class="min-w-0">
+                    <p class="font-semibold text-gray-900">{{ $item['name'] }}</p>
+                    <p class="text-gray-600">{{ $item['text'] }}</p>
+                    @if($item['fix'])
+                        <details class="mt-1 text-xs text-gray-500">
+                            <summary class="cursor-pointer">За този, който настройва сървъра</summary>
+                            <p class="mt-1">Как: <code class="rounded bg-gray-100 px-1">{{ $item['fix'] }}</code></p>
+                        </details>
+                    @endif
+                </div>
+                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $item['ok'] ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800' }}">{{ $item['ok'] ? 'Готово' : 'Липсва' }}</span>
+            </li>
+        @endforeach
+    </ul>
+</section>
 <div class="grid gap-6 lg:grid-cols-2">
     @foreach($checks as $group => $items)
         @php $items = collect($items)->sortBy(fn ($c) => $order[$c['state']] ?? 3)->values()->all(); @endphp

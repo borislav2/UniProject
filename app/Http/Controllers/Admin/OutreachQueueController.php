@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\OutreachCall;
 use App\Models\OutreachProspect;
+use App\Support\Admin\BusinessMatch;
+use App\Support\Outreach\Cadence;
 use App\Support\Outreach\Drafts;
 use App\Support\Outreach\Markets;
 use App\Support\Outreach\Outreach;
@@ -27,6 +28,7 @@ class OutreachQueueController extends Controller
 
         return view('admin.outreach.queue', [
             'prospects' => $prospects,
+            'matches' => BusinessMatch::forMany($prospects),
             'country' => $country,
             'total' => OutreachProspect::awaitingApproval()->count(),
             'byCountry' => OutreachProspect::awaitingApproval()->selectRaw('country, count(*) as total')->groupBy('country')->pluck('total', 'country'),
@@ -120,35 +122,17 @@ class OutreachQueueController extends Controller
     public function reroute(Request $request, OutreachProspect $prospect)
     {
         $to = $request->input('to') === 'linkedin' ? 'linkedin' : 'call';
-        $host = $prospect->website ? preg_replace('/^www\./', '', (string) parse_url($prospect->website, PHP_URL_HOST)) : null;
 
         if ($to === 'call') {
-            $finding = $prospect->findings[0] ?? null;
-            $finding = $finding ? ($prospect->mailLanguage() === 'en' ? (OutreachProspect::findingTextEn($finding)[0] ?? null) : $finding['title']) : null;
-            $call = OutreachCall::firstOrNew(['external_id' => 'prospect:' . $prospect->id]);
-            if (! $call->exists) {
-                $call->fill([
-                    'name' => $prospect->displayName(),
-                    'phone' => $prospect->phone,
-                    'industry' => $prospect->industry,
-                    'city' => $prospect->city,
-                    'country' => $prospect->country ?: 'bg',
-                    'language' => $prospect->mailLanguage(),
-                    'source_url' => $prospect->website && str_starts_with($prospect->website, 'https://') ? $prospect->website : null,
-                    'note' => trim(implode("\n", array_filter([
-                        'От „За одобрение“, без имейл.',
-                        $host ? 'Сайт ' . $host : null,
-                        $prospect->company_evidence ? 'На сайта пише ' . $prospect->company_evidence : null,
-                        $finding ? 'Finding ' . $finding : null,
-                    ]))),
-                ])->save();
-            }
+            Cadence::callFor($prospect, 'От „За одобрение“, без имейл.');
             $prospect->forceFill(['status' => 'routed', 'draft_at' => null])->save();
+            Cadence::start($prospect, $request->user()->id);
 
             return $this->back($prospect->displayName() . ' е в „Без сайт, за обаждане“' . ($prospect->phone ? '.' : '. Няма телефон, намерете го на сайта.'), null);
         }
 
         $prospect->forceFill(['status' => 'routed', 'draft_at' => null])->save();
+        Cadence::start($prospect, $request->user()->id);
 
         return redirect()->route('admin.linkedin.index', array_filter([
             'company' => $prospect->displayName(), 'city' => $prospect->city, 'industry' => $prospect->industry,

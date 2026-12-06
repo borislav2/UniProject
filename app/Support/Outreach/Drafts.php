@@ -12,10 +12,10 @@ use App\Support\Opportunities\PartnerPitch;
 class Drafts
 {
     /**
-     * Подготвя черновата. За бизнес, на когото не може да се пише по имейл (Markets::emailRule), няма писмо:
+     * Подготвя черновата (преди нея, при нужда, и личния доклад за сайта). За бизнес, на когото не може да се пише по имейл (Markets::emailRule), няма писмо:
      * предлага се само за обаждане или LinkedIn. Връща false, ако няма от какво да се напише писмо.
      */
-    public static function prepare(OutreachProspect $prospect): bool
+    public static function prepare(OutreachProspect $prospect, bool $withReport = true): bool
     {
         if (! $prospect->canBeEmailed()) {
             $prospect->forceFill(['draft_at' => now(), 'draft_subject' => null, 'draft_observation' => null])->save();
@@ -31,6 +31,12 @@ class Drafts
             $prospect->forceFill(['draft_at' => now(), 'draft_subject' => PartnerPitch::subject($prospect), 'draft_observation' => PartnerPitch::body($prospect)])->save();
 
             return true;
+        }
+
+        // Личен доклад за сайта им (ADMIN-PLAN 1.1): един на 30 дни, само за бизнес с сайт, на който може да се пише. Автопилотът го пуска
+        // сам и ограничено (Autopilot::prepareDrafts), затова му подава $withReport = false.
+        if ($withReport) {
+            SiteReports::generate($prospect);
         }
 
         $observation = $prospect->suggestedObservation();

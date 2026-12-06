@@ -10,10 +10,40 @@ use Illuminate\Support\Carbon;
 /** Цифрите на таблото: запитванията през месеца спрямо миналия, етапите, бързината на отговор и източниците. */
 class SalesMetrics
 {
+    /** Откъде идват запитванията с етап (source): сайтът и превърнатите потенциални клиенти от писма, обаждания и LinkedIn. */
+    public const SOURCES = [
+        'website' => 'Сайт (форми, чат, проверка)',
+        'outreach' => 'Писма, обаждания и LinkedIn',
+    ];
+
+    /** Всяко запитване има етап (сайт и outreach), така го брои и Статистика. Проектите без етап не са запитвания. */
+    private static function allLeads()
+    {
+        return Project::whereNotNull('stage');
+    }
+
+    /** Нови запитвания в периода по източник, винаги с двата основни източника (и нула). */
+    public static function sources(Carbon $from, Carbon $to): array
+    {
+        $counts = self::allLeads()->whereBetween('created_at', [$from, $to])
+            ->selectRaw('COALESCE(source, ?) as src, COUNT(*) as total', ['other'])->groupBy('src')->pluck('total', 'src');
+        $rows = [];
+        foreach (self::SOURCES as $key => $label) {
+            $rows[$key] = ['label' => $label, 'total' => (int) ($counts[$key] ?? 0)];
+        }
+        foreach ($counts as $key => $total) {
+            if (! isset($rows[$key])) {
+                $rows[$key] = ['label' => 'Друго', 'total' => (int) $total];
+            }
+        }
+
+        return $rows;
+    }
+
     /** Броячи за периода: нови запитвания, свързахме се, оферти, спечелени, загубени (по датата на смяна на етапа). */
     public static function period(Carbon $from, Carbon $to): array
     {
-        $leads = fn () => Project::where('source', 'website');
+        $leads = fn () => self::allLeads();
         $reached = fn (array $stages) => $leads()->whereIn('stage', $stages)->whereBetween('stage_changed_at', [$from, $to])->count();
 
         return [
@@ -22,6 +52,7 @@ class SalesMetrics
             'offer' => $reached(['offer']),
             'won' => $reached(['won']),
             'lost' => $reached(['lost']),
+            'sources' => self::sources($from, $to),
         ];
     }
 
@@ -42,8 +73,14 @@ class SalesMetrics
     {
         $byStage = Project::openLeads()->selectRaw('stage, COUNT(*) as total')->groupBy('stage')->pluck('total', 'stage');
 
+        // Очакваната месечна сума от отворените запитвания по етап (само където е въведена; без въведена сума не се налага).
+        $valueByStage = Project::openLeads()->whereNotNull('expected_monthly')->selectRaw('stage, SUM(expected_monthly) as total')->groupBy('stage')->pluck('total', 'stage');
+
         return [
             'stages' => collect(Project::OPEN_STAGES)->mapWithKeys(fn ($s) => [$s => (int) ($byStage[$s] ?? 0)])->all(),
+            'value' => collect(Project::OPEN_STAGES)->mapWithKeys(fn ($s) => [$s => (int) ($valueByStage[$s] ?? 0)])->all(),
+            'value_total' => (int) $valueByStage->sum(),
+            'without_value' => Project::openLeads()->whereNull('expected_monthly')->count(),
             'no_next_step' => Project::openLeads()->whereNull('next_action_at')->count(),
             'unassigned' => Project::openLeads()->whereNull('assigned_to')->count(),
         ];
@@ -55,7 +92,7 @@ class SalesMetrics
      */
     public static function responseTime(int $days = 30): array
     {
-        $leads = Project::where('source', 'website')->where('created_at', '>=', now()->subDays($days))->get(['id', 'created_at']);
+        $leads = self::allLeads()->where('created_at', '>=', now()->subDays($days))->get(['id', 'created_at']);
         if ($leads->isEmpty()) {
             return ['average_hours' => null, 'within_hour' => 0, 'answered' => 0, 'waiting' => 0];
         }

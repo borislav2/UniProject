@@ -465,3 +465,20 @@ html.design-g.dark .g-ph-dark { --g-bg: #15171D; --g-surface: #1C1F27; --g-field
 .design-g .g-check-vis { margin-top: 8px; max-width: 520px; }
 .design-g .g-check-vis .g-sv { max-width: none; }
 .design-g .g-faq-h { margin-bottom: 8px; }
+
+/* ===== Онлайн офертата /oferta/{token} (ADMIN-PLAN 2.1) ===== */
+.design-g .g-of-flash { padding: 14px 16px; border: 1px solid var(--g-line-strong); background: var(--g-surface); margin: 0 0 24px; }
+.design-g .g-of-price { padding: clamp(20px, 3vw, 32px); border: 1px solid var(--g-line-strong); background: var(--g-surface); margin-bottom: 32px; }
+.design-g .g-of-nums { display: flex; flex-wrap: wrap; gap: 24px 48px; margin-top: 12px; }
+.design-g .g-of-big { font: 300 clamp(32px, 6vw, 48px)/1.1 var(--g-head, inherit); margin: 4px 0 0; }
+.design-g .g-of-big small { font-size: 16px; font-weight: 400; margin-left: 4px; }
+.design-g .g-of-h { margin: 40px 0 12px; }
+.design-g .g-of-group h3 { margin-top: 20px; }
+.design-g .g-of-steps { padding-left: 20px; display: grid; gap: 12px; }
+.design-g .g-of-steps span { display: block; color: var(--g-mute); }
+.design-g .g-of-actions { margin: 40px 0 16px; }
+.design-g .g-of-actions p { margin-top: 10px; }
+.design-g .g-of-q { margin-top: 16px; }
+.design-g .g-of-q summary { cursor: pointer; list-style: none; display: inline-block; }
+.design-g .g-of-q form { display: grid; gap: 10px; margin-top: 16px; }
+.design-g .g-err { color: #C4300F; }

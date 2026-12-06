@@ -84,6 +84,18 @@ foreach (['bg', 'en'] as $locale) {
             ->whereNumber('project')->whereIn('offer', \App\Support\SiteCheck\Offers::KEYS)->middleware('signed')->name('site-check.offer');
         Route::post(($locale === 'en' ? '/website-check' : '/proverka-na-sait') . '/{project}/{offer}', [SiteCheckOfferController::class, 'confirm'])
             ->whereNumber('project')->whereIn('offer', \App\Support\SiteCheck\Offers::KEYS)->middleware(['signed', 'throttle:20,10'])->name('site-check.offer.confirm');
+
+        // Личен доклад за сайта на потенциален клиент от писмото (ADMIN-PLAN 1.1): подписан адрес (60 дни), noindex, не е в sitemap.
+        Route::get($locale === 'en' ? '/report/{prospect}' : '/doklad/{prospect}', [\App\Http\Controllers\OutreachReportController::class, 'show'])
+            ->whereNumber('prospect')->middleware('signed')->name('outreach.report');
+        Route::post($locale === 'en' ? '/report/{prospect}' : '/doklad/{prospect}', [\App\Http\Controllers\OutreachReportController::class, 'confirm'])
+            ->whereNumber('prospect')->middleware(['signed', 'throttle:20,10'])->name('outreach.report.confirm');
+
+        // Онлайн офертата от писмата offer-* (ADMIN-PLAN 2.1): случаен токен, noindex, без sitemap.
+        $offerPath = ($locale === 'en' ? '/offer' : '/oferta') . '/{token}';
+        Route::get($offerPath, [\App\Http\Controllers\OnlineOfferController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('online-offer');
+        Route::post($offerPath . '/accept', [\App\Http\Controllers\OnlineOfferController::class, 'accept'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:10,10')->name('online-offer.accept');
+        Route::post($offerPath . '/question', [\App\Http\Controllers\OnlineOfferController::class, 'question'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:10,10')->name('online-offer.question');
     });
 }
 
@@ -130,6 +142,8 @@ Route::post('/logout', [HomeController::class, 'logout'])->name('logout');
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('dnes', TodayController::class)->name('today');
+    Route::get('dnes/tsel', [\App\Http\Controllers\Admin\FirstClientsController::class, 'edit'])->name('today.goal');
+    Route::put('dnes/tsel', [\App\Http\Controllers\Admin\FirstClientsController::class, 'update'])->name('today.goal.update');
     Route::get('pomosht', \App\Http\Controllers\Admin\HelpController::class)->name('help');
     Route::get('tarsene', \App\Http\Controllers\Admin\SearchController::class)->name('search');
     Route::get('zdrave', \App\Http\Controllers\Admin\HealthController::class)->name('health');
@@ -171,7 +185,18 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('outreach-queue/{prospect}/approve', [OutreachQueueController::class, 'approve'])->middleware('throttle:20,1')->name('outreach.queue.approve');
     Route::post('outreach-queue/{prospect}/skip', [OutreachQueueController::class, 'skip'])->name('outreach.queue.skip');
     Route::post('outreach-queue/{prospect}/route', [OutreachQueueController::class, 'reroute'])->name('outreach.queue.route');
+    Route::get('outreach-messages', [\App\Http\Controllers\Admin\MessageTemplateController::class, 'index'])->name('messages.templates');
+    Route::put('outreach-messages', [\App\Http\Controllers\Admin\MessageTemplateController::class, 'update'])->name('messages.templates.update');
+    Route::get('outreach-messages/{type}/{id}', [\App\Http\Controllers\Admin\MessageTemplateController::class, 'panel'])->where('type', 'call|project')->whereNumber('id')->name('messages.panel');
+    Route::post('outreach-messages/log', [\App\Http\Controllers\Admin\MessageTemplateController::class, 'log'])->middleware('throttle:60,1')->name('messages.log');
+    // Сценарии и възражения (ADMIN-PLAN 2.4) и дежурство за новите запитвания (2.5)
+    Route::get('scenarii', [\App\Http\Controllers\Admin\SalesScriptController::class, 'index'])->name('scripts');
+    Route::put('scenarii', [\App\Http\Controllers\Admin\SalesScriptController::class, 'update'])->name('scripts.update');
+    Route::put('scenarii/dezhurstvo', [\App\Http\Controllers\Admin\SalesScriptController::class, 'duty'])->name('scripts.duty');
     Route::get('outreach-autopilot', [OutreachAutopilotController::class, 'index'])->name('outreach.autopilot');
+    Route::put('outreach-autopilot/cadence', [\App\Http\Controllers\Admin\OutreachCadenceController::class, 'settings'])->name('outreach.cadence.settings');
+    Route::post('outreach/{prospect}/cadence/{step}', [\App\Http\Controllers\Admin\OutreachCadenceController::class, 'mark'])->whereIn('step', array_keys(\App\Support\Outreach\Cadence::STEPS))->name('outreach.cadence.mark');
+    Route::post('outreach/{prospect}/cadence-call', [\App\Http\Controllers\Admin\OutreachCadenceController::class, 'call'])->name('outreach.cadence.call');
     Route::put('outreach-autopilot', [OutreachAutopilotController::class, 'update'])->name('outreach.autopilot.update');
     Route::post('outreach-autopilot/run', [OutreachAutopilotController::class, 'run'])->middleware('throttle:6,1')->name('outreach.autopilot.run');
     Route::get('outreach-calls', [OutreachCallController::class, 'index'])->name('outreach.calls.index');
@@ -207,12 +232,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('outreach/follow-up-all', [OutreachController::class, 'followUpAll'])->middleware('throttle:10,1')->name('outreach.follow-up-all');
     Route::post('outreach/{prospect}/follow-up', [OutreachController::class, 'followUp'])->middleware('throttle:20,1')->name('outreach.follow-up');
     Route::get('outreach/{prospect}', [OutreachController::class, 'compose'])->name('outreach.compose');
+    Route::post('outreach/{prospect}/report', [OutreachController::class, 'report'])->middleware('throttle:10,1')->name('outreach.report.make');
     Route::post('outreach/{prospect}/preview', [OutreachController::class, 'preview'])->name('outreach.preview');
     Route::post('outreach/{prospect}/send', [OutreachController::class, 'send'])->middleware('throttle:20,1')->name('outreach.send');
     Route::patch('outreach/{prospect}', [OutreachController::class, 'update'])->name('outreach.update');
     Route::post('outreach/{prospect}/lead', [OutreachController::class, 'toLead'])->name('outreach.lead');
 
     Route::get('projects/search', [ProjectController::class, 'search'])->name('projects.search');
+    Route::get('projects/{project}/brif', [ProjectController::class, 'brief'])->whereNumber('project')->name('projects.brief');
     Route::patch('projects/{project}/pipeline', [ProjectController::class, 'pipeline'])->name('projects.pipeline');
     Route::post('projects/{project}/notes', [ProjectController::class, 'note'])->name('projects.notes');
     Route::post('projects/{project}/followup-stop', [ProjectController::class, 'stopFollowUps'])->name('projects.followup-stop');

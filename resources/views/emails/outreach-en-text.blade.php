@@ -23,6 +23,11 @@ Hello{!! filled($data['first_name'] ?? null) ? ' ' . $data['first_name'] : '' !!
 @if($parts['items'])
 These are things a business owner rarely notices, because they do not show when you open your own site. They do affect how many enquiries and calls come in, and most can be fixed within a few days without a new website.
 
+@endif
+@if(! empty($reportUrl))
+We made a short check of your website and put the result on a personal page for you. It shows the score, the three most important things to fix and what is already fine. You can see it at
+{!! $reportUrl !!}
+@elseif($parts['items'])
 You can see the full result yourself. Our free website check emails a detailed report in about a minute. You can try it at
 {!! $plain['check'] !!}
 @else

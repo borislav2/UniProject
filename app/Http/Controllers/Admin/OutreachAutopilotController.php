@@ -23,7 +23,9 @@ class OutreachAutopilotController extends Controller
                 'all_searches' => Autopilot::searchesToday(false),
                 'pages' => Autopilot::pagesToday(),
                 'waiting' => Autopilot::waiting(),
+                'skipped' => Autopilot::skippedCountToday(),
             ],
+            'skipped' => Autopilot::skippedToday(),
             'google' => BusinessSearch::usesGoogle(),
             'inHours' => Autopilot::inHours(),
         ]);

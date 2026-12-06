@@ -84,9 +84,31 @@ class Telegram
             $lines[] = '⏰ Личен преглед до <b>' . e(\App\Support\SiteCheck\ReviewDue::label($lead->review_due_at)) . '</b>';
         }
         $lines[] = route('admin.projects.show', $lead);
+        if ($lead->consultation_at) {
+            $lines[] = '📋 Бриф за срещата: ' . route('admin.projects.brief', $lead);
+        }
 
         // Вътре в код, който вече върви след отговора (проверката на сайт), пращаме веднага.
         $defer ? self::later(implode("\n", $lines)) : self::send(implode("\n", $lines));
+    }
+
+    /**
+     * Второ напомняне (ADMIN-PLAN 2.5): новото запитване още не е отворено от никого. Името на дежурния е текст, не @споменаване.
+     * Праща се веднага (върви вече след отговора или от командата); без настроен бот не прави нищо.
+     */
+    public static function leadReminder(Project $lead, ?\App\Models\User $duty, int $minutes): bool
+    {
+        $lines = ['⏰ <b>Никой не е отворил запитването ' . $minutes . ' минути</b>', e(str_replace('Запитване от ', '', $lead->name))];
+        if ($lead->client_phone) {
+            $lines[] = '📞 ' . e($lead->client_phone);
+        }
+        if ($lead->consultation_at) {
+            $lines[] = '🗓 Консултация: <b>' . e(Booking::label($lead->consultation_at)) . '</b>';
+        }
+        $lines[] = $duty ? 'Дежурен: <b>' . e($duty->name) . '</b>' : 'Няма дежурен: задайте го в „Сценарии“.';
+        $lines[] = route('admin.projects.show', $lead);
+
+        return self::send(implode("\n", $lines));
     }
 
     /** Първи клик на бизнес по линк в писмото (и всеки клик към „Запазване на час“). */
@@ -97,6 +119,16 @@ class Telegram
             e($prospect->displayName()) . ' · ' . e($prospect->email),
             'Линк: ' . e(OutreachProspect::CLICK_LINKS[$link] ?? $link),
             route('admin.outreach.index', ['clicked' => 1]),
+        ]));
+    }
+
+    /** Първо отваряне на личния доклад за сайта (ADMIN-PLAN 1.1): силен знак за интерес. */
+    public static function reportOpened(OutreachProspect $prospect): void
+    {
+        self::later(implode("\n", [
+            '📄 <b>' . e($prospect->displayName()) . ' отвори доклада си</b>',
+            e($prospect->email) . ($prospect->phone ? ' · ' . e($prospect->phone) : ''),
+            route('admin.today', ['user' => 'all']),
         ]));
     }
 }

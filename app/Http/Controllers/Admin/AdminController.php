@@ -22,7 +22,8 @@ class AdminController extends Controller
     {
         $leads = Project::where('source', 'website');
 
-        $leadChannels = (clone $leads)
+        // Откъде идват запитванията: всички с етап (сайт и outreach), както във Статистика.
+        $leadChannels = Project::whereNotNull('stage')
             ->where('created_at', '>=', now()->subDays(30))
             ->selectRaw('COALESCE(lead_channel, ?) as channel, COUNT(*) as total', ['Директно'])
             ->groupBy('channel')

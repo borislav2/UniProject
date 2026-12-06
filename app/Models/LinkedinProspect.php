@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
  */
 class LinkedinProspect extends Model
 {
+    use Concerns\IndexesBusinessKeys;
+
     /** Стъпките по ред: [етикет, клас на значката]. */
     public const STATUSES = [
         'found' => ['Намерен', 'bg-gray-100 text-gray-800'],

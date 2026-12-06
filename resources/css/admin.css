@@ -283,6 +283,17 @@ span.rounded-full[class*="bg-blue-5"], span.rounded-full[class*="bg-blue-6"] { b
 .adm-flash.ok { border-color: #8FBF9D; border-left-color: #2F7345; color: #1D4A2D; background: #F1F8F3; }
 .adm-flash.err { border-color: #E6A99A; border-left-color: #B92E14; color: #7A1F0E; background: #FDF3F0; }
 
+/* ==== „Вече е в …“: същият бизнес на друго място (App\Support\Admin\BusinessMatch) и съобщения за Viber, WhatsApp, SMS ==== */
+.adm-dup { display: block; margin-top: 6px; padding: 5px 10px; border: 1px solid #E5D9A8; border-left: 3px solid #B8860B; border-radius: 2px; background: #FFFBEA; color: #5C4A0A; font-size: 12.5px; line-height: 1.45; }
+.adm-dup.talked { border-color: #E6A99A; border-left-color: #B92E14; background: #FDF3F0; color: #7A1F0E; }
+.adm-dup a { color: inherit; font-weight: 600; text-decoration: underline; }
+.adm-msg { margin-top: 10px; border: 1px solid var(--line, #d9d4c7); border-radius: 2px; background: #fff; font-size: 13px; }
+.adm-msg > summary { cursor: pointer; padding: 6px 10px; font-weight: 600; }
+.adm-msg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 10px; border-top: 1px solid var(--line, #d9d4c7); }
+.adm-msg-row .adm-msg-name { flex: 1 1 100%; font-weight: 600; }
+.adm-msg-row .adm-msg-text { flex: 1 1 100%; margin: 0; color: var(--mute, #6b6659); font-size: 12px; }
+.adm-msg-row a { padding: 2px 8px; border: 1px solid currentColor; border-radius: 2px; font-weight: 600; font-size: 12px; text-decoration: none; }
+
 /* ==== Pagination (Laravel's tailwind view) ==== */
 nav[role=navigation] a, nav[role=navigation] span[aria-current] span, nav[role=navigation] span[aria-disabled] span { border-radius: 2px !important; font-size: 13.5px; }
 nav[role=navigation] span[aria-current=page] span { background: var(--ink) !important; color: #fff !important; border-color: var(--ink) !important; }

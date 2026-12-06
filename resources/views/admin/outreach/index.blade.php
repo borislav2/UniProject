@@ -61,6 +61,9 @@
             @foreach(\App\Support\Outreach\Markets::codes() as $code)<option value="{{ $code }}" @selected($country === $code)>{{ \App\Support\Outreach\Markets::label($code) }}</option>@endforeach
         </select>
     </label>
+    <input type="search" name="q" value="{{ $q }}" placeholder="Фирма, имейл или сайт" class="w-56 rounded border border-gray-300 px-3 py-1.5" aria-label="Търсене">
+    <button class="rounded-lg border border-gray-300 px-3 py-1.5 font-semibold text-gray-800 hover:bg-gray-50">Търси</button>
+    @if($q !== '')<a href="{{ route('admin.outreach.index') }}" class="text-gray-500 hover:text-gray-800 hover:underline">Изчисти търсенето</a>@endif
     <label class="inline-flex items-center gap-2 text-gray-700">Подредба
         <select name="sort" class="rounded border border-gray-300 px-2 py-1.5" onchange="this.form.submit()">
             <option value="score" @selected($sort === 'score')>По оценка</option>
@@ -115,6 +118,7 @@
                         @if($prospect->status === 'new' && ! \App\Support\Outreach\Markets::emailAllowed($prospect))<span class="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800" title="{{ \App\Support\Outreach\Markets::emailReason($prospect) }}">Без имейл: обаждане или LinkedIn</span>@endif
                         @if($prospect->website)<a href="{{ $prospect->website }}" target="_blank" rel="noopener" class="block text-xs text-blue-600 hover:underline">{{ parse_url($prospect->website, PHP_URL_HOST) ?: $prospect->website }}</a>@endif
                         @if($prospect->phone)<x-phone :number="$prospect->phone" :market="$prospect->country" class="mt-1 text-xs" />@endif
+                        @include('admin.partials.business-notice', ['matches' => $matches[$prospect->id] ?? collect()])
                     </td>
                     <td class="px-4 py-3">{{ $prospect->email }}<span class="block text-xs {{ in_array($prospect->email_status, \App\Models\OutreachProspect::SENDABLE_EMAIL_STATUSES, true) ? 'text-green-700' : 'text-red-600' }}">{{ \App\Models\OutreachProspect::EMAIL_STATUSES[$prospect->email_status] ?? ($prospect->email_status ?: 'непроверен') }}</span>@if($prospect->check_note)<span class="block text-xs text-gray-500">{{ $prospect->check_note }}</span>@endif</td>
                     <td class="px-4 py-3 max-w-md text-gray-600">
