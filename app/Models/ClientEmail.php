@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ClientEmail extends Model
 {
-    protected $fillable = ['project_id', 'outreach_prospect_id', 'user_id', 'template', 'to_email', 'subject', 'attachment_name', 'data', 'sent_at', 'error'];
+    protected $fillable = ['project_id', 'outreach_prospect_id', 'user_id', 'template', 'to_email', 'subject', 'attachment_name', 'data', 'sent_at', 'error', 'mailbox'];
 
     protected $casts = [
         'data' => 'array',

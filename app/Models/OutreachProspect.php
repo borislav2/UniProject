@@ -47,12 +47,13 @@ class OutreachProspect extends Model
         'clicked_at', 'last_clicked_at', 'click_count', 'last_click_link', 'phone', 'project_id', 'followup_sent_at',
         'country', 'language', 'company_evidence', 'score_reasons', 'draft_subject', 'draft_observation', 'draft_at', 'approved_by', 'outreach_search_id', 'skip_reason',
         'site_report', 'site_report_at', 'report_opened_at', 'report_open_count', 'report_offer', 'report_offer_at', 'cadence_started_at', 'cadence_started_by', 'cadence_state',
+        'mailbox', 'send_queued_at', 'send_queue', 'send_queue_error',
     ];
 
     protected $casts = ['score_reasons' => 'array', 'draft_at' => 'datetime', 'sent_at' => 'datetime', 'unsubscribed_at' => 'datetime', 'score' => 'integer', 'findings' => 'array', 'site_checked_at' => 'datetime',
         'clicked_at' => 'datetime', 'last_clicked_at' => 'datetime', 'click_count' => 'integer', 'followup_sent_at' => 'datetime',
         'site_report' => 'array', 'site_report_at' => 'datetime', 'report_opened_at' => 'datetime', 'report_open_count' => 'integer', 'report_offer_at' => 'datetime',
-        'cadence_started_at' => 'datetime', 'cadence_state' => 'array'];
+        'cadence_started_at' => 'datetime', 'cadence_state' => 'array', 'send_queued_at' => 'datetime', 'send_queue' => 'array'];
 
     /**
      * Бизнеси, на които може да се прати едно напомняне: първото писмо е изпратено преди поне
@@ -90,8 +91,14 @@ class OutreachProspect extends Model
     /** Чернови, които чакат одобрение от човек („За одобрение“): нови, с подготвена чернова, още не писани. */
     public function scopeAwaitingApproval($query)
     {
-        return $query->where('status', 'new')->whereNotNull('draft_at')
+        return $query->where('status', 'new')->whereNotNull('draft_at')->whereNull('send_queued_at')
             ->whereNotIn('email', OutreachSuppression::select('email'));
+    }
+
+    /** Одобрени писма (първи или напомняния), които чакат реда си за пращане (Support\Outreach\Sender::flushQueued). */
+    public function scopeQueuedToSend($query)
+    {
+        return $query->whereNotNull('send_queued_at');
     }
 
     /**

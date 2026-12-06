@@ -5,15 +5,24 @@ namespace App\Support\Outreach;
 use App\Models\ClientEmail;
 use App\Models\OutreachCall;
 use App\Models\OutreachProspect;
+use App\Models\OutreachSetting;
 use App\Models\OutreachSuppression;
 
 /** Помощни неща за първите писма до бизнеси, намерени от Harvey. */
 class Outreach
 {
-    /** Изпращането е разрешено само с отделна поща (OUTREACH_MAIL_*), никога през основната. */
+    /** Изпращането е разрешено само с отделна поща (OUTREACH_MAIL_* или OUTREACH_MAILBOXES), никога през основната. */
     public static function configured(): bool
     {
-        return filled(config('creatium.outreach.from_address')) && filled(config('mail.mailers.outreach.host'));
+        return Mailboxes::usable() !== [];
+    }
+
+    /** Общият таван на писмата на ден: от „Автопилот“ (outreach_settings, 1 до 500), иначе OUTREACH_DAILY_LIMIT. */
+    public static function dailyLimit(): int
+    {
+        $saved = OutreachSetting::get('autopilot', [])['daily_limit'] ?? null;
+
+        return is_numeric($saved) && (int) $saved >= 1 ? min(500, (int) $saved) : (int) config('creatium.outreach.daily_limit');
     }
 
     public static function sentToday(): int
@@ -21,9 +30,30 @@ class Outreach
         return ClientEmail::whereNotNull('outreach_prospect_id')->whereNotNull('sent_at')->where('sent_at', '>=', now()->startOfDay())->count();
     }
 
+    /** Колко писма могат да излязат днес: по-малкото от общия таван и сбора на оставащите квоти на кутиите (без паузираните). */
+    public static function capacityToday(): int
+    {
+        return max(0, min(self::dailyLimit() - self::sentToday(), Mailboxes::capacity()));
+    }
+
+    /** Одобрени писма, които чакат реда си (пауза между писмата от една кутия). */
+    public static function queuedCount(): int
+    {
+        return OutreachProspect::queuedToSend()->count();
+    }
+
+    /** Колко още писма може да се одобрят днес: капацитетът без вече чакащите на опашката. */
     public static function remainingToday(): int
     {
-        return max(0, config('creatium.outreach.daily_limit') - self::sentToday());
+        return max(0, self::capacityToday() - self::queuedCount());
+    }
+
+    /** Кратко описание на подателите за екраните (без тайни). */
+    public static function senderText(): string
+    {
+        $addresses = array_map(fn ($mb) => $mb['address'], Mailboxes::usable());
+
+        return count($addresses) > 1 ? implode(', ', $addresses) . ' (по ред, според квотата на всяка кутия)' : (string) ($addresses[0] ?? '');
     }
 
     /**

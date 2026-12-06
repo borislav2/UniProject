@@ -2,15 +2,17 @@ Fake Ads on Google and How Customers Can Spot Them
 fake-ads-on-google-tips-for-businesses
 Google published six tips on spotting scam ads and checking who is behind an ad. See what this means for you as an advertiser.
 ---
-In early December 2026 Google published a post on its blog with six tips for protecting yourself from scam ads. Its title is "6 tips to stay safe online and spot modern advertising scams" and it is [on the Google blog](https://blog.google/products/ads-commerce/how-to-spot-scam-ads/). [Wersm](https://wersm.com/google-wants-shoppers-to-question-the-ad-before-they-click/) also covered the advice.
+On 2 December 2026 Google published a post on its blog with six tips for protecting yourself from scam ads. Its title is "6 tips to stay safe online and spot modern advertising scams", it was written by Karen Courington from Google's trust and safety team, and it is [on the Google blog](https://blog.google/products/ads-commerce/how-to-spot-scam-ads/).
 
-The text is written for shoppers. But in a season of Christmas shopping it matters for every firm that advertises. People who see you in an ad will start to check who is behind it.
+The text is written for shoppers. But in a season of Christmas shopping it matters for every firm that advertises. People who see you in an ad can check who is behind it.
 
 ## What Google advises
 
-The main tip is to check who pays for the ad. For an ad in search, on YouTube or in Discover there is a menu with three dots that leads to My Ad Center. There you can see the verification status of the advertiser, the registered name of the company and its location. Google also recommends the Ads Transparency Center, where you can see the other ads of the same advertiser.
+Google writes that last year, with the help of Gemini, it blocked over 99 percent of the ads that violate its policies before they were shown to anyone. But in the holiday shopping season it asks people to be especially careful about fake storefronts and AI impersonation. The six tips are to spot impersonation of a public figure in an ad, to be skeptical of deals that seem too good to be true, to verify who is behind the ad, to check web addresses and who you are paying, to flag suspicious ads, and to protect your accounts with passkeys.
 
-The other tips are to look at the full web address the ad leads to, and to report a suspicious ad through the same menu. Google also recommends passkeys instead of passwords as extra protection against scams. According to the coverage, verification shows who pays for the ad but does not guarantee that its content is true.
+The most important one for advertisers is the third tip. For an ad in search, on YouTube or in Discover there is a menu with three dots that leads to My Ad Center. There you can see the verification status of the advertiser, the registered name of the company and its location. Google also recommends the Ads Transparency Center, where you can see the other ads of the same advertiser.
+
+The other tips are to look at the web address in the ad and in the browser bar and to review the checkout screen, so you know who manages your order. A suspicious ad can be reported through the same menu with three dots. Google says it reviews them and removes them if they violate its policies. Passkeys are named as the strongest defense against deceptive sites, because they are tied to the real website and do not work on a fake one.
 
 ## Why this matters for a small firm
 
@@ -22,7 +24,7 @@ Third, it is good once a month to search for your firm's name on Google the way 
 
 ## What to do as an advertiser
 
-Check your Google Ads account, and if someone else set it up, make sure you have access to it and are recorded as the owner. The ownership of the advertising account should be yours, not an agency's or an acquaintance's. It is not rare for a firm to find out that it cannot log in to its own ads.
+Check your Google Ads account, and if someone else set it up, make sure you have access to it and are recorded as the owner. The ownership of the advertising account should be yours, not an agency's or an acquaintance's. It happens that a firm finds out it cannot log in to its own ads.
 
 Also check what the ad leads to. The page should match what the ad says, with a true price and clear contact details. If your site looks outdated or has no address and phone number, a person who is careful because of scams will not trust you. On our page about [website design](/en/services/website-design) we explain what a site needs in order to inspire trust.
 

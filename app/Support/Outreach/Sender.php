@@ -7,6 +7,7 @@ use App\Mail\OutreachMail;
 use App\Models\ClientEmail;
 use App\Models\OutreachProspect;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -15,20 +16,54 @@ use Throwable;
  * Единственият път, по който излиза писмо до потенциален клиент (ръчно от „Напиши“, „Изпрати на избраните“,
  * напомняне и „Одобри и изпрати“ в „За одобрение“). Минава през отделната поща, дневния лимит и правилата на пазара
  * (OutreachProspect::canBeEmailed), записва се в client_emails и в approved_by. Автопилотът никога не вика този клас.
+ *
+ * Кутия (Outreach\Mailboxes): първо писмо излиза от кутията с най-много оставаща квота днес, напомняне от същата кутия, от която е първото
+ * (outreach_prospects.mailbox). Ако кутията писа преди по-малко от spacing_seconds, писмото не излиза в рамките на заявката: остава
+ * одобрено на опашка (send_queued_at) и flushQueued() го праща по-късно между 08:00 и 20:00 (София), пак през същите проверки.
  */
 class Sender
 {
-    /** Изпраща едно първо писмо и го записва. Връща текста на грешката или null. */
+    /**
+     * Изпраща едно първо писмо и го записва. Връща текста на грешката или null. При null писмото е изпратено или (ако пауза между писмата
+     * не позволява още) поставено на опашка: тогава $prospect->send_queued_at е попълнено и flushQueued() ще го прати.
+     */
     public static function deliver(OutreachProspect $prospect, string $subject, array $data, int $userId): ?string
     {
+        return self::first($prospect, $subject, $data, $userId, false)['error'];
+    }
+
+    /** Дали последното deliver() остави писмото на опашка (а не го изпрати). */
+    public static function wasQueued(OutreachProspect $prospect): bool
+    {
+        return $prospect->send_queued_at !== null;
+    }
+
+    /** @return array{status: string, error: ?string}  status: sent | queued | wait (само от опашката) | blocked | error */
+    private static function first(OutreachProspect $prospect, string $subject, array $data, int $userId, bool $fromQueue): array
+    {
         if (! Outreach::configured()) {
-            return 'Пощата за потенциални клиенти не е настроена (OUTREACH_MAIL_*). Пуснете на сървъра bash deploy/configure-outreach-mail.sh.';
+            return self::fail('error', 'Пощата за потенциални клиенти не е настроена (OUTREACH_MAIL_*). Пуснете на сървъра bash deploy/configure-outreach-mail.sh.');
         }
         if (! $prospect->canBeEmailed()) {
-            return $prospect->emailBlockReason() ?? 'На този адрес не може да се пише.';
+            return self::fail('error', $prospect->emailBlockReason() ?? 'На този адрес не може да се пише.');
         }
-        if (Outreach::remainingToday() < 1) {
-            return 'Дневният лимит от ' . config('creatium.outreach.daily_limit') . ' писма е достигнат. Продължете утре, за да не попаднем в спам.';
+        if (! $fromQueue && $prospect->send_queued_at) {
+            return ['status' => 'queued', 'error' => null];
+        }
+        if ($blocked = self::capacityError($fromQueue)) {
+            return self::fail('blocked', $blocked);
+        }
+
+        $pick = Mailboxes::pick($prospect, false);
+        if ($pick['error']) {
+            return self::fail($pick['blocked'] ? 'blocked' : 'error', $pick['error']);
+        }
+        if (! $pick['mailbox']) {
+            return $fromQueue ? ['status' => 'wait', 'error' => null] : self::enqueue($prospect, ['kind' => 'first', 'subject' => $subject, 'data' => $data, 'user_id' => $userId]);
+        }
+        $mb = $pick['mailbox'];
+        if (filled($mb['signer'])) {
+            $data['sender'] = $mb['signer'];
         }
 
         $log = ClientEmail::create([
@@ -38,40 +73,63 @@ class Sender
             'to_email' => $prospect->email,
             'subject' => $subject,
             'data' => $data,
+            'mailbox' => $mb['id'],
         ]);
 
         try {
-            Mail::mailer('outreach')->to($prospect->email)->send(new OutreachMail($prospect, $data, $subject));
+            Mail::mailer($mb['mailer'])->to($prospect->email)->send(new OutreachMail($prospect, $data, $subject, $mb));
         } catch (Throwable $e) {
-            Log::error('Outreach email failed', ['prospect_id' => $prospect->id, 'error' => $e->getMessage()]);
-            $log->forceFill(['error' => mb_substr($e->getMessage(), 0, 1000)])->save();
+            $message = Mailboxes::scrub($mb, $e->getMessage());
+            Log::error('Outreach email failed', ['prospect_id' => $prospect->id, 'mailbox' => $mb['id'], 'error' => $message]);
+            $log->forceFill(['error' => mb_substr($message, 0, 1000)])->save();
+            Mailboxes::recordFailure($mb, $message);
 
-            return 'Писмото не беше изпратено: ' . $e->getMessage();
+            return self::fail('error', 'Писмото не беше изпратено: ' . $message);
         }
 
         $log->forceFill(['sent_at' => now()])->save();
+        Mailboxes::recordSuccess($mb);
         // Който натисне „изпрати“, е одобрил писмото.
-        $prospect->forceFill(['status' => 'sent', 'sent_at' => now(), 'approved_by' => $userId, 'draft_at' => null])->save();
+        $prospect->forceFill(['status' => 'sent', 'sent_at' => now(), 'approved_by' => $userId, 'draft_at' => null, 'mailbox' => $mb['id'],
+            'send_queued_at' => null, 'send_queue' => null, 'send_queue_error' => null])->save();
         Cadence::start($prospect, $userId);
 
-        return null;
+        return ['status' => 'sent', 'error' => null];
     }
 
-    /** Едно напомняне до бизнес, който не е отговорил. Връща текста на грешката или null. */
+    /** Едно напомняне до бизнес, който не е отговорил. Връща текста на грешката или null (както deliver, може да остане на опашка). */
     public static function deliverFollowUp(OutreachProspect $prospect, User $user): ?string
     {
+        return self::followUp($prospect, $user, false)['error'];
+    }
+
+    /** @return array{status: string, error: ?string} */
+    private static function followUp(OutreachProspect $prospect, User $user, bool $fromQueue): array
+    {
         if (! Outreach::configured()) {
-            return 'Пощата за потенциални клиенти не е настроена (OUTREACH_MAIL_*).';
+            return self::fail('error', 'Пощата за потенциални клиенти не е настроена (OUTREACH_MAIL_*).');
         }
         if (! Markets::emailAllowed($prospect)) {
-            return Markets::emailReason($prospect);
+            return self::fail('error', Markets::emailReason($prospect));
         }
         if (! $prospect->canFollowUp()) {
-            return 'Не е време за напомняне: още не са минали ' . config('creatium.outreach.followup_after_days') . ' дни, вече е напомнено, отговорили са или са отписани.';
+            return self::fail('error', 'Не е време за напомняне: още не са минали ' . config('creatium.outreach.followup_after_days') . ' дни, вече е напомнено, отговорили са или са отписани.');
         }
-        if (Outreach::remainingToday() < 1) {
-            return 'Дневният лимит от ' . config('creatium.outreach.daily_limit') . ' писма е достигнат. Продължете утре.';
+        if (! $fromQueue && $prospect->send_queued_at) {
+            return ['status' => 'queued', 'error' => null];
         }
+        if ($blocked = self::capacityError($fromQueue, true)) {
+            return self::fail('blocked', $blocked);
+        }
+
+        $pick = Mailboxes::pick($prospect, true);
+        if ($pick['error']) {
+            return self::fail($pick['blocked'] ? 'blocked' : 'error', $pick['error']);
+        }
+        if (! $pick['mailbox']) {
+            return $fromQueue ? ['status' => 'wait', 'error' => null] : self::enqueue($prospect, ['kind' => 'followup', 'user_id' => $user->id]);
+        }
+        $mb = $pick['mailbox'];
 
         $english = $prospect->mailLanguage() === 'en';
         $first = ClientEmail::where('outreach_prospect_id', $prospect->id)->where('template', 'outreach')->whereNotNull('sent_at')->latest('sent_at')->first();
@@ -79,7 +137,7 @@ class Sender
         $finding = $prospect->findings[0] ?? null;
         $data = [
             'first_name' => $prospect->first_name,
-            'sender' => $user->name,
+            'sender' => filled($mb['signer']) ? $mb['signer'] : $user->name,
             'first_date' => $english
                 ? $prospect->sent_at->timezone('Europe/Sofia')->format('j F Y')
                 : $prospect->sent_at->timezone('Europe/Sofia')->format('d.m.Y'),
@@ -88,19 +146,122 @@ class Sender
 
         $log = ClientEmail::create([
             'outreach_prospect_id' => $prospect->id, 'user_id' => $user->id, 'template' => 'outreach-followup',
-            'to_email' => $prospect->email, 'subject' => $subject, 'data' => $data,
+            'to_email' => $prospect->email, 'subject' => $subject, 'data' => $data, 'mailbox' => $mb['id'],
         ]);
         try {
-            Mail::mailer('outreach')->to($prospect->email)->send(new OutreachFollowUpMail($prospect, $data, $subject));
+            Mail::mailer($mb['mailer'])->to($prospect->email)->send(new OutreachFollowUpMail($prospect, $data, $subject, $mb));
         } catch (Throwable $e) {
-            Log::error('Outreach follow-up failed', ['prospect_id' => $prospect->id, 'error' => $e->getMessage()]);
-            $log->forceFill(['error' => mb_substr($e->getMessage(), 0, 1000)])->save();
+            $message = Mailboxes::scrub($mb, $e->getMessage());
+            Log::error('Outreach follow-up failed', ['prospect_id' => $prospect->id, 'mailbox' => $mb['id'], 'error' => $message]);
+            $log->forceFill(['error' => mb_substr($message, 0, 1000)])->save();
+            Mailboxes::recordFailure($mb, $message);
 
-            return 'Напомнянето не беше изпратено: ' . $e->getMessage();
+            return self::fail('error', 'Напомнянето не беше изпратено: ' . $message);
         }
         $log->forceFill(['sent_at' => now()])->save();
-        $prospect->forceFill(['followup_sent_at' => now()])->save();
+        Mailboxes::recordSuccess($mb);
+        $prospect->forceFill(['followup_sent_at' => now(), 'send_queued_at' => null, 'send_queue' => null, 'send_queue_error' => null])->save();
 
-        return null;
+        return ['status' => 'sent', 'error' => null];
+    }
+
+    /** Текст, ако днес не може да излезе повече (общият таван или квотите на кутиите). От опашката опашката не брои себе си. */
+    private static function capacityError(bool $fromQueue, bool $followUp = false): ?string
+    {
+        $left = $fromQueue ? Outreach::capacityToday() : Outreach::remainingToday();
+        if ($left >= 1) {
+            return null;
+        }
+        $limit = Outreach::dailyLimit();
+        if (Outreach::sentToday() >= $limit) {
+            return "Дневният лимит от {$limit} писма е достигнат. Продължете утре" . ($followUp ? '.' : ', за да не попаднем в спам.');
+        }
+        if ($fromQueue || Outreach::capacityToday() < 1) {
+            return Mailboxes::pick(null, false)['error'] ?? 'Квотите на кутиите за днес са изчерпани. Продължете утре.';
+        }
+
+        return 'Остават още ' . Outreach::capacityToday() . ' писма за днес, но те вече са заети от чакащите на опашката.';
+    }
+
+    private static function fail(string $status, string $error): array
+    {
+        return ['status' => $status, 'error' => $error];
+    }
+
+    /** Оставя одобреното писмо на опашка, за да излезе, когато паузата между писмата от кутията мине. */
+    private static function enqueue(OutreachProspect $prospect, array $job): array
+    {
+        $changes = ['send_queued_at' => now(), 'send_queue' => $job, 'send_queue_error' => null, 'approved_by' => $job['user_id']];
+        if ($job['kind'] === 'first') {
+            // Чернова с последните редакции: ако писмото се върне (грешка), човекът го вижда в „За одобрение“.
+            $changes += ['draft_subject' => $job['subject'], 'draft_observation' => $job['data']['observation'] ?? $prospect->draft_observation];
+        }
+        $prospect->forceFill($changes)->save();
+
+        return ['status' => 'queued', 'error' => null];
+    }
+
+    /**
+     * Праща чакащите писма от опашката, които вече могат да излязат (пауза между писмата, квота, пауза на кутия, канал). Вика се от посещенията
+     * (Middleware\RunOutreachAutopilot, най-много на 30 секунди) и от php artisan creatium:outreach-queue. Работи само 08:00 до 20:00 (София),
+     * освен с $ignoreHours. Писмо, което вече не може да излезе (отписан, правило на пазара, SMTP грешка), се връща в „За одобрение“ с причина;
+     * такова, което чака квота или пауза, остава на опашката; по-старо от send_queue.expire_days се връща с причина.
+     *
+     * @return array{sent: int, waiting: int, returned: int}
+     */
+    public static function flushQueued(bool $ignoreHours = false, ?int $max = null): array
+    {
+        $result = ['sent' => 0, 'waiting' => 0, 'returned' => 0];
+        if (! OutreachProspect::queuedToSend()->exists() || (! $ignoreHours && ! Autopilot::inHours())) {
+            return $result;
+        }
+        $lock = Cache::lock('outreach-send-queue', 120);
+        if (! $lock->get()) {
+            return $result;
+        }
+
+        try {
+            $max ??= (int) config('creatium.outreach.send_queue.per_tick');
+            $expire = now()->subDays((int) config('creatium.outreach.send_queue.expire_days'));
+            foreach (OutreachProspect::queuedToSend()->orderBy('send_queued_at')->limit(200)->get() as $prospect) {
+                $job = $prospect->send_queue ?? [];
+                if ($prospect->send_queued_at->lt($expire)) {
+                    self::giveBack($prospect, 'Писмото чака на опашката повече от ' . config('creatium.outreach.send_queue.expire_days') . ' дни. Одобрете го пак.');
+                    $result['returned']++;
+                    continue;
+                }
+                if ($result['sent'] >= $max) {
+                    $result['waiting']++;
+                    continue;
+                }
+
+                if (($job['kind'] ?? 'first') === 'followup') {
+                    $user = User::find($job['user_id'] ?? 0);
+                    $outcome = $user ? self::followUp($prospect, $user, true) : self::fail('error', 'Няма потребител за напомнянето.');
+                } else {
+                    $outcome = self::first($prospect, (string) ($job['subject'] ?? $prospect->draft_subject), (array) ($job['data'] ?? []), (int) ($job['user_id'] ?? $prospect->approved_by), true);
+                }
+
+                if ($outcome['status'] === 'sent') {
+                    $result['sent']++;
+                } elseif (in_array($outcome['status'], ['wait', 'blocked'], true)) {
+                    $result['waiting']++;
+                } else {
+                    self::giveBack($prospect, (string) $outcome['error']);
+                    $result['returned']++;
+                }
+            }
+        } finally {
+            $lock->release();
+        }
+
+        return $result;
+    }
+
+    /** Маха писмото от опашката и записва защо (първо писмо се връща в „За одобрение“, напомнянето остава за „Напомни“). */
+    private static function giveBack(OutreachProspect $prospect, string $reason): void
+    {
+        Log::warning('Outreach queued letter returned', ['prospect_id' => $prospect->id, 'reason' => $reason]);
+        $prospect->forceFill(['send_queued_at' => null, 'send_queue' => null, 'send_queue_error' => mb_substr($reason, 0, 300)])->save();
     }
 }

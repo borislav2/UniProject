@@ -2,7 +2,7 @@ How to Appear in Google AI Search, Five Official Tips
 google-ai-search-five-tips-small-business
 On 1 December Google published five tips for being heard in AI Overviews and AI Mode. See what they say and what they mean for a small business.
 ---
-On 1 December 2026 Google published a text by Danny Sullivan on Search Central whose title roughly means how to be heard in the AI search conversation. According to [PPC Land](https://ppc.land/google-lists-five-ways-to-be-heard-in-ai-search-from-tiktok-to-forums/), it lists five ways in which a website or a creator can appear in the answers of AI Overviews and AI Mode. These are not technical tricks. Most of them are things a small firm can do on its own without paying anyone.
+On 1 December 2026 Google published a text by Danny Sullivan on Search Central whose title roughly means how to be heard in the AI search conversation. According to [Google's post](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation) and the summary by [PPC Land](https://ppc.land/google-lists-five-ways-to-be-heard-in-ai-search-from-tiktok-to-forums/), it lists five ways in which a website or a creator can appear in the answers of AI Overviews and AI Mode. These are not technical tricks. Most of them are things a small firm can do on its own without paying anyone.
 
 So it is worth reading them carefully and seeing which of them make sense for you.
 
@@ -20,13 +20,13 @@ The advice is to take part on platforms such as TikTok, Instagram, X and YouTube
 
 ## Fourth, forums, comments and reviews
 
-According to Google, forums, comments and reviews can influence AI answers when they are helpful and related to the question. Google stresses that it does not accept paid or hidden praise. That is a good reason not to buy reviews but to collect them honestly by asking your happy customers. How this is done is described on the page about [Google profile and reviews](/en/services/google-business-profile). If you answer in forums or groups, say clearly that you are the owner of the business, and help without advertising.
+According to Google, forums, comments and reviews can influence AI answers when they are helpful and related to the question. Google warns that hiring people to say nice things about you without disclosing that they were hired is not authentic, and not as helpful as it might seem. That is a good reason not to buy reviews but to collect them honestly by asking your happy customers. How this is done is described on the page about [Google profile and reviews](/en/services/google-business-profile). If you answer in forums or groups, say clearly that you are the owner of the business, and help without advertising.
 
 ## Fifth, a direct link with people who like you
 
-The last tip is about a new feature. In early December Google announced that Preferred Sources in Search and Follows in Discover are merged into one feature called Favorites. According to [Google's blog](https://blog.google/products-and-platforms/products/search/discovery-updates-insights/) and the coverage around it, sources already chosen are carried over automatically. A site that a user has added to favorites, according to Google, has a better chance of being shown to that user as a supporting link, including in the AI features.
+The last tip is about a new feature. In early December Google announced that Preferred Sources in Search and Follows in Discover are merged into one feature called Favorites. According to [Google's blog](https://blog.google/products-and-platforms/products/search/discovery-updates-insights/), sources already chosen automatically become favorites. Google adds that the use of Preferred Sources has grown more than 7 times this year and that people are 2 times more likely to click through to such sites. According to [Google's documentation](https://developers.google.com/search/docs/appearance/favorites), a site that a user has added to favorites has a better chance of appearing in Top Stories, and in AI Mode and AI Overviews as a supporting link with a Favorite badge, but only for the users who chose it.
 
-Google offers sites a standard button, a more advanced JavaScript version or a plain link that visitors can use to add you. According to the coverage this applies only to whole domains or subdomains, not to folders such as yoursite.bg/blog. The sources available do not say when or whether the feature is available in Bulgaria, so check what you see before you invest time in it.
+According to the documentation, Google offers sites a standard JavaScript button, a more advanced version with your own design or a plain link that visitors can use to add you. This applies only to whole domains or subdomains, not to folders such as yoursite.bg/blog. The feature is available worldwide for Top Stories in all languages, and in AI Mode and AI Overviews in all languages and locales where those features are available. To be shown there, your site must be included in the generative AI features of Search in Search Console, so check what you see before you invest time in it.
 
 ## What you can do
 

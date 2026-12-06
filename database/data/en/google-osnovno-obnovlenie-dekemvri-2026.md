@@ -2,15 +2,15 @@ Google December 2026 Core Update and What to Do Now
 google-december-2026-core-update-what-to-do
 Google announced on 24 November that a new core update arrives in December. Here is what is known, what is not and how to prepare calmly.
 ---
-On 24 November 2026 Google announced that it will roll out a new core update to its search engine in December. According to [Search Engine Land](https://searchengineland.com/google-preannounced-the-december-2026-core-update-but-it-is-not-live-or-active-yet-502947), the announcement came right after the November update finished, and at the time of writing the new one has not started. If your website brings you enquiries from Google, here is what is known and what is not.
+On 24 November 2026 Google announced that it will roll out a new core update to its search engine in December. According to [Search Engine Roundtable](https://www.seroundtable.com/google-december-2026-core-update-42615.html), the announcement came on the day Google finished the November core update, and the new one has not started yet. If your website brings you enquiries from Google, here is what is known and what is not.
 
 ## What Google actually announced
 
 A core update is a periodic change in how Google judges which pages are most useful for a given search. It is not aimed at a specific site and it is not a penalty. Usually Google tells everyone about such an update once it has already begun. This time it announced it in advance.
 
-According to [Search Engine Roundtable](https://www.seroundtable.com/google-december-2026-core-update-42615.html), Google says the goal is for its systems to understand and rank relevant content better, especially for longer and more complex questions, and to improve results for people who have personalization turned on. The same publication reports that a Google spokesperson said the update is not imminent.
+According to the same publication, Google says the goal is for its systems to understand and rank relevant content better, especially for longer and more complex questions, and to improve results for people who have personalization turned on. According to it, Google stated that the update applies to all countries and languages where the search engine works. A Google spokesperson clarified that there is still no date, that it will be announced on the day it starts as usual, and that the update is not imminent.
 
-There is no exact start date. Some consultants online guess the middle of December, but those are their guesses and not information from Google. So do not plan anything around a particular day.
+There is no exact start date. Google has only said that the update is scheduled for December 2026. So do not plan anything around a particular day. According to Search Engine Roundtable, Google is probably announcing this update in advance because of the requirements of the British regulator CMA for fair ranking, as Google writes that it gives advance notice of changes where UK users may see a significant ranking shift.
 
 ## What this may mean for a small business
 
@@ -38,6 +38,6 @@ Fourth, check that the address, phone and opening hours are the same on the site
 
 ## When to look at the data
 
-Google advises waiting at least one full week after the end of an update before drawing conclusions. Compare similar periods and the same days of the week, so that you do not mix up the update with seasonal demand, which is different in December anyway.
+According to [Google's guidance on core updates](https://developers.google.com/search/docs/appearance/core-updates), it is best to wait at least one full week after the end of an update before analyzing your site in Search Console. Compare similar periods and the same days of the week, so that you do not mix up the update with seasonal demand, which is different in December anyway.
 
 If you want to know what shape your site is in before the update, the free [website check](/en/website-check) shows the main things. For a wider view of visibility in Google and in AI assistants, you can read about [SEO and AI visibility](/en/services/seo-and-ai-visibility). Calm preparation now costs much less than a hurried reaction later.

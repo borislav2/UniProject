@@ -63,7 +63,7 @@
             <button type="submit" @disabled(! $configured || $remaining < 1) class="inline-flex items-center gap-2 bg-brand-950 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-brand-800 disabled:opacity-50"><x-icon name="paper-plane" /> Изпрати</button>
             <button type="submit" formaction="{{ route('admin.outreach.preview', $prospect) }}" formtarget="outreach-preview" formnovalidate class="inline-flex items-center gap-2 border border-gray-300 px-5 py-2.5 rounded-lg font-semibold text-gray-700 hover:bg-gray-50"><x-icon name="eye" /> Обнови прегледа</button>
         </div>
-        <p class="text-xs text-gray-500">Остават {{ $remaining }} писма за днес. @if($configured)Изпраща се от {{ config('creatium.outreach.from_address') }}; отговорите идват там.@endif</p>
+        <p class="text-xs text-gray-500">Остават {{ $remaining }} писма за днес. @if($configured)Изпраща се от {{ \App\Support\Outreach\Outreach::senderText() }}; отговорите идват там.@endif</p>
     </form>
 
     <div class="bg-white rounded-lg shadow overflow-hidden flex flex-col min-h-[60vh]">

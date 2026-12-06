@@ -385,7 +385,7 @@ class TodayBlocks
             'count' => $callbacks,
             'calls' => $calls,
             'callbacks' => $callbacks,
-            'emails' => ['sent' => Outreach::sentToday(), 'limit' => (int) config('creatium.outreach.daily_limit')],
+            'emails' => ['sent' => Outreach::sentToday(), 'limit' => Outreach::dailyLimit()],
             'rows' => [],
             'rest' => 0,
             'url' => route('admin.outreach.calls.index'),

@@ -51,7 +51,7 @@ class AdminController extends Controller
             'outreach' => [
                 'configured' => Outreach::configured(),
                 'sent' => Outreach::sentToday(),
-                'limit' => (int) config('creatium.outreach.daily_limit'),
+                'limit' => Outreach::dailyLimit(),
                 'clicked' => \App\Models\OutreachProspect::where('last_clicked_at', '>=', now()->subDays(7))->count(),
             ],
             'chats' => ChatConversation::where('updated_at', '>=', now()->subDays(7))->count(),
