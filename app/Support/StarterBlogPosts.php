@@ -211,6 +211,76 @@ class StarterBlogPosts
         return $done;
     }
 
+    /** The news articles of the week 07.12 to 13.12.2026 that were fact checked against their sources (06.12.2026) and corrected. */
+    public const CORRECTED_NEWS = [
+        'vrazki-za-rezervatsiya-v-google-profila-kontrol',
+        'klikove-ot-ai-otgovorite-v-google-search-console',
+        'vidimost-v-ai-tarseneto-na-google-pet-saveta',
+        'performance-max-snimki-ot-sayta-po-podrazbirane',
+        'meta-reklami-avtomatichni-promokodove-na-sayta',
+        'falshivi-reklami-v-google-saveti-za-biznesa',
+        'kiber-ponedelnik-2026-ai-trafik-kam-magazinite',
+        'google-osnovno-obnovlenie-dekemvri-2026',
+    ];
+
+    /**
+     * Gives the CORRECTED_NEWS posts their corrected text, per language and per field (body, and title and excerpt where
+     * database/data/blog-previous/{slug}.meta.json holds the earlier ones), and only where the stored value is still exactly the
+     * earlier text, so an edit by the owners is never overwritten. The posts are not published yet and the change is a
+     * bookkeeping fix, so updated_at stays (timestamps rule).
+     *
+     * @return array{bg: int, en: int}
+     */
+    public static function correctNews(): array
+    {
+        $done = ['bg' => 0, 'en' => 0];
+        foreach (self::CORRECTED_NEWS as $slug) {
+            $post = Post::where('slug->bg', $slug)->first();
+            if (! $post) {
+                continue;
+            }
+            $new = [];
+            foreach (glob(database_path('data/daily-*.php')) as $path) {
+                foreach (self::data(basename($path))['posts'] as $data) {
+                    if ($data['slug'] === $slug) {
+                        $new = [
+                            'body' => ['bg' => trim($data['body']), 'en' => trim((string) ($data['body_en'] ?? ''))],
+                            'title' => ['bg' => trim($data['title']), 'en' => trim((string) ($data['title_en'] ?? ''))],
+                            'excerpt' => ['bg' => trim($data['excerpt']), 'en' => trim((string) ($data['excerpt_en'] ?? ''))],
+                        ];
+                    }
+                }
+            }
+            $meta = [];
+            $metaFile = database_path(self::PREVIOUS_DIR . "/$slug.meta.json");
+            if (is_file($metaFile)) {
+                $meta = json_decode(file_get_contents($metaFile), true) ?: [];
+            }
+
+            foreach (['body', 'title', 'excerpt'] as $field) {
+                $values = (array) $post->{$field};
+                foreach (['bg', 'en'] as $locale) {
+                    $previous = $field === 'body' ? self::refreshedPrevious($slug, $locale) : (isset($meta[$field][$locale]) ? trim($meta[$field][$locale]) : null);
+                    $current = trim((string) ($values[$locale] ?? ''));
+                    $replacement = $new[$field][$locale] ?? '';
+                    if ($replacement !== '' && $previous !== null && $current === $previous && $current !== $replacement) {
+                        $values[$locale] = $replacement;
+                        $done[$locale]++;
+                    }
+                }
+                if ($values !== (array) $post->{$field}) {
+                    $post->{$field} = $values;
+                }
+            }
+            if ($post->isDirty()) {
+                $post->timestamps = false;
+                $post->save();
+            }
+        }
+
+        return $done;
+    }
+
     /** Датите на публикуване по реда на статиите. */
     public static function schedule(int $count, Carbon $start): array
     {

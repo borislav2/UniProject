@@ -2,23 +2,23 @@ AI Overview Clicks in Google Search Console Explained
 ai-clicks-in-google-search-console
 Search Console now shows clicks from AI Overviews and AI Mode. See what the report shows, what is missing and how a small business can read it.
 ---
-On 1 December 2026 Google added something to Search Console that website owners had wanted for a long time. According to the [Google Search Central blog post](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), the report for generative AI in Search now shows not only impressions but also clicks and average click through rate. [Search Engine Land](https://searchengineland.com/google-search-console-adds-ai-click-data-query-groups-impression-share-more-503204) also covered the news. Until now you could only guess how many people came from Google's AI answers. Now there is at least a first number.
+On 1 December 2026 Google added something to Search Console that website owners had wanted for a long time. According to the [Google Search Central blog post](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), the report for generative AI in Search now shows not only impressions but also clicks and average click through rate. Until now you could only guess how many people came from Google's AI answers. Now there is at least a first number.
 
 ## What is new in the report
 
-The generative AI report for Search includes clicks and average click through rate. You can switch between total clicks, impressions and the rate above the chart, and look at the data by different dimensions, much like the main performance report. According to coverage in the specialist media, the breakdowns include page, country, device and date.
+The generative AI report for Search includes clicks and average click through rate, both for results in Search, including AI Overviews and AI Mode, and for Discover. As in the main performance report, you can switch between total clicks, impressions and the rate above the chart, and look at your AI traffic by different dimensions. Google has also added tips to its guide on optimizing for generative AI, for example how to spot pages that are consistently visible and pages with a high click through rate.
 
-Google also writes that the same kind of reports will exist for verified profiles on platforms such as Instagram, TikTok, X and YouTube, and that query groups and impression share are being added as the update rolls out. Not all of this is available to everyone at the same time, so check what you see in your own account.
+From the same day the generative AI reports are also available to owners of verified platform properties such as Instagram, TikTok, X and YouTube. In the Search Console Insights report, the section with the queries leading to your site is split into two cards, one for all search results and a new one for generative AI features. Query groups and impression share are rolling out gradually over the coming weeks, and at first only to a subset of sites worldwide. So check what you see in your own account.
 
 ## What is still missing
 
-It is important not to expect more than there is. According to the coverage, the report does not show individual queries and does not show position. Clicks from AI Overviews and from AI Mode are counted together, and you cannot separate them. In addition, according to Google's help page, these clicks are part of the Web search type in the main report, which means they are not extra on top of the total but a part of it.
+It is important not to expect more than there is. Google explains that searches in AI are longer, more conversational and often unique, so it does not show individual queries and instead collects them into groups of similar queries. For each group you see the impressions and the impression share. It shows in what percentage of the AI answers for that group there was at least one link to your site, and it is given as a range, for example from 20 to 40 percent, and only for groups with more than one hundred impressions. These sources do not describe a split of clicks between AI Overviews and AI Mode, or a position figure, so do not count on such data.
 
-Several sites have already published their own first comparisons of click through rates, but these come from their own samples, without an explained method, and Google has not published such numbers. So do not take them as a yardstick for your business.
+In its [blog post](https://blog.google/products-and-platforms/products/search/discovery-updates-insights/) Google also cites one overall figure. According to it, among sites with daily impressions in the AI features, half see a higher click through rate there than from Search overall. This is a claim by Google itself about a large number of sites and not a yardstick for your business, so do not use it as a target.
 
 ## How a small firm can read the report
 
-First, Search Console is free and connects to your site once you confirm ownership. If you do not have it yet, ask whoever built your site to set it up. The data starts to be collected from the moment of connection, not backwards in time, so it is better not to delay.
+First, Search Console is free and connects to your site once you confirm ownership. If you do not have it yet, ask whoever built your site to set it up. The sooner you connect it, the sooner you will have a history to compare against.
 
 Second, keep the size in mind. A beauty salon in Plovdiv with a few hundred visits a month from Google will see very small numbers in this report, sometimes only single digits. With numbers like that there is no point drawing conclusions from a week or two. It is more useful to look by month and follow the direction.
 
