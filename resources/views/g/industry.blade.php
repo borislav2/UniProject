@@ -83,6 +83,8 @@
     </div>
 </section>
 
+@include('partials.read-more', ['blogCategory' => $page['blog_category'] ?? null])
+
 <section class="g-s g-tight g-last">
     <div class="g-wrap">
         <div class="g-sh"><h2 class="g-h g-sub-h">Сайт за друг бранш</h2></div>

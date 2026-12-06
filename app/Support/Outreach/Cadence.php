@@ -207,7 +207,7 @@ class Cadence
         $emailAllowed = ! $routed && Markets::emailAllowed($prospect);
 
         return match ($step) {
-            'followup' => $prospect->status === 'sent' && $emailAllowed && ! $prospect->followup_sent_at
+            'followup' => $prospect->status === 'sent' && $emailAllowed && ! $prospect->followup_sent_at && ! $prospect->followup_not_before?->isFuture()
                 ? ['post', 'Напомни', route('admin.outreach.follow-up', $prospect)]
                 : null,
             'linkedin' => self::linkedinAction($prospect, $found, $emailAllowed),

@@ -33,6 +33,7 @@ class OutreachAutopilotController extends Controller
             'mailboxes' => Mailboxes::overview(),
             'mailboxLimit' => Outreach::dailyLimit(),
             'queued' => Outreach::queuedCount(),
+            'full' => \App\Support\Outreach\FullAutopilot::overview(),
         ]);
     }
 
@@ -68,7 +69,7 @@ class OutreachAutopilotController extends Controller
         return redirect()->route('admin.outreach.autopilot')->with('success', 'Настройките на автопилота са запазени.');
     }
 
-    /** Една стъпка веднага (търси и подготвя чернови, никога не праща писма). */
+    /** Една стъпка веднага (търси и подготвя чернови; пълният автопилот, ако е включен, праща по охранителите си). */
     public function run(Autopilot $autopilot)
     {
         ignore_user_abort(true);

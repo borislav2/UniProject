@@ -77,6 +77,8 @@
                     <div class="flex flex-wrap items-center gap-2 text-xs">
                         @include('admin.outreach._score', ['prospect' => $prospect])
                         <span class="rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-700">Писмо на {{ $english ? 'английски' : 'български' }}</span>
+                        @if($prospect->draft_source)<span class="rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-700">Писано от {{ $prospect->draft_source === 'claude' ? 'Claude' : 'шаблон' }}</span>@endif
+                        @if($prospect->auto_rejected)<span class="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800" title="{{ \App\Support\Outreach\AutoGuardrails::describe(explode(',', $prospect->auto_rejected)) }}">Не е пуснато автоматично</span>@endif
                         @if($emailable)
                             <span class="rounded-full bg-green-100 px-2 py-0.5 font-semibold text-green-800" title="{{ $prospect->email }}">Имейл разрешен</span>
                         @else

@@ -36,6 +36,39 @@ return [
     */
 
     // Пощенските кутии за първи писма (OUTREACH_MAILBOXES=1,2,3 -> мейлъри outreach_1, outreach_2, ...). Метаданните са в creatium.outreach.mailboxes.
+    // IMAP за четене на отговорите на писмата до потенциални клиенти (Support\Outreach\ReplyReader). Ключът е номерът на кутията; „0“ е старата единична поща
+    // (OUTREACH_IMAP_HOST, _PORT, _ENCRYPTION, по желание _USERNAME и _PASSWORD, иначе ползва OUTREACH_MAIL_USERNAME и _PASSWORD). За OUTREACH_MAILBOXES:
+    // OUTREACH_MAIL_N_IMAP_HOST, _IMAP_PORT (993), _IMAP_ENCRYPTION (ssl|tls|none) с входното име и паролата на SMTP (Zoho и Google Workspace ползват една и съща парола).
+    // Кутия без host не се чете. Тук е единственото място, което чете тези променливи.
+    'outreach_imap' => (static function () {
+        $boxes = [];
+        $legacyHost = env('OUTREACH_IMAP_HOST');
+        if (filled($legacyHost)) {
+            $boxes['0'] = [
+                'host' => $legacyHost,
+                'port' => (int) (env('OUTREACH_IMAP_PORT') ?: 993),
+                'encryption' => strtolower((string) env('OUTREACH_IMAP_ENCRYPTION', 'ssl')),
+                'username' => env('OUTREACH_IMAP_USERNAME') ?: env('OUTREACH_MAIL_USERNAME'),
+                'password' => env('OUTREACH_IMAP_PASSWORD') ?: env('OUTREACH_MAIL_PASSWORD'),
+            ];
+        }
+        $ids = array_filter(array_map('trim', explode(',', (string) env('OUTREACH_MAILBOXES', ''))), fn ($n) => preg_match('/^[1-9]\d{0,2}$/', $n) === 1);
+        foreach (array_unique($ids) as $n) {
+            if (! filled(env("OUTREACH_MAIL_{$n}_IMAP_HOST"))) {
+                continue;
+            }
+            $boxes[(string) $n] = [
+                'host' => env("OUTREACH_MAIL_{$n}_IMAP_HOST"),
+                'port' => (int) (env("OUTREACH_MAIL_{$n}_IMAP_PORT") ?: 993),
+                'encryption' => strtolower((string) env("OUTREACH_MAIL_{$n}_IMAP_ENCRYPTION", 'ssl')),
+                'username' => env("OUTREACH_MAIL_{$n}_USERNAME"),
+                'password' => env("OUTREACH_MAIL_{$n}_PASSWORD"),
+            ];
+        }
+
+        return $boxes;
+    })(),
+
     'mailers' => array_merge((static function () {
         $mailers = [];
         $ids = array_filter(array_map('trim', explode(',', (string) env('OUTREACH_MAILBOXES', ''))), fn ($n) => preg_match('/^[1-9]\d{0,2}$/', $n) === 1);

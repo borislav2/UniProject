@@ -94,6 +94,8 @@
     </div>
 </section>
 
+@include('partials.read-more', ['blogCategory' => $page['blog_category'] ?? null])
+
 <section class="py-16 md:py-20 bg-white dark:bg-ink-950">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="text-xl font-extrabold tracking-tight text-brand-950 dark:text-white">{{ __('Другите ни услуги') }}</h2>

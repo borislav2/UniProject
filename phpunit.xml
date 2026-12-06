@@ -36,6 +36,7 @@
         <env name="SITE_CHECK_FOLLOWUPS" value="false"/>
         <env name="OUTREACH_REPORTS" value="false"/>
         <env name="OUTREACH_QUEUE_AUTO" value="false"/>
+        <env name="OUTREACH_REPLIES" value="false"/>
         <env name="SITE_CHECK_MONTHLY" value="false"/>
         <env name="LEAD_REMINDERS" value="false"/>
         <env name="PULSE_ENABLED" value="false"/>

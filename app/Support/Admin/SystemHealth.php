@@ -54,6 +54,23 @@ class SystemHealth
                 $add('Продажби', 'Кутия ' . ($b['address'] ?: '#' . $b['id']), $state, $text, ! $b['usable'] ? 'bash deploy/configure-outreach-mailboxes.sh' : ($b['paused_until'] ? 'php artisan creatium:test-mail --mailer=outreach_' . $b['id'] : null));
             }
         }
+        // Отговорите на писмата (ADMIN-PLAN 1.4): по една редица на кутия с IMAP. Без IMAP настройки четене няма.
+        $replyBoxes = \App\Support\Outreach\ReplyReader::overview();
+        if ($replyBoxes === []) {
+            $add('Продажби', 'Отговори на писмата', 'off', 'Не се четат автоматично: няма IMAP настройки. Отговорите се отбелязват на ръка.', 'OUTREACH_MAIL_N_IMAP_HOST (или OUTREACH_IMAP_HOST) в .env');
+        }
+        foreach ($replyBoxes as $rb) {
+            $on = (bool) config('creatium.outreach.replies.enabled');
+            $state = $rb['error'] ? 'warn' : (! $on ? 'off' : ($rb['connected'] ? 'ok' : 'warn'));
+            $text = ! $on ? 'Четенето е изключено (OUTREACH_REPLIES).' : ($rb['connected'] ? 'IMAP свързан, проверена ' . $rb['checked_at']?->timezone('Europe/Sofia')->format('d.m H:i') . '.' : 'IMAP още не е проверяван.');
+            if ($rb['bounces']) {
+                $text .= ' Върнати писма за ' . config('creatium.outreach.replies.bounce_window_days') . ' дни: ' . $rb['bounces'] . '.';
+            }
+            if ($rb['error']) {
+                $text .= ' Последна грешка: ' . $rb['error'];
+            }
+            $add('Продажби', 'Отговори ' . ($rb['address'] ?: '#' . $rb['id']), $state, $text, $rb['error'] ? 'php artisan creatium:outreach-replies --dry-run' : null);
+        }
         $add('Продажби', 'Търсене в Google Maps', filled(config('services.serper.key')) ? 'ok' : 'off',
             filled(config('services.serper.key')) ? 'Търсенето на бизнеси е през Google Maps.' : 'Без ключ търсенето е в OpenStreetMap (по-малко бизнеси със сайт).', filled(config('services.serper.key')) ? null : 'SERPER_API_KEY в .env');
         $autopilot = \App\Support\Outreach\Autopilot::class;

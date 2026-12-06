@@ -28,6 +28,9 @@ class Post extends Model
         // /llms-full.txt lists the latest posts and is cached for an hour: a saved or deleted post must show at once.
         static::saved(fn () => \App\Support\Geo\LlmsFull::flush());
         static::deleted(fn () => \App\Support\Geo\LlmsFull::flush());
+        // „Свързани статии“ and „Прочетете още“ are cached for an hour too.
+        static::saved(fn () => \App\Support\Seo\InternalLinks::flush());
+        static::deleted(fn () => \App\Support\Seo\InternalLinks::flush());
     }
 
     public function category(): BelongsTo

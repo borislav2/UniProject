@@ -20,7 +20,7 @@
                 <span class="rounded-full bg-green-100 px-3 py-0.5 text-xs font-semibold text-green-800">Работи</span>
             @endif
         </div>
-        <p class="mt-2 text-sm text-gray-700">Автопилотът сам търси бизнеси по плана долу, оценява ги, проверява сайтовете им и подготвя чернови в <a href="{{ route('admin.outreach.queue') }}" class="text-blue-600 hover:underline">За одобрение</a>. <strong>Той никога не праща писма:</strong> всяко писмо тръгва само когато човек натисне „Одобри и изпрати“.</p>
+        <p class="mt-2 text-sm text-gray-700">Автопилотът сам търси бизнеси по плана долу, оценява ги, проверява сайтовете им и подготвя чернови в <a href="{{ route('admin.outreach.queue') }}" class="text-blue-600 hover:underline">За одобрение</a>. <strong>Той никога не праща писма:</strong> всяко писмо тръгва само когато човек натисне „Одобри и изпрати“. Единственото изключение е отделният „Пълен автопилот“ по-долу, който е изключен по подразбиране.</p>
         <p class="mt-2 text-sm text-gray-700">Работи по една стъпка на 10 минути между 08:00 и 20:00 (София), докато някой отваря сайта или админа, и спира за деня при достигнат лимит.</p>
         @unless($switchedOn)
             <div class="mt-3 rounded-lg bg-gray-50 p-3 text-sm text-gray-800">
@@ -62,7 +62,10 @@
     </section>
 </div>
 
+@include('admin.outreach._full-autopilot', ['full' => $full])
+
 @include('admin.outreach._mailboxes', ['mailboxes' => $mailboxes, 'limit' => $mailboxLimit, 'queued' => $queued])
+@include('admin.outreach._replies')
 
 <form action="{{ route('admin.outreach.autopilot.update') }}" method="POST" class="space-y-6">
     @csrf @method('PUT')

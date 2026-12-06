@@ -62,6 +62,8 @@ return [
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
         // Моделът на чата на сайта; по подразбиране същият.
         'chat_model' => env('ANTHROPIC_CHAT_MODEL') ?: env('ANTHROPIC_MODEL') ?: 'claude-opus-5-5',
+        // Моделът на личните писма до потенциални клиенти (Outreach\LetterWriter); по подразбиране Sonnet (по-евтин за много писма).
+        'letter_model' => env('ANTHROPIC_LETTER_MODEL') ?: 'claude-sonnet-5-5',
     ],
 
     // Чатът на сайта с Mistral (безплатен план: изключете използването на данните за обучение в акаунта).

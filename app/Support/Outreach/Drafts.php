@@ -7,7 +7,7 @@ use App\Support\Opportunities\PartnerPitch;
 
 /**
  * Черновите за „За одобрение“: тема и наблюдение на езика на бизнеса, подготвени от проверката на сайта му.
- * Подготовката никога не изпраща нищо. draft_at означава „предложен за преглед от човек“.
+ * Подготовката никога не изпраща нищо. draft_at означава „предложен за преглед от човек“ (или, при пълния автопилот, за проверка от охранителите).
  */
 class Drafts
 {
@@ -39,11 +39,22 @@ class Drafts
             SiteReports::generate($prospect);
         }
 
-        $observation = $prospect->suggestedObservation();
-        if ($observation === '') {
-            return false;
+        // Писмо от Claude (настройка „Писма от Claude“ и ключ), проверено от LetterValidator; иначе шаблонът. При включен пълен автопилот
+        // шаблонът е по-кратък (до три находки, кратка тема), за да минава проверката на текста. Изключено, всичко е както преди.
+        $letter = LetterWriter::enabled() ? app(LetterWriter::class)->write($prospect) : null;
+        $source = $letter ? 'claude' : 'template';
+        if (! $letter && FullAutopilot::configured()) {
+            $letter = LetterWriter::template($prospect);
         }
-        $prospect->forceFill(['draft_at' => now(), 'draft_subject' => $prospect->defaultSubject(), 'draft_observation' => $observation])->save();
+        if (! $letter) {
+            $observation = $prospect->suggestedObservation();
+            if ($observation === '') {
+                return false;
+            }
+            $letter = ['subject' => $prospect->defaultSubject(), 'observation' => $observation];
+        }
+        $prospect->forceFill(['draft_at' => now(), 'draft_subject' => $letter['subject'], 'draft_observation' => $letter['observation'],
+            'draft_source' => $source, 'auto_checked_at' => null, 'auto_rejected' => null])->save();
 
         return true;
     }

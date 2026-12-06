@@ -165,6 +165,8 @@
 </section>
 @endif
 
+@include('partials.read-more', ['blogCategory' => ((array) site('blog_read_more'))['packages'] ?? null])
+
 <section class="g-pk-cta" id="razgovor">
     <canvas class="g-pk-cv" data-pk-topo="band" aria-hidden="true"></canvas>
     <div class="g-wrap g-pk-cta-in">

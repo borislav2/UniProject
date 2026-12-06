@@ -32,6 +32,7 @@ class InternalSite
         \App\Http\Middleware\SubmitToIndexNow::class,
         \App\Http\Middleware\SendSiteCheckFollowUps::class,
         \App\Http\Middleware\RemindUnansweredLeads::class,
+        \App\Http\Middleware\ReadOutreachReplies::class,
     ];
 
     public const USER_AGENT = 'CreatiumSeoHealth/1.0 (internal)';

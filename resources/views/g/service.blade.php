@@ -139,6 +139,8 @@
 </section>
 @endif
 
+@include('partials.read-more', ['blogCategory' => $page['blog_category'] ?? null])
+
 <section class="g-s g-tight g-last">
     <div class="g-wrap">
         <div class="g-sh">

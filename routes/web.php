@@ -43,6 +43,7 @@ $publicPages = [
     'packages' => ['/paketi', '/packages', [PageController::class, 'packages']],
     'portfolio' => ['/proekti', '/projects', [PageController::class, 'portfolio']],
     'site-check' => ['/proverka-na-sait', '/website-check', [SiteCheckController::class, 'show']],
+    'website-study' => ['/izsledvane-na-saitove', '/website-study', [\App\Http\Controllers\SiteStudyController::class, 'show']],
     'about' => ['/za-nas', '/about', [PageController::class, 'about']],
     'faq' => ['/vaprosi', '/faq', [PageController::class, 'faq']],
     'contact' => ['/kontakti', '/contact', [HomeController::class, 'contact']],
@@ -199,6 +200,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('outreach/{prospect}/cadence-call', [\App\Http\Controllers\Admin\OutreachCadenceController::class, 'call'])->name('outreach.cadence.call');
     Route::put('outreach-autopilot', [OutreachAutopilotController::class, 'update'])->name('outreach.autopilot.update');
     Route::post('outreach-autopilot/run', [OutreachAutopilotController::class, 'run'])->middleware('throttle:6,1')->name('outreach.autopilot.run');
+    // Пълен автопилот за първите писма (по желание, FullAutopilot)
+    Route::put('outreach-autopilot/pulen', [\App\Http\Controllers\Admin\OutreachFullAutopilotController::class, 'settings'])->name('outreach.autosend.settings');
+    Route::post('outreach-autopilot/pulen/spri', [\App\Http\Controllers\Admin\OutreachFullAutopilotController::class, 'stop'])->middleware('throttle:10,1')->name('outreach.autosend.stop');
+    Route::post('outreach-autopilot/pulen/vkluchi', [\App\Http\Controllers\Admin\OutreachFullAutopilotController::class, 'resume'])->middleware('throttle:10,1')->name('outreach.autosend.resume');
     Route::get('outreach-calls', [OutreachCallController::class, 'index'])->name('outreach.calls.index');
     Route::post('outreach-calls/import', [OutreachCallController::class, 'import'])->name('outreach.calls.import');
     Route::patch('outreach-calls/{call}', [OutreachCallController::class, 'update'])->name('outreach.calls.update');
@@ -270,6 +275,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('seo/klyuchovi-dumi/{keyword}', [\App\Http\Controllers\Admin\SeoKeywordController::class, 'destroy'])->name('seo.keywords.destroy');
     Route::post('seo/klyuchovi-dumi/{keyword}/pozitsii', [\App\Http\Controllers\Admin\SeoKeywordController::class, 'position'])->name('seo.keywords.position');
     Route::delete('seo/klyuchovi-dumi/{keyword}/pozitsii/{position}', [\App\Http\Controllers\Admin\SeoKeywordController::class, 'destroyPosition'])->name('seo.keywords.position.destroy');
+    Route::get('seo/izsledvane', [\App\Http\Controllers\Admin\SeoStudyController::class, 'index'])->name('seo.study');
+    Route::post('seo/izsledvane/obnovi', [\App\Http\Controllers\Admin\SeoStudyController::class, 'refresh'])->middleware('throttle:6,10')->name('seo.study.refresh');
     Route::get('seo/ai', [\App\Http\Controllers\Admin\SeoAiController::class, 'index'])->name('seo.ai');
     Route::post('seo/ai', [\App\Http\Controllers\Admin\SeoAiController::class, 'store'])->name('seo.ai.store');
     Route::delete('seo/ai/{check}', [\App\Http\Controllers\Admin\SeoAiController::class, 'destroy'])->name('seo.ai.destroy');

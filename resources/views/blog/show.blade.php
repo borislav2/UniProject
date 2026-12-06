@@ -58,17 +58,6 @@
     </div>
 </article>
 
-@if($related->isNotEmpty())
-    <section class="py-16 md:py-20 bg-brand-50/60 dark:bg-ink-900">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-brand-950 mb-10 dark:text-white">{{ __('Още новини') }}</h2>
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @foreach($related as $post)
-                    @include('blog._card')
-                @endforeach
-            </div>
-        </div>
-    </section>
-@endif
+@include('partials.post-links', ['posts' => $related, 'title' => __('Свързани статии')])
 
 @endsection

@@ -409,15 +409,16 @@ class AuditFixes2511Test extends TestCase
 
     public function test_blog_category_descriptions_name_the_topic_and_the_languages(): void
     {
-        $category = PostCategory::create(['name' => ['bg' => 'Поддръжка и сигурност', 'en' => 'Maintenance and security'], 'slug' => ['bg' => 'poddrazhka-i-sigurnost', 'en' => 'maintenance-and-security']]);
+        // A category without hub text (the hubs have their own description, see InternalLinksTest).
+        $category = PostCategory::create(['name' => ['bg' => 'Поддръжка и сигурност', 'en' => 'Maintenance and security'], 'slug' => ['bg' => 'poddrazhka', 'en' => 'maintenance']]);
         Post::create([
             'post_category_id' => $category->id, 'title' => ['bg' => 'Статия', 'en' => 'Article'], 'slug' => ['bg' => 'statia', 'en' => 'article'],
             'body' => ['bg' => 'Текст', 'en' => 'Text'], 'status' => 'published', 'published_at' => now()->subDay(),
         ]);
         foreach (['current', 'g'] as $design) {
             $this->design($design);
-            $bg = $this->pageHead($this->get('/blog/kategoriya/poddrazhka-i-sigurnost')->assertOk()->getContent(), 'description');
-            $en = $this->pageHead($this->get('/en/blog/category/maintenance-and-security')->assertOk()->getContent(), 'description');
+            $bg = $this->pageHead($this->get('/blog/kategoriya/poddrazhka')->assertOk()->getContent(), 'description');
+            $en = $this->pageHead($this->get('/en/blog/category/maintenance')->assertOk()->getContent(), 'description');
             foreach ([$bg, $en] as $description) {
                 $this->assertGreaterThanOrEqual(110, mb_strlen($description), $description);
                 $this->assertLessThanOrEqual(155, mb_strlen($description), $description);

@@ -32,12 +32,8 @@ class BlogController extends Controller
 
         $translations = collect($post->locales())->mapWithKeys(fn ($l) => [$l => $post->url($l)])->all();
 
-        $related = Post::visible()->with('category')
-            ->whereKeyNot($post->id)
-            ->when($post->post_category_id, fn ($q) => $q->orderByRaw('post_category_id = ? desc', [$post->post_category_id]))
-            ->latest('published_at')
-            ->take(3)
-            ->get();
+        // „Свързани статии“: same category, shared focus keyword words, then recency (cached an hour, flushed when a post is saved).
+        $related = \App\Support\Seo\InternalLinks::related($post, $locale);
 
         return gview('blog.show', [
             'post' => $post,
@@ -108,7 +104,15 @@ class BlogController extends Controller
             $hreflang = count($hreflang) > 1 ? $hreflang : [];
         }
 
+        $hub = $category && $posts->onFirstPage() ? $this->hub($category) : null;
+
         return gview('blog.index', [
+            'hub' => $hub,
+            // A hub speaks for its category on page 1 (search phrase first, inside the pixel limits); page 2 and later keep their own texts.
+            'seo' => $hub ? [
+                'meta_title' => \App\Support\Seo\Snippet::withSuffix($hub['seo_title']),
+                'meta_description' => $hub['seo_description'],
+            ] : [],
             'posts' => $posts,
             'categories' => $categories,
             'category' => $category,
@@ -120,6 +124,43 @@ class BlogController extends Controller
             'canonical' => $posts->currentPage() > 1 ? url()->current() . '?page=' . $posts->currentPage() : null,
             'noindex' => app()->getLocale() === 'en' && ($category ? ! $category->posts()->visible('en')->exists() : ! $hasEnglish),
         ]);
+    }
+
+    /**
+     * The topic hub of a category (config `blog_hubs`, page 1 only): intro, „Започнете оттук“ and the matching service link.
+     * Null for a category without hub text or without posts in this language.
+     */
+    private function hub(PostCategory $category): ?array
+    {
+        $config = \App\Support\Seo\InternalLinks::hub($category);
+        if (! $config) {
+            return null;
+        }
+        $start = \App\Support\Seo\InternalLinks::startHere($category, (array) ($config['start'] ?? []));
+        if ($start->isEmpty()) {
+            return null;
+        }
+
+        $service = null;
+        $key = $config['service'] ?? null;
+        if ($key === 'packages') {
+            $service = ['label' => __('Пакети и цени'), 'url' => lroute('packages')];
+        } elseif ($key && isset(site('service_pages')[$key]) && (empty(site('service_pages')[$key]['g_only']) || \App\Support\Design::is('g'))) {
+            $service = ['label' => site('service_pages')[$key]['menu'], 'url' => PageController::serviceUrl($key)];
+        }
+        if ($service) {
+            $service['text'] = (string) ($config['service_text'] ?? '');
+        }
+
+        return [
+            'seo_title' => (string) ($config['seo_title'] ?? $category->trOrBg('name')),
+            'seo_description' => (string) ($config['seo_description'] ?? ''),
+            'lead' => (string) ($config['lead'] ?? ''),
+            'intro' => array_values(array_filter((array) ($config['intro'] ?? []), 'filled')),
+            'start_title' => (string) ($config['start_title'] ?? __('Започнете оттук')),
+            'start' => $start,
+            'service' => $service,
+        ];
     }
 
     private function indexUrls(): array

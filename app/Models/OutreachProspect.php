@@ -48,12 +48,26 @@ class OutreachProspect extends Model
         'country', 'language', 'company_evidence', 'score_reasons', 'draft_subject', 'draft_observation', 'draft_at', 'approved_by', 'outreach_search_id', 'skip_reason',
         'site_report', 'site_report_at', 'report_opened_at', 'report_open_count', 'report_offer', 'report_offer_at', 'cadence_started_at', 'cadence_started_by', 'cadence_state',
         'mailbox', 'send_queued_at', 'send_queue', 'send_queue_error',
+        'reply_snippet', 'replied_at', 'reply_kind', 'reply_message_id', 'reply_mailbox', 'followup_not_before',
+        'approved_auto', 'draft_source', 'auto_checked_at', 'auto_rejected',
     ];
 
     protected $casts = ['score_reasons' => 'array', 'draft_at' => 'datetime', 'sent_at' => 'datetime', 'unsubscribed_at' => 'datetime', 'score' => 'integer', 'findings' => 'array', 'site_checked_at' => 'datetime',
         'clicked_at' => 'datetime', 'last_clicked_at' => 'datetime', 'click_count' => 'integer', 'followup_sent_at' => 'datetime',
         'site_report' => 'array', 'site_report_at' => 'datetime', 'report_opened_at' => 'datetime', 'report_open_count' => 'integer', 'report_offer_at' => 'datetime',
-        'cadence_started_at' => 'datetime', 'cadence_state' => 'array', 'send_queued_at' => 'datetime', 'send_queue' => 'array'];
+        'cadence_started_at' => 'datetime', 'cadence_state' => 'array', 'send_queued_at' => 'datetime', 'send_queue' => 'array',
+        'replied_at' => 'datetime', 'followup_not_before' => 'datetime', 'approved_auto' => 'boolean', 'auto_checked_at' => 'datetime'];
+
+    /** Видовете отговор, които засича Support\Outreach\ReplyReader (ADMIN-PLAN 1.4). */
+    public const REPLY_KINDS = [
+        'interested' => 'Интерес',
+        'question' => 'Въпрос',
+        'not_interested' => 'Не се интересуват',
+        'unsubscribe' => 'Отписване',
+        'out_of_office' => 'Автоматичен отговор',
+        'bounce' => 'Върнато писмо',
+        'other' => 'Друго',
+    ];
 
     /**
      * Бизнеси, на които може да се прати едно напомняне: първото писмо е изпратено преди поне
@@ -63,6 +77,8 @@ class OutreachProspect extends Model
     {
         return $query->where('status', 'sent')
             ->whereNull('followup_sent_at')->whereNull('unsubscribed_at')->whereNull('project_id')
+            // Автоматичен отговор „отсъствам“ отлага второто писмо (ReplyReader).
+            ->where(fn ($q) => $q->whereNull('followup_not_before')->orWhere('followup_not_before', '<=', now()))
             // Второто писмо е стъпка от каденцията (Support\Outreach\Cadence, по подразбиране followup_after_days): ден 0 е денят на първото писмо.
             ->where('sent_at', '<=', now('Europe/Sofia')->endOfDay()->subDays(max(1, \App\Support\Outreach\Cadence::followupDays()))->utc())
             ->whereNotIn('email', OutreachSuppression::select('email'));

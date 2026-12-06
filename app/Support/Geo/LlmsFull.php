@@ -294,6 +294,14 @@ class LlmsFull
             }
         }
 
+        // Findings from the websites we checked: only with enough sites, totals only (App\Support\Seo\SiteStudy).
+        if ($studyLines = \App\Support\Seo\SiteStudy::llmsLines()) {
+            $l[] = '';
+            $l[] = '## ' . (string) site('site_study.title');
+            $l[] = '';
+            array_push($l, ...$studyLines);
+        }
+
         // Posts
         if (config('creatium.blog_enabled')) {
             $posts = Post::visible($locale)->with('category')->latest('published_at')->take(self::POSTS)->get();

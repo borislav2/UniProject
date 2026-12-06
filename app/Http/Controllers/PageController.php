@@ -168,7 +168,8 @@ class PageController extends Controller
     public function sitemap(): Response
     {
         $blog = config('creatium.blog_enabled');
-        $pages = array_values(array_filter(['home', 'services', 'site-check', 'packages', 'portfolio', 'blog.index', 'about', 'faq', 'contact', 'privacy', 'terms', 'cookies'], fn ($name) => $blog || $name !== 'blog.index'));
+        $studyPage = \App\Support\Seo\SiteStudy::available();
+        $pages = array_values(array_filter(['home', 'services', 'site-check', 'website-study', 'packages', 'portfolio', 'blog.index', 'about', 'faq', 'contact', 'privacy', 'terms', 'cookies'], fn ($name) => ($blog || $name !== 'blog.index') && ($studyPage || $name !== 'website-study')));
         $urls = [];
         $posts = ! $blog ? collect() : Post::where('status', 'published')->where('published_at', '<=', now())->latest('published_at')->get();
         // The date a post last changed (never before it was published); the blog list changes whenever a post does.

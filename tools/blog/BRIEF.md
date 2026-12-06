@@ -113,3 +113,8 @@ Rules that follow from this:
 - Seasonal topics (for example Black Friday) go out early, before the date, because Google needs time to index them.
 - Every article links to at least one service page and, when it fits, to an earlier article.
 - Do not invent numbers or results. The owners' copy rules above still apply (no dashes, no colons).
+
+## Keywords of our ideal client and our own numbers (06.12.2026)
+
+- **Keyword list.** `tools/blog/ICP-KEYWORDS.md` holds Bulgarian phrases of our ideal client grouped by intent (buying, comparing, learning, problem). They are hypotheses without search volume data. **Every weekly batch covers at least 5 phrases from it**, preferring phrases that have no slug next to them yet. When an article uses a phrase, append the article slug in square brackets at the end of that line in the file (`- phrase [slug]`) so the next batch can see what is covered.
+- **Our own data.** The page „Какво открихме в проверените сайтове“ (`/izsledvane-na-saitove`, English `/en/website-study`) shows totals from the website checks we ran. It exists only when there are at least 30 sites. A writer may cite **only figures that stand on that page**, with the date of the page and the number of sites it states (for example „по данни на нашите проверки на 41 сайта, обновени на 06.12.2026“), and link it. No other figures about checked sites, no names or addresses of any site, no claim that the sample describes all Bulgarian sites. If the page does not exist yet, do not cite our data.
