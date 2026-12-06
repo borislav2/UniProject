@@ -289,6 +289,8 @@
     </section>
 @endif
 
+@include('partials.read-more', ['blogCategory' => ((array) site('blog_read_more'))['packages'] ?? null])
+
 {{-- 7. Предпочитате разговор? Телефон, Viber, WhatsApp и календарът за консултация. --}}
 <section class="pt-16 md:pt-24 bg-white dark:bg-ink-950">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -7,7 +7,7 @@
 @section('g_lean', 'inner')
 
 @section('content')
-@include('partials.g.page-head', ['heading' => $category ? $category->trOrBg('name') : __('Новини'), 'sub' => __('Практични съвети как клиентите да ви намират в Google и ChatGPT и да ви пишат.')])
+@include('partials.g.page-head', ['heading' => $category ? $category->trOrBg('name') : __('Новини'), 'sub' => ! empty($hub) && filled($hub['lead']) ? $hub['lead'] : __('Практични съвети как клиентите да ви намират в Google и ChatGPT и да ви пишат.')])
 
 <section class="g-s g-last">
     <div class="g-wrap">
@@ -17,6 +17,10 @@
                 <p>{{ __('Текстовете са за собственици на салони, ресторанти, сервизи, строителни фирми и магазини, без жаргон. Повечето статии завършват с нещо, което можете да направите още тази седмица.') }}</p>
             </div>
         @endunless
+        @if(! empty($hub))
+            @include('partials.blog-hub')
+            <h2 class="g-h g-sub-h g-hub-all">{{ __('Всички статии') }}</h2>
+        @endif
         @if($categories->count() > 1)
             <nav class="g-cats" aria-label="{{ __('Категории') }}">
                 <a href="{{ lroute('blog.index') }}" @if(! $category) aria-current="page" @endif>{{ __('Всички') }}</a>
@@ -44,7 +48,7 @@
             @endphp
             <div class="g-posts"@if($gSpan !== '') data-span="{{ $gSpan }}"@endif>
                 @foreach($posts as $post)
-                    @include('g.blog._card', ['coverSizes' => $loop->first && $gSpan !== '' ? '(min-width: 1040px) ' . (str_contains($gSpan, 'three') ? '760px' : '380px') . ', (min-width: 700px) ' . (str_contains($gSpan, 'two') ? '92vw' : '46vw') . ', 92vw' : null])
+                    @include('g.blog._card', ['heading' => ! empty($hub) ? 'h3' : 'h2', 'coverSizes' => $loop->first && $gSpan !== '' ? '(min-width: 1040px) ' . (str_contains($gSpan, 'three') ? '760px' : '380px') . ', (min-width: 700px) ' . (str_contains($gSpan, 'two') ? '92vw' : '46vw') . ', 92vw' : null])
                 @endforeach
             </div>
 
@@ -58,4 +62,7 @@
         @endif
     </div>
 </section>
+@if(! empty($hub))
+    @include('partials.hub-ld')
+@endif
 @endsection

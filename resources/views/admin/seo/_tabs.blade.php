@@ -1,4 +1,4 @@
-{{-- Раздели на SEO. $active: pages | posts | health | keywords | ai --}}
+{{-- Раздели на SEO. $active: pages | posts | health | keywords | ai | study --}}
 @php
     $seoReport = \App\Support\Seo\SiteHealth::latest();
     $tabs = [
@@ -7,6 +7,7 @@
         'health' => ['SEO здраве', route('admin.seo.health'), $seoReport && $seoReport->errors > 0 ? $seoReport->errors : null],
         'keywords' => ['Ключови думи', route('admin.seo.keywords'), null],
         'ai' => ['AI споменавания', route('admin.seo.ai'), null],
+        'study' => ['Изследване на сайтове', route('admin.seo.study'), null],
     ];
 @endphp
 <nav class="td-tabs" aria-label="SEO">

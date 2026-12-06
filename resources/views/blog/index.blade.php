@@ -5,7 +5,7 @@
 @section('meta_description', $category ? __('Статии от категория „:category“ за собственици на бизнес. Практични съвети с примери, на български и на английски.', ['category' => $category->trOrBg('name')]) : __('Практични статии за собственици на бизнес. Как да ви намират в Google и ChatGPT, какво да има сайтът и кои реклами и имейли се плащат.'))
 
 @section('content')
-@include('partials/page-header', ['eyebrow' => $category ? __('Новини') : null, 'heading' => $category ? $category->trOrBg('name') : __('Новини'), 'sub' => __('Практични съвети как клиентите да ви намират в Google и ChatGPT и да ви пишат.')])
+@include('partials/page-header', ['eyebrow' => $category ? __('Новини') : null, 'heading' => $category ? $category->trOrBg('name') : __('Новини'), 'sub' => ! empty($hub) && filled($hub['lead']) ? $hub['lead'] : __('Практични съвети как клиентите да ви намират в Google и ChatGPT и да ви пишат.')])
 
 <section class="py-16 md:py-20 bg-white dark:bg-ink-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -16,6 +16,10 @@
                 <p>{{ __('Текстовете са за собственици на салони, ресторанти, сервизи, строителни фирми и магазини, без жаргон. Повечето статии завършват с нещо, което можете да направите още тази седмица.') }}</p>
             </div>
         @endunless
+        @if(! empty($hub))
+            @include('partials.blog-hub')
+            <h2 class="mb-8 text-2xl md:text-3xl font-extrabold tracking-tight text-brand-950 dark:text-white">{{ __('Всички статии') }}</h2>
+        @endif
         @if($categories->count() > 1)
             <nav class="mb-10 flex flex-wrap gap-2" aria-label="{{ __('Категории') }}">
                 <a href="{{ lroute('blog.index') }}" class="rounded-full px-4 py-1.5 text-sm font-semibold border transition-colors {{ $category ? 'border-gray-200 text-gray-700 hover:border-brand-300 dark:border-white/15 dark:text-gray-200' : 'border-brand-950 bg-brand-950 text-white dark:bg-white dark:text-brand-950 dark:border-white' }}" @unless($category) aria-current="page" @endunless>{{ __('Всички') }}</a>
@@ -42,7 +46,7 @@
         @else
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @foreach($posts as $post)
-                    @include('blog._card')
+                    @include('blog._card', ['heading' => ! empty($hub) ? 'h3' : 'h2'])
                 @endforeach
             </div>
 
@@ -65,4 +69,7 @@
     </div>
 </section>
 
+@if(! empty($hub))
+    @include('partials.hub-ld')
+@endif
 @endsection

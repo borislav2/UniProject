@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ClientEmail extends Model
 {
-    protected $fillable = ['project_id', 'outreach_prospect_id', 'user_id', 'template', 'to_email', 'subject', 'attachment_name', 'data', 'sent_at', 'error', 'mailbox'];
+    protected $fillable = ['project_id', 'outreach_prospect_id', 'user_id', 'template', 'to_email', 'subject', 'attachment_name', 'data', 'sent_at', 'error', 'mailbox', 'auto'];
 
     protected $casts = [
         'data' => 'array',
         'sent_at' => 'datetime',
+        'auto' => 'boolean',
     ];
 
     public function project(): BelongsTo

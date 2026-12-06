@@ -136,4 +136,6 @@
         </div>
     </div>
 </section>
+
+@include('partials.read-more', ['blogCategory' => ((array) site('blog_read_more'))['site-check'] ?? null])
 @endsection

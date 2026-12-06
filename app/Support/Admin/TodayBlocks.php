@@ -450,6 +450,40 @@ class TodayBlocks
         return $this->block('Отвориха доклада си', $rows, ['count' => $count, 'hint' => 'личен доклад за сайта им от писмото, силен знак за интерес', 'url' => route('admin.outreach.index', ['clicked' => 1]), 'empty' => 'Още никой не е отворил доклад.']);
     }
 
+    /**
+     * Отговори по имейл (ADMIN-PLAN 1.4): интерес, въпрос или нещо друго от последните 14 дни. Най-горе е интересът, после въпросите.
+     * Бизнес, който вече е запитване, се отваря като запитване. Човекът вижда своите и тези без отговорник.
+     */
+    private function blockSalesReplies(): array
+    {
+        $id = $this->userId();
+        $base = OutreachProspect::whereIn('reply_kind', ['interested', 'question', 'other'])->where('replied_at', '>=', now()->subDays(14))
+            ->where(fn ($q) => $q->whereNull('project_id')->orWhereHas('project', fn ($p) => $p->whereIn('stage', ['new', 'contacted'])))
+            ->when($id, fn ($q) => $q->where(fn ($w) => $w->whereRaw('coalesce(cadence_started_by, approved_by) = ?', [$id])->orWhereRaw('coalesce(cadence_started_by, approved_by) is null')))
+            ->orderByRaw("case reply_kind when 'interested' then 0 when 'question' then 1 else 2 end")->orderByDesc('replied_at')->with('project');
+        $count = (clone $base)->count();
+        $rows = (clone $base)->limit($this->limit)->get()->map(function ($p) {
+            $label = OutreachProspect::REPLY_KINDS[$p->reply_kind];
+            $actions = $p->project_id
+                ? [['Запитване →', route('admin.projects.show', $p->project_id), 'get', true]]
+                : [['→ Запитване', route('admin.outreach.lead', $p), 'post', true, 'Направи запитване с етапи и следваща стъпка']];
+            $hot = $p->reply_kind !== 'other';
+
+            return [
+                'title' => $p->displayName(),
+                'chips' => [[$label, $hot ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700']],
+                'sub' => $this->sofia($p->replied_at)->format('d.m H:i') . ' · ' . ($p->reply_snippet ?: 'без текст'),
+                'phone' => $p->phone,
+                'mailto' => $p->email,
+                'tone' => $hot ? 'danger' : 'info',
+                'actions' => $actions,
+                'now' => $this->now($hot ? 1 : 3, $p->replied_at, 'Отговори по имейл: ' . mb_strtolower($label), $p->project_id ? 'Запитване' : 'Виж', $p->project_id ? route('admin.projects.show', $p->project_id) : route('admin.outreach.index', ['reply' => 'any'])),
+            ];
+        });
+
+        return $this->block('Отговориха на писмото', $rows, ['count' => $count, 'hint' => 'засечени автоматично във входящата кутия', 'url' => route('admin.outreach.index', ['reply' => 'any']), 'empty' => 'Няма нови отговори.']);
+    }
+
     /** Стъпките на каденцията за днес и просрочените (ADMIN-PLAN 1.5): LinkedIn, второто писмо, обаждането. Нищо не излиза само. */
     private function blockSalesCadence(): array
     {

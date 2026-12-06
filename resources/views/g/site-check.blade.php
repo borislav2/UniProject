@@ -108,6 +108,8 @@
     </div>
 </section>
 
+@include('partials.read-more', ['blogCategory' => ((array) site('blog_read_more'))['site-check'] ?? null])
+
 <section class="g-s g-last">
     <div class="g-wrap g-sys">
         <div class="g-sh">

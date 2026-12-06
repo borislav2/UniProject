@@ -64,19 +64,9 @@
     </div>
 </article>
 
+@include('partials.post-links', ['posts' => $related, 'title' => __('Свързани статии')])
+
 {{-- The next step after reading: a call (the closer of /za-nas) and the free site check; existing strings only. --}}
 @include('partials.g.closer', ['kicker' => __('Имате въпроси?'), 'text' => __('Запазете час за разговор'), 'label' => __('Запазете час'), 'href' => lroute('contact') . '#konsultatsiya', 'link' => ['label' => __('Безплатна проверка на сайт'), 'href' => lroute('site-check')]])
 
-@if($related->isNotEmpty())
-    <section class="g-s g-related">
-        <div class="g-wrap">
-            <div class="g-sh"><p class="g-mono">{{ __('Още новини') }}</p></div>
-            <div class="g-posts">
-                @foreach($related as $post)
-                    @include('g.blog._card')
-                @endforeach
-            </div>
-        </div>
-    </section>
-@endif
 @endsection

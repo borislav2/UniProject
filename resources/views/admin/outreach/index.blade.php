@@ -43,7 +43,7 @@
 </div>
 
 <nav class="mb-4 flex flex-wrap gap-2 text-sm">
-    <a href="{{ route('admin.outreach.index', array_filter(['country' => $country, 'sort' => $sort === 'date' ? 'date' : null])) }}" class="rounded-full px-3 py-1 {{ $status || $clicked || $followup ? 'bg-white text-gray-700 shadow' : 'bg-brand-950 text-white' }}">Всички ({{ $counts->sum() }})</a>
+    <a href="{{ route('admin.outreach.index', array_filter(['country' => $country, 'sort' => $sort === 'date' ? 'date' : null])) }}" class="rounded-full px-3 py-1 {{ $status || $clicked || $followup || $reply ? 'bg-white text-gray-700 shadow' : 'bg-brand-950 text-white' }}">Всички ({{ $counts->sum() }})</a>
     @foreach(\App\Models\OutreachProspect::STATUSES as $key => $label)
         <a href="{{ route('admin.outreach.index', array_filter(['status' => $key, 'country' => $country, 'sort' => $sort === 'date' ? 'date' : null])) }}" class="rounded-full px-3 py-1 {{ $status === $key ? 'bg-brand-950 text-white' : 'bg-white text-gray-700 shadow' }}">{{ $label }} ({{ $counts[$key] ?? 0 }})</a>
         @if($key === 'sent')
@@ -51,10 +51,20 @@
             <a href="{{ route('admin.outreach.index', ['clicked' => 1]) }}" class="rounded-full px-3 py-1 {{ $clicked ? 'bg-brand-950 text-white' : 'bg-white text-gray-700 shadow' }}" title="Кликнали по линк в писмото: обадете им се първо">Кликнали ({{ $clickedCount }})</a>
         @endif
     @endforeach
+    @if($replyCounts->sum() > 0)
+        <a href="{{ route('admin.outreach.index', ['reply' => 'any']) }}" class="rounded-full px-3 py-1 {{ $reply === 'any' ? 'bg-brand-950 text-white' : 'bg-white text-gray-700 shadow' }}" title="Писма от бизнеси, засечени автоматично от входящата кутия">Писмо от тях ({{ $replyCounts->sum() }})</a>
+    @endif
 </nav>
+@if($reply)
+    <nav class="mb-4 flex flex-wrap gap-2 text-xs" aria-label="Вид отговор">
+        @foreach(\App\Models\OutreachProspect::REPLY_KINDS as $key => $label)
+            <a href="{{ route('admin.outreach.index', ['reply' => $key]) }}" class="rounded-full px-3 py-1 {{ $reply === $key ? 'bg-brand-950 text-white' : 'bg-white text-gray-700 shadow' }}">{{ $label }} ({{ $replyCounts[$key] ?? 0 }})</a>
+        @endforeach
+    </nav>
+@endif
 
 <form method="GET" action="{{ route('admin.outreach.index') }}" class="mb-4 flex flex-wrap items-center gap-3 text-sm">
-    @foreach(['status' => $status, 'clicked' => $clicked ? 1 : null, 'followup' => $followup ? 1 : null] as $name => $value)@if($value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endif @endforeach
+    @foreach(['status' => $status, 'clicked' => $clicked ? 1 : null, 'followup' => $followup ? 1 : null, 'reply' => $reply] as $name => $value)@if($value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endif @endforeach
     <label class="inline-flex items-center gap-2 text-gray-700">Държава
         <select name="country" class="rounded border border-gray-300 px-2 py-1.5" onchange="this.form.submit()">
             <option value="">Всички</option>
@@ -132,7 +142,7 @@
                     </td>
                     <td class="px-4 py-3">@include('admin.outreach._score', ['prospect' => $prospect])</td>
                     <td class="px-4 py-3">{{ \App\Models\OutreachProspect::STATUSES[$prospect->status] ?? $prospect->status }}@if($prospect->sent_at)<span class="block text-xs text-gray-500">{{ $prospect->sent_at->format('d.m.Y') }}</span>@endif @if($prospect->followup_sent_at)<span class="block text-xs text-gray-500">Напомнено {{ $prospect->followup_sent_at->format('d.m.Y') }}</span>@endif
-                        @if($prospect->clicked_at)<span class="mt-1 block rounded bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-800" title="Първи клик: {{ $prospect->clicked_at->timezone('Europe/Sofia')->format('d.m.Y H:i') }}">Кликна: {{ \App\Models\OutreachProspect::CLICK_LINKS[$prospect->last_click_link] ?? $prospect->last_click_link }} · {{ $prospect->last_clicked_at->timezone('Europe/Sofia')->format('d.m H:i') }}@if($prospect->click_count > 1) ({{ $prospect->click_count }}×)@endif</span>@endif</td>
+                        @if($prospect->clicked_at)<span class="mt-1 block rounded bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-800" title="Първи клик: {{ $prospect->clicked_at->timezone('Europe/Sofia')->format('d.m.Y H:i') }}">Кликна: {{ \App\Models\OutreachProspect::CLICK_LINKS[$prospect->last_click_link] ?? $prospect->last_click_link }} · {{ $prospect->last_clicked_at->timezone('Europe/Sofia')->format('d.m H:i') }}@if($prospect->click_count > 1) ({{ $prospect->click_count }}×)@endif</span>@endif @if($prospect->reply_kind)<span class="mt-1 block rounded px-1.5 py-0.5 text-xs {{ in_array($prospect->reply_kind, ['interested', 'question'], true) ? 'bg-green-50 font-semibold text-green-800' : 'bg-gray-100 text-gray-700' }}" title="Последно писмо от тях: {{ $prospect->replied_at?->timezone('Europe/Sofia')->format('d.m.Y H:i') }}">{{ \App\Models\OutreachProspect::REPLY_KINDS[$prospect->reply_kind] ?? $prospect->reply_kind }}@if($prospect->reply_snippet): {{ $prospect->reply_snippet }}@endif</span>@endif</td>
                     <td class="px-4 py-3 whitespace-nowrap text-right">
                         @if(in_array($prospect->id, $followupIds, true))
                             <form action="{{ route('admin.outreach.follow-up', $prospect) }}" method="POST" class="mb-1" onsubmit="return confirm('Да изпратим ли кратко напомняне до {{ $prospect->displayName() }}?')">@csrf<button class="rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-600">Напомни</button></form>

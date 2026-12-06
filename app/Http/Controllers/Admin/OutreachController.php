@@ -27,6 +27,9 @@ class OutreachController extends Controller
         $status = $request->query('status');
         $clicked = $request->boolean('clicked');
         $followup = $request->boolean('followup');
+        // Отговори по имейл (ReplyReader): any = всички с отговор, иначе един вид от OutreachProspect::REPLY_KINDS.
+        $reply = $request->query('reply');
+        $reply = $reply === 'any' || array_key_exists((string) $reply, OutreachProspect::REPLY_KINDS) ? $reply : null;
         $country = Markets::exists($request->query('country')) ? $request->query('country') : null;
         $sort = $request->query('sort') === 'date' ? 'date' : 'score';
         $q = trim((string) $request->query('q'));
@@ -37,6 +40,7 @@ class OutreachController extends Controller
                 ->when($status && array_key_exists($status, OutreachProspect::STATUSES), fn ($q) => $q->where('status', $status))
                 ->when($clicked, fn ($q) => $q->whereNotNull('clicked_at')->orderByDesc('last_clicked_at'))
                 ->when($followup, fn ($q) => $q->dueForFollowUp()->orderBy('sent_at'))
+                ->when($reply, fn ($q) => $q->whereNotNull('reply_kind')->when($reply !== 'any', fn ($w) => $w->where('reply_kind', $reply))->orderByDesc('replied_at'))
                 ->when($country, fn ($q) => $q->where('country', $country))
                 ->orderByRaw("status = 'new' desc")->when($sort === 'score', fn ($q) => $q->orderByDesc('score'))->latest()
                 ->paginate(30)->withQueryString();
@@ -49,6 +53,8 @@ class OutreachController extends Controller
             'sort' => $sort,
             'clicked' => $clicked,
             'followup' => $followup,
+            'reply' => $reply,
+            'replyCounts' => OutreachProspect::whereNotNull('reply_kind')->selectRaw('reply_kind, count(*) as total')->groupBy('reply_kind')->pluck('total', 'reply_kind'),
             'followupIds' => OutreachProspect::dueForFollowUp()->pluck('id')->all(),
             'clickedCount' => OutreachProspect::whereNotNull('clicked_at')->count(),
             'counts' => OutreachProspect::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
