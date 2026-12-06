@@ -57,13 +57,15 @@ class Autopilot
             'paused' => (bool) ($saved['paused'] ?? false),
             'daily_new' => max(0, (int) ($saved['daily_new'] ?? $defaults['daily_new'])),
             'daily_searches' => max(0, (int) ($saved['daily_searches'] ?? $defaults['daily_searches'])),
+            // Общият таван на писмата на ден (всички кутии), null = OUTREACH_DAILY_LIMIT. Чете се през Outreach::dailyLimit().
+            'daily_limit' => isset($saved['daily_limit']) && (int) $saved['daily_limit'] >= 1 ? min(500, (int) $saved['daily_limit']) : null,
             'plan' => $saved['plan'] ?? $defaults['plan'],
         ];
     }
 
     public static function saveSettings(array $values): void
     {
-        OutreachSetting::put('autopilot', array_intersect_key($values + self::settings(), array_flip(['paused', 'daily_new', 'daily_searches', 'plan'])));
+        OutreachSetting::put('autopilot', array_intersect_key($values + self::settings(), array_flip(['paused', 'daily_new', 'daily_searches', 'daily_limit', 'plan'])));
     }
 
     /** Последното състояние: кога, какво и последната грешка (за „Здраве на системата“). */

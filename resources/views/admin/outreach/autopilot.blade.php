@@ -62,18 +62,24 @@
     </section>
 </div>
 
+@include('admin.outreach._mailboxes', ['mailboxes' => $mailboxes, 'limit' => $mailboxLimit, 'queued' => $queued])
+
 <form action="{{ route('admin.outreach.autopilot.update') }}" method="POST" class="space-y-6">
     @csrf @method('PUT')
     <section class="rounded-lg bg-white p-5 shadow">
         <h3 class="font-bold text-gray-900">Лимити</h3>
-        <div class="mt-3 grid gap-4 sm:grid-cols-3">
+        <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <label class="block text-sm"><span class="font-semibold text-gray-800">Нови бизнеси на ден</span>
                 <input type="number" name="daily_new" min="0" max="200" value="{{ old('daily_new', $settings['daily_new']) }}" class="mt-1 w-full rounded border border-gray-300 px-3 py-2"></label>
             <label class="block text-sm"><span class="font-semibold text-gray-800">Търсения на ден</span>
                 <input type="number" name="daily_searches" min="0" max="50" value="{{ old('daily_searches', $settings['daily_searches']) }}" class="mt-1 w-full rounded border border-gray-300 px-3 py-2"></label>
+            <label class="block text-sm"><span class="font-semibold text-gray-800">Писма на ден, общо</span>
+                <input type="number" name="daily_limit" min="1" max="500" placeholder="{{ config('creatium.outreach.daily_limit') }}" value="{{ old('daily_limit', $settings['daily_limit']) }}" class="mt-1 w-full rounded border border-gray-300 px-3 py-2"></label>
             <label class="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" name="paused" value="1" @checked(old('paused', $settings['paused']))> <span><span class="font-semibold text-gray-800">Пауза</span> <span class="text-gray-500">спира стъпките, без да пипате .env</span></span></label>
         </div>
         <p class="mt-3 text-xs text-gray-500">Всяко търсене в Google Maps е до 3 кредита в Serper. При {{ $settings['daily_searches'] }} търсения на ден това е най-много {{ $settings['daily_searches'] * 3 }} кредита на ден, около {{ $settings['daily_searches'] * 3 * 30 }} на месец.</p>
+        <p class="mt-2 text-xs text-gray-500">„Писма на ден, общо“ е общият таван за всички кутии заедно (до 500, празно е {{ config('creatium.outreach.daily_limit') }}). Всяка кутия има и своя дневна квота от загряването, затова реално излизат по-малкото от двете. Вдигайте го бавно.</p>
+        @error('daily_limit')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
         @error('daily_new')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
     </section>
 

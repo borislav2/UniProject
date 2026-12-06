@@ -23,7 +23,7 @@
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <div>
         <h2 class="text-lg font-bold text-gray-900">{{ $total }} {{ $total === 1 ? 'бизнес чака' : 'бизнеса чакат' }} одобрение</h2>
-        <p class="text-sm text-gray-600">Подредени по оценка. Нищо не се праща, докато не натиснете „Одобри и изпрати“. Днес може да се изпратят още <strong>{{ $remaining }}</strong> от {{ config('creatium.outreach.daily_limit') }}.</p>
+        <p class="text-sm text-gray-600">Подредени по оценка. Нищо не се праща, докато не натиснете „Одобри и изпрати“. Днес може да се изпратят още <strong>{{ $remaining }}</strong> от {{ \App\Support\Outreach\Outreach::dailyLimit() }}.@if($queuedCount) На опашка за изпращане: <strong>{{ $queuedCount }}</strong> (излизат една по една, с пауза между писмата от кутия).@endif</p>
     </div>
     <form method="GET" action="{{ route('admin.outreach.queue') }}" class="inline-flex items-center gap-2 text-sm">
         <label for="queue-country" class="font-semibold text-gray-700">Държава</label>
@@ -71,6 +71,7 @@
                                 @if($prospect->phone)<x-phone :number="$prospect->phone" :market="$prospect->country" class="ml-2 text-xs" />@endif
                             </p>
                             @include('admin.partials.business-notice', ['matches' => $matches[$prospect->id] ?? collect()])
+                            @if($prospect->send_queue_error)<p class="mt-1 text-xs font-semibold text-red-700" role="alert">Не излезе от опашката: {{ $prospect->send_queue_error }}</p>@endif
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -118,6 +119,7 @@
                                 <summary class="cursor-pointer font-semibold">Подпис и как изглежда писмото</summary>
                                 <label class="mt-2 block font-semibold" for="sender-{{ $prospect->id }}">Подпис</label>
                                 <input id="sender-{{ $prospect->id }}" name="sender" value="{{ $userName }}" required maxlength="100" class="{{ $input }} max-w-xs">
+                                <p class="mt-1">Ако пощенската кутия има име за подпис (OUTREACH_MAIL_N_SIGNER), писмото се подписва с него, а не с това поле.</p>
                                 <p class="mt-1">Представянето, линковете към сайта и безплатната проверка, бутонът за разговор и редът за отписване се добавят автоматично.</p>
                             </details>
                         @else

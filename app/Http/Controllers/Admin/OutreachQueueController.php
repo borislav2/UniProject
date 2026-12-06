@@ -34,6 +34,7 @@ class OutreachQueueController extends Controller
             'byCountry' => OutreachProspect::awaitingApproval()->selectRaw('country, count(*) as total')->groupBy('country')->pluck('total', 'country'),
             'configured' => Outreach::configured(),
             'remaining' => Outreach::remainingToday(),
+            'queuedCount' => Outreach::queuedCount(),
             'summaries' => $prospects->mapWithKeys(fn ($p) => [$p->id => Drafts::summaryBg($p)]),
         ]);
     }
@@ -65,7 +66,9 @@ class OutreachQueueController extends Controller
             return $this->back($error, $prospect, 'send_error');
         }
 
-        return $this->back('Писмото до ' . $prospect->displayName() . ' е изпратено.', null);
+        return $this->back(Sender::wasQueued($prospect)
+            ? 'Писмото до ' . $prospect->displayName() . ' е на опашка: излиза от пощенската кутия след кратката пауза между писмата.'
+            : 'Писмото до ' . $prospect->displayName() . ' е изпратено.', null);
     }
 
     /** „Одобри избраните“: готовите чернови на избраните по оценка, най-много до оставащия дневен лимит. */
@@ -75,10 +78,11 @@ class OutreachQueueController extends Controller
 
         $room = Outreach::remainingToday();
         $sent = 0;
+        $queued = 0;
         $errors = [];
         $left = 0;
         foreach (OutreachProspect::awaitingApproval()->whereIn('id', $validated['ids'])->orderByDesc('score')->get() as $prospect) {
-            if ($sent >= $room) {
+            if ($sent + $queued >= $room) {
                 $left++;
                 continue;
             }
@@ -94,7 +98,7 @@ class OutreachQueueController extends Controller
                 }
                 continue;
             }
-            $sent++;
+            Sender::wasQueued($prospect) ? $queued++ : $sent++;
         }
 
         $redirect = redirect()->route('admin.outreach.queue');
@@ -105,7 +109,7 @@ class OutreachQueueController extends Controller
             $redirect->with('send_error', implode(' · ', array_slice($errors, 0, 5)) . (count($errors) > 5 ? ' …' : ''));
         }
 
-        return $redirect->with('success', "Изпратени: {$sent}.");
+        return $redirect->with('success', "Изпратени: {$sent}." . ($queued ? " На опашка: {$queued}. Излизат една по една с пауза между писмата от всяка кутия, между 08:00 и 20:00." : ''));
     }
 
     public function skip(OutreachProspect $prospect)

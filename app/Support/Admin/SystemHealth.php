@@ -32,9 +32,28 @@ class SystemHealth
             Telegram::configured() ? 'Новите запитвания и кликовете идват в Telegram.' : 'Не е свързан: научавате за запитванията само като отворите админа.',
             Telegram::configured() ? null : 'php artisan creatium:telegram-connect (tools/telegram/README.md)');
 
-        $add('Продажби', 'Поща за първи писма', Outreach::configured() ? 'ok' : 'warn',
-            Outreach::configured() ? 'Подател: ' . config('creatium.outreach.from_address') . ', до ' . config('creatium.outreach.daily_limit') . ' писма на ден.' : 'Не е настроена: писмата до потенциални клиенти са спрени.',
-            Outreach::configured() ? null : 'bash deploy/configure-outreach-mail.sh');
+        $boxes = \App\Support\Outreach\Mailboxes::overview();
+        if (\App\Support\Outreach\Mailboxes::legacy()) {
+            $add('Продажби', 'Поща за първи писма', Outreach::configured() ? 'ok' : 'warn',
+                Outreach::configured() ? 'Подател: ' . config('creatium.outreach.from_address') . ', до ' . Outreach::dailyLimit() . ' писма на ден.' : 'Не е настроена: писмата до потенциални клиенти са спрени.',
+                Outreach::configured() ? null : 'bash deploy/configure-outreach-mail.sh');
+        } else {
+            $paused = collect($boxes)->filter(fn ($b) => $b['paused_until'])->count();
+            $add('Продажби', 'Поща за първи писма', Outreach::configured() && $paused < count($boxes) ? ($paused ? 'warn' : 'ok') : 'warn',
+                Outreach::configured() ? count($boxes) . ' кутии, общ таван ' . Outreach::dailyLimit() . ' писма на ден' . ($paused ? ", {$paused} на пауза." : '.') : 'Не е настроена: писмата до потенциални клиенти са спрени.',
+                Outreach::configured() ? null : 'bash deploy/configure-outreach-mailboxes.sh');
+            foreach ($boxes as $b) {
+                $state = ! $b['usable'] ? 'warn' : ($b['paused_until'] ? 'warn' : 'ok');
+                $text = ! $b['usable'] ? 'Няма SMTP сървър или адрес.' : sprintf('Днес %d от %d, %s.', $b['sent'], $b['allowed'], $b['before_start'] ? 'загряването започва на ' . $b['start_date'] : 'ден ' . $b['warmup_day'] . ' от загряването');
+                if ($b['paused_until']) {
+                    $text .= ' На пауза до ' . $b['paused_until']->timezone('Europe/Sofia')->format('d.m H:i') . ($b['paused_reason'] ? ' (' . $b['paused_reason'] . ')' : '') . '.';
+                }
+                if ($b['last_error']) {
+                    $text .= ' Последна грешка: ' . $b['last_error'];
+                }
+                $add('Продажби', 'Кутия ' . ($b['address'] ?: '#' . $b['id']), $state, $text, ! $b['usable'] ? 'bash deploy/configure-outreach-mailboxes.sh' : ($b['paused_until'] ? 'php artisan creatium:test-mail --mailer=outreach_' . $b['id'] : null));
+            }
+        }
         $add('Продажби', 'Търсене в Google Maps', filled(config('services.serper.key')) ? 'ok' : 'off',
             filled(config('services.serper.key')) ? 'Търсенето на бизнеси е през Google Maps.' : 'Без ключ търсенето е в OpenStreetMap (по-малко бизнеси със сайт).', filled(config('services.serper.key')) ? null : 'SERPER_API_KEY в .env');
         $autopilot = \App\Support\Outreach\Autopilot::class;

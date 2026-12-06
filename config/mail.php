@@ -35,7 +35,26 @@ return [
     |
     */
 
-    'mailers' => [
+    // Пощенските кутии за първи писма (OUTREACH_MAILBOXES=1,2,3 -> мейлъри outreach_1, outreach_2, ...). Метаданните са в creatium.outreach.mailboxes.
+    'mailers' => array_merge((static function () {
+        $mailers = [];
+        $ids = array_filter(array_map('trim', explode(',', (string) env('OUTREACH_MAILBOXES', ''))), fn ($n) => preg_match('/^[1-9]\d{0,2}$/', $n) === 1);
+        foreach (array_unique($ids) as $n) {
+            $port = (int) (env("OUTREACH_MAIL_{$n}_PORT") ?: 587);
+            $encryption = strtolower((string) env("OUTREACH_MAIL_{$n}_ENCRYPTION", $port === 465 ? 'ssl' : 'tls'));
+            $mailers["outreach_{$n}"] = [
+                'transport' => 'smtp',
+                'scheme' => in_array($encryption, ['ssl', 'smtps'], true) ? 'smtps' : 'smtp',
+                'host' => env("OUTREACH_MAIL_{$n}_HOST"),
+                'port' => $port,
+                'username' => env("OUTREACH_MAIL_{$n}_USERNAME"),
+                'password' => env("OUTREACH_MAIL_{$n}_PASSWORD"),
+                'timeout' => 20,
+            ];
+        }
+
+        return $mailers;
+    })(), [
 
         'smtp' => [
             'transport' => 'smtp',
@@ -109,7 +128,7 @@ return [
             'retry_after' => 60,
         ],
 
-    ],
+    ]),
 
     /*
     |--------------------------------------------------------------------------

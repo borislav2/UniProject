@@ -99,7 +99,52 @@ return [
     'outreach' => [
         'from_address' => env('OUTREACH_MAIL_FROM'),
         'from_name' => env('OUTREACH_MAIL_FROM_NAME', 'Creatium Lab'),
+        // Общ таван на писмата на ден (всички кутии заедно). Реалното число е по-малкото от него и сбора на оставащите квоти на кутиите
+        // (виж mailboxes и warmup). Собствениците го вдигат от „Автопилот“ (outreach_settings, най-много 500); 20 по подразбиране, за да не се промени нищо.
         'daily_limit' => (int) env('OUTREACH_DAILY_LIMIT', 20),
+        // Няколко пощенски кутии на отделен домейн за пращане. OUTREACH_MAILBOXES=1,2,3 и за всяка N: OUTREACH_MAIL_N_HOST, _PORT, _USERNAME,
+        // _PASSWORD, _ENCRYPTION (tls|ssl|none), _FROM_ADDRESS, _FROM_NAME, _SIGNER (име в подписа на писмото), _DAILY_MAX (100), _START_DATE (Y-m-d,
+        // начало на загряването). Тук няма пароли: SMTP пощите (outreach_N) се строят в config/mail.php. Без списък остава старата единична
+        // поща `outreach` (from_address, from_name по-горе) като кутия „0“, без загряване и без пауза между писмата.
+        'mailboxes' => (static function () {
+            $list = [];
+            $ids = array_filter(array_map('trim', explode(',', (string) env('OUTREACH_MAILBOXES', ''))), fn ($n) => preg_match('/^[1-9]\d{0,2}$/', $n) === 1);
+            foreach (array_unique($ids) as $n) {
+                $address = env("OUTREACH_MAIL_{$n}_FROM_ADDRESS") ?: env("OUTREACH_MAIL_{$n}_USERNAME");
+                if (! filled($address)) {
+                    continue;
+                }
+                $list[] = [
+                    'id' => (string) $n,
+                    'mailer' => "outreach_{$n}",
+                    'address' => (string) $address,
+                    'name' => (string) (env("OUTREACH_MAIL_{$n}_FROM_NAME") ?: env('OUTREACH_MAIL_FROM_NAME', 'Creatium Lab')),
+                    'signer' => filled(env("OUTREACH_MAIL_{$n}_SIGNER")) ? (string) env("OUTREACH_MAIL_{$n}_SIGNER") : null,
+                    'daily_max' => max(1, (int) (env("OUTREACH_MAIL_{$n}_DAILY_MAX") ?: 100)),
+                    'start_date' => filled(env("OUTREACH_MAIL_{$n}_START_DATE")) ? (string) env("OUTREACH_MAIL_{$n}_START_DATE") : null,
+                ];
+            }
+
+            return $list;
+        })(),
+        // Загряване на нова кутия: позволено днес = min(daily_max, start + step * цялата част от (дни от START_DATE / every_days)).
+        // Без START_DATE дните се броят от първото писмо от кутията (а още неползвана започва от start).
+        'warmup' => [
+            'start' => max(1, (int) env('OUTREACH_WARMUP_START', 10)),
+            'step' => max(0, (int) env('OUTREACH_WARMUP_STEP', 10)),
+            'every_days' => max(1, (int) env('OUTREACH_WARMUP_EVERY_DAYS', 3)),
+        ],
+        // Най-малко толкова секунди между две писма от една и съща кутия (не се прилага за старата единична поща).
+        'spacing_seconds' => max(0, (int) env('OUTREACH_SPACING_SECONDS', 90)),
+        // Здраве на кутия: ако неуспешните пращания за window_days са над max_failure_rate от опитите (поне min_attempts опита) или последните
+        // consecutive_failures са подред неуспешни, кутията е на пауза pause_hours часа. Писмата, чакащи ред, излизат от кутиите чрез опашка.
+        'mailbox_health' => ['window_days' => 3, 'max_failure_rate' => 0.03, 'min_attempts' => 20, 'consecutive_failures' => 5, 'pause_hours' => 48],
+        // Одобрени писма, които още не могат да излязат (пауза между писмата): пращат се от посещенията на сайта между 08:00 и 20:00 (София).
+        'send_queue' => [
+            'auto' => (bool) env('OUTREACH_QUEUE_AUTO', env('APP_ENV') === 'production'),
+            'expire_days' => 2,
+            'per_tick' => 5,
+        ],
         // След колко дни без отговор може да се прати едно (последно) напомняне. Брои се в дневния лимит.
         'followup_after_days' => (int) env('OUTREACH_FOLLOWUP_DAYS', 4),
         // Списъкът, който Harvey на сървъра изнася всеки ден (deploy/harvey/install-harvey.sh).

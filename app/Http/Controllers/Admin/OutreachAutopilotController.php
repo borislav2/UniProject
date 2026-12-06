@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Support\Outreach\Autopilot;
 use App\Support\Outreach\BusinessSearch;
+use App\Support\Outreach\Mailboxes;
 use App\Support\Outreach\Markets;
+use App\Support\Outreach\Outreach;
 use Illuminate\Http\Request;
 
 /** „Автопилот“: пауза, лимити и план (кои пазари, градове и видове бизнес се търсят). Включва се с OUTREACH_AUTOPILOT=true в .env. */
@@ -28,6 +30,9 @@ class OutreachAutopilotController extends Controller
             'skipped' => Autopilot::skippedToday(),
             'google' => BusinessSearch::usesGoogle(),
             'inHours' => Autopilot::inHours(),
+            'mailboxes' => Mailboxes::overview(),
+            'mailboxLimit' => Outreach::dailyLimit(),
+            'queued' => Outreach::queuedCount(),
         ]);
     }
 
@@ -36,6 +41,7 @@ class OutreachAutopilotController extends Controller
         $validated = $request->validate([
             'daily_new' => 'required|integer|min:0|max:200',
             'daily_searches' => 'required|integer|min:0|max:50',
+            'daily_limit' => 'nullable|integer|min:1|max:500',
             'plan' => 'nullable|array',
         ]);
 
@@ -55,6 +61,7 @@ class OutreachAutopilotController extends Controller
             'paused' => $request->boolean('paused'),
             'daily_new' => (int) $validated['daily_new'],
             'daily_searches' => (int) $validated['daily_searches'],
+            'daily_limit' => filled($validated['daily_limit'] ?? null) ? (int) $validated['daily_limit'] : null,
             'plan' => $plan,
         ]);
 

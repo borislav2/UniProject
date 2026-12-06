@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\URL;
 /** Първо писмо до намерен бизнес. Кратко писмо без картинки (за да стига до входящата поща), с линк за отписване във всяко писмо. */
 class OutreachMail extends Mailable
 {
-    public function __construct(public OutreachProspect $prospect, public array $data, public string $mailSubject)
+    /** $mailbox = кутията, от която тръгва писмото (адрес и име); без нея подателят е старата единична поща. */
+    public function __construct(public OutreachProspect $prospect, public array $data, public string $mailSubject, protected ?array $mailbox = null)
     {
     }
 
@@ -26,18 +27,23 @@ class OutreachMail extends Mailable
     {
         // Без настроена поща (OUTREACH_MAIL_FROM) писмото не се изпраща (Outreach::configured()),
         // но прегледът в админа трябва да работи, затова тогава просто няма подател.
-        $address = config('creatium.outreach.from_address');
+        $address = $this->fromAddress();
         if (blank($address)) {
             return new Envelope(subject: $this->mailSubject);
         }
-        $from = new Address($address, config('creatium.outreach.from_name'));
+        $from = new Address($address, $this->mailbox['name'] ?? config('creatium.outreach.from_name'));
 
         return new Envelope(from: $from, replyTo: [$from], subject: $this->mailSubject);
     }
 
+    protected function fromAddress(): ?string
+    {
+        return $this->mailbox['address'] ?? config('creatium.outreach.from_address');
+    }
+
     public function headers(): Headers
     {
-        $address = config('creatium.outreach.from_address');
+        $address = $this->fromAddress();
 
         return new Headers(text: [
             'List-Unsubscribe' => '<' . $this->unsubscribeUrl() . '>' . (filled($address) ? ', <mailto:' . $address . '?subject=unsubscribe>' : ''),

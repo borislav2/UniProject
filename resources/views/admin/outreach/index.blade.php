@@ -35,10 +35,10 @@
     </div>
     <div class="rounded-lg bg-white p-5 shadow text-sm text-gray-700 space-y-1">
         <h3 class="font-bold text-gray-900">Правила</h3>
-        <p>Днес може да се изпратят още <strong>{{ $remaining }}</strong> от {{ config('creatium.outreach.daily_limit') }} писма.</p>
+        <p>Днес може да се изпратят още <strong>{{ $remaining }}</strong> от {{ \App\Support\Outreach\Outreach::dailyLimit() }} писма.</p>
         <p>Пишем само до адреси, които бизнесът сам е публикувал или които са потвърдени, по едно писмо на бизнес.</p>
         <p>Всяко писмо е с проверката на техния сайт и има линк за отписване. Преди „Изпрати на избраните“ отворете няколко сайта и вижте дали находките са верни.</p>
-        @if($configured)<p>Изпраща се от <strong>{{ config('creatium.outreach.from_address') }}</strong>.</p>@endif
+        @if($configured)<p>Изпраща се от <strong>{{ \App\Support\Outreach\Outreach::senderText() }}</strong>.</p>@endif
     </div>
 </div>
 

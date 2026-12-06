@@ -167,7 +167,9 @@ class OutreachController extends Controller
             return back()->withInput()->with('send_error', $error);
         }
 
-        return redirect()->route('admin.outreach.index')->with('success', 'Писмото до ' . $prospect->displayName() . ' е изпратено.');
+        return redirect()->route('admin.outreach.index')->with('success', Sender::wasQueued($prospect)
+            ? 'Писмото до ' . $prospect->displayName() . ' е на опашка: излиза от пощенската кутия след кратката пауза между писмата.'
+            : 'Писмото до ' . $prospect->displayName() . ' е изпратено.');
     }
 
     /** Изпраща на избраните с готовото писмо от проверката на сайта им, до дневния лимит. */
@@ -179,6 +181,7 @@ class OutreachController extends Controller
         ], ['ids.required' => 'Изберете поне един бизнес.']);
 
         $sent = 0;
+        $queued = 0;
         $errors = [];
         foreach (OutreachProspect::whereIn('id', $validated['ids'])->orderByDesc('score')->get() as $prospect) {
             $observation = $prospect->suggestedObservation();
@@ -194,7 +197,7 @@ class OutreachController extends Controller
                 }
                 continue;
             }
-            $sent++;
+            Sender::wasQueued($prospect) ? $queued++ : $sent++;
         }
 
         $redirect = redirect()->route('admin.outreach.index');
@@ -202,7 +205,7 @@ class OutreachController extends Controller
             $redirect->with('send_error', implode(' · ', array_slice($errors, 0, 5)) . (count($errors) > 5 ? ' …' : ''));
         }
 
-        return $redirect->with('success', "Изпратени: {$sent}.");
+        return $redirect->with('success', "Изпратени: {$sent}." . ($queued ? " На опашка: {$queued} (излизат една по една, с пауза между писмата от кутия)." : ''));
     }
 
     public static function defaultSubject(OutreachProspect $prospect): string
@@ -217,15 +220,18 @@ class OutreachController extends Controller
             return back()->with('send_error', $error);
         }
 
-        return back()->with('success', 'Напомнянето до ' . $prospect->displayName() . ' е изпратено.');
+        return back()->with('success', Sender::wasQueued($prospect)
+            ? 'Напомнянето до ' . $prospect->displayName() . ' е на опашка и излиза след кратката пауза между писмата.'
+            : 'Напомнянето до ' . $prospect->displayName() . ' е изпратено.');
     }
 
     /** Напомняне до всички, на които е време, в рамките на дневния лимит. */
     public function followUpAll(Request $request)
     {
         $sent = 0;
+        $queued = 0;
         $errors = [];
-        foreach (OutreachProspect::dueForFollowUp()->orderByDesc('last_clicked_at')->orderBy('sent_at')->limit(50)->get() as $prospect) {
+        foreach (OutreachProspect::dueForFollowUp()->whereNull('send_queued_at')->orderByDesc('last_clicked_at')->orderBy('sent_at')->limit(50)->get() as $prospect) {
             if ($error = $this->deliverFollowUp($prospect, $request->user())) {
                 $errors[] = $prospect->displayName() . ': ' . $error;
                 if (! Outreach::configured() || Outreach::remainingToday() < 1) {
@@ -233,7 +239,7 @@ class OutreachController extends Controller
                 }
                 continue;
             }
-            $sent++;
+            Sender::wasQueued($prospect) ? $queued++ : $sent++;
         }
 
         $redirect = redirect()->route('admin.outreach.index');
@@ -241,7 +247,7 @@ class OutreachController extends Controller
             $redirect->with('send_error', implode(' · ', array_slice($errors, 0, 3)) . (count($errors) > 3 ? ' …' : ''));
         }
 
-        return $redirect->with('success', "Изпратени напомняния: {$sent}.");
+        return $redirect->with('success', "Изпратени напомняния: {$sent}." . ($queued ? " На опашка: {$queued}." : ''));
     }
 
     private function deliverFollowUp(OutreachProspect $prospect, $user): ?string
