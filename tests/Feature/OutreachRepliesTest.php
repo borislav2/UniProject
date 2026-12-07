@@ -241,6 +241,7 @@ class OutreachRepliesTest extends TestCase
     public function test_claude_answer_is_validated_and_hard_rules_win(): void
     {
         config(['services.anthropic.key' => 'test-key']);
+        \App\Support\Outreach\FullAutopilot::saveSettings(['claude_letters' => true]);
         $header = ['from' => 'x@y.test', 'subject' => 'Re', 'auto_submitted' => null, 'failed_recipients' => null];
         $make = fn (?string $answer) => new class($answer) extends ReplyClassifier
         {

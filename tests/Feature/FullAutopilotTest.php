@@ -325,7 +325,9 @@ class FullAutopilotTest extends TestCase
             $this->assertTrue(Drafts::prepare($p));
             $p->refresh();
             $this->assertSame('template', $p->draft_source);
-            $this->assertStringContainsString('Резултати от проверка на сайта', $p->draft_subject);
+            // шаблонът от LetterVariants: тема до 60 знака и текст, който минава проверката
+            $this->assertLessThanOrEqual(60, mb_strlen($p->draft_subject));
+            $this->assertSame([], LetterValidator::check($p->draft_subject, $p->draft_observation, LetterValidator::context($p)));
         }
     }
 

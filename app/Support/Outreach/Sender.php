@@ -169,6 +169,13 @@ class Sender
                 : $prospect->sent_at->timezone('Europe/Sofia')->format('d.m.Y'),
             'finding' => $english ? ($finding ? (OutreachProspect::findingTextEn($finding)[0] ?? null) : null) : ($finding['title'] ?? null),
         ];
+        // Пълният автопилот пише напомнянето от шаблони (4 до 5 кратки варианта, един и същ за бизнеса); без него писмото е както преди.
+        if ($auto || FullAutopilot::configured()) {
+            $lines = LetterVariants::followUp($prospect, $data['first_date']);
+            if ($lines !== []) {
+                $data['lines'] = $lines;
+            }
+        }
 
         $log = ClientEmail::create([
             'outreach_prospect_id' => $prospect->id, 'user_id' => $user?->id, 'template' => 'outreach-followup',

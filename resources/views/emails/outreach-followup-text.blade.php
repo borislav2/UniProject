@@ -4,6 +4,12 @@
 @php($teamSignature = str_contains($sender, 'Creatium'))
 Здравейте{!! filled($data['first_name'] ?? null) ? ', ' . $data['first_name'] : '' !!},
 
+@if(! empty($data['lines']))
+@foreach($data['lines'] as $line)
+{!! $line !!}
+
+@endforeach
+@else
 {!! $teamSignature ? 'Пишем ви отново' : 'Пиша ви отново' !!} накратко във връзка с писмото от {!! $data['first_date'] !!} за сайта на {!! $prospect->displayName() !!}.
 
 @if(filled($data['finding'] ?? null))
@@ -11,6 +17,7 @@
 
 @endif
 Ако темата е актуална за вас, изберете удобен час за кратък разговор ({{ $links['minutes'] }} минути) или просто отговорете на този имейл. Ако не е, няма да {!! $teamSignature ? 'ви пишем' : 'ви пиша' !!} повече по нея.
+@endif
 {!! $plain['booking'] !!}
 
 С уважение,

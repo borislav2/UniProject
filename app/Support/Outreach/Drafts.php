@@ -39,8 +39,9 @@ class Drafts
             SiteReports::generate($prospect);
         }
 
-        // Писмо от Claude (настройка „Писма от Claude“ и ключ), проверено от LetterValidator; иначе шаблонът. При включен пълен автопилот
-        // шаблонът е по-кратък (до три находки, кратка тема), за да минава проверката на текста. Изключено, всичко е както преди.
+        // Писмо от Claude само при изрично включена настройка „Писма от Claude“ и ключ (плаща се), проверено от LetterValidator; иначе шаблонът.
+        // При включен пълен автопилот шаблонът е LetterVariants (без API, до три находки, кратка тема, различен за всеки бизнес), за да минава
+        // проверката на текста. Изключено, всичко е както преди.
         $letter = LetterWriter::enabled() ? app(LetterWriter::class)->write($prospect) : null;
         $source = $letter ? 'claude' : 'template';
         if (! $letter && FullAutopilot::configured()) {

@@ -4,7 +4,6 @@ namespace App\Support\Outreach\Replies;
 
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\AnthropicException;
-use App\Support\Reviews\ReviewReplyWriter;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -39,7 +38,8 @@ PROMPT;
             return ['kind' => $kind, 'source' => 'rules'];
         }
 
-        if (ReviewReplyWriter::usesClaude()) {
+        // Платеният API само при изрично включено „Писма от Claude“ и ключ; иначе думите решават (без разход).
+        if (\App\Support\Outreach\FullAutopilot::usesClaude()) {
             try {
                 $kind = $this->parse($this->askClaude(self::SYSTEM, "Subject: {$header['subject']}\n\n<email>\n" . mb_substr($text, 0, 1500) . "\n</email>"));
                 if ($kind !== null) {

@@ -6,13 +6,13 @@ use Anthropic\Client;
 use Anthropic\Core\Exceptions\AnthropicException;
 use App\Models\OutreachProspect;
 use App\Models\OutreachSetting;
-use App\Support\Reviews\ReviewReplyWriter;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Личното първо писмо до бизнес: темата и наблюдението (частта между поздрава и подписа; поздравът, представянето, връзките, бутонът,
- * подписът и отписването са в рамката на писмото и не се пипат). Пише го Claude (anthropic-ai/sdk, както ReviewReplyWriter), когато има
- * ANTHROPIC_API_KEY и е включена настройката „Писма от Claude“ (outreach_settings full_autopilot.claude_letters). Текстът минава през
+ * подписът и отписването са в рамката на писмото и не се пипат). По подразбиране писмата са от шаблони (LetterVariants, без разходи). Claude
+ * (anthropic-ai/sdk, плаща се) ги пише само когато има ANTHROPIC_API_KEY и е включена настройката „Писма от Claude“
+ * (outreach_settings full_autopilot.claude_letters, изключена по подразбиране); без нея никога не се вика API. Текстът минава през
  * LetterValidator; при грешка от API, отказ, лимит за деня или нарушение на правилата Drafts::prepare остава с шаблонното писмо.
  * Разходът е ограничен: най-много creatium.outreach.letters.max_per_day заявки на ден и max_tokens на отговор.
  */
@@ -40,7 +40,7 @@ PROMPT;
     /** Включено ли е: ключ за Claude и настройката „Писма от Claude“. */
     public static function enabled(): bool
     {
-        return ReviewReplyWriter::usesClaude() && FullAutopilot::settings()['claude_letters'];
+        return FullAutopilot::usesClaude();
     }
 
     /** Колко заявки към Claude са направени днес (София), и токените им. @return array{date: string, calls: int, input: int, output: int} */
@@ -210,39 +210,14 @@ PROMPT;
     }
 
     /**
-     * Шаблонното писмо за пълния автопилот: същият текст като в „За одобрение“, но с най-много три находки (по-кратко), кратка тема
-     * и без двоеточие, за да мине проверката. Връща null, ако няма от какво да се напише.
+     * Шаблонното писмо за пълния автопилот, без API и без разходи: сглобява се от библиотеката LetterVariants (config/outreach_letters.php)
+     * по номера на бизнеса, с най-много три находки, кратка тема и без двоеточия и тирета, за да мине проверката на текста.
+     * Връща null, ако няма от какво да се напише (няма сайт или сайтът още не е проверен).
      *
      * @return array{subject: string, observation: string}|null
      */
     public static function template(OutreachProspect $prospect): ?array
     {
-        $copy = $prospect->replicate();
-        $findings = $prospect->findings;
-        if (is_array($findings)) {
-            if ($prospect->mailLanguage() === 'en') {
-                $findings = array_values(array_filter($findings, fn ($f) => OutreachProspect::findingTextEn($f) !== null));
-            }
-            $copy->findings = array_slice($findings, 0, max(1, (int) config('creatium.outreach.letters.max_facts', 3)));
-        }
-        $observation = $copy->suggestedObservation();
-        if ($observation === '') {
-            return null;
-        }
-        // „Препоръчвам ви проста проверка: потърсете ...“ има двоеточие, което правилата на собствениците не допускат.
-        $observation = preg_replace('/проста проверка:\s+(\p{L})/u', 'проста проверка. ${1}', $observation) ?? $observation;
-        $observation = preg_replace_callback('/проста проверка\. (\p{Ll})/u', fn ($m) => 'проста проверка. ' . mb_strtoupper($m[1]), $observation) ?? $observation;
-
-        $max = (int) config('creatium.outreach.full_autopilot.subject_max', 60);
-        $english = $prospect->mailLanguage() === 'en';
-        $host = SiteReports::domain($prospect);
-        $candidates = [
-            $prospect->defaultSubject(),
-            $host ? ($english ? 'Findings from checking ' . $host : 'Проверка на сайта ' . $host) : null,
-            $english ? 'Findings from checking your website' : 'Резултати от проверка на сайта ви',
-        ];
-        $subject = collect($candidates)->filter()->first(fn ($s) => mb_strlen($s) <= $max) ?? $candidates[2];
-
-        return ['subject' => $subject, 'observation' => $observation];
+        return LetterVariants::letter($prospect);
     }
 }
