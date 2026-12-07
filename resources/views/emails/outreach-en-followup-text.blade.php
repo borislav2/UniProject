@@ -4,6 +4,12 @@
 @php($teamSignature = str_contains($sender, 'Creatium'))
 Hello{!! filled($data['first_name'] ?? null) ? ' ' . $data['first_name'] : '' !!},
 
+@if(! empty($data['lines']))
+@foreach($data['lines'] as $line)
+{!! $line !!}
+
+@endforeach
+@else
 {!! $teamSignature ? 'This is a short follow up to our email' : 'This is a short follow up to my email' !!} of {!! $data['first_date'] !!} about the website of {!! $prospect->displayName() !!}.
 
 @if(filled($data['finding'] ?? null))
@@ -11,6 +17,7 @@ The most important point from the check was "{!! $data['finding'] !!}". It can u
 
 @endif
 If this is relevant for you, pick a time for a short call ({{ $links['minutes'] }} minutes) or simply reply to this email. If it is not, {!! $teamSignature ? 'we will not write to you again about it' : 'I will not write to you again about it' !!}.
+@endif
 {!! $plain['booking'] !!}
 
 Kind regards,

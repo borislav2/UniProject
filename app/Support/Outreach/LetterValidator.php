@@ -123,8 +123,11 @@ class LetterValidator
     /** Махаме името и сайта на бизнеса, за да не броим техните цифри, тирета и двоеточия. */
     private static function scrubNames(string $text, array $context): string
     {
-        foreach ((array) ($context['names'] ?? []) as $name) {
-            if (is_string($name) && mb_strlen($name) >= 2) {
+        // Най-дългото име първо: „Brightside“ не бива да разкъсва сайта „brightside.co.uk“, преди да е махнат цял.
+        $names = array_filter((array) ($context['names'] ?? []), 'is_string');
+        usort($names, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        foreach ($names as $name) {
+            if (mb_strlen($name) >= 2) {
                 $text = str_ireplace($name, 'Бизнесът', $text);
             }
         }

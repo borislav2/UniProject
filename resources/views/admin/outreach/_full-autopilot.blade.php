@@ -34,7 +34,14 @@
         <form action="{{ route('admin.outreach.autosend.settings') }}" method="POST" class="space-y-3 text-sm">
             @csrf @method('PUT')
             <label class="flex items-start gap-2"><input type="checkbox" name="enabled" value="1" @checked($s['enabled']) @disabled(! $full['switched'])> <span><span class="font-semibold text-gray-800">Пълен автопилот</span> <span class="text-gray-500">пуска писмата без човек</span></span></label>
-            <label class="flex items-start gap-2"><input type="checkbox" name="claude_letters" value="1" @checked($s['claude_letters']) @disabled(! $full['claude_key'])> <span><span class="font-semibold text-gray-800">Писма от Claude</span> <span class="text-gray-500">{{ $full['claude_key'] ? 'личен текст по находките, проверен от същите правила; при грешка се ползва шаблонът' : 'няма ANTHROPIC_API_KEY' }}</span></span></label>
+            <fieldset class="space-y-1">
+                <legend class="font-semibold text-gray-800">Как се пишат писмата и се разпознават отговорите</legend>
+                <label class="flex items-start gap-2"><input type="radio" name="claude_letters" value="0" @checked(! $s['claude_letters'])> <span><span class="font-semibold text-gray-800">Писма от шаблони (без разходи)</span> <span class="text-gray-500">личен текст от библиотеката с варианти по находките, бранша и града, различен за всеки бизнес, проверен от същите правила; отговорите се разпознават по думи</span></span></label>
+                <label class="flex items-start gap-2"><input type="radio" name="claude_letters" value="1" @checked($s['claude_letters'] && $full['claude_key']) @disabled(! $full['claude_key'])> <span><span class="font-semibold text-gray-800">Писма от Claude (плаща се API)</span> <span class="text-gray-500">{{ $full['claude_key'] ? 'Claude пише писмото и класифицира отговорите; при грешка, лимит или нарушение на правилата се ползва шаблонът' : 'няма ANTHROPIC_API_KEY' }}</span></span></label>
+                @unless($full['uses_claude'])
+                    <p class="rounded bg-green-50 px-3 py-2 text-xs font-semibold text-green-800">{{ $full['claude_key'] ? 'Сега: шаблони и класификация по думи. Платеният API не се вика.' : 'Без API ключ: шаблони и класификация по думи.' }}</p>
+                @endunless
+            </fieldset>
             <label class="block"><span class="font-semibold text-gray-800">Най-малка оценка на бизнеса</span>
                 <input type="number" name="min_score" min="0" max="100" value="{{ old('min_score', $s['min_score']) }}" class="{{ $field }}"></label>
             <label class="flex items-start gap-2"><input type="checkbox" name="allow_risky" value="1" @checked($s['allow_risky'])> <span><span class="font-semibold text-gray-800">Позволи „приема всичко“ адреси</span> <span class="text-gray-500">по подразбиране само потвърдени и публикувани</span></span></label>

@@ -79,6 +79,16 @@ class FullAutopilot
         return self::switchedOn() && self::settings()['enabled'] && ! self::stopped() && ! Autopilot::settings()['paused'];
     }
 
+    /**
+     * Може ли изходящата поща да вика платения API на Claude (писма и класифициране на отговорите): само с ключ ANTHROPIC_API_KEY И с изрично
+     * включена настройка „Писма от Claude“ (по подразбиране изключена). Иначе писмата са от шаблони (LetterVariants), а отговорите се
+     * разпознават по думи: нито една заявка не излиза и няма разход.
+     */
+    public static function usesClaude(): bool
+    {
+        return \App\Support\Reviews\ReviewReplyWriter::usesClaude() && self::settings()['claude_letters'];
+    }
+
     /** Включена настройка и ключ (чернови за пълния автопилот се пишат кратки), дори да е спрян за момент. */
     public static function configured(): bool
     {
@@ -382,6 +392,7 @@ class FullAutopilot
             'today' => self::today(),
             'recent' => self::recent(),
             'claude_key' => \App\Support\Reviews\ReviewReplyWriter::usesClaude(),
+            'uses_claude' => self::usesClaude(),
             'usage' => LetterWriter::usage(),
             'usage_max' => (int) config('creatium.outreach.letters.max_per_day'),
             'limit' => Outreach::dailyLimit(),
