@@ -6,20 +6,11 @@
     .rnav { position: relative; }
     .rnav::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: #c9a15b; transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
     .rnav:hover::after, .rnav:focus-visible::after { transform: scaleX(1); }
-    .rcard { transition: transform .3s ease, box-shadow .3s ease; }
-    .rcard:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(42, 28, 20, .45); }
-    .rdish svg { transition: transform .6s ease; }
-    .rdish:hover svg { transform: scale(1.06); }
+    .rcard { transition: border-color .2s ease; }
+    .rcard:hover { border-color: #c9a15b; }
     [data-show] { transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
     @media (prefers-reduced-motion: no-preference) {
-        @keyframes rfloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-        @keyframes rflame { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(.92, 1.08); } 70% { transform: scale(1.05, .95); } }
         @keyframes rfade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-        @keyframes rsteam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .55; } 100% { opacity: 0; transform: translateY(-14px); } }
-        .rf-float { animation: rfloat 6s ease-in-out infinite; }
-        .rf-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: rflame 1.8s ease-in-out infinite; }
-        .rf-steam { animation: rsteam 4s ease-in-out infinite; }
-        .rf-steam.b { animation-delay: 1.3s; }
         [data-key]:not([hidden]) { animation: rfade .45s ease both; }
     }
 </style>
@@ -64,49 +55,47 @@
 <header class="sticky top-0 z-50 border-b border-white/10 bg-[#17100c]/95 text-[#f6efe3] backdrop-blur">
     <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <a href="#" class="text-2xl font-semibold tracking-wide">Лозата<span class="text-[#c9a15b]">.</span></a>
-        <div class="hidden items-center gap-9 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] md:flex">
+        <div class="hidden items-center gap-9 font-sans text-sm font-medium md:flex">
             <a href="#menu" class="rnav hover:text-[#c9a15b]">Меню</a><a href="#istoriya" class="rnav hover:text-[#c9a15b]">Историята</a><a href="#sabitiya" class="rnav hover:text-[#c9a15b]">Събития</a><a href="#kontakt" class="rnav hover:text-[#c9a15b]">Контакт</a>
         </div>
         <div class="flex items-center gap-3">
-            <a href="#rezervaciya" class="rounded-full bg-[#c9a15b] px-5 py-2 font-sans text-sm font-bold text-[#17100c] transition hover:bg-[#dcb875]">Запази маса</a>
-            <button type="button" data-menu-btn aria-expanded="false" aria-controls="mnav" aria-label="Меню" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 md:hidden">
+            <a href="#rezervaciya" class="rounded-lg bg-[#c9a15b] px-5 py-2 font-sans text-sm font-semibold text-[#17100c] transition-colors hover:bg-[#dcb875]">Запази маса</a>
+            <button type="button" data-menu-btn aria-expanded="false" aria-controls="mnav" aria-label="Меню" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/25 md:hidden">
                 <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
         </div>
     </nav>
     <div id="mnav" hidden class="border-t border-white/10 bg-[#17100c] px-4 pb-6 pt-3 font-sans md:hidden">
-        <div class="flex flex-col text-lg font-semibold">
+        <div class="flex flex-col text-lg font-medium">
             @foreach([['#menu', 'Меню'], ['#istoriya', 'Историята'], ['#sabitiya', 'Събития'], ['#kontakt', 'Контакт']] as [$href, $label])
-                <a href="{{ $href }}" class="border-b border-white/10 py-3.5 hover:text-[#c9a15b]">{{ $label }}</a>
+                <a href="{{ $href }}" class="border-b border-white/10 py-3 hover:text-[#c9a15b]">{{ $label }}</a>
             @endforeach
         </div>
-        <a href="#rezervaciya" class="mt-5 block rounded-full bg-[#c9a15b] py-3 text-center font-bold text-[#17100c]">Запази маса</a>
+        <a href="#rezervaciya" class="mt-5 block rounded-lg bg-[#c9a15b] py-3 text-center font-semibold text-[#17100c]">Запази маса</a>
     </div>
 </header>
 
 {{-- Hero --}}
 <section class="demo-grain relative overflow-hidden bg-[#17100c] text-[#f6efe3]">
-    <div class="absolute inset-0 bg-[radial-gradient(70%_60%_at_78%_30%,#5b1a24_0%,transparent_60%),radial-gradient(50%_50%_at_10%_90%,#3a2a14_0%,transparent_70%)]"></div>
     <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-28 pt-14 md:grid-cols-12 md:pt-20">
         <div class="md:col-span-7">
-            <p class="font-sans text-xs font-bold uppercase tracking-[0.3em] text-[#c9a15b]">Пловдив · Старият град · от 1998</p>
-            <h1 class="mt-6 text-5xl font-medium leading-[1.02] sm:text-6xl lg:text-7xl">Тракийска кухня,<br><em class="text-[#c9a15b]">готвена на жив огън</em></h1>
+            <p class="font-sans text-sm font-medium text-[#c9a15b]">Пловдив · Старият град · от 1998</p>
+            <h1 class="mt-6 text-5xl font-medium leading-[1.02] sm:text-6xl lg:text-7xl">Тракийска кухня,<br><span class="text-[#c9a15b]">готвена на жив огън</span></h1>
             <p class="mt-7 max-w-lg font-sans text-lg leading-relaxed text-[#d8cbb8]">Агнешко от Родопите, зеленчуци от градините край Марица и вино от нашето лозе. Менюто се сменя със сезона.</p>
             <div class="mt-9 flex flex-wrap items-center gap-4 font-sans">
-                <a href="#rezervaciya" class="rounded-full bg-[#c9a15b] px-8 py-3.5 font-bold text-[#17100c] hover:bg-[#dcb875]">Запази маса</a>
-                <a href="#menu" class="rounded-full border border-white/30 px-8 py-3.5 font-semibold hover:bg-white/10">Виж менюто</a>
+                <a href="#rezervaciya" class="rounded-lg bg-[#c9a15b] px-8 py-3 font-semibold text-[#17100c] transition-colors hover:bg-[#dcb875]">Запази маса</a>
+                <a href="#menu" class="rounded-lg border border-white/30 px-8 py-3 font-medium transition-colors hover:bg-white/10">Виж менюто</a>
             </div>
             <dl class="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/15 pt-6 font-sans">
-                <div><dt class="text-xs uppercase tracking-widest text-[#a8977f]">Оценка</dt><dd class="mt-1 text-2xl font-bold">4,9 <span class="text-sm font-medium text-[#a8977f]">от 5</span></dd></div>
-                <div><dt class="text-xs uppercase tracking-widest text-[#a8977f]">Отзиви</dt><dd class="mt-1 text-2xl font-bold">1 240</dd></div>
-                <div><dt class="text-xs uppercase tracking-widest text-[#a8977f]">Днес</dt><dd class="mt-1 text-2xl font-bold">12 до 23</dd></div>
+                <div><dt class="text-sm text-[#a8977f]">Оценка</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">4,9 <span class="text-sm font-medium text-[#a8977f]">от 5</span></dd></div>
+                <div><dt class="text-sm text-[#a8977f]">Отзиви</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">1 240</dd></div>
+                <div><dt class="text-sm text-[#a8977f]">Днес</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">12 до 23</dd></div>
             </dl>
         </div>
         <div class="relative md:col-span-5">
             <x-demo-photo :slug="$demo['slug']" name="hero" alt="Маса в ресторант Лозата" class="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-t-full border border-[#c9a15b]/40 bg-[linear-gradient(170deg,#6b1f2b_0%,#3a1218_55%,#1d0d0c_100%)]">
                 <svg viewBox="0 0 320 400" class="absolute inset-0 h-full w-full" fill="none">
                     <defs>
-                        <radialGradient id="rh-glow" cx="50%" cy="38%" r="60%"><stop stop-color="#f0a850" stop-opacity=".6"/><stop offset="1" stop-color="#f0a850" stop-opacity="0"/></radialGradient>
                         <linearGradient id="rh-cloth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#efe4d0"/><stop offset="1" stop-color="#c2ad8b"/></linearGradient>
                         <radialGradient id="rh-plate" cx="40%" cy="30%" r="80%"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#dccdb5"/></radialGradient>
                         <linearGradient id="rh-wine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b0334a"/><stop offset="1" stop-color="#4a0f1a"/></linearGradient>
@@ -115,8 +104,7 @@
                         <radialGradient id="rh-fl" cx="50%" cy="70%" r="60%"><stop stop-color="#fff6cf"/><stop offset="1" stop-color="#f08a2a"/></radialGradient>
                         <filter id="rh-blur"><feGaussianBlur stdDeviation="6"/></filter>
                     </defs>
-                    <rect width="320" height="400" fill="url(#rh-glow)"/>
-                    <path d="M40 240V130a120 120 0 0 1 240 0v110" stroke="#c9a15b" stroke-opacity=".35"/><path d="M62 240V138a98 98 0 0 1 196 0v102" stroke="#c9a15b" stroke-opacity=".2"/>
+                                        <path d="M40 240V130a120 120 0 0 1 240 0v110" stroke="#c9a15b" stroke-opacity=".35"/><path d="M62 240V138a98 98 0 0 1 196 0v102" stroke="#c9a15b" stroke-opacity=".2"/>
                     <path d="M160 0v44" stroke="#c9a15b" stroke-opacity=".7"/><path d="M138 70c2-18 10-26 22-26s20 8 22 26Z" fill="url(#rh-gold)"/><path d="M146 72h28l24 70h-76Z" fill="#f0a850" opacity=".08"/><ellipse cx="160" cy="72" rx="22" ry="3" fill="#fff3c4"/>
                     <rect x="64" y="176" width="192" height="4" fill="#c9a15b" opacity=".55"/>
                     @foreach([78, 104, 130, 190, 216, 242] as $i => $x)
@@ -133,14 +121,14 @@
                     <path d="M150 284c8-8 16-12 28-12m-26 10 6-8m6 10 8-10" stroke="#5d7a3a" stroke-width="2.5" stroke-linecap="round"/><g fill="#7fa35a"><circle cx="158" cy="310" r="2"/><circle cx="166" cy="314" r="2"/><circle cx="148" cy="314" r="1.6"/></g>
                     <path d="M50 262h36c0 28-8 42-18 42s-18-14-18-42Z" transform="translate(-18 0)" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".55"/><path d="M34 276h32c-1 18-7 28-16 28s-15-10-16-28Z" fill="url(#rh-wine)"/><path d="M50 304v36" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><ellipse cx="50" cy="342" rx="18" ry="4" fill="#fff" fill-opacity=".5"/><path d="M38 268c0 10 2 20 5 28" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
                     <circle cx="268" cy="262" r="30" fill="#f0a850" opacity=".35" filter="url(#rh-blur)"/><rect x="261" y="276" width="14" height="56" rx="2" fill="#f3e6c8"/><rect x="255" y="330" width="26" height="6" rx="3" fill="url(#rh-gold)"/><path d="M268 276v-6" stroke="#2a1c14" stroke-width="1.5"/>
-                    <path class="rf-flame" d="M268 270c-7-8-5-14 0-22 5 8 7 14 0 22Z" fill="url(#rh-fl)"/>
+                    <path d="M268 270c-7-8-5-14 0-22 5 8 7 14 0 22Z" fill="url(#rh-fl)"/>
                     <path d="M96 370h128" stroke="url(#rh-gold)" stroke-width="3" stroke-linecap="round"/><path d="M110 380h100" stroke="url(#rh-gold)" stroke-width="3" stroke-linecap="round"/>
-                    <path class="rf-steam" d="M150 270c-5-6 5-8 0-14" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/><path class="rf-steam b" d="M166 270c-5-6 5-8 0-14" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>
+                    <path d="M150 270c-5-6 5-8 0-14" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/><path d="M166 270c-5-6 5-8 0-14" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>
                 </svg>
             </x-demo-photo>
-            <div class="rf-float absolute -bottom-6 left-0 max-w-[15rem] rounded-2xl bg-[#f6efe3] p-4 font-sans text-[#2a1c14] shadow-2xl sm:-left-6">
-                <p class="text-[11px] font-bold uppercase tracking-widest text-[#8c2332]">Тази седмица</p>
-                <p class="mt-1 font-semibold leading-snug">Дегустационно меню от пет ястия с вино към всяко</p>
+            <div class="absolute -bottom-6 left-0 max-w-[15rem] rounded-xl bg-[#f6efe3] p-4 font-sans text-[#2a1c14] shadow-sm sm:-left-6">
+                <p class="text-xs font-medium text-[#8c2332]">Тази седмица</p>
+                <p class="mt-1 font-medium leading-snug">Дегустационно меню от пет ястия с вино към всяко</p>
                 <p class="mt-1 text-sm text-[#6a5646]">58 € на човек</p>
             </div>
         </div>
@@ -148,37 +136,37 @@
 
     {{-- Quick booking bar --}}
     <div id="rezervaciya" class="relative mx-auto -mb-16 max-w-6xl scroll-mt-24 px-4 font-sans">
-        <form data-demo-form class="rounded-3xl bg-[#f6efe3] p-5 text-[#2a1c14] shadow-2xl ring-1 ring-black/5 md:p-7">
+        <form data-demo-form class="rounded-2xl bg-[#f6efe3] p-5 text-[#2a1c14] shadow-sm ring-1 ring-black/5 md:p-7">
             <div class="grid gap-5 lg:grid-cols-12 lg:items-end">
                 <div class="lg:col-span-3">
-                    <label class="text-[11px] font-bold uppercase tracking-widest text-[#8c2332]">Ден</label>
-                    <div data-pick="day" class="mt-2 grid grid-cols-4 gap-1.5">
+                    <label class="text-sm font-medium text-[#8c2332]">Ден</label>
+                    <div data-pick="day" class="mt-2 grid grid-cols-4 gap-2">
                         @foreach(['Днес', 'Утре', 'Пет', 'Съб'] as $i => $day)
-                            <button type="button" data-value="{{ $day }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" class="rounded-lg border border-[#dccfbb] py-2 text-sm font-semibold aria-pressed:border-[#8c2332] aria-pressed:bg-[#8c2332] aria-pressed:text-white">{{ $day }}</button>
+                            <button type="button" data-value="{{ $day }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" class="rounded-lg border border-[#dccfbb] py-2 text-sm font-medium aria-pressed:border-[#8c2332] aria-pressed:bg-[#8c2332] aria-pressed:text-white">{{ $day }}</button>
                         @endforeach
                     </div>
                 </div>
                 <div class="lg:col-span-5">
-                    <label class="text-[11px] font-bold uppercase tracking-widest text-[#8c2332]">Час <span class="font-medium normal-case tracking-normal text-[#6f5c49]">(зачеркнатите са заети)</span></label>
-                    <div data-pick="time" class="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-8 lg:grid-cols-4 xl:grid-cols-8">
+                    <label class="text-sm font-medium text-[#8c2332]">Час <span class="font-normal text-[#6f5c49]">(зачеркнатите са заети)</span></label>
+                    <div data-pick="time" class="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-4 xl:grid-cols-8">
                         @foreach($times as $time)
-                            <button type="button" data-value="{{ $time }}" @disabled(in_array($time, $busy)) aria-pressed="{{ $time === '19:00' ? 'true' : 'false' }}" class="rounded-lg border border-[#dccfbb] py-2 text-sm font-semibold tabular-nums disabled:text-[#b9aa95] disabled:line-through aria-pressed:border-[#8c2332] aria-pressed:bg-[#8c2332] aria-pressed:text-white">{{ $time }}</button>
+                            <button type="button" data-value="{{ $time }}" @disabled(in_array($time, $busy)) aria-pressed="{{ $time === '19:00' ? 'true' : 'false' }}" class="rounded-lg border border-[#dccfbb] py-2 text-sm font-medium tabular-nums disabled:text-[#b9aa95] disabled:line-through aria-pressed:border-[#8c2332] aria-pressed:bg-[#8c2332] aria-pressed:text-white">{{ $time }}</button>
                         @endforeach
                     </div>
                 </div>
                 <div class="lg:col-span-2">
-                    <label class="text-[11px] font-bold uppercase tracking-widest text-[#8c2332]">Гости</label>
+                    <label class="text-sm font-medium text-[#8c2332]">Гости</label>
                     <div class="mt-2 flex items-center justify-between rounded-lg border border-[#dccfbb] px-2 py-1">
-                        <button type="button" data-step="-1" aria-label="По-малко гости" class="h-8 w-8 rounded-md text-lg font-bold hover:bg-[#eadfcd]">−</button>
-                        <span data-guests class="font-bold tabular-nums">2</span>
-                        <button type="button" data-step="1" aria-label="Повече гости" class="h-8 w-8 rounded-md text-lg font-bold hover:bg-[#eadfcd]">+</button>
+                        <button type="button" data-step="-1" aria-label="По-малко гости" class="h-8 w-8 rounded-md text-lg font-medium hover:bg-[#eadfcd]">−</button>
+                        <span data-guests class="font-semibold tabular-nums">2</span>
+                        <button type="button" data-step="1" aria-label="Повече гости" class="h-8 w-8 rounded-md text-lg font-medium hover:bg-[#eadfcd]">+</button>
                     </div>
                 </div>
                 <div class="lg:col-span-2">
-                    <button class="w-full rounded-lg bg-[#17100c] py-3 font-bold text-[#f6efe3] hover:bg-[#8c2332]">Запази</button>
+                    <button class="w-full rounded-lg bg-[#17100c] py-3 font-semibold text-[#f6efe3] transition-colors hover:bg-[#8c2332]">Запази</button>
                 </div>
             </div>
-            <p class="mt-4 text-sm text-[#6a5646]">Маса за <strong data-guests-text>2 гости</strong>, <strong data-pick-out="day">Днес</strong> в <strong data-pick-out="time">19:00</strong>. Потвърждаваме с обаждане до 15 минути. За компании над 10 души звъннете на 032 000 000.</p>
+            <p class="mt-4 text-sm text-[#6a5646]">Маса за <strong class="font-semibold" data-guests-text>2 гости</strong>, <strong class="font-semibold" data-pick-out="day">Днес</strong> в <strong class="font-semibold" data-pick-out="time">19:00</strong>. Потвърждаваме с обаждане до 15 минути. За компании над 10 души звъннете на 032 000 000.</p>
         </form>
     </div>
 </section>
@@ -223,7 +211,7 @@
             </svg></x-demo-photo>
         </div>
         <div>
-            <p class="font-sans text-xs font-bold uppercase tracking-[0.3em] text-[#8c2332]">Историята</p>
+            <p class="font-sans text-sm font-medium text-[#8c2332]">Историята</p>
             <h2 class="mt-4 text-4xl font-medium leading-tight md:text-5xl">Една къща, една пещ и три поколения готвачи</h2>
             <p class="mt-6 font-sans leading-relaxed text-[#5a4636]">Започнахме в двора на възрожденска къща с шест маси и пещ, която дядо Атанас иззида сам. Днес готвим в същата пещ. Месото идва от две ферми в Родопите, които познаваме по име, а хлябът се меси всяка сутрин.</p>
             <ul class="mt-8 grid gap-4 font-sans sm:grid-cols-3">
@@ -239,12 +227,12 @@
 <section id="menu" class="scroll-mt-16 bg-[#17100c] px-4 py-20 text-[#f6efe3]">
     <div class="dr mx-auto max-w-5xl" data-group>
         <div class="text-center">
-            <p class="font-sans text-xs font-bold uppercase tracking-[0.3em] text-[#c9a15b]">Есенно меню</p>
+            <p class="font-sans text-sm font-medium text-[#c9a15b]">Есенно меню</p>
             <h2 class="mt-4 text-4xl font-medium md:text-5xl">Какво готвим сега</h2>
         </div>
         <div class="demo-scroll mt-10 flex gap-2 font-sans md:justify-center">
             @foreach($menu as $key => [$label])
-                <button type="button" data-show="{{ $key }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="shrink-0 rounded-full border border-white/20 px-5 py-2 text-sm font-semibold hover:border-[#c9a15b] aria-pressed:border-[#c9a15b] aria-pressed:bg-[#c9a15b] aria-pressed:text-[#17100c]">{{ $label }}</button>
+                <button type="button" data-show="{{ $key }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="shrink-0 rounded-full border border-white/20 px-5 py-2 text-sm font-medium hover:border-[#c9a15b] aria-pressed:border-[#c9a15b] aria-pressed:bg-[#c9a15b] aria-pressed:text-[#17100c]">{{ $label }}</button>
             @endforeach
         </div>
         @foreach($menu as $key => [$label, $dishes])
@@ -253,12 +241,12 @@
                     <li>
                         <div class="flex items-baseline gap-3">
                             <h3 class="text-xl">{{ $name }}</h3>
-                            @if($note === 'В')<span class="rounded-full border border-[#7fa35a] px-2 font-sans text-[10px] font-bold uppercase tracking-wider text-[#a5c97f]" title="Вегетарианско">Вег</span>@endif
+                            @if($note === 'В')<span class="rounded-full border border-[#7fa35a] px-2 font-sans text-xs font-medium text-[#a5c97f]" title="Вегетарианско">Вег</span>@endif
                             <span class="mb-1 flex-1 border-b border-dotted border-white/25"></span>
-                            <span class="font-sans font-bold tabular-nums text-[#c9a15b]">{{ $price }} €</span>
+                            <span class="font-sans font-semibold tabular-nums text-[#c9a15b]">{{ $price }} €</span>
                         </div>
                         <p class="mt-1 font-sans text-sm text-[#b9aa95]">{{ $text }}</p>
-                        @if($note !== '' && $note !== 'В')<p class="mt-1.5 font-sans text-[11px] font-bold uppercase tracking-widest text-[#c9a15b]">{{ $note }}</p>@endif
+                        @if($note !== '' && $note !== 'В')<p class="mt-2 font-sans text-xs font-medium text-[#c9a15b]">{{ $note }}</p>@endif
                     </li>
                 @endforeach
             </ul>
@@ -272,13 +260,13 @@
 <section class="px-4 py-20">
     <div class="mx-auto max-w-6xl">
         <div class="dr flex flex-wrap items-end justify-between gap-4">
-            <div><p class="font-sans text-xs font-bold uppercase tracking-[0.3em] text-[#8c2332]">От кухнята</p><h2 class="mt-4 text-4xl font-medium md:text-5xl">Четири ястия, които гостите снимат</h2></div>
+            <div><p class="font-sans text-sm font-medium text-[#8c2332]">От кухнята</p><h2 class="mt-4 text-4xl font-medium md:text-5xl">Четири ястия, които гостите снимат</h2></div>
             <p class="max-w-xs font-sans text-[#5a4636]">Всяко се сервира на ръчно правена керамика от Троян.</p>
         </div>
         <div class="dr mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
             @foreach([['Агнешко на пещ', '#3a1218', '#6b1f2b'], ['Пъстърва на плоча', '#1d2b24', '#3d5a48'], ['Кисело мляко с мед', '#3a2a14', '#8a5a2b'], ['Родопска плата', '#2a1c14', '#5a3a22']] as $i => [$title, $c1, $c2])
                 <figure class="rdish">
-                    <x-demo-photo :slug="$demo['slug']" name="dish-{{ $i + 1 }}" alt="{{ $title }}" class="aspect-square w-full overflow-hidden rounded-3xl" style="background: radial-gradient(circle at 50% 40%, {{ $c2 }}, {{ $c1 }})">
+                    <x-demo-photo :slug="$demo['slug']" name="dish-{{ $i + 1 }}" alt="{{ $title }}" class="aspect-square w-full overflow-hidden rounded-2xl" style="background: radial-gradient(circle at 50% 40%, {{ $c2 }}, {{ $c1 }})">
                         <svg viewBox="0 0 200 200" class="h-full w-full" fill="none">
                             <ellipse cx="104" cy="108" rx="78" ry="76" fill="#000" opacity=".3"/><circle cx="100" cy="100" r="78" fill="#f6efe3"/><circle cx="100" cy="100" r="62" fill="#fbf5e8" stroke="#c9a15b" stroke-width="1.5"/><path d="M40 70a70 70 0 0 1 40-30" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
                             @if($i === 0)
@@ -309,7 +297,7 @@
 <section id="sabitiya" class="scroll-mt-16 px-4 py-20">
     <div class="mx-auto max-w-6xl">
         <div class="dr max-w-2xl">
-            <p class="font-sans text-xs font-bold uppercase tracking-[0.3em] text-[#8c2332]">Повече от вечеря</p>
+            <p class="font-sans text-sm font-medium text-[#8c2332]">Повече от вечеря</p>
             <h2 class="mt-4 text-4xl font-medium md:text-5xl">Вечери, за които се говори</h2>
         </div>
         <div class="dr mt-12 grid gap-6 font-sans md:grid-cols-3">
@@ -318,11 +306,11 @@
                 ['Всяка събота', 'Жива музика в двора', 'Китара и цигулка от 20 часа. Масите в двора се запазват първи.', 'Без куверт'],
                 ['По заявка', 'Частна зала до 24 души', 'Рождени дни, фирмени вечери и годежи с отделно меню.', 'Меню от 38 € на човек'],
             ] as [$when, $title, $text, $price])
-                <article class="rcard flex flex-col rounded-3xl border border-[#dccfbb] bg-white/60 p-7">
-                    <p class="text-[11px] font-bold uppercase tracking-widest text-[#8c2332]">{{ $when }}</p>
+                <article class="rcard flex flex-col rounded-2xl border border-[#dccfbb] bg-white/60 p-7">
+                    <p class="text-sm font-medium text-[#8c2332]">{{ $when }}</p>
                     <h3 class="demo-serif mt-3 text-2xl">{{ $title }}</h3>
                     <p class="mt-3 flex-1 leading-relaxed text-[#5a4636]">{{ $text }}</p>
-                    <p class="mt-5 border-t border-[#e6dac7] pt-4 font-bold">{{ $price }}</p>
+                    <p class="mt-5 border-t border-[#e6dac7] pt-4 font-semibold">{{ $price }}</p>
                 </article>
             @endforeach
         </div>
@@ -334,7 +322,7 @@
     <div class="dr mx-auto max-w-6xl">
         <div class="flex flex-wrap items-end justify-between gap-6">
             <h2 class="text-4xl font-medium md:text-5xl">Гостите за нас</h2>
-            <p class="font-sans text-sm text-[#f0d9c4]"><span class="text-2xl font-bold text-white">4,9</span> от 5 в Google, от 1 240 отзива</p>
+            <p class="font-sans text-sm text-[#f0d9c4]"><span class="text-2xl font-semibold tabular-nums text-white">4,9</span> от 5 в Google, от 1 240 отзива</p>
         </div>
         <div class="mt-10 grid gap-6 md:grid-cols-3">
             @foreach([
@@ -342,7 +330,7 @@
                 ['Дворът вечер е приказка. Менюто е кратко, всичко е сезонно и сервитьорите знаят откъде идва всеки продукт.', 'Мария Д.'],
                 ['Празнувахме годишнина в частната зала. Помогнаха ни с менюто и виното, не се наложи да мислим за нищо.', 'Ивелина С.'],
             ] as [$quote, $who])
-                <figure class="rcard rounded-3xl bg-white/10 p-7 ring-1 ring-white/15">
+                <figure class="rcard rounded-2xl bg-white/10 p-7 ring-1 ring-white/15">
                     <p class="font-sans text-[#c9a15b]" aria-label="5 от 5 звезди">★★★★★</p>
                     <blockquote class="mt-4 text-xl leading-snug">„{{ $quote }}“</blockquote>
                     <figcaption class="mt-5 font-sans text-sm font-semibold text-[#f0d9c4]">{{ $who }}</figcaption>
@@ -361,21 +349,21 @@
             <p class="mt-1 text-[#5a4636]">Паркинг на 200 метра, при Античния театър.</p>
             <dl class="mt-8 divide-y divide-[#e0d3bf] border-y border-[#e0d3bf]">
                 @foreach([['Понеделник', 'Почивен ден'], ['Вторник до четвъртък', '12:00 до 23:00'], ['Петък и събота', '12:00 до 24:00'], ['Неделя', '12:00 до 22:00']] as [$day, $hours])
-                    <div class="flex justify-between py-3"><dt>{{ $day }}</dt><dd class="font-bold tabular-nums">{{ $hours }}</dd></div>
+                    <div class="flex justify-between py-3"><dt>{{ $day }}</dt><dd class="font-semibold tabular-nums">{{ $hours }}</dd></div>
                 @endforeach
             </dl>
             <div class="mt-8 flex flex-wrap gap-3">
-                <a href="tel:+35932000000" data-demo-action class="inline-flex items-center gap-2 rounded-full bg-[#17100c] px-6 py-3 font-bold text-[#f6efe3] hover:bg-[#8c2332]"><x-icon name="phone" /> 032 000 000</a>
-                <a href="#" data-demo-action class="inline-flex items-center gap-2 rounded-full border border-[#17100c] px-6 py-3 font-semibold hover:bg-[#17100c] hover:text-[#f6efe3]"><x-icon name="location-dot" /> Упътване</a>
+                <a href="tel:+35932000000" data-demo-action class="inline-flex items-center gap-2 rounded-lg bg-[#17100c] px-6 py-3 font-semibold text-[#f6efe3] transition-colors hover:bg-[#8c2332]"><x-icon name="phone" /> 032 000 000</a>
+                <a href="#" data-demo-action class="inline-flex items-center gap-2 rounded-lg border border-[#17100c] px-6 py-3 font-medium transition-colors hover:bg-[#17100c] hover:text-[#f6efe3]"><x-icon name="location-dot" /> Упътване</a>
             </div>
         </div>
-        <x-demo-photo :slug="$demo['slug']" name="map" alt="Карта на Стария град с ресторанта" class="relative min-h-[22rem] overflow-hidden rounded-3xl bg-[#e9dfcd]">
+        <x-demo-photo :slug="$demo['slug']" name="map" alt="Карта на Стария град с ресторанта" class="relative min-h-[22rem] overflow-hidden rounded-2xl bg-[#e9dfcd]">
             <svg viewBox="0 0 400 320" class="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" fill="none">
                 <g stroke="#fff" stroke-width="14" stroke-linecap="round"><path d="M-10 90 150 120 260 60 420 80"/><path d="M150 120 180 340"/><path d="M260 60 300 200 420 230"/><path d="M-10 230 180 250 300 200"/></g>
                 <path d="M30 20h70v50H30zM300 250h80v60h-80z" fill="#cfdcc0"/><path d="M190 150h70v50h-70z" fill="#dccfbb"/>
                 <circle cx="225" cy="150" r="26" fill="#8c2332" opacity=".18"/><path d="M225 118c-13 0-22 10-22 22 0 16 22 34 22 34s22-18 22-34c0-12-9-22-22-22Z" fill="#8c2332"/><circle cx="225" cy="140" r="8" fill="#f6efe3"/>
             </svg>
-            <p class="absolute bottom-4 left-4 rounded-xl bg-white px-4 py-2 text-sm font-semibold shadow">5 минути пеша от Главната</p>
+            <p class="absolute bottom-4 left-4 rounded-lg bg-white px-4 py-2 text-sm font-medium shadow-sm">5 минути пеша от Главната</p>
         </x-demo-photo>
     </div>
 </section>

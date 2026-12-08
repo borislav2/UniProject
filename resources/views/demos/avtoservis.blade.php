@@ -27,15 +27,9 @@
     details[data-menu]:not([open]) .av-close { display: none; }
     @media (prefers-reduced-motion: no-preference) {
         .av-link::after { transition: transform .25s ease; }
-        .av-lift { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
-        .av-lift:hover { transform: translateY(-5px); border-color: #ffd400; box-shadow: 0 14px 30px -12px rgba(255, 212, 0, .35); }
+        .av-lift { transition: border-color .2s ease; }
+        .av-lift:hover { border-color: #ffd400; }
         [data-show], [data-value] { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
-        @keyframes av-glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-        @keyframes av-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-        @keyframes av-sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
-        .av-glow { animation: av-glow 3.6s ease-in-out infinite; }
-        .av-float { animation: av-float 5s ease-in-out infinite; }
-        .av-sway { transform-origin: 200px 44px; animation: av-sway 6s ease-in-out infinite; }
     }
 </style>
 @endpush
@@ -45,20 +39,20 @@
 <header class="sticky top-0 z-50 border-b border-white/10 bg-[#0e1012]/95 backdrop-blur">
     <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <a href="#" class="flex items-center gap-2 text-xl font-extrabold uppercase tracking-tight"><span class="bg-[#ffd400] px-2 py-0.5 text-black">Мотор</span>Про</a>
-        <div class="hidden items-center gap-8 text-sm font-semibold uppercase tracking-wider text-gray-300 md:flex">
+        <div class="hidden items-center gap-8 text-sm font-medium text-gray-300 md:flex">
             <a href="#ceni" class="av-link hover:text-[#ffd400]">Цени</a><a href="#uslugi" class="av-link hover:text-[#ffd400]">Услуги</a><a href="#kak" class="av-link hover:text-[#ffd400]">Как работим</a><a href="#kontakt" class="av-link hover:text-[#ffd400]">Контакт</a>
         </div>
         <div class="flex items-center gap-2">
-            <a href="tel:+35982000000" data-demo-action class="inline-flex items-center gap-2 bg-[#ffd400] px-4 py-2 text-sm font-extrabold text-black hover:bg-white"><x-icon name="phone" /> 082 000 000</a>
+            <a href="tel:+35982000000" data-demo-action class="inline-flex items-center gap-2 rounded-lg bg-[#ffd400] px-4 py-2 text-sm font-semibold text-black hover:bg-white"><x-icon name="phone" /> 082 000 000</a>
             <details data-menu class="md:hidden">
-                <summary aria-label="Меню" class="flex h-10 w-10 cursor-pointer list-none items-center justify-center border border-white/25 text-lg text-white hover:border-[#ffd400] hover:text-[#ffd400]"><span class="av-bars"><x-icon name="bars" /></span><span class="av-close text-2xl leading-none">&times;</span></summary>
-                <div class="absolute inset-x-0 top-full border-b-4 border-[#ffd400] bg-[#0e1012] px-4 pb-5 pt-2 shadow-2xl">
-                    <div class="grid text-lg font-extrabold uppercase tracking-wide">
+                <summary aria-label="Меню" class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-white/25 text-lg text-white hover:border-[#ffd400] hover:text-[#ffd400]"><span class="av-bars"><x-icon name="bars" /></span><span class="av-close text-2xl leading-none">&times;</span></summary>
+                <div class="absolute inset-x-0 top-full border-b-4 border-[#ffd400] bg-[#0e1012] px-4 pb-5 pt-2 shadow-lg">
+                    <div class="grid text-lg font-semibold">
                         @foreach([['#ceni', 'Цени'], ['#uslugi', 'Услуги'], ['#kak', 'Как работим'], ['#kontakt', 'Контакт']] as [$href, $label])
                             <a href="{{ $href }}" class="border-b border-white/10 py-4 hover:text-[#ffd400]">{{ $label }}</a>
                         @endforeach
                     </div>
-                    <a href="#chas" class="mt-4 block bg-[#ffd400] py-4 text-center font-extrabold uppercase tracking-wide text-black">Запази час</a>
+                    <a href="#chas" class="mt-4 block rounded-lg bg-[#ffd400] py-4 text-center font-semibold text-black">Запази час</a>
                 </div>
             </details>
         </div>
@@ -67,20 +61,18 @@
 
 {{-- Hero --}}
 <section class="relative overflow-hidden">
-    <div class="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_38px,rgba(255,255,255,.025)_38px_40px)]"></div>
-    <div class="absolute -right-24 top-0 h-full w-1/2 -skew-x-12 bg-[#ffd400]/[0.06]"></div>
     <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 lg:grid-cols-12 lg:py-20">
         <div class="lg:col-span-7">
-            <p class="inline-flex items-center gap-2 border border-[#ffd400]/50 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#ffd400]"><span class="h-2 w-2 animate-pulse rounded-full bg-[#3ddc84]"></span> Отворено сега · свободен подемник днес в 14:30</p>
-            <h1 class="mt-6 text-5xl font-extrabold uppercase leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">Казваме цената,<br><span class="text-[#ffd400]">преди да пипнем</span><br>колата</h1>
+            <p class="inline-flex items-center gap-2 text-sm font-medium text-[#ffd400]"><span class="h-2 w-2 rounded-full bg-[#3ddc84]"></span> Отворено сега · свободен подемник днес в 14:30</p>
+            <h1 class="mt-6 text-5xl font-semibold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">Казваме цената,<br><span class="text-[#ffd400]">преди да пипнем</span><br>колата</h1>
             <p class="mt-6 max-w-xl text-lg font-light leading-relaxed text-gray-300">Сервиз за всички марки в Русе. Диагностика за 30 минути, писмена оферта и 12 месеца гаранция за труда и частите.</p>
             <div class="mt-9 flex flex-wrap gap-3">
-                <a href="#ceni" class="bg-[#ffd400] px-8 py-4 font-extrabold uppercase tracking-wide text-black hover:bg-white">Изчисли цена</a>
-                <a href="#chas" class="border-2 border-white/30 px-8 py-4 font-extrabold uppercase tracking-wide hover:border-[#ffd400] hover:text-[#ffd400]">Запази час</a>
+                <a href="#ceni" class="rounded-lg bg-[#ffd400] px-8 py-4 font-semibold text-black hover:bg-white">Изчисли цена</a>
+                <a href="#chas" class="rounded-lg border-2 border-white/30 px-8 py-4 font-semibold hover:border-[#ffd400] hover:text-[#ffd400]">Запази час</a>
             </div>
             <dl class="mt-12 grid max-w-xl grid-cols-3 gap-px bg-white/10">
                 @foreach([['17', 'години в бранша'], ['4,8', 'от 5 в Google'], ['12 мес.', 'гаранция']] as [$n, $t])
-                    <div class="bg-[#0e1012] py-4 pr-4"><dd class="text-3xl font-extrabold text-[#ffd400]">{{ $n }}</dd><dt class="mt-1 text-sm font-light text-gray-400">{{ $t }}</dt></div>
+                    <div class="bg-[#0e1012] py-4 pr-4"><dd class="text-3xl font-semibold tabular-nums text-[#ffd400]">{{ $n }}</dd><dt class="mt-1 text-sm font-light text-gray-400">{{ $t }}</dt></div>
                 @endforeach
             </dl>
         </div>
@@ -102,7 +94,7 @@
                     <g fill="#8a939a"><circle cx="108" cy="104" r="4"/><circle cx="92" cy="110" r="4"/><circle cx="76" cy="104" r="4"/></g>
                     <rect x="290" y="70" width="64" height="44" fill="#0e1012" stroke="#ffd400" stroke-opacity=".5"/>
                     <path d="M298 100l10-12 8 8 10-18 8 12 12-14" stroke="#3ddc84" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <g class="av-sway"><path d="M200 40v26" stroke="#5b646c" stroke-width="3"/><path d="M178 80l10-18h24l10 18Z" fill="#2a2f34"/><path d="M200 80 130 262h140Z" fill="url(#av-cone)" class="av-glow"/><ellipse cx="200" cy="81" rx="16" ry="3" fill="#ffd400" class="av-glow"/></g>
+                    <g><path d="M200 40v26" stroke="#5b646c" stroke-width="3"/><path d="M178 80l10-18h24l10 18Z" fill="#2a2f34"/><path d="M200 80 130 262h140Z" fill="url(#av-cone)"/><ellipse cx="200" cy="81" rx="16" ry="3" fill="#ffd400"/></g>
                     <rect x="0" y="262" width="400" height="58" fill="url(#av-floor)"/>
                     <path d="M0 262h400" stroke="#ffd400" stroke-width="4"/>
                     <path d="M0 284h400" stroke="#fff" stroke-opacity=".14" stroke-width="3" stroke-dasharray="26 16"/>
@@ -124,10 +116,10 @@
                     <g><circle cx="116" cy="212" r="29" fill="#0a0b0c"/><circle cx="116" cy="212" r="19" fill="url(#av-rim)"/><circle cx="116" cy="212" r="5" fill="#ffd400"/><path d="M116 194v36M98 212h36M103 199l26 26M129 199l-26 26" stroke="#0a0b0c" stroke-opacity=".45" stroke-width="3"/></g>
                     <g><circle cx="292" cy="212" r="29" fill="#0a0b0c"/><circle cx="292" cy="212" r="19" fill="url(#av-rim)"/><circle cx="292" cy="212" r="5" fill="#ffd400"/><path d="M292 194v36M274 212h36M279 199l26 26M305 199l-26 26" stroke="#0a0b0c" stroke-opacity=".45" stroke-width="3"/></g>
                 </svg>
-                <p class="absolute left-4 top-4 bg-black/70 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#ffd400]">Подемник 2 · диагностика</p>
+                <p class="absolute left-4 top-4 rounded bg-black/70 px-3 py-1 text-xs font-medium text-[#ffd400]">Подемник 2 · диагностика</p>
             </x-demo-photo>
-            <div class="av-float mt-3 grid grid-cols-3 gap-3 text-center text-xs font-semibold uppercase tracking-wider text-gray-300">
-                @foreach(['Оригинални части', 'Кола под наем', 'Плащане с карта'] as $perk)<p class="border border-white/10 px-2 py-3">{{ $perk }}</p>@endforeach
+            <div class="mt-3 grid grid-cols-3 gap-3 text-center text-xs font-medium text-gray-300">
+                @foreach(['Оригинални части', 'Кола под наем', 'Плащане с карта'] as $perk)<p class="rounded-lg border border-white/10 px-2 py-3">{{ $perk }}</p>@endforeach
             </div>
         </div>
     </div>
@@ -135,7 +127,7 @@
 
 {{-- Brands --}}
 <div class="border-y border-white/10 bg-[#15181b]">
-    <div class="demo-scroll mx-auto flex max-w-7xl items-center gap-10 px-4 py-5 text-sm font-extrabold uppercase tracking-[0.2em] text-gray-400">
+    <div class="demo-scroll mx-auto flex max-w-7xl items-center gap-10 px-4 py-5 text-sm font-medium text-gray-400">
         <span class="shrink-0 text-[#ffd400]">Работим с</span>
         @foreach(['VW', 'Audi', 'Škoda', 'BMW', 'Mercedes', 'Toyota', 'Renault', 'Dacia', 'Ford', 'Opel', 'Peugeot', 'Kia'] as $brand)<span class="shrink-0">{{ $brand }}</span>@endforeach
     </div>
@@ -144,20 +136,20 @@
 {{-- Estimator --}}
 <section id="ceni" class="dr scroll-mt-16 px-4 py-20">
     <div class="mx-auto max-w-7xl">
-        <p class="text-sm font-semibold uppercase tracking-widest text-[#ffd400]">Калкулатор</p>
-        <h2 class="mt-3 max-w-3xl text-4xl font-extrabold uppercase tracking-tight md:text-5xl">Вижте колко ще струва, още сега</h2>
+        <p class="text-sm font-semibold text-[#ffd400]">Калкулатор</p>
+        <h2 class="mt-3 max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl">Вижте колко ще струва, още сега</h2>
         <div class="mt-10 grid gap-6 lg:grid-cols-12" data-estimator>
-            <div class="bg-[#15181b] p-6 md:p-8 lg:col-span-8">
-                <p class="text-xs font-semibold uppercase tracking-widest text-gray-400">1. Каква е колата</p>
+            <div class="rounded-xl bg-[#15181b] p-6 md:p-8 lg:col-span-8">
+                <p class="text-xs font-semibold text-gray-400">1. Каква е колата</p>
                 <div data-pick="car" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     @foreach([['Малка', '1'], ['Средна', '1.15'], ['Джип', '1.3'], ['Бус', '1.45']] as $i => [$car, $factor])
-                        <button type="button" data-value="{{ $car }}" data-factor="{{ $factor }}" aria-pressed="{{ $i === 1 ? 'true' : 'false' }}" class="border border-white/15 py-3 text-sm font-semibold uppercase tracking-wide hover:border-[#ffd400] aria-pressed:border-[#ffd400] aria-pressed:bg-[#ffd400] aria-pressed:text-black">{{ $car }}</button>
+                        <button type="button" data-value="{{ $car }}" data-factor="{{ $factor }}" aria-pressed="{{ $i === 1 ? 'true' : 'false' }}" class="rounded-lg border border-white/15 py-3 text-sm font-semibold hover:border-[#ffd400] aria-pressed:border-[#ffd400] aria-pressed:bg-[#ffd400] aria-pressed:text-black">{{ $car }}</button>
                     @endforeach
                 </div>
-                <p class="mt-8 text-xs font-semibold uppercase tracking-widest text-gray-400">2. Какво трябва да се направи</p>
+                <p class="mt-8 text-xs font-semibold text-gray-400">2. Какво трябва да се направи</p>
                 <div class="mt-3 grid gap-2 sm:grid-cols-2">
                     @foreach($jobs as $i => [$job, $price, $time])
-                        <label class="flex cursor-pointer items-center gap-3 border border-white/15 p-4 hover:border-[#ffd400] has-[:checked]:border-[#ffd400] has-[:checked]:bg-[#ffd400]/10">
+                        <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-white/15 p-4 hover:border-[#ffd400] has-[:checked]:border-[#ffd400] has-[:checked]:bg-[#ffd400]/10">
                             <input type="checkbox" data-job="{{ $price }}" @checked($i < 2) class="h-5 w-5 rounded-none border-white/40 bg-transparent text-[#ffd400] focus:ring-[#ffd400]">
                             <span class="flex-1"><span class="block font-semibold">{{ $job }}</span><span class="text-xs font-light text-gray-400">{{ $time }}</span></span>
                             <span class="text-sm font-semibold text-[#ffd400]">от {{ $price }} €</span>
@@ -165,14 +157,14 @@
                     @endforeach
                 </div>
             </div>
-            <aside id="chas" class="scroll-mt-24 flex flex-col bg-[#ffd400] p-6 text-black md:p-8 lg:col-span-4">
-                <p class="text-xs font-extrabold uppercase tracking-widest">Ориентировъчна цена с труда</p>
-                <p class="mt-3 text-6xl font-extrabold tracking-tight"><span data-total>85</span> €</p>
+            <aside id="chas" class="scroll-mt-24 flex flex-col rounded-xl bg-[#ffd400] p-6 text-black md:p-8 lg:col-span-4">
+                <p class="text-xs font-semibold">Ориентировъчна цена с труда</p>
+                <p class="mt-3 text-6xl font-semibold tabular-nums tracking-tight"><span data-total>85</span> €</p>
                 <p class="mt-2 text-sm"><span data-count>2</span> услуги за кола <span data-pick-out="car" class="lowercase">средна</span>. Частите са по избор, оригинални или алтернативни.</p>
                 <form data-demo-form class="mt-auto space-y-3 pt-8">
-                    <input type="text" required placeholder="Марка, модел и година" class="w-full border-2 border-black bg-transparent px-4 py-3 placeholder-black/60 focus:border-black focus:ring-0">
-                    <input type="tel" required placeholder="Телефон" class="w-full border-2 border-black bg-transparent px-4 py-3 placeholder-black/60 focus:border-black focus:ring-0">
-                    <button class="w-full bg-black py-4 font-extrabold uppercase tracking-wide text-[#ffd400] hover:bg-[#23272b]">Запази час с тази цена</button>
+                    <input type="text" required placeholder="Марка, модел и година" class="w-full rounded-lg border-2 border-black bg-transparent px-4 py-3 placeholder-black/60 focus:border-black focus:ring-0">
+                    <input type="tel" required placeholder="Телефон" class="w-full rounded-lg border-2 border-black bg-transparent px-4 py-3 placeholder-black/60 focus:border-black focus:ring-0">
+                    <button class="w-full rounded-lg bg-black py-4 font-semibold text-[#ffd400] hover:bg-[#23272b]">Запази час с тази цена</button>
                     <p class="text-xs">Връщаме обаждане до 20 минути и потвърждаваме точната сума.</p>
                 </form>
             </aside>
@@ -183,12 +175,12 @@
 {{-- Services --}}
 <section id="uslugi" class="scroll-mt-16 bg-[#15181b] px-4 py-20">
     <div class="mx-auto max-w-7xl">
-        <h2 class="text-4xl font-extrabold uppercase tracking-tight md:text-5xl">Какво ремонтираме</h2>
+        <h2 class="text-4xl font-semibold tracking-tight md:text-5xl">Какво ремонтираме</h2>
         <div class="dr mt-12 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($services as $i => [$name, $text, $icon])
-                <article class="group bg-[#15181b] p-8 transition hover:bg-[#ffd400] hover:text-black">
-                    <p class="flex items-center justify-between text-3xl text-[#ffd400] group-hover:text-black"><x-icon :name="$icon" /><span class="text-sm font-extrabold text-white/25 group-hover:text-black/40">0{{ $i + 1 }}</span></p>
-                    <h3 class="mt-6 text-xl font-extrabold uppercase">{{ $name }}</h3>
+                <article class="group bg-[#15181b] p-8 transition-colors hover:bg-[#ffd400] hover:text-black">
+                    <p class="flex items-center justify-between text-3xl text-[#ffd400] group-hover:text-black"><x-icon :name="$icon" /><span class="text-sm font-semibold text-white/25 group-hover:text-black/40">0{{ $i + 1 }}</span></p>
+                    <h3 class="mt-6 text-xl font-semibold">{{ $name }}</h3>
                     <p class="mt-2 font-light leading-relaxed text-gray-400 group-hover:text-black/80">{{ $text }}</p>
                 </article>
             @endforeach
@@ -199,7 +191,7 @@
 {{-- Process --}}
 <section id="kak" class="scroll-mt-16 px-4 py-20">
     <div class="mx-auto max-w-7xl">
-        <h2 class="max-w-2xl text-4xl font-extrabold uppercase tracking-tight md:text-5xl">Без изненади от началото до ключа</h2>
+        <h2 class="max-w-2xl text-4xl font-semibold tracking-tight md:text-5xl">Без изненади от началото до ключа</h2>
         <ol class="dr mt-12 grid gap-6 md:grid-cols-4">
             @foreach([
                 ['Запазвате час', 'По телефона или от сайта. Казваме точен ден и час за приемане.'],
@@ -207,9 +199,9 @@
                 ['Писмена оферта', 'Получавате цена за труда и частите. Започваме след вашето „да“.'],
                 ['Взимате колата', 'С протокол, старите части и 12 месеца гаранция.'],
             ] as $i => [$title, $text])
-                <li class="av-lift relative border-l-4 border-[#ffd400] border-y border-r border-y-transparent border-r-transparent bg-[#15181b] p-6">
-                    <span class="text-sm font-extrabold uppercase tracking-widest text-[#ffd400]">Стъпка {{ $i + 1 }}</span>
-                    <h3 class="mt-3 text-xl font-extrabold uppercase">{{ $title }}</h3>
+                <li class="av-lift relative rounded-lg border-l-4 border-[#ffd400] border-y border-r border-y-transparent border-r-transparent bg-[#15181b] p-6">
+                    <span class="text-sm font-semibold text-[#ffd400]">Стъпка {{ $i + 1 }}</span>
+                    <h3 class="mt-3 text-xl font-semibold">{{ $title }}</h3>
                     <p class="mt-2 font-light leading-relaxed text-gray-400">{{ $text }}</p>
                 </li>
             @endforeach
@@ -220,7 +212,7 @@
                 ['Друг сервиз ми искаше смяна на турбото. Тук намериха спукан маркуч за 30 евро.', 'Теодора М.', 'VW Golf'],
                 ['Дадоха ми кола под наем за двата дни ремонт. Така се работи.', 'Пламен Г.', 'Ford Transit'],
             ] as [$quote, $who, $car])
-                <figure class="av-lift border border-white/10 p-6">
+                <figure class="av-lift rounded-xl border border-white/10 p-6">
                     <p class="text-[#ffd400]" aria-label="5 от 5 звезди">★★★★★</p>
                     <blockquote class="mt-3 font-light leading-relaxed text-gray-200">„{{ $quote }}“</blockquote>
                     <figcaption class="mt-4 text-sm font-semibold">{{ $who }} <span class="font-light text-gray-400">· {{ $car }}</span></figcaption>
@@ -233,7 +225,7 @@
 {{-- Equipment and standards --}}
 <section class="dr px-4 pb-20">
     <div class="mx-auto max-w-7xl">
-        <p class="text-sm font-semibold uppercase tracking-widest text-[#ffd400]">Защо ни се доверяват</p>
+        <p class="text-sm font-semibold text-[#ffd400]">Защо ни се доверяват</p>
         <div class="mt-6 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             @foreach([
                 ['3D стенд за геометрия', 'Точност до стотна от градуса, с разпечатка преди и след.', 'gauge-high'],
@@ -243,7 +235,7 @@
             ] as [$t, $d, $ic])
                 <div class="av-lift flex gap-4 bg-[#15181b] p-6">
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center bg-[#ffd400] text-xl text-black"><x-icon :name="$ic" /></span>
-                    <div><h3 class="font-extrabold uppercase">{{ $t }}</h3><p class="mt-1 text-sm font-light leading-relaxed text-gray-400">{{ $d }}</p></div>
+                    <div><h3 class="font-semibold">{{ $t }}</h3><p class="mt-1 text-sm font-light leading-relaxed text-gray-400">{{ $d }}</p></div>
                 </div>
             @endforeach
         </div>
@@ -254,13 +246,13 @@
 <section id="kontakt" class="dr scroll-mt-16 bg-[#ffd400] px-4 py-16 text-black">
     <div class="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2">
         <div>
-            <h2 class="text-4xl font-extrabold uppercase tracking-tight md:text-5xl">Колата не пали? Звъннете.</h2>
+            <h2 class="text-4xl font-semibold tracking-tight md:text-5xl">Колата не пали? Звъннете</h2>
             <p class="mt-4 text-lg">Пътна помощ в Русе и областта до 40 минути.</p>
-            <a href="tel:+35982000000" data-demo-action class="mt-6 inline-flex items-center gap-3 bg-black px-8 py-4 text-2xl font-extrabold text-[#ffd400]"><x-icon name="phone-volume" /> 082 000 000</a>
+            <a href="tel:+35982000000" data-demo-action class="mt-6 inline-flex items-center gap-3 rounded-lg bg-black px-8 py-4 text-2xl font-semibold text-[#ffd400]"><x-icon name="phone-volume" /> 082 000 000</a>
         </div>
         <dl class="grid gap-px bg-black/20 sm:grid-cols-2">
             @foreach([['Адрес', 'бул. „Липник“ 123, Русе'], ['Понеделник до петък', '8:00 до 18:30'], ['Събота', '9:00 до 14:00'], ['Пътна помощ', 'Всеки ден до 22:00']] as [$k, $v])
-                <div class="bg-[#ffd400] p-5"><dt class="text-xs font-extrabold uppercase tracking-widest">{{ $k }}</dt><dd class="mt-1 text-lg font-semibold">{{ $v }}</dd></div>
+                <div class="bg-[#ffd400] p-5"><dt class="text-xs font-semibold">{{ $k }}</dt><dd class="mt-1 text-lg font-semibold">{{ $v }}</dd></div>
             @endforeach
         </dl>
     </div>
@@ -268,8 +260,8 @@
 
 {{-- Phone bar --}}
 <div class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 md:hidden">
-    <a href="tel:+35982000000" data-demo-action class="flex items-center justify-center gap-2 bg-[#ffd400] py-4 font-extrabold uppercase text-black"><x-icon name="phone" /> Обади се</a>
-    <a href="#ceni" class="flex items-center justify-center gap-2 bg-white py-4 font-extrabold uppercase text-black"><x-icon name="calculator" /> Цена</a>
+    <a href="tel:+35982000000" data-demo-action class="flex items-center justify-center gap-2 bg-[#ffd400] py-4 font-semibold text-black"><x-icon name="phone" /> Обади се</a>
+    <a href="#ceni" class="flex items-center justify-center gap-2 bg-white py-4 font-semibold text-black"><x-icon name="calculator" /> Цена</a>
 </div>
 </div>
 @endsection

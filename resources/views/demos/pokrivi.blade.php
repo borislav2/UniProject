@@ -20,17 +20,8 @@
     details[data-menu]:not([open]) .pk-close { display: none; }
     @media (prefers-reduced-motion: no-preference) {
         .pk-link::after { transition: transform .25s ease; }
-        .pk-lift { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-        .pk-lift:hover { transform: translateY(-5px); box-shadow: 0 18px 34px -16px rgba(28, 39, 48, .35); }
+        .pk-lift { transition: border-color .2s ease; }
         [data-value] { transition: background-color .2s ease, border-color .2s ease; }
-        @keyframes pk-smoke { 0% { transform: translateY(0) scale(.7); opacity: .0; } 20% { opacity: .5; } 100% { transform: translateY(-70px) scale(1.5); opacity: 0; } }
-        @keyframes pk-cloud { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(22px); } }
-        @keyframes pk-wave { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(8deg); } }
-        .pk-smoke { animation: pk-smoke 5s ease-out infinite; }
-        .pk-smoke-2 { animation-delay: 1.7s; }
-        .pk-smoke-3 { animation-delay: 3.4s; }
-        .pk-cloud { animation: pk-cloud 14s ease-in-out infinite; }
-        .pk-wave { transform-origin: 1166px 322px; animation: pk-wave 2.4s ease-in-out infinite; }
     }
 </style>
 @endpush
@@ -39,21 +30,21 @@
 <div class="demo-geo">
 <header class="sticky top-0 z-50 bg-[#1c2730] text-white">
     <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        <a href="#" class="flex items-center gap-2 text-xl font-extrabold"><svg viewBox="0 0 40 28" class="h-7 w-10" fill="none"><path d="M2 26 20 4l18 22" stroke="#e8703f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 26 20 15l9 11" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Здрав покрив</a>
+        <a href="#" class="flex items-center gap-2 text-xl font-semibold"><svg viewBox="0 0 40 28" class="h-7 w-10" fill="none"><path d="M2 26 20 4l18 22" stroke="#e8703f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 26 20 15l9 11" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Здрав покрив</a>
         <div class="hidden items-center gap-8 text-sm font-semibold md:flex">
             <a href="#kalkulator" class="pk-link hover:text-[#e8703f]">Калкулатор</a><a href="#uslugi" class="pk-link hover:text-[#e8703f]">Услуги</a><a href="#obekti" class="pk-link hover:text-[#e8703f]">Обекти</a><a href="#garanciya" class="pk-link hover:text-[#e8703f]">Гаранция</a>
         </div>
         <div class="flex items-center gap-2">
-            <a href="#ogled" class="rounded-md bg-[#e8703f] px-4 py-2 text-sm font-extrabold hover:bg-[#f08556] sm:px-5">Безплатен оглед</a>
+            <a href="#ogled" class="rounded-lg bg-[#e8703f] px-4 py-2 text-sm font-semibold hover:bg-[#f08556] sm:px-5">Безплатен оглед</a>
             <details data-menu class="md:hidden">
-                <summary aria-label="Меню" class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md border border-white/25 text-lg hover:border-[#e8703f] hover:text-[#e8703f]"><span class="pk-bars"><x-icon name="bars" /></span><span class="pk-close text-2xl leading-none">&times;</span></summary>
-                <div class="absolute inset-x-0 top-full border-b-4 border-[#e8703f] bg-[#1c2730] px-4 pb-5 pt-2 shadow-2xl">
-                    <div class="grid text-lg font-extrabold">
+                <summary aria-label="Меню" class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-white/25 text-lg hover:border-[#e8703f] hover:text-[#e8703f]"><span class="pk-bars"><x-icon name="bars" /></span><span class="pk-close text-2xl leading-none">&times;</span></summary>
+                <div class="absolute inset-x-0 top-full border-b-4 border-[#e8703f] bg-[#1c2730] px-4 pb-5 pt-2 shadow-lg">
+                    <div class="grid text-lg font-semibold">
                         @foreach([['#kalkulator', 'Калкулатор'], ['#uslugi', 'Услуги'], ['#obekti', 'Обекти'], ['#garanciya', 'Гаранция']] as [$href, $label])
                             <a href="{{ $href }}" class="border-b border-white/10 py-4 hover:text-[#e8703f]">{{ $label }}</a>
                         @endforeach
                     </div>
-                    <a href="#ogled" class="mt-4 block rounded-md bg-[#e8703f] py-4 text-center font-extrabold">Заявете безплатен оглед</a>
+                    <a href="#ogled" class="mt-4 block rounded-lg bg-[#e8703f] py-4 text-center font-semibold">Заявете безплатен оглед</a>
                 </div>
             </details>
         </div>
@@ -67,35 +58,33 @@
             <linearGradient id="pk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2730"/><stop offset=".7" stop-color="#32495a"/><stop offset="1" stop-color="#5d6a6e"/></linearGradient>
             <linearGradient id="pk-roof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0683a"/><stop offset="1" stop-color="#a8431f"/></linearGradient>
             <linearGradient id="pk-roof2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
-            <radialGradient id="pk-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe29a" stop-opacity=".95"/><stop offset=".45" stop-color="#f2c14e" stop-opacity=".55"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient>
             <pattern id="pk-tiles" width="46" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V15a23 15 0 0 0 46 0v15" stroke="#5a200c" stroke-opacity=".38" stroke-width="2.5"/><path d="M-23 15a23 15 0 0 0 46 0" stroke="#5a200c" stroke-opacity=".38" stroke-width="2.5"/></pattern>
         </defs>
         <rect width="1440" height="520" fill="url(#pk-sky)"/>
-        <circle cx="1280" cy="110" r="150" fill="url(#pk-sun)"/><circle cx="1280" cy="110" r="42" fill="#f6d58a"/>
-        <g fill="#fff" opacity=".1" class="pk-cloud"><ellipse cx="520" cy="96" rx="110" ry="20"/><ellipse cx="590" cy="82" rx="70" ry="18"/><ellipse cx="900" cy="64" rx="90" ry="14"/></g>
+        <circle cx="1280" cy="110" r="42" fill="#f6d58a"/>
+        <g fill="#fff" opacity=".1"><ellipse cx="520" cy="96" rx="110" ry="20"/><ellipse cx="590" cy="82" rx="70" ry="18"/><ellipse cx="900" cy="64" rx="90" ry="14"/></g>
         <path d="M0 430c160-60 300-70 460-20s320 30 480-30 340-20 500 20v120H0Z" fill="#26343f"/>
         <path d="M600 520 1040 140l440 380Z" fill="url(#pk-roof)"/><path d="M600 520 1040 140l440 380Z" fill="url(#pk-tiles)"/><path d="M600 520 1040 140l440 380Z" fill="url(#pk-roof2)"/>
         <path d="M600 520 1040 140l440 380" stroke="#7d2e12" stroke-width="10" stroke-linejoin="round"/><path d="M1020 160l20-18 20 18" stroke="#f2a07a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
         <rect x="880" y="190" width="56" height="96" fill="#8f3a1c"/><g stroke="#5a200c" stroke-opacity=".4" stroke-width="2"><path d="M880 214h56M880 238h56M880 262h56M906 190v24M920 214v24M900 238v24"/></g><rect x="872" y="178" width="72" height="16" fill="#26343f"/>
-        <g fill="#dfe6ea"><circle cx="908" cy="160" r="14" class="pk-smoke"/><circle cx="912" cy="160" r="14" class="pk-smoke pk-smoke-2"/><circle cx="904" cy="160" r="14" class="pk-smoke pk-smoke-3"/></g>
         <rect x="700" y="488" width="680" height="32" fill="#e9dcc8" opacity=".9"/>
         <g stroke="#d9c7a6" stroke-width="7" stroke-linecap="round"><path d="M1336 520 1250 330M1366 520 1280 330"/></g><g stroke="#d9c7a6" stroke-width="5"><path d="M1327 500l36 0M1319 474l36 0M1311 448l36 0M1303 422l36 0M1295 396l36 0M1287 370l36 0M1279 344l36 0"/></g>
-        <g><path d="M1150 336v-34" stroke="#26343f" stroke-width="12" stroke-linecap="round"/><path d="M1176 336v-34" stroke="#26343f" stroke-width="12" stroke-linecap="round"/><rect x="1142" y="256" width="42" height="56" rx="10" fill="#f2c14e"/><path d="M1142 276h42" stroke="#fff" stroke-opacity=".7" stroke-width="5"/><g class="pk-wave"><path d="M1184 266l30-20" stroke="#f2c14e" stroke-width="11" stroke-linecap="round"/></g><path d="M1142 268l-18 22" stroke="#f2c14e" stroke-width="11" stroke-linecap="round"/><circle cx="1163" cy="238" r="15" fill="#f0c9a4"/><path d="M1145 236a18 16 0 0 1 36 0Z" fill="#fff"/><rect x="1141" y="234" width="44" height="6" rx="3" fill="#fff"/></g>
+        <g><path d="M1150 336v-34" stroke="#26343f" stroke-width="12" stroke-linecap="round"/><path d="M1176 336v-34" stroke="#26343f" stroke-width="12" stroke-linecap="round"/><rect x="1142" y="256" width="42" height="56" rx="10" fill="#f2c14e"/><path d="M1142 276h42" stroke="#fff" stroke-opacity=".7" stroke-width="5"/><g><path d="M1184 266l30-20" stroke="#f2c14e" stroke-width="11" stroke-linecap="round"/></g><path d="M1142 268l-18 22" stroke="#f2c14e" stroke-width="11" stroke-linecap="round"/><circle cx="1163" cy="238" r="15" fill="#f0c9a4"/><path d="M1145 236a18 16 0 0 1 36 0Z" fill="#fff"/><rect x="1141" y="234" width="44" height="6" rx="3" fill="#fff"/></g>
     </svg>
     <div class="absolute inset-0 bg-gradient-to-r from-[#1c2730] via-[#1c2730]/60 to-transparent lg:via-[#1c2730]/20"></div>
     <div class="relative mx-auto max-w-7xl px-4 py-16 lg:py-24">
         <div class="max-w-2xl">
-            <p class="inline-flex items-center gap-2 rounded-md bg-white/10 px-3 py-1.5 text-sm font-semibold"><span class="text-[#f2c14e]">★ 4,9</span> от 214 отзива · Стара Загора и областта</p>
-            <h1 class="mt-6 text-5xl font-extrabold leading-[1.03] tracking-tight sm:text-6xl lg:text-7xl">Покрив, за който <span class="text-[#e8703f]">не мислите</span> следващите 30 години</h1>
+            <p class="text-sm font-medium text-[#c9d3da]">4,9 от 214 отзива · Стара Загора и областта</p>
+            <h1 class="mt-6 text-5xl font-semibold leading-[1.03] tracking-tight sm:text-6xl lg:text-7xl">Покрив, за който <span class="text-[#e8703f]">не мислите</span> следващите 30 години</h1>
             <p class="mt-6 max-w-xl text-lg font-light leading-relaxed text-[#c9d3da]">Нови покриви, ремонт на течове и хидроизолация. Собствени бригади, договор с крайна цена и писмена гаранция до 15 години за труда.</p>
             <div class="mt-9 flex flex-wrap gap-3">
-                <a href="#ogled" class="rounded-md bg-[#e8703f] px-8 py-4 font-extrabold hover:bg-[#f08556]">Заявете безплатен оглед</a>
-                <a href="#kalkulator" class="rounded-md border border-white/30 px-8 py-4 font-semibold hover:bg-white/10">Сметнете цената</a>
+                <a href="#ogled" class="rounded-lg bg-[#e8703f] px-8 py-4 font-semibold hover:bg-[#f08556]">Заявете безплатен оглед</a>
+                <a href="#kalkulator" class="rounded-lg border border-white/30 px-8 py-4 font-semibold hover:bg-white/10">Сметнете цената</a>
             </div>
         </div>
         <dl class="mt-14 grid max-w-3xl grid-cols-2 gap-6 border-t border-white/15 pt-8 sm:grid-cols-4">
             @foreach([['1 380', 'покрива от 2006'], ['15 години', 'гаранция за труда'], ['48 часа', 'до оглед на място'], ['0 €', 'аванс преди договор']] as [$n, $t])
-                <div><dd class="text-3xl font-extrabold">{{ $n }}</dd><dt class="mt-1 text-sm font-light text-[#9fb0bc]">{{ $t }}</dt></div>
+                <div><dd class="text-3xl font-semibold tabular-nums">{{ $n }}</dd><dt class="mt-1 text-sm font-light text-[#9fb0bc]">{{ $t }}</dt></div>
             @endforeach
         </dl>
     </div>
@@ -110,8 +99,8 @@
 <section id="kalkulator" class="dr scroll-mt-16 px-4 py-20">
     <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12" data-roof>
         <div class="lg:col-span-5">
-            <p class="text-sm font-extrabold uppercase tracking-widest text-[#c8552d]">Калкулатор</p>
-            <h2 class="mt-3 text-4xl font-extrabold tracking-tight md:text-5xl">Колко струва вашият покрив</h2>
+            <p class="text-sm font-semibold text-[#c8552d]">Калкулатор</p>
+            <h2 class="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Колко струва вашият покрив</h2>
             <p class="mt-5 font-light leading-relaxed text-[#4c5b66]">Ориентировъчна цена с материалите, труда, скелето и извозването на стария покрив. Точната оферта получавате след оглед, който е безплатен.</p>
             <ul class="mt-8 space-y-3 text-sm">
                 @foreach(['Цената в договора не се променя', 'Плащане на три етапа, без аванс преди договор', 'Материали с фабрична гаранция'] as $point)
@@ -119,21 +108,21 @@
                 @endforeach
             </ul>
         </div>
-        <div class="rounded-3xl bg-white p-6 shadow-xl ring-1 ring-black/5 md:p-9 lg:col-span-7">
-            <p class="text-xs font-extrabold uppercase tracking-widest text-[#6b7a85]">Покритие</p>
+        <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 md:p-9 lg:col-span-7">
+            <p class="text-xs font-semibold text-[#6b7a85]">Покритие</p>
             <div data-pick="material" class="mt-3 grid gap-2 sm:grid-cols-2">
                 @foreach($materials as $i => [$name, $price, $note])
-                    <button type="button" data-value="{{ $name }}" data-price="{{ $price }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" class="rounded-xl border-2 border-[#e6ded2] p-4 text-left hover:border-[#c8552d] aria-pressed:border-[#c8552d] aria-pressed:bg-[#fbeee8]">
-                        <span class="block font-extrabold">{{ $name }}</span><span class="mt-1 block text-sm font-light text-[#4c5b66]">{{ $note }}</span>
+                    <button type="button" data-value="{{ $name }}" data-price="{{ $price }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" class="rounded-lg border-2 border-[#e6ded2] p-4 text-left hover:border-[#c8552d] aria-pressed:border-[#c8552d] aria-pressed:bg-[#fbeee8]">
+                        <span class="block font-semibold">{{ $name }}</span><span class="mt-1 block text-sm font-light text-[#4c5b66]">{{ $note }}</span>
                     </button>
                 @endforeach
             </div>
-            <label class="mt-8 flex items-baseline justify-between"><span class="text-xs font-extrabold uppercase tracking-widest text-[#6b7a85]">Площ на покрива</span><span class="text-2xl font-extrabold"><span data-area>140</span> кв. м</span></label>
+            <label class="mt-8 flex items-baseline justify-between"><span class="text-xs font-semibold text-[#6b7a85]">Площ на покрива</span><span class="text-2xl font-semibold"><span data-area>140</span> кв. м</span></label>
             <input type="range" min="40" max="400" step="5" value="140" data-range class="mt-3 w-full accent-[#c8552d]" aria-label="Площ на покрива">
             <label class="mt-6 flex cursor-pointer items-center gap-3 text-sm"><input type="checkbox" data-old checked class="h-5 w-5 rounded border-[#cfc5b6] text-[#c8552d] focus:ring-[#c8552d]"> Сваляне и извозване на стария покрив</label>
-            <div class="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-[#1c2730] p-6 text-white">
-                <div><p class="text-sm font-light text-[#9fb0bc]">Ориентировъчна цена</p><p class="text-4xl font-extrabold sm:text-5xl"><span data-from>9 100</span> до <span data-to>10 900</span> €</p></div>
-                <a href="#ogled" class="rounded-md bg-[#e8703f] px-6 py-3 font-extrabold hover:bg-[#f08556]">Искам точна оферта</a>
+            <div class="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-lg bg-[#1c2730] p-6 text-white">
+                <div><p class="text-sm font-light text-[#9fb0bc]">Ориентировъчна цена</p><p class="text-4xl font-semibold sm:text-5xl"><span data-from>9 100</span> до <span data-to>10 900</span> €</p></div>
+                <a href="#ogled" class="rounded-lg bg-[#e8703f] px-6 py-3 font-semibold hover:bg-[#f08556]">Искам точна оферта</a>
             </div>
         </div>
     </div>
@@ -142,7 +131,7 @@
 {{-- Services --}}
 <section id="uslugi" class="scroll-mt-16 bg-white px-4 py-20">
     <div class="mx-auto max-w-7xl">
-        <h2 class="max-w-2xl text-4xl font-extrabold tracking-tight md:text-5xl">От един счупен улук до цял нов покрив</h2>
+        <h2 class="max-w-2xl text-4xl font-semibold tracking-tight md:text-5xl">От един счупен улук до цял нов покрив</h2>
         <div class="dr mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             @foreach([
                 ['Нов покрив', 'Конструкция, изолация, покритие и обшивки, до ключ.', 'home'],
@@ -152,7 +141,7 @@
             ] as [$name, $text, $icon])
                 <article class="pk-lift rounded-2xl border border-[#e6ded2] p-7 hover:border-[#c8552d]">
                     <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1c2730] text-xl text-[#e8703f]"><x-icon :name="$icon" /></span>
-                    <h3 class="mt-5 text-xl font-extrabold">{{ $name }}</h3>
+                    <h3 class="mt-5 text-xl font-semibold">{{ $name }}</h3>
                     <p class="mt-2 font-light leading-relaxed text-[#4c5b66]">{{ $text }}</p>
                 </article>
             @endforeach
@@ -164,12 +153,12 @@
 <section id="obekti" class="scroll-mt-16 px-4 py-20">
     <div class="mx-auto max-w-7xl">
         <div class="flex flex-wrap items-end justify-between gap-6">
-            <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Завършени обекти</h2>
-            <p class="font-light text-[#4c5b66]">Плъзнете, за да видите преди и след.</p>
+            <h2 class="text-4xl font-semibold tracking-tight md:text-5xl">Завършени обекти</h2>
+            <p class="font-light text-[#4c5b66]">Плъзнете, за да видите преди и след</p>
         </div>
         <div class="dr mt-12 grid gap-6 md:grid-cols-3">
             @foreach($projects as $i => [$name, $text, $days, $color])
-                <article class="pk-lift overflow-hidden rounded-3xl bg-white ring-1 ring-[#e6ded2]">
+                <article class="pk-lift overflow-hidden rounded-2xl bg-white ring-1 ring-[#e6ded2]">
                     <div class="relative aspect-[4/3] select-none overflow-hidden" data-compare style="--pos: 50%">
                         <x-demo-photo :slug="$demo['slug']" name="after-{{ $i + 1 }}" alt="{{ $name }} след ремонта" class="absolute inset-0 h-full w-full bg-[#cfe3f0]">
                             <svg viewBox="0 0 400 300" class="h-full w-full" preserveAspectRatio="xMidYMid slice" fill="none">
@@ -204,12 +193,12 @@
                                 </svg>
                             </x-demo-photo>
                         </div>
-                        <span class="pointer-events-none absolute inset-y-0 w-1 -translate-x-1/2 bg-white shadow" style="left: var(--pos)"><span class="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#1c2730] shadow-lg">↔</span></span>
+                        <span class="pointer-events-none absolute inset-y-0 w-1 -translate-x-1/2 bg-white shadow" style="left: var(--pos)"><span class="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#1c2730] shadow">↔</span></span>
                         <span class="pointer-events-none absolute left-3 top-3 rounded bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">Преди</span><span class="pointer-events-none absolute right-3 top-3 rounded bg-[#e8703f] px-2 py-0.5 text-xs font-semibold text-white">След</span>
                         <input type="range" min="0" max="100" value="50" aria-label="Преди и след, {{ $name }}" class="absolute inset-0 h-full w-full cursor-ew-resize opacity-0">
                     </div>
                     <div class="p-6">
-                        <h3 class="text-lg font-extrabold">{{ $name }}</h3>
+                        <h3 class="text-lg font-semibold">{{ $name }}</h3>
                         <p class="mt-1 font-light text-[#4c5b66]">{{ $text }}</p>
                         <p class="mt-3 text-sm font-semibold text-[#c8552d]">Готов за {{ $days }}</p>
                     </div>
@@ -223,11 +212,11 @@
 <section id="garanciya" class="dr scroll-mt-16 bg-[#1c2730] px-4 py-20 text-white">
     <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2">
         <div>
-            <p class="text-sm font-extrabold uppercase tracking-widest text-[#e8703f]">Гаранция</p>
-            <h2 class="mt-3 text-4xl font-extrabold tracking-tight md:text-5xl">Написано в договора, не казано на ръка</h2>
+            <p class="text-sm font-semibold text-[#e8703f]">Гаранция</p>
+            <h2 class="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Написано в договора, не казано на ръка</h2>
             <dl class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15">
                 @foreach([['15 години', 'за труда при нов покрив'], ['30 години', 'фабрична гаранция за покритието'], ['5 години', 'за ремонт и хидроизолация'], ['Всяка пролет', 'безплатен преглед през първите 3 години']] as [$n, $t])
-                    <div class="bg-[#1c2730] p-6"><dd class="text-2xl font-extrabold text-[#e8703f]">{{ $n }}</dd><dt class="mt-1 font-light text-[#c9d3da]">{{ $t }}</dt></div>
+                    <div class="bg-[#1c2730] p-6"><dd class="text-2xl font-semibold tabular-nums text-[#e8703f]">{{ $n }}</dd><dt class="mt-1 font-light text-[#c9d3da]">{{ $t }}</dt></div>
                 @endforeach
             </dl>
         </div>
@@ -239,8 +228,8 @@
                 ['Приемане и гаранционна карта', 'Оглеждаме заедно, почистваме двора и получавате гаранцията.'],
             ] as $i => [$title, $text])
                 <li class="flex gap-5">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#e8703f] text-lg font-extrabold text-[#e8703f]">{{ $i + 1 }}</span>
-                    <div><h3 class="text-xl font-extrabold">{{ $title }}</h3><p class="mt-1 font-light leading-relaxed text-[#c9d3da]">{{ $text }}</p></div>
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#e8703f] text-lg font-semibold text-[#e8703f]">{{ $i + 1 }}</span>
+                    <div><h3 class="text-xl font-semibold">{{ $title }}</h3><p class="mt-1 font-light leading-relaxed text-[#c9d3da]">{{ $text }}</p></div>
                 </li>
             @endforeach
         </ol>
@@ -249,20 +238,20 @@
 
 {{-- Inspection form --}}
 <section id="ogled" class="dr scroll-mt-16 px-4 py-20">
-    <div class="mx-auto grid max-w-6xl overflow-hidden rounded-3xl bg-white shadow-xl ring-1 ring-black/5 lg:grid-cols-5">
+    <div class="mx-auto grid max-w-6xl overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 lg:grid-cols-5">
         <div class="bg-[#c8552d] p-8 text-white md:p-10 lg:col-span-2">
-            <h2 class="text-3xl font-extrabold tracking-tight md:text-4xl">Безплатен оглед до 48 часа</h2>
+            <h2 class="text-3xl font-semibold tracking-tight md:text-4xl">Безплатен оглед до 48 часа</h2>
             <p class="mt-4 font-light text-[#fbe3d9]">Без задължение. Ако покривът може да се поправи, без да се сменя, ще ви го кажем.</p>
             <figure class="mt-10 border-t border-white/30 pt-6">
                 <blockquote class="text-lg font-light leading-relaxed">„Три фирми ми казаха, че трябва нов покрив. Тук смениха 40 керемиди и обшивката на комина. Две зими няма капка.“</blockquote>
                 <figcaption class="mt-3 text-sm font-semibold">Стоян Р., кв. Три чучура</figcaption>
             </figure>
-            <a href="tel:+35942000000" data-demo-action class="mt-8 inline-flex items-center gap-2 text-xl font-extrabold"><x-icon name="phone" /> 042 000 000</a>
+            <a href="tel:+35942000000" data-demo-action class="mt-8 inline-flex items-center gap-2 text-xl font-semibold"><x-icon name="phone" /> 042 000 000</a>
         </div>
         <form data-demo-form class="grid gap-4 p-8 md:p-10 lg:col-span-3">
             <div data-pick="need" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 @foreach(['Нов покрив', 'Теч', 'Хидроизолация', 'Улуци'] as $i => $need)
-                    <button type="button" data-value="{{ $need }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" class="rounded-lg border-2 border-[#e6ded2] py-2.5 text-sm font-semibold hover:border-[#c8552d] aria-pressed:border-[#c8552d] aria-pressed:bg-[#fbeee8]">{{ $need }}</button>
+                    <button type="button" data-value="{{ $need }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" class="rounded-lg border-2 border-[#e6ded2] py-3 text-sm font-semibold hover:border-[#c8552d] aria-pressed:border-[#c8552d] aria-pressed:bg-[#fbeee8]">{{ $need }}</button>
                 @endforeach
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
@@ -275,14 +264,14 @@
                 <span><span class="block font-semibold">Добавете снимка на покрива</span><span class="text-sm font-light text-[#4c5b66]">По желание. Помага ни да дойдем подготвени.</span></span>
                 <input type="file" accept="image/*" class="sr-only">
             </label>
-            <button class="rounded-lg bg-[#1c2730] py-4 font-extrabold text-white hover:bg-[#c8552d]">Заявете оглед</button>
+            <button class="rounded-lg bg-[#1c2730] py-4 font-semibold text-white hover:bg-[#c8552d]">Заявете оглед</button>
         </form>
     </div>
 </section>
 
 <footer class="bg-[#141c22] px-4 py-10 text-sm font-light text-[#9fb0bc]">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-        <p class="font-extrabold text-white">Здрав покрив</p>
+        <p class="font-semibold text-white">Здрав покрив</p>
         <p>бул. „Патриарх Евтимий“ 90, Стара Загора · Понеделник до събота, 8:00 до 18:00</p>
     </div>
 </footer>

@@ -17,17 +17,17 @@
 <div class="demo-geo">
 <header class="sticky top-0 z-50 border-b border-[#e3ebe9] bg-white/95 backdrop-blur">
     <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        <a href="#" class="flex items-center gap-2 text-xl font-extrabold"><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0f3d3e] text-white"><x-icon name="home" class="text-sm" /></span>Нов праг</a>
+        <a href="#" class="flex items-center gap-2 text-xl font-semibold"><span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0f3d3e] text-white"><x-icon name="home" class="text-sm" /></span>Нов праг</a>
         <div class="hidden items-center gap-8 text-sm font-semibold md:flex">
             <a href="#imoti" class="nav-u hover:text-[#ff6b4a]">Имоти</a><a href="#kredit" class="nav-u hover:text-[#ff6b4a]">Кредитен калкулатор</a><a href="#ocenka" class="nav-u hover:text-[#ff6b4a]">Продавам имот</a><a href="#ekip" class="nav-u hover:text-[#ff6b4a]">Брокери</a>
         </div>
         <div class="flex items-center gap-2">
-            <a href="tel:+35932000000" data-demo-action aria-label="Обадете се на 032 000 000" class="inline-flex items-center gap-2 rounded-full bg-[#ff6b4a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#e85a3a] sm:px-5"><x-icon name="phone" /> <span class="max-sm:hidden">032 000 000</span></a>
+            <a href="tel:+35932000000" data-demo-action aria-label="Обадете се на 032 000 000" class="inline-flex items-center gap-2 rounded-lg bg-[#ff6b4a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#e85a3a] sm:px-5"><x-icon name="phone" /> <span class="max-sm:hidden">032 000 000</span></a>
             <details data-menu class="md:hidden">
-                <summary aria-label="Меню" class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full bg-[#eef3f1] text-[#0f3d3e] [&::-webkit-details-marker]:hidden"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-                <div class="absolute inset-x-0 top-full border-b border-[#e3ebe9] bg-white px-4 pb-5 pt-2 shadow-xl">
-                    <a href="#imoti" class="block border-b border-[#eef3f1] py-3.5 text-lg font-semibold">Имоти</a><a href="#kredit" class="block border-b border-[#eef3f1] py-3.5 text-lg font-semibold">Кредитен калкулатор</a><a href="#ocenka" class="block border-b border-[#eef3f1] py-3.5 text-lg font-semibold">Продавам имот</a><a href="#ekip" class="block py-3.5 text-lg font-semibold">Брокери</a>
-                    <a href="tel:+35932000000" data-demo-action class="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#ff6b4a] py-3.5 font-semibold text-white"><x-icon name="phone" /> 032 000 000</a>
+                <summary aria-label="Меню" class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg bg-[#eef3f1] text-[#0f3d3e] [&::-webkit-details-marker]:hidden"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+                <div class="absolute inset-x-0 top-full border-b border-[#e3ebe9] bg-white px-4 pb-5 pt-2 shadow-md">
+                    <a href="#imoti" class="block border-b border-[#eef3f1] py-3 text-lg font-semibold">Имоти</a><a href="#kredit" class="block border-b border-[#eef3f1] py-3 text-lg font-semibold">Кредитен калкулатор</a><a href="#ocenka" class="block border-b border-[#eef3f1] py-3 text-lg font-semibold">Продавам имот</a><a href="#ekip" class="block py-3 text-lg font-semibold">Брокери</a>
+                    <a href="tel:+35932000000" data-demo-action class="mt-2 flex items-center justify-center gap-2 rounded-lg bg-[#ff6b4a] py-3 font-semibold text-white"><x-icon name="phone" /> 032 000 000</a>
                 </div>
             </details>
         </div>
@@ -36,7 +36,6 @@
 
 {{-- Hero with search --}}
 <section class="relative overflow-hidden bg-[#0f3d3e] text-white">
-    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,#1d6b68_0%,transparent_55%)]" aria-hidden="true"></div>
     <svg viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" class="absolute inset-x-0 bottom-0 h-3/5 w-full opacity-20 lg:hidden" fill="#1c5a5b" aria-hidden="true">
         <path d="M0 360V230h70v-60h90v60h50V120h110v110h60v-70h80v70h70V60h130v170h50v-90h100v90h80V150h90v80h60V90h120v140h70v-50h80v50h130v130Z"/>
     </svg>
@@ -47,10 +46,8 @@
                 <linearGradient id="hs-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c3031"/><stop offset="1" stop-color="#15595a"/></linearGradient>
                 <linearGradient id="hs-hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7a77"/><stop offset="1" stop-color="#0f3d3e"/></linearGradient>
                 <linearGradient id="hs-hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c5f5e"/><stop offset="1" stop-color="#0f3d3e"/></linearGradient>
-                <radialGradient id="hs-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb199"/><stop offset=".55" stop-color="#ff6b4a" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b4a" stop-opacity="0"/></radialGradient>
                 <linearGradient id="hs-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3d3e" stop-opacity="0"/><stop offset="1" stop-color="#0f3d3e"/></linearGradient>
             </defs>
-            <circle cx="430" cy="170" r="170" fill="url(#hs-sun)"/><circle cx="430" cy="170" r="52" fill="#ffd9c9" opacity=".92"/>
             <path d="M0 400c70-70 130-96 210-60 60-60 150-70 210-10 60-40 160-40 280 30V560H0Z" fill="url(#hs-hill1)" opacity=".75"/>
             <g transform="translate(120 290)"><path d="M0 70h8V30h-8Zm5-60v22" stroke="#e8f4f2" stroke-width="3" opacity=".7"/><path d="M-4 30h20l-10-22Z" fill="#e8f4f2" opacity=".7"/></g>
             <path d="M0 450c90-60 170-70 260-20 80-60 200-70 280-10 60-30 110-20 160 20v120H0Z" fill="url(#hs-hill2)"/>
@@ -73,30 +70,29 @@
             </g>
             <g transform="translate(510 300)"><path d="M0 40 60 26V250H0Z" fill="#12494a"/><path d="M60 26 100 40V250H60Z" fill="#0c3031"/><g fill="#7fd6cf" opacity=".5">@foreach(range(0, 5) as $r)<rect x="10" y="{{ 56 + $r * 30 }}" width="40" height="14" rx="2"/>@endforeach</g></g>
             <rect x="0" y="508" width="700" height="52" fill="url(#hs-fade)"/>
-            <g class="hero-float"><rect x="68" y="120" width="170" height="64" rx="16" fill="#fff"/><circle cx="102" cy="152" r="18" fill="#ff6b4a"/><path d="M93 152l7 7 12-14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="132" y="138" width="86" height="9" rx="4.500" fill="#0f3d3e"/><rect x="132" y="156" width="56" height="8" rx="4" fill="#9fb3b1"/></g>
         </svg>
     </div>
     <div class="relative mx-auto max-w-7xl px-4 pb-32 pt-16 lg:pt-24">
-        <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold"><span class="text-[#ffd27a]">★ 4,9</span> от 380 отзива · Пловдив и областта</p>
-        <h1 class="mt-6 max-w-4xl text-5xl font-extrabold leading-[1.03] tracking-tight sm:text-6xl lg:max-w-[46%] lg:text-6xl xl:text-7xl">Намерете дома, в който <span class="text-[#ff8a6e]">ще останете</span></h1>
+        <p class="text-sm font-medium text-[#c4d9d7]">4,9 от 380 отзива · Пловдив и областта</p>
+        <h1 class="mt-6 max-w-4xl text-5xl font-semibold leading-[1.03] tracking-tight sm:text-6xl lg:max-w-[46%] lg:text-6xl xl:text-7xl">Намерете дома, в който <span class="text-[#ff8a6e]">ще останете</span></h1>
         <p class="mt-6 max-w-xl text-lg font-light leading-relaxed text-[#c4d9d7]">412 проверени имота в Пловдив. Всяка обява е с реални снимки, точен адрес и юридическа проверка преди оглед.</p>
     </div>
 </section>
 
 <section class="relative z-10 -mt-24 px-4">
-    <form data-demo-form class="mx-auto max-w-6xl rounded-3xl bg-white p-5 shadow-2xl ring-1 ring-black/5 md:p-7">
+    <form data-demo-form class="mx-auto max-w-6xl rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/10 md:p-7">
         <div data-pick="deal" class="inline-flex rounded-full bg-[#eef3f1] p-1 text-sm font-semibold">
             <button type="button" data-value="Купувам" aria-pressed="true" class="rounded-full px-6 py-2 aria-pressed:bg-[#0f3d3e] aria-pressed:text-white">Купувам</button>
             <button type="button" data-value="Наемам" aria-pressed="false" class="rounded-full px-6 py-2 aria-pressed:bg-[#0f3d3e] aria-pressed:text-white">Наемам</button>
         </div>
         <div class="mt-5 grid gap-3 md:grid-cols-12">
-            <label class="md:col-span-3"><span class="text-xs font-semibold uppercase tracking-wider text-[#5c7473]">Вид имот</span><select class="mt-1 w-full rounded-xl border border-[#d5e0de] px-4 py-3 font-semibold focus:border-[#0f3d3e] focus:ring-[#0f3d3e]"><option>Апартамент</option><option>Къща</option><option>Офис</option><option>Парцел</option></select></label>
-            <label class="md:col-span-3"><span class="text-xs font-semibold uppercase tracking-wider text-[#5c7473]">Квартал</span><select class="mt-1 w-full rounded-xl border border-[#d5e0de] px-4 py-3 font-semibold focus:border-[#0f3d3e] focus:ring-[#0f3d3e]"><option>Всички квартали</option><option>Център</option><option>Кършияка</option><option>Тракия</option><option>Западен</option></select></label>
-            <div class="md:col-span-2"><span class="text-xs font-semibold uppercase tracking-wider text-[#5c7473]">Стаи</span>
-                <div data-pick="rooms" class="mt-1 grid grid-cols-4 gap-1">@foreach(['1', '2', '3', '4+'] as $r)<button type="button" data-value="{{ $r }}" aria-pressed="{{ $r === '3' ? 'true' : 'false' }}" class="rounded-xl border border-[#d5e0de] py-3 text-sm font-semibold aria-pressed:border-[#0f3d3e] aria-pressed:bg-[#0f3d3e] aria-pressed:text-white">{{ $r }}</button>@endforeach</div>
+            <label class="md:col-span-3"><span class="text-xs font-medium text-[#5c7473]">Вид имот</span><select class="mt-1 w-full rounded-lg border border-[#d5e0de] px-4 py-3 font-medium focus:border-[#0f3d3e] focus:ring-[#0f3d3e]"><option>Апартамент</option><option>Къща</option><option>Офис</option><option>Парцел</option></select></label>
+            <label class="md:col-span-3"><span class="text-xs font-medium text-[#5c7473]">Квартал</span><select class="mt-1 w-full rounded-lg border border-[#d5e0de] px-4 py-3 font-medium focus:border-[#0f3d3e] focus:ring-[#0f3d3e]"><option>Всички квартали</option><option>Център</option><option>Кършияка</option><option>Тракия</option><option>Западен</option></select></label>
+            <div class="md:col-span-2"><span class="text-xs font-medium text-[#5c7473]">Стаи</span>
+                <div data-pick="rooms" class="mt-1 grid grid-cols-4 gap-1">@foreach(['1', '2', '3', '4+'] as $r)<button type="button" data-value="{{ $r }}" aria-pressed="{{ $r === '3' ? 'true' : 'false' }}" class="rounded-lg border border-[#d5e0de] py-3 text-sm font-semibold aria-pressed:border-[#0f3d3e] aria-pressed:bg-[#0f3d3e] aria-pressed:text-white">{{ $r }}</button>@endforeach</div>
             </div>
-            <label class="md:col-span-2"><span class="text-xs font-semibold uppercase tracking-wider text-[#5c7473]">Цена до</span><select class="mt-1 w-full rounded-xl border border-[#d5e0de] px-4 py-3 font-semibold focus:border-[#0f3d3e] focus:ring-[#0f3d3e]"><option>150 000 €</option><option>100 000 €</option><option>200 000 €</option><option>300 000 €</option></select></label>
-            <button class="rounded-xl bg-[#ff6b4a] font-semibold text-white hover:bg-[#e85a3a] max-md:py-3.5 md:col-span-2 md:mt-5"><x-icon name="magnifying-glass" class="mr-1" /> Търси</button>
+            <label class="md:col-span-2"><span class="text-xs font-medium text-[#5c7473]">Цена до</span><select class="mt-1 w-full rounded-lg border border-[#d5e0de] px-4 py-3 font-medium focus:border-[#0f3d3e] focus:ring-[#0f3d3e]"><option>150 000 €</option><option>100 000 €</option><option>200 000 €</option><option>300 000 €</option></select></label>
+            <button class="rounded-lg bg-[#ff6b4a] font-semibold text-white hover:bg-[#e85a3a] max-md:py-3 md:col-span-2 md:mt-5"><x-icon name="magnifying-glass" class="mr-1" /> Търси</button>
         </div>
         <p class="mt-4 text-sm font-light text-[#5c7473]">Често търсени са <a href="#imoti" class="font-semibold text-[#0f3d3e] underline underline-offset-4">двустайни в Кършияка</a>, <a href="#imoti" class="font-semibold text-[#0f3d3e] underline underline-offset-4">нови сгради с Акт 16</a>, <a href="#imoti" class="font-semibold text-[#0f3d3e] underline underline-offset-4">къщи до 15 км от Пловдив</a></p>
     </form>
@@ -106,7 +102,7 @@
 <section id="imoti" class="dr scroll-mt-16 px-4 py-20">
     <div class="mx-auto max-w-7xl" data-group>
         <div class="flex flex-wrap items-end justify-between gap-6">
-            <div><p class="text-sm font-semibold text-[#ff6b4a]">Нови тази седмица</p><h2 class="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">Избрани имоти</h2></div>
+            <div><p class="text-sm font-semibold text-[#ff6b4a]">Нови тази седмица</p><h2 class="mt-2 text-4xl font-semibold tracking-tight md:text-5xl">Избрани имоти</h2></div>
             <div class="demo-scroll flex gap-2">
                 @foreach(['all' => 'Всички', 'prodazhba' => 'Продажба', 'naem' => 'Наем', 'novo' => 'Нови сгради', 'kashta' => 'Къщи'] as $key => $label)
                     <button type="button" data-show="{{ $key }}" aria-pressed="{{ $key === 'all' ? 'true' : 'false' }}" class="shrink-0 rounded-full border border-[#d5e0de] px-5 py-2 text-sm font-semibold hover:border-[#0f3d3e] aria-pressed:border-[#0f3d3e] aria-pressed:bg-[#0f3d3e] aria-pressed:text-white">{{ $label }}</button>
@@ -115,10 +111,10 @@
         </div>
         <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($homes as $i => [$name, $area, $keys, $price, $sqm, $rooms, $floor, $badge, $color])
-                <article data-key="{{ $keys }}" class="group overflow-hidden rounded-3xl bg-white ring-1 ring-[#e3ebe9] transition hover:-translate-y-1 hover:shadow-2xl">
+                <article data-key="{{ $keys }}" class="group overflow-hidden rounded-2xl bg-white ring-1 ring-[#e3ebe9] transition-colors hover:ring-[#0f3d3e]">
                     <div class="relative">
                         <x-demo-photo :slug="$demo['slug']" name="home-{{ $i + 1 }}" alt="{{ $name }}" class="block aspect-[4/3] w-full" style="background: linear-gradient(180deg, {{ $color }}33, {{ $color }}99)">
-                            <svg viewBox="0 0 400 300" class="h-full w-full transition duration-500 group-hover:scale-105" preserveAspectRatio="xMidYMid slice" fill="none">
+                            <svg viewBox="0 0 400 300" class="h-full w-full" preserveAspectRatio="xMidYMid slice" fill="none">
                                 <defs>
                                     <linearGradient id="sky-{{ $i }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{ $color }}" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
                                     <linearGradient id="gl-{{ $i }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="{{ $color }}" stop-opacity=".85"/></linearGradient>
@@ -185,20 +181,20 @@
                         <span class="absolute bottom-4 left-4 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white">{{ 12 + $i * 3 }} снимки · 3D разходка</span>
                     </div>
                     <div class="p-6">
-                        <p class="text-2xl font-extrabold tracking-tight">{{ $price }}</p>
+                        <p class="text-2xl font-semibold tracking-tight tabular-nums">{{ $price }}</p>
                         <h3 class="mt-1 font-semibold">{{ $name }}</h3>
-                        <p class="mt-1 flex items-center gap-1.5 text-sm font-light text-[#5c7473]"><x-icon name="location-dot" class="text-xs" /> {{ $area }}, Пловдив</p>
+                        <p class="mt-1 flex items-center gap-2 text-sm font-light text-[#5c7473]"><x-icon name="location-dot" class="text-xs" /> {{ $area }}, Пловдив</p>
                         <dl class="mt-5 grid grid-cols-3 gap-2 border-t border-[#e9efee] pt-4 text-sm">
                             <div><dt class="font-light text-[#5c7473]">Площ</dt><dd class="font-semibold">{{ $sqm }} кв. м</dd></div>
                             <div><dt class="font-light text-[#5c7473]">Стаи</dt><dd class="font-semibold">{{ $rooms }}</dd></div>
                             <div><dt class="font-light text-[#5c7473]">Етаж</dt><dd class="font-semibold">{{ $floor }}</dd></div>
                         </dl>
-                        <button type="button" data-demo-action class="mt-5 w-full rounded-xl border border-[#0f3d3e] py-3 text-sm font-semibold hover:bg-[#0f3d3e] hover:text-white">Заяви оглед</button>
+                        <button type="button" data-demo-action class="mt-5 w-full rounded-lg border border-[#0f3d3e] py-3 text-sm font-semibold hover:bg-[#0f3d3e] hover:text-white">Заяви оглед</button>
                     </div>
                 </article>
             @endforeach
         </div>
-        <p class="mt-10 text-center"><a href="#" data-demo-action class="inline-flex items-center gap-2 rounded-full bg-[#0f3d3e] px-8 py-4 font-semibold text-white hover:bg-[#165253]">Вижте всички 412 имота <x-icon name="arrow-right" class="text-xs" /></a></p>
+        <p class="mt-10 text-center"><a href="#" data-demo-action class="inline-flex items-center gap-2 rounded-lg bg-[#0f3d3e] px-8 py-4 font-semibold text-white hover:bg-[#165253]">Вижте всички 412 имота <x-icon name="arrow-right" class="text-xs" /></a></p>
     </div>
 </section>
 
@@ -206,17 +202,17 @@
 <section class="dr bg-[#eef3f1] px-4 py-20">
     <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2">
         <div>
-            <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Покупка без неприятни изненади</h2>
+            <h2 class="text-4xl font-semibold tracking-tight md:text-5xl">Покупка без неприятни изненади</h2>
             <p class="mt-5 max-w-lg font-light leading-relaxed text-[#48605f]">Проверяваме имота, преди да го покажем. Знаете кой е собственикът, има ли тежести и колко реално са квадратите.</p>
             <dl class="mt-10 grid grid-cols-2 gap-6">
                 @foreach([['1 240', 'сделки от 2011'], ['38 дни', 'средно до продажба'], ['97%', 'от исканата цена'], ['0 €', 'комисиона за наемател']] as [$n, $t])
-                    <div class="rounded-2xl bg-white p-6"><dd class="text-3xl font-extrabold text-[#0f3d3e]">{{ $n }}</dd><dt class="mt-1 text-sm font-light text-[#48605f]">{{ $t }}</dt></div>
+                    <div class="rounded-2xl bg-white p-6"><dd class="text-3xl font-semibold tabular-nums text-[#0f3d3e]">{{ $n }}</dd><dt class="mt-1 text-sm font-light text-[#48605f]">{{ $t }}</dt></div>
                 @endforeach
             </dl>
         </div>
         <ol class="space-y-4">
             @foreach([['Разговор за нуждите', 'Бюджет, квартал, срок. Казваме честно какво може да се намери за тези пари.'], ['Подбор и огледи', 'Получавате списък до 24 часа. Огледите са в удобно за вас време, и вечер.'], ['Юридическа проверка', 'Наш юрист проверява собствеността, тежестите и документите на сградата.'], ['Сделка и ключове', 'Съдействаме за кредит, подготвяме документите и сме с вас при нотариуса.']] as $i => [$title, $text])
-                <li class="flex gap-5 rounded-2xl bg-white p-6"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ff6b4a] font-extrabold text-white">{{ $i + 1 }}</span><div><h3 class="text-lg font-semibold">{{ $title }}</h3><p class="mt-1 font-light leading-relaxed text-[#48605f]">{{ $text }}</p></div></li>
+                <li class="flex gap-5 rounded-2xl bg-white p-6"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ff6b4a] font-semibold text-white">{{ $i + 1 }}</span><div><h3 class="text-lg font-semibold">{{ $title }}</h3><p class="mt-1 font-light leading-relaxed text-[#48605f]">{{ $text }}</p></div></li>
             @endforeach
         </ol>
     </div>
@@ -224,23 +220,23 @@
 
 {{-- Mortgage calculator --}}
 <section id="kredit" class="dr scroll-mt-16 px-4 py-20">
-    <div class="mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] bg-[#0f3d3e] text-white lg:grid-cols-2" data-loan>
+    <div class="mx-auto grid max-w-7xl overflow-hidden rounded-2xl bg-[#0f3d3e] text-white lg:grid-cols-2" data-loan>
         <div class="p-8 md:p-12">
             <p class="text-sm font-semibold text-[#ff8a6e]">Кредитен калкулатор</p>
-            <h2 class="mt-2 text-4xl font-extrabold tracking-tight">Колко ще плащате на месец</h2>
+            <h2 class="mt-2 text-4xl font-semibold tracking-tight">Колко ще плащате на месец</h2>
             @foreach([['price', 'Цена на имота', 40000, 400000, 1000, 148000, '€'], ['down', 'Собствени средства', 10, 60, 5, 20, '%'], ['years', 'Срок', 5, 35, 1, 25, 'години']] as [$key, $label, $min, $max, $step, $value, $unit])
-                <label class="mt-8 flex items-baseline justify-between"><span class="font-light text-[#c4d9d7]">{{ $label }}</span><span class="text-xl font-extrabold"><span data-out="{{ $key }}">{{ $value }}</span> {{ $unit }}</span></label>
+                <label class="mt-8 flex items-baseline justify-between"><span class="font-light text-[#c4d9d7]">{{ $label }}</span><span class="text-xl font-semibold tabular-nums"><span data-out="{{ $key }}">{{ $value }}</span> {{ $unit }}</span></label>
                 <input type="range" data-in="{{ $key }}" min="{{ $min }}" max="{{ $max }}" step="{{ $step }}" value="{{ $value }}" aria-label="{{ $label }}" class="mt-3 w-full accent-[#ff6b4a]">
             @endforeach
         </div>
         <div class="flex flex-col justify-center bg-white/[0.06] p-8 md:p-12">
             <p class="font-light text-[#c4d9d7]">Месечна вноска при лихва 2,9%</p>
-            <p class="mt-2 text-6xl font-extrabold tracking-tight md:text-7xl"><span data-out="monthly">555</span> €</p>
+            <p class="mt-2 text-6xl font-semibold tracking-tight tabular-nums md:text-7xl"><span data-out="monthly">555</span> €</p>
             <dl class="mt-8 grid grid-cols-2 gap-6 border-t border-white/15 pt-6">
-                <div><dt class="text-sm font-light text-[#c4d9d7]">Размер на кредита</dt><dd class="text-2xl font-extrabold"><span data-out="loan">118 400</span> €</dd></div>
-                <div><dt class="text-sm font-light text-[#c4d9d7]">Самоучастие</dt><dd class="text-2xl font-extrabold"><span data-out="own">29 600</span> €</dd></div>
+                <div><dt class="text-sm font-light text-[#c4d9d7]">Размер на кредита</dt><dd class="text-2xl font-semibold tabular-nums"><span data-out="loan">118 400</span> €</dd></div>
+                <div><dt class="text-sm font-light text-[#c4d9d7]">Самоучастие</dt><dd class="text-2xl font-semibold tabular-nums"><span data-out="own">29 600</span> €</dd></div>
             </dl>
-            <button type="button" data-demo-action class="mt-8 rounded-xl bg-[#ff6b4a] py-4 font-semibold hover:bg-[#e85a3a]">Безплатна консултация с кредитен консултант</button>
+            <button type="button" data-demo-action class="mt-8 rounded-lg bg-[#ff6b4a] py-4 font-semibold hover:bg-[#e85a3a]">Консултация с кредитен консултант</button>
             <p class="mt-3 text-xs font-light text-[#9fbcba]">Сметката е ориентировъчна. Сравняваме офертите на седем банки вместо вас.</p>
         </div>
     </div>
@@ -251,7 +247,7 @@
     <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
         <div>
             <p class="text-sm font-semibold text-[#ff6b4a]">Продавате имот</p>
-            <h2 class="mt-2 text-4xl font-extrabold tracking-tight md:text-5xl">Разберете колко струва имотът ви</h2>
+            <h2 class="mt-2 text-4xl font-semibold tracking-tight md:text-5xl">Разберете колко струва имотът ви</h2>
             <p class="mt-5 max-w-lg font-light leading-relaxed text-[#48605f]">Безплатна оценка до 24 часа, по реални сделки в квартала от последните шест месеца, не по цените в обявите.</p>
             <ul class="mt-8 space-y-3">
                 @foreach(['Професионални снимки, видео и 3D разходка от нас', 'Обявата ви в 9 портала и пред 6 400 купувачи в нашата база', 'Комисиона само при сключена сделка'] as $point)
@@ -259,16 +255,16 @@
                 @endforeach
             </ul>
         </div>
-        <form data-demo-form class="grid gap-4 rounded-3xl bg-[#eef3f1] p-8 md:p-10">
+        <form data-demo-form class="grid gap-4 rounded-2xl bg-[#eef3f1] p-8 md:p-10">
             <div data-pick="kind" class="grid grid-cols-3 gap-2">
-                @foreach(['Апартамент', 'Къща', 'Друго'] as $i => $kind)<button type="button" data-value="{{ $kind }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" class="rounded-xl border border-[#d5e0de] bg-white py-3 text-sm font-semibold aria-pressed:border-[#0f3d3e] aria-pressed:bg-[#0f3d3e] aria-pressed:text-white">{{ $kind }}</button>@endforeach
+                @foreach(['Апартамент', 'Къща', 'Друго'] as $i => $kind)<button type="button" data-value="{{ $kind }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" class="rounded-lg border border-[#d5e0de] bg-white py-3 text-sm font-semibold aria-pressed:border-[#0f3d3e] aria-pressed:bg-[#0f3d3e] aria-pressed:text-white">{{ $kind }}</button>@endforeach
             </div>
-            <input type="text" required placeholder="Адрес или квартал" class="rounded-xl border border-[#d5e0de] px-4 py-3.5 focus:border-[#0f3d3e] focus:ring-[#0f3d3e]">
+            <input type="text" required placeholder="Адрес или квартал" class="rounded-lg border border-[#d5e0de] px-4 py-3 focus:border-[#0f3d3e] focus:ring-[#0f3d3e]">
             <div class="grid grid-cols-2 gap-4">
-                <input type="number" placeholder="Площ в кв. м" class="rounded-xl border border-[#d5e0de] px-4 py-3.5 focus:border-[#0f3d3e] focus:ring-[#0f3d3e]">
-                <input type="tel" required placeholder="Телефон" class="rounded-xl border border-[#d5e0de] px-4 py-3.5 focus:border-[#0f3d3e] focus:ring-[#0f3d3e]">
+                <input type="number" placeholder="Площ в кв. м" class="rounded-lg border border-[#d5e0de] px-4 py-3 focus:border-[#0f3d3e] focus:ring-[#0f3d3e]">
+                <input type="tel" required placeholder="Телефон" class="rounded-lg border border-[#d5e0de] px-4 py-3 focus:border-[#0f3d3e] focus:ring-[#0f3d3e]">
             </div>
-            <button class="rounded-xl bg-[#0f3d3e] py-4 font-semibold text-white hover:bg-[#165253]">Искам безплатна оценка</button>
+            <button class="rounded-lg bg-[#0f3d3e] py-4 font-semibold text-white hover:bg-[#165253]">Искам безплатна оценка</button>
         </form>
     </div>
 </section>
@@ -288,11 +284,11 @@
 {{-- Agents --}}
 <section id="ekip" class="scroll-mt-16 bg-[#eef3f1] px-4 py-20">
     <div class="mx-auto max-w-7xl">
-        <h2 class="text-4xl font-extrabold tracking-tight md:text-5xl">Брокерите</h2>
+        <h2 class="text-4xl font-semibold tracking-tight md:text-5xl">Брокерите</h2>
         <div class="dr mt-12 grid gap-6 md:grid-cols-3">
             @foreach($agents as $i => [$name, $role, $deals, $color])
-                <article class="flex items-center gap-5 rounded-3xl bg-white p-6">
-                    <x-demo-photo :slug="$demo['slug']" name="agent-{{ $i + 1 }}" alt="{{ $name }}" class="h-24 w-24 shrink-0 overflow-hidden rounded-2xl" style="background: {{ $color }}33">
+                <article class="flex items-center gap-5 rounded-2xl bg-white p-6">
+                    <x-demo-photo :slug="$demo['slug']" name="agent-{{ $i + 1 }}" alt="{{ $name }}" class="h-24 w-24 shrink-0 overflow-hidden rounded-lg" style="background: {{ $color }}33">
                         <svg viewBox="0 0 100 100" class="h-full w-full" fill="none">
                             <defs><linearGradient id="ag-bg-{{ $i }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="{{ $color }}" stop-opacity=".45"/></linearGradient></defs>
                             <rect width="100" height="100" fill="url(#ag-bg-{{ $i }})"/>
@@ -311,14 +307,14 @@
         </div>
         <div class="mt-10 grid gap-6 md:grid-cols-2">
             @foreach([['Продадохме апартамента на майка ми за 31 дни и на 4 000 евро над цената, която друга агенция ни каза.', 'Веселин Д., продавач'], ['Гледахме пет имота за една събота. Юристът им намери проблем с документите на първия ни избор и ни спести много нерви.', 'Яна и Тодор, купувачи']] as [$quote, $who])
-                <figure class="rounded-3xl bg-[#0f3d3e] p-8 text-white"><p class="text-[#ffd27a]" aria-label="5 от 5 звезди">★★★★★</p><blockquote class="mt-3 text-lg font-light leading-relaxed">„{{ $quote }}“</blockquote><figcaption class="mt-4 text-sm font-semibold text-[#ff8a6e]">{{ $who }}</figcaption></figure>
+                <figure class="rounded-2xl bg-[#0f3d3e] p-8 text-white"><blockquote class="text-lg font-light leading-relaxed">„{{ $quote }}“</blockquote><figcaption class="mt-4 text-sm font-semibold text-[#ff8a6e]">{{ $who }}</figcaption></figure>
             @endforeach
         </div>
     </div>
 </section>
 
 <footer class="px-4 py-10 text-sm font-light text-[#5c7473]">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4"><p class="font-extrabold text-[#0f2b2c]">Нов праг · Агенция за недвижими имоти</p><p>бул. „Шести септември“ 152, Пловдив · Понеделник до събота, 9:00 до 19:00</p></div>
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4"><p class="font-semibold text-[#0f2b2c]">Нов праг · Агенция за недвижими имоти</p><p>бул. „Шести септември“ 152, Пловдив · Понеделник до събота, 9:00 до 19:00</p></div>
 </footer>
 </div>
 @endsection
@@ -329,10 +325,6 @@
     @media (prefers-reduced-motion: no-preference) {
         .nav-u { transition: background-size .3s ease, color .2s ease; }
         .nav-u:hover { background-size: 100% 2px; }
-        @keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .hero-float { animation: hero-float 5s ease-in-out infinite; }
-        #ekip article, .dr .rounded-2xl.bg-white { transition: transform .25s ease, box-shadow .25s ease; }
-        #ekip article:hover, .dr dl .rounded-2xl:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -18px rgba(15, 61, 62, .45); }
         [data-show], [data-pick] button { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
         summary { transition: background-color .2s ease; }
     }
