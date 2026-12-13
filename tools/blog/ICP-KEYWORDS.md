@@ -78,7 +78,7 @@ More buying phrases (not tracked yet)
 - seo или платена реклама за нов бизнес
 - имейл маркетинг или социални мрежи
 - сайт или само фейсбук страница
-- домейн .bg или .com за бизнес
+- домейн .bg или .com за бизнес [domeyn-bg-ili-com-za-biznes]
 - външна агенция или човек в екипа за маркетинг
 
 ## 3. Learning intent (the person wants to understand)
@@ -95,10 +95,10 @@ Website basics
 
 Google and local search
 - как да изкарам фирмата си първа в google
-- как да настроя google бизнес профил
+- как да настроя google бизнес профил [facebook-messenger-v-google-profila-na-firmata]
 - какво е google business profile
 - как да се появя в google maps
-- как да получа повече отзиви в google
+- как да получа повече отзиви в google [poveche-otzivi-v-google-s-gotovi-saobshteniya]
 - как да отговоря на лош отзив в google
 - какво е seo на български
 - какво е локално seo
@@ -109,12 +109,12 @@ Assistants and GEO
 - как да се появя в chatgpt
 - видимост в chatgpt за малък бизнес
 - как асистентите препоръчват фирми
-- какво е llms.txt
+- какво е llms.txt [kakvo-e-llms-txt-i-tryabva-li-vi]
 
 Ads and email
 - как да направя реклама в google за малък бизнес
 - колко струва google ads за малък бизнес
-- как да рекламирам салон във фейсбук
+- как да рекламирам салон във фейсбук [kak-da-reklamiram-salon-vav-feysbuk-stapka-po-stapka]
 - как да рекламирам фитнес зала онлайн
 - какво е имейл маркетинг за малък бизнес
 - как да събирам имейли на клиенти
@@ -122,24 +122,24 @@ Ads and email
 
 ## 4. Problem intent (the person has a pain right now)
 
-- сайтът ми е бавен
+- сайтът ми е бавен [sayt-mi-e-baven-kakvo-da-proverite-parvo]
 - сайтът ми не излиза в google
-- никой не ме намира в google
+- никой не ме намира в google [tarsene-na-imeto-na-firmata-v-google-proverka]
 - нямам запитвания от сайта
 - сайтът ми не се вижда добре на телефон
 - конкуренцията е пред мен в google maps
 - имам лоши отзиви в google
-- фалшив отзив в google какво да направя
-- сайтът ми е хакнат
+- фалшив отзив в google какво да направя [falshiv-otziv-v-google-kakvo-da-napravite]
+- сайтът ми е хакнат [sayt-mi-e-haknat-kakvo-da-napravite-parvo]
 - сайтът ми показва предупреждение за сигурност
-- забравих кой хостинг имам
+- забравих кой хостинг имам [koy-e-sobstvenik-na-domeyna-na-firmata-proverka]
 - домейнът ми изтича
 - старият ми сайт е остарял и няма кой да го поправи
-- плащам за реклама, но няма клиенти
+- плащам за реклама, но няма клиенти [plashtam-za-reklama-no-nyama-klienti-kakvo-da-proverya]
 - рекламата във фейсбук не носи запитвания
-- онлайн магазинът ми няма продажби
+- онлайн магазинът ми няма продажби [dostavka-i-vrashtane-v-onlayn-magazin-kak-da-gi-opishete]
 - клиентите оставят количката и не купуват
-- никой не отваря имейлите ми от кампании
+- никой не отваря имейлите ми от кампании [nikoy-ne-otvarya-imeylite-ot-kampanii-kakvo-da-proverite]
 - chatgpt не знае за моята фирма
 
 ## 5. Phrases by business and city (combine for local pages and articles)
