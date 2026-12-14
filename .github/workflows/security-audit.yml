@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [composer.lock, package-lock.json]
+    paths: [composer.lock, tools/pint/composer.lock, package-lock.json]
   pull_request:
-    paths: [composer.lock, package-lock.json]
+    paths: [composer.lock, tools/pint/composer.lock, package-lock.json]
 
 permissions:
   contents: read
@@ -31,6 +31,12 @@ jobs:
           coverage: none
       - name: Audit PHP dependencies
         run: composer audit --locked --no-interaction
+      - name: Audit and verify standalone Pint
+        working-directory: tools/pint
+        run: |
+          composer audit --locked --no-interaction
+          composer install --no-interaction --no-plugins --no-scripts
+          vendor/bin/pint --version
 
   npm:
     runs-on: ubuntu-latest

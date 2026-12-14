@@ -1,12 +1,32 @@
 name: Pull Requests
 
 on:
-  pull_request_target:
-    types: [opened]
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, synchronize]
 
-permissions:
-  pull-requests: write
+permissions: {}
 
 jobs:
-  uneditable:
-    uses: laravel/.github/.github/workflows/pull-requests.yml@main
+  review-status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check draft status and maintainer access
+        run: |
+          python3 - <<'PY'
+          import json, os
+          with open(os.environ["GITHUB_EVENT_PATH"]) as event:
+              pr = json.load(event)["pull_request"]
+          status = "Draft" if pr["draft"] else "Ready for review"
+          head = pr["head"]["repo"]
+          if not head:
+              access = "Source repository unavailable"
+          elif head["id"] == pr["base"]["repo"]["id"]:
+              access = "Same repository"
+          elif pr.get("maintainer_can_modify"):
+              access = "Fork allows maintainer edits"
+          else:
+              access = "Maintainer edits not confirmed for this fork"
+              print("::warning::" + access)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print(f"**{status}** — {access}", file=summary)
+          PY
