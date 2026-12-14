@@ -31,6 +31,8 @@ class FakeInbox implements Inbox
 
     public array $bodyReads = [];
 
+    public ?int $failBodyUid = null;
+
     public array $seen = [];
 
     public bool $closed = false;
@@ -58,6 +60,9 @@ class FakeInbox implements Inbox
     public function body(int $uid, int $maxChars): string
     {
         $this->bodyReads[] = $uid;
+        if ($uid === $this->failBodyUid) {
+            throw new \RuntimeException('IMAP interrupted');
+        }
 
         return mb_substr($this->messages[$uid]['body'], 0, $maxChars);
     }
@@ -301,11 +306,14 @@ class OutreachRepliesTest extends TestCase
     {
         $p = $this->prospect(['sent_at' => now()->subDays(6)]);
         $this->assertTrue($p->canFollowUp());
+        $p->update(['send_queued_at' => now(), 'send_queue' => ['kind' => 'followup']]);
         $this->inbox->add(1, 'ivan@salon-ivan.bg', 'Re', 'Не ми пишете повече!');
         $this->run_();
 
         $p->refresh();
         $this->assertSame('unsubscribe', $p->reply_kind);
+        $this->assertNull($p->send_queued_at);
+        $this->assertNull($p->send_queue);
         $this->assertSame('unsubscribed', $p->status);
         $this->assertNotNull($p->unsubscribed_at);
         $this->assertTrue(OutreachSuppression::where('email', 'ivan@salon-ivan.bg')->exists());
@@ -341,11 +349,14 @@ class OutreachRepliesTest extends TestCase
         $this->assertTrue($p->canFollowUp());
         $this->assertGreaterThan(0, Cadence::tasks()->where('prospect.id', $p->id)->count());
 
+        $p->update(['send_queued_at' => now(), 'send_queue' => ['kind' => 'followup']]);
         $this->inbox->add(1, 'ivan@salon-ivan.bg', 'Re', 'Препратих го на колегата.');
         $this->run_();
 
         $p->refresh();
         $this->assertSame('other', $p->reply_kind);
+        $this->assertNull($p->send_queued_at);
+        $this->assertNull($p->send_queue);
         $this->assertSame('replied', $p->status);
         $this->assertFalse($p->canFollowUp());
         $this->assertSame(0, Cadence::tasks()->where('prospect.id', $p->id)->count());
@@ -382,11 +393,14 @@ class OutreachRepliesTest extends TestCase
     {
         $p = $this->prospect(['sent_at' => now()->subDays(6)]);
         $this->assertTrue($p->canFollowUp());
+        $p->update(['send_queued_at' => now(), 'send_queue' => ['kind' => 'followup']]);
         $this->inbox->add(1, 'ivan@salon-ivan.bg', 'Автоматичен отговор: Сайтът ви', 'Отсъствам до 15 декември.', ['auto_submitted' => 'auto-replied']);
         $this->run_();
 
         $p->refresh();
         $this->assertSame('out_of_office', $p->reply_kind);
+        $this->assertSame(['sent' => 0, 'waiting' => 1, 'returned' => 0], \App\Support\Outreach\Sender::flushQueued(true));
+        $this->assertNotNull($p->fresh()->send_queued_at);
         $this->assertSame('sent', $p->status, 'Каденцията остава.');
         $this->assertNull($p->project_id);
         $this->assertFalse(OutreachSuppression::where('email', $p->email)->exists());
@@ -444,6 +458,24 @@ class OutreachRepliesTest extends TestCase
         $this->assertSame('sent', $p->status);
         $this->assertSame(0, OutreachSuppression::count());
         $this->assertSame([], ReplyReader::state());
+    }
+
+    public function test_interrupted_batch_counts_only_completed_replies_and_resumes(): void
+    {
+        $this->prospect();
+        $this->inbox->add(1, 'ivan@salon-ivan.bg', 'Re', 'Благодаря.')
+            ->add(2, 'ivan@salon-ivan.bg', 'Re', 'Препратих го.');
+        $this->inbox->failBodyUid = 2;
+        $this->run_();
+        $state = ReplyReader::state()['1'];
+        $this->assertFalse($state['connected']);
+        $this->assertSame(1, $state['last_uid']);
+        $this->assertSame(1, $state['matched_total']);
+
+        $this->inbox->failBodyUid = null;
+        $this->run_();
+        $this->assertSame([1, 2, 2], $this->inbox->bodyReads);
+        $this->assertSame(2, ReplyReader::state()['1']['matched_total']);
     }
 
     public function test_connection_error_is_recorded_without_secrets_and_does_not_throw(): void

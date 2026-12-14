@@ -56,6 +56,16 @@ class MarketingTest extends TestCase
         $this->assertSame('launch', $lead->utm_campaign);
     }
 
+    public function test_facebook_article_is_preserved_when_a_reader_submits_an_inquiry(): void
+    {
+        $this->get('/?utm_source=facebook&utm_medium=social&utm_campaign=blog&utm_content=post_42')
+            ->assertSessionHas(LeadAttribution::SESSION_KEY . '.utm_content', 'post_42');
+        $this->submitLead(session(LeadAttribution::SESSION_KEY))->assertSessionHas('lead_created', true);
+        $lead = Project::where('source', 'website')->firstOrFail();
+        $this->assertSame('Facebook', $lead->lead_channel);
+        $this->assertSame('post_42', $lead->utm_content);
+    }
+
     public function test_lead_without_attribution_is_direct(): void
     {
         $this->submitLead();

@@ -38,6 +38,7 @@ class Project extends Model
         'utm_source',
         'utm_medium',
         'utm_campaign',
+        'utm_content',
         'referrer',
         'stage',
         'stage_changed_at',

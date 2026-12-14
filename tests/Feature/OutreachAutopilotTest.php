@@ -224,6 +224,18 @@ class OutreachAutopilotTest extends TestCase
         $this->assertSame('gb:Manchester', ($n = $auto->nextSearch(Autopilot::settings()))['country'] . ':' . $n['city']);
     }
 
+    public function test_failed_search_yields_to_another_city_for_one_hour(): void
+    {
+        $this->enable(['gb' => ['enabled' => true, 'cities' => ['Manchester', 'Leeds'], 'categories' => ['dentist']]]);
+        $auto = app(Autopilot::class);
+        $plan = Autopilot::settings();
+        $first = $auto->nextSearch($plan);
+        OutreachSearch::create($first + ['language' => 'en', 'status' => 'failed']);
+        $this->assertSame('Leeds', $auto->nextSearch($plan)['city']);
+        Carbon::setTestNow(now()->addHour());
+        $this->assertSame($first, $auto->nextSearch($plan));
+    }
+
     public function test_the_command_runs_steps_and_reports_that_nothing_was_sent(): void
     {
         Mail::fake();

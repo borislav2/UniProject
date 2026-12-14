@@ -440,6 +440,9 @@ class GeoTest extends TestCase
         $this->makePost('badeshta', ['published_at' => now()->addDay()]);
 
         $response = $this->get('/blog/geo-statia.md')->assertOk();
+        $encoding = \App\Support\Seo\PostSchema::blogPosting($post)['encoding'];
+        $this->assertSame('text/markdown', $encoding['encodingFormat']);
+        $this->assertSame(url('/blog/geo-statia.md'), $encoding['contentUrl']);
         $this->assertStringContainsString('text/markdown', $response->headers->get('Content-Type'));
         $this->assertStringContainsString('charset=UTF-8', $response->headers->get('Content-Type'));
         $this->assertSame('<http://localhost/blog/geo-statia>; rel="canonical"', $response->headers->get('Link'));

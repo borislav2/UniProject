@@ -62,7 +62,7 @@ class FacebookPublishTest extends TestCase
 
         Http::assertSent(fn (Request $request) => $request->url() === 'https://graph.facebook.com/123/feed'
             && $request['access_token'] === 'page-token'
-            && $request['link'] === url('/blog/nova') . '?utm_source=facebook&utm_medium=social&utm_campaign=blog'
+            && $request['link'] === url('/blog/nova') . '?utm_source=facebook&utm_medium=social&utm_campaign=blog&utm_content=post_'.$new->id
             && $request['message'] === "Статия nova\n\nКратко описание на nova.");
 
         Carbon::setTestNow('2026-10-28 19:30:00'); // 21:30: извън часовете за по-старите

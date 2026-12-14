@@ -259,14 +259,24 @@ class Sender
         try {
             $max ??= (int) config('creatium.outreach.send_queue.per_tick');
             $expire = now()->subDays((int) config('creatium.outreach.send_queue.expire_days'));
-            foreach (OutreachProspect::queuedToSend()->orderBy('send_queued_at')->limit(200)->get() as $prospect) {
+            $ids = OutreachProspect::queuedToSend()->orderBy('send_queued_at')->orderBy('id')->limit(200)->pluck('id');
+            foreach ($ids as $index => $id) {
+                if ($result['sent'] >= $max) {
+                    $result['waiting'] += $ids->count() - $index;
+                    break;
+                }
+                // A reply or cancellation may arrive while the previous email is being sent.
+                $prospect = OutreachProspect::queuedToSend()->find($id);
+                if (! $prospect) {
+                    continue;
+                }
                 $job = $prospect->send_queue ?? [];
                 if ($prospect->send_queued_at->lt($expire)) {
                     self::giveBack($prospect, 'Писмото чака на опашката повече от ' . config('creatium.outreach.send_queue.expire_days') . ' дни. Одобрете го пак.');
                     $result['returned']++;
                     continue;
                 }
-                if ($result['sent'] >= $max) {
+                if (($job['kind'] ?? null) === 'followup' && $prospect->followup_not_before?->isFuture()) {
                     $result['waiting']++;
                     continue;
                 }
