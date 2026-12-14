@@ -115,7 +115,10 @@ class FacebookPublisher
     /** Връзката към статията с UTM, за да се виждат посещенията от Facebook в отчетите. */
     public function link(Post $post): string
     {
-        return $post->url('bg') . '?' . http_build_query(['utm_source' => 'facebook', 'utm_medium' => 'social', 'utm_campaign' => 'blog']);
+        return $post->url('bg') . '?' . http_build_query([
+            'utm_source' => 'facebook', 'utm_medium' => 'social', 'utm_campaign' => 'blog',
+            'utm_content' => 'post_'.$post->getKey(),
+        ]);
     }
 
     public static function postUrl(Post $post): ?string

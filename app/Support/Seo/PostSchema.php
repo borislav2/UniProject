@@ -50,6 +50,12 @@ class PostSchema
             'inLanguage' => $locale,
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $post->url()],
             'url' => $post->url(),
+            'encoding' => [
+                '@type' => 'MediaObject',
+                'encodingFormat' => 'text/markdown',
+                'contentUrl' => self::markdownUrl($post, $locale),
+                'inLanguage' => $locale,
+            ],
             'wordCount' => self::wordCount($post),
             'articleSection' => $category,
             'keywords' => $keyword !== '' ? $keyword : null,

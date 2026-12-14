@@ -90,6 +90,7 @@ class SiteCheckController extends Controller
             'utm_source' => $attribution['utm_source'] ?? null,
             'utm_medium' => $attribution['utm_medium'] ?? null,
             'utm_campaign' => $attribution['utm_campaign'] ?? null,
+            'utm_content' => $attribution['utm_content'] ?? null,
             'referrer' => $attribution['referrer'] ?? null,
         ]);
 

@@ -255,7 +255,10 @@ class Autopilot
     public function nextSearch(array $settings): ?array
     {
         $recent = OutreachSearch::where('created_at', '>=', now()->subDays((int) config('creatium.outreach.autopilot.repeat_days')))
-            ->where('status', '!=', 'failed')->get(['country', 'city', 'category'])
+            // Give other cities a turn before retrying a failed search.
+            ->where(fn ($query) => $query->where('status', '!=', 'failed')
+                ->orWhere('updated_at', '>', now()->subHour()))
+            ->get(['country', 'city', 'category'])
             ->map(fn ($s) => $s->country . '|' . $s->city . '|' . $s->category)->flip();
 
         $markets = collect($settings['plan'])

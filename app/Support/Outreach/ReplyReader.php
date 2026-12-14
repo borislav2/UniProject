@@ -133,11 +133,11 @@ class ReplyReader
         $state = self::state()[$box['id']] ?? [];
         $last = (int) ($state['last_uid'] ?? 0);
         $inbox = null;
+        $matched = 0;
 
         try {
             $inbox = $this->factory()->make($box['imap']);
             $headers = $inbox->unseen($last, (int) config('creatium.outreach.replies.per_run'));
-            $matched = 0;
             foreach ($headers as $header) {
                 $row = $this->handle($box, $header, $inbox, $dryRun);
                 $rows[] = ['box' => $box['id'], 'uid' => $header['uid'], 'from' => $header['from']] + $row;
@@ -158,6 +158,7 @@ class ReplyReader
                 // Обработените до грешката писма са отбелязани: следващото пускане продължава оттам.
                 self::remember($box['id'], [
                     'last_uid' => $last, 'last_check_at' => now()->toIso8601String(), 'connected' => false,
+                    'matched_total' => (int) ($state['matched_total'] ?? 0) + $matched,
                     'last_error' => mb_substr($error, 0, 250), 'last_error_at' => now()->toIso8601String(),
                 ]);
             }
@@ -273,6 +274,10 @@ class ReplyReader
             'reply_snippet' => $snippet, 'replied_at' => now(), 'reply_kind' => $kind,
             'reply_message_id' => mb_substr($key, 0, 255), 'reply_mailbox' => $box['id'],
         ]);
+
+        if ($kind !== 'out_of_office' && ($p->send_queue['kind'] ?? null) === 'followup') {
+            $p->forceFill(['send_queue' => null, 'send_queued_at' => null, 'send_queue_error' => null]);
+        }
 
         switch ($kind) {
             case 'bounce':

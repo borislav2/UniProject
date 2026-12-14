@@ -19,6 +19,7 @@ class LeadAttribution
             'utm_source' => self::clean($request->query('utm_source')),
             'utm_medium' => self::clean($request->query('utm_medium')),
             'utm_campaign' => self::clean($request->query('utm_campaign')),
+            'utm_content' => self::clean($request->query('utm_content')),
         ];
 
         $referrerHost = null;
