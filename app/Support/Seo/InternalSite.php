@@ -22,18 +22,7 @@ use Throwable;
 class InternalSite
 {
     /** Middleware, които правят нещо навън или пишат в базата след отговора: не са нужни за четене на страница. */
-    private const SKIP_MIDDLEWARE = [
-        \App\Http\Middleware\PublishBlogToFacebook::class,
-        \App\Http\Middleware\PublishBlogToLinkedIn::class,
-        \App\Http\Middleware\MonitorClientSites::class,
-        \App\Http\Middleware\RunOutreachAutopilot::class,
-        \App\Http\Middleware\CollectOpportunities::class,
-        \App\Http\Middleware\RunSeoHealth::class,
-        \App\Http\Middleware\SubmitToIndexNow::class,
-        \App\Http\Middleware\SendSiteCheckFollowUps::class,
-        \App\Http\Middleware\RemindUnansweredLeads::class,
-        \App\Http\Middleware\ReadOutreachReplies::class,
-    ];
+    private const SKIP_MIDDLEWARE = [\App\Http\Middleware\RunBackgroundTasks::class];
 
     public const USER_AGENT = 'CreatiumSeoHealth/1.0 (internal)';
 

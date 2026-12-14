@@ -5,6 +5,8 @@
 // Английската версия на текстовете е в config/creatium_en.php (същите ключове). Ако ключ липсва там, ползва се този.
 
 return [
+    'scheduler' => filter_var(env('CREATIUM_SCHEDULER', false), FILTER_VALIDATE_BOOLEAN),
+
     'contact' => [
         // TODO: сменете с реалните данни на бизнеса (или задайте в .env)
         'email' => env('CREATIUM_EMAIL', 'info@creatiumlab.com'),
