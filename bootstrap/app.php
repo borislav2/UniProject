@@ -4,8 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\CaptureLeadAttribution;
-use App\Http\Middleware\PublishBlogToFacebook;
-use App\Http\Middleware\PublishBlogToLinkedIn;
+use App\Http\Middleware\RunBackgroundTasks;
 use App\Http\Middleware\CheckAdminAccess;
 use App\Http\Middleware\RequireRole;
 use App\Http\Middleware\SetLocale;
@@ -21,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => CheckAdminAccess::class,
             'role' => RequireRole::class,
         ]);
-        $middleware->web(append: [\App\Http\Middleware\DesignPreview::class, CaptureLeadAttribution::class, PublishBlogToFacebook::class, PublishBlogToLinkedIn::class, \App\Http\Middleware\MonitorClientSites::class, \App\Http\Middleware\RunOutreachAutopilot::class, \App\Http\Middleware\CollectOpportunities::class, \App\Http\Middleware\RunSeoHealth::class, \App\Http\Middleware\SubmitToIndexNow::class, \App\Http\Middleware\SendSiteCheckFollowUps::class, \App\Http\Middleware\RemindUnansweredLeads::class, \App\Http\Middleware\ReadOutreachReplies::class]);
+        $middleware->web(append: [\App\Http\Middleware\DesignPreview::class, CaptureLeadAttribution::class, RunBackgroundTasks::class]);
         // One-click unsubscribe (RFC 8058) is a POST from the mail provider, without a session or CSRF token.
         $middleware->validateCsrfTokens(except: ['otpisvane/*']);
         $middleware->prepend(\App\Http\Middleware\RedirectToCleanPath::class);

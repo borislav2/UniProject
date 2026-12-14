@@ -491,9 +491,7 @@ class SeoToolsTest extends TestCase
     public function test_internal_crawl_does_not_trigger_the_background_publishers(): void
     {
         $skipped = (new \ReflectionClassConstant(InternalSite::class, 'SKIP_MIDDLEWARE'))->getValue();
-        foreach ([\App\Http\Middleware\PublishBlogToFacebook::class, \App\Http\Middleware\PublishBlogToLinkedIn::class, \App\Http\Middleware\RunOutreachAutopilot::class, \App\Http\Middleware\CollectOpportunities::class, \App\Http\Middleware\MonitorClientSites::class, \App\Http\Middleware\RunSeoHealth::class] as $class) {
-            $this->assertContains($class, $skipped);
-        }
+        $this->assertContains(\App\Http\Middleware\RunBackgroundTasks::class, $skipped);
     }
 
     // ------------------------------------------------------------ внасяне от Search Console
