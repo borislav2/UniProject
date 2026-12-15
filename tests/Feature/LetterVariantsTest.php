@@ -373,19 +373,19 @@ class LetterVariantsTest extends TestCase
         }
     }
 
-    public function test_the_follow_up_email_shows_the_variant_lines_and_keeps_the_legacy_text_without_them(): void
+    public function test_the_follow_up_email_hides_details_in_legacy_and_variant_text(): void
     {
         $p = $this->prospect('bg', ['viewport'], [], 5);
         $base = ['first_name' => 'Иван', 'sender' => 'Creatium Lab', 'first_date' => '03.12.2026', 'finding' => 'Не е настроен за телефон'];
         $mailbox = ['address' => 'box@send.test', 'name' => 'Creatium Lab'];
         $legacy = (new OutreachFollowUpMail($p, $base, 'Re: Тема', $mailbox))->render();
-        $this->assertStringContainsString('Пишем ви отново накратко', $legacy);
+        $this->assertStringContainsString('Открихме 1 проблем на сайта ви.', $legacy);
 
         $lines = LetterVariants::followUp($p, '03.12.2026');
         $variant = (new OutreachFollowUpMail($p, $base + ['lines' => $lines], 'Re: Тема', $mailbox))->render();
         $this->assertStringNotContainsString('Пишем ви отново накратко', $variant);
-        $this->assertStringContainsString($lines[0], html_entity_decode($variant, ENT_QUOTES));
-        $this->assertStringContainsString('Запазете час за разговор', $variant);
+        $this->assertStringNotContainsString($lines[0], html_entity_decode($variant, ENT_QUOTES));
+        $this->assertStringContainsString('Проверете сайта си безплатно', $variant);
     }
 
     // ---------------------------------------------------------------- без API

@@ -232,39 +232,39 @@ class OutreachReportCadenceTest extends TestCase
         $this->assertNull($p->fresh()->site_report);
     }
 
-    public function test_the_letter_links_to_the_report_in_both_languages_and_stays_within_the_copy_rule(): void
+    public function test_the_letter_and_reminder_show_only_the_count_and_free_check_in_both_languages(): void
     {
         $this->fakeAudit();
         $bg = $this->prospect(['findings' => [['title' => 'Не е настроен за телефон', 'detail' => 'x', 'status' => 'fail']]]);
         $en = $this->prospect(['country' => 'ie', 'language' => 'en', 'findings' => [['title' => 'Не е настроен за телефон', 'detail' => 'x', 'status' => 'fail']]]);
 
-        // Без доклад писмото е както преди.
-        $data = ['first_name' => 'Иван', 'observation' => "Проверихме сайта.\n– Проблем. Обяснение.", 'sender' => 'Владимир'];
-        $this->assertStringNotContainsString('/doklad/', (new OutreachMail($bg, $data, 'Тема'))->render());
+        $data = ['first_name' => 'Иван', 'observation' => "Hidden detail.\n– Secret issue.", 'sender' => 'Creatium Lab', 'lines' => ['Hidden detail.']];
+        $this->assertStringContainsString('Открихме 1 проблем на сайта ви.', (new OutreachMail($bg, $data, 'Тема'))->render());
 
-        SiteReports::generate($bg);
-        SiteReports::generate($en);
-
-        $mail = new OutreachMail($bg->fresh(), $data, 'Тема');
-        $html = $mail->render();
-        $this->assertMatchesRegularExpression('#href="[^"]*/doklad/' . $bg->id . '\?[^"]*signature=#', $html);
-        $this->assertStringContainsString('Направихме кратка проверка на сайта ви', $html);
-        // Със доклад общият ред за безплатната проверка се заменя от него.
-        $this->assertStringNotContainsString('Безплатната ни проверка изпраща', $html);
-        $text = view('emails.outreach-text', $mail->content()->with + ['links' => $mail->links()])->render();
-        $this->assertStringContainsString('/doklad/' . $bg->id, $text);
-
-        $enData = ['first_name' => 'John', 'observation' => "We checked.\n– The website is not set up for mobile phones. Most customers use a phone.", 'sender' => 'Vladimir'];
-        $enHtml = (new OutreachMail($en->fresh(), $enData, 'Subject'))->render();
-        $this->assertMatchesRegularExpression('#href="[^"]*/en/report/' . $en->id . '\?[^"]*signature=#', $enHtml);
-        $this->assertStringContainsString('We made a short check of your website', $enHtml);
-
-        // Правилото на собствениците: без тирета и двоеточия в добавения ред.
-        foreach (['Направихме кратка проверка на сайта ви и подготвихме резултата на лична страница само за вас. Там са оценката, трите най-важни неща за оправяне и какво вече е наред.', 'We made a short check of your website and put the result on a personal page for you. It shows the score, the three most important things to fix and what is already fine.'] as $line) {
-            $this->assertDoesNotMatchRegularExpression('/[:–—]|\s-\s/u', $line);
+        foreach ([$bg, $en] as $prospect) {
+            SiteReports::generate($prospect);
+            $prospect->refresh();
+            $count = count($prospect->site_report['issues']);
+            $this->assertGreaterThan(0, $count);
+            foreach ([OutreachMail::class, \App\Mail\OutreachFollowUpMail::class] as $class) {
+                $mail = new $class($prospect, $data, 'Subject');
+                $html = $mail->render();
+                $content = $mail->content();
+                $text = view($content->text, $content->with)->render();
+                foreach ([$html, $text] as $body) {
+                    $this->assertStringContainsString($prospect === $bg ? "Открихме $count проблем" : "We found $count issue", $body);
+                    $this->assertStringNotContainsString('Hidden detail', $body);
+                    $this->assertStringNotContainsString('Secret issue', $body);
+                    $this->assertStringNotContainsString('/doklad/', $body);
+                    $this->assertStringNotContainsString('/en/report/', $body);
+                    $this->assertStringContainsString('/otpisvane/', $body);
+                }
+                $this->assertStringContainsString('/check?', $html);
+                $this->assertStringContainsString(OutreachMail::targets($mail->language())['check'], $text);
+            }
         }
         // Отписването и one-click остават.
-        $this->assertStringContainsString('отпишете се тук', $html);
+        $this->assertStringContainsString('/otpisvane/', $html);
         $this->assertArrayHasKey('List-Unsubscribe-Post', $mail->headers()->text);
     }
 
@@ -392,7 +392,7 @@ class OutreachReportCadenceTest extends TestCase
         $user = $this->user();
 
         $this->assertNull(Sender::deliver($p->fresh(), 'Тема', ['first_name' => '', 'observation' => 'Проверихме сайта ви и намерихме неща.', 'sender' => $user->name], $user->id));
-        Mail::assertSent(OutreachMail::class, fn ($m) => str_contains($m->render(), '/doklad/' . $p->id) && $m->headers()->text['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click');
+        Mail::assertSent(OutreachMail::class, fn ($m) => str_contains($m->render(), "/o/{$p->id}/check?signature=") && ! str_contains($m->render(), '/doklad/') && $m->headers()->text['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click');
         $this->assertSame(1, ClientEmail::where('outreach_prospect_id', $p->id)->whereNotNull('sent_at')->count());
 
         // Бизнес, на когото не се пише по пазарни правила, не получава писмо дори да има доклад.

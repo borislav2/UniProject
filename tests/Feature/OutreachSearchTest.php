@@ -131,13 +131,13 @@ class OutreachSearchTest extends TestCase
 
         Mail::assertSent(OutreachMail::class, function (OutreachMail $mail) use ($prospect) {
             $html = $mail->render();
-            $this->assertStringContainsString('проверихме и сайта на Ресторант Лозата (lozata.bg)', $html);
-            $this->assertStringContainsString('Липсва описание в резултатите на Google', $html);
+            $this->assertStringContainsString('Открихме ' . count($prospect->findings) . ' проблем', $html);
+            $this->assertStringNotContainsString('Липсва описание в резултатите на Google', $html);
             // Линковете минават през проследяването на кликове; текстовата версия е с чистите адреси.
             $this->assertStringContainsString("/o/{$prospect->id}/check?signature=", $html);
-            $this->assertStringContainsString("/o/{$prospect->id}/booking?signature=", $html);
-            $this->assertStringContainsString('/kontakti?utm_source=outreach&utm_medium=email&utm_campaign=first-email#konsultatsiya', $mail->textView ? view($mail->textView, $mail->buildViewData())->render() : '');
-            $this->assertStringContainsString('Запазете час за разговор', $html);
+            $this->assertStringNotContainsString("/o/{$prospect->id}/booking?signature=", $html);
+            $this->assertStringContainsString(OutreachMail::targets()['check'], $mail->textView ? view($mail->textView, $mail->buildViewData())->render() : '');
+            $this->assertStringContainsString('Проверете сайта си безплатно', $html);
             $this->assertStringContainsString('публикуван като контакт на Ресторант Лозата', $html);
 
             return $mail->hasTo('info@lozata.bg') && $mail->mailSubject === 'Резултати от проверка на сайта на Ресторант Лозата';
