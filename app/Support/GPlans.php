@@ -53,7 +53,7 @@ class GPlans
         return trim(($tag !== '' ? mb_convert_case($tag, MB_CASE_TITLE, 'UTF-8') . ' ' : '') . $card['name']);
     }
 
-    /** „от €500/месец“ as text; empty when the plan has no monthly figure. */
+    /** „от €200/месец“ as text; empty when the plan has no monthly figure. */
     public static function priceLine(array $card): string
     {
         return filled($card['monthly'] ?? null) ? trim(($card['from'] ?? '') . ' ' . $card['monthly']) . __('/месец') : '';
@@ -79,7 +79,7 @@ class GPlans
         return null;
     }
 
-    /** „€1 200“ with a no-break space, which every font draws as a space (the thin one of PlanBilling::money() reads like „€1200“ in Geologica). */
+    /** „€2 000“ with a no-break space, which every font draws as a space (the thin one of PlanBilling::money() reads like „€2000“ in Geologica). */
     private static function money(int $amount): string
     {
         return str_replace(PlanBilling::THIN_SPACE, "\u{00A0}", PlanBilling::money($amount));

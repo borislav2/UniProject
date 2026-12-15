@@ -192,7 +192,7 @@ class FinalPricesMigrationTest extends TestCase
 
         $this->assertFalse(ContentBlock::where('key', 'home_hero' . FinalPrices2026::BACKUP_SUFFIX)->exists());
         $this->assertSame(config('creatium.plans.items.0.prices.0'), app(Content::class)->get('plans.items.0.prices.0'));
-        $this->get('/paketi')->assertOk()->assertSee('€500')->assertDontSee('€600 старт');
+        $this->get('/paketi')->assertOk()->assertSee('€200')->assertDontSee('€600 старт');
     }
 
     public function test_nothing_happens_without_overrides(): void

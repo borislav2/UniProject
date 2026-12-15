@@ -6,7 +6,7 @@ namespace App\Support;
  * Месечно / годишно плащане на абонамента на /paketi (`plans.billing`, собствениците, ноември 2026).
  *
  * Един модел на цените навсякъде (17.11.2026, решение на собствениците): само месечен абонамент, без еднократна стартова цена и без капаро.
- * Цените са фиксирани и се четат от текста на пакета: `prices` е един ред („от €500 / месец“), първото число в него е месечният абонамент X.
+ * Цените са фиксирани и се четат от текста на пакета: `prices` е един ред („от €200 / месец“), първото число в него е месечният абонамент X.
  * Стар запис с два реда (стартова цена и абонамент) още се чете: тогава първият ред е стартовата цена S, вторият е абонаментът.
  * Годишно плащане: абонаментът за 12 месеца се плаща като `yearly_months` (10) месеца, т.е. 2 месеца безплатно.
  *   месечно:  на месец X;   първа година 12 × X   (със стартова цена S: S + 11 × X, първият месец е в нея)
@@ -31,7 +31,7 @@ class PlanBilling
         return $billing;
     }
 
-    /** The first euro amount in a price line („от €500 / месец“, „от €1 200 / месец“), or null. */
+    /** The first euro amount in a price line („от €200 / месец“, „от €600 / месец“), or null. */
     public static function amount(?string $line): ?int
     {
         if (preg_match('/€\s?(\d[\d\s.,]*)/u', (string) $line, $m) && ($digits = preg_replace('/\D/', '', $m[1])) !== '') {
@@ -120,8 +120,8 @@ class PlanBilling
     }
 
     /**
-     * What a package card on /paketi shows (owners, November 2026): a big „от €500“, the caption „на месец“, and the yearly
-     * subscription („€5 000 на година“, with „абонамент, 2 месеца безплатно“). Keys: from, caption, second, note.
+     * What a package card on /paketi shows (owners, November 2026): a big „от €200“, the caption „на месец“, and the yearly
+     * subscription („€2 000 на година“, with „абонамент, 2 месеца безплатно“). Keys: from, caption, second, note.
      */
     public static function cardPrice(array $billing, array $plan, int $planIndex): array
     {

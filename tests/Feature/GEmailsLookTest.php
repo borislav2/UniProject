@@ -172,7 +172,7 @@ class GEmailsLookTest extends TestCase
         $this->assertStringNotContainsString('Вижте демото', $bare);
         $this->assertStringNotContainsString('P.S.', $bare);
         // The prices and the rest of the offer are untouched.
-        $this->assertStringContainsString('€800', $bare);
+        $this->assertStringContainsString('€400', $bare);
         $this->assertStringContainsString('Pro Ускорение', $bare);
     }
 

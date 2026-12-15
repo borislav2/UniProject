@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 {{-- Home page of the redesign (concept G). The same content blocks and SEO as the current home page, a different layout. --}}
-@section('title', __('Изработка на сайтове и дигитален маркетинг от €500'))
+@section('title', __('Изработка на сайтове и дигитален маркетинг от €200'))
 @section('meta_description', __('Сайт, който носи запитвания, плюс видимост в Google, Google Maps и ChatGPT. За бизнеси в България, с фиксирана цена и калкулатор на ползата.'))
 
 @section('g_lean', '1')
@@ -44,18 +44,9 @@
 
 @section('content')
 
-{{-- Hero, the scroll intro. First screen: a dark stage with the big wordmark (its "i" is a map pin), the headline, the sub line and both buttons. With JavaScript
-     (and no reduced motion) the stage stays pinned: the pin lifts into a phone and four steps play (search, found, the site, the inquiry), the camera goes
-     through a portal and the stage gives way to the page with a short closing line. Without JavaScript, or with reduced motion, it is the same markup as a
-     hero, the four steps as a list and a still phone. The headline is plain server text (the LCP), nothing starts hidden. Behaviour: resources/js/g-scroll.js,
-     styles: resources/css/g-scroll.css. Mock-up labels are decorative (aria-hidden) and go through __(). --}}
 @php
-    $storyQuery = (string) ($hero['g_story_query'] ?? '');
     $storySteps = collect((array) ($hero['g_story'] ?? []))->filter(fn ($step) => filled($step['title'] ?? null))->values();
     $stepOf = sprintf('%02d', $storySteps->count());
-    $svgSearch = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
-    $svgCheck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-width="1.6"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
-    $bars = [35, 50, 42, 66, 58, 90];
 @endphp
 <section class="g-sc" data-g-scene aria-label="{{ __('Начало') }}">
     <div class="g-sc-stage">
@@ -76,7 +67,6 @@
                     </div>
                     @if($storySteps->isNotEmpty())
                     <div class="g-sc-txt">
-                        <div class="g-sc-prog" aria-hidden="true">@foreach($storySteps as $step)<i></i>@endforeach</div>
                         <ol class="g-sc-stk">
                             @foreach($storySteps as $step)
                                 <li class="g-sc-stp"><span class="g-mono" data-of="{{ $stepOf }}">{{ sprintf('%02d', $loop->iteration) }}</span><h2>{{ $step['title'] }}</h2>@if(filled($step['text'] ?? null))<p>{{ $step['text'] }}</p>@endif</li>
@@ -84,52 +74,9 @@
                         </ol>
                     </div>
                     @endif
-                    @if(filled($hero['g_story_hint'] ?? null))<div class="g-sc-hint" aria-hidden="true"><span class="g-mono">{{ $hero['g_story_hint'] }}</span><i></i></div>@endif
                 </div>
             </div>
-            @if($storySteps->count() === 4)
-            {{-- The stage: a decorative phone, four panels (search, results, the site, the inquiry) that the script scrolls through --}}
-            <div class="g-sc-viz" aria-hidden="true"><i class="g-sc-glow"></i><div class="g-sc-cam"><div class="g-sc-ph">
-                <div class="sb"><span>9:41</span><i></i></div><i class="isl"></i>
-                <div class="vp"><div class="trk">
-                    <div class="pn p1"><i class="rg"></i>
-                        <div class="chips"><span class="chip on">{{ __('Сайтове') }}</span><span class="chip">{{ __('Карти') }}</span><span class="chip">{{ __('AI асистент') }}</span></div>
-                        <div class="mono">{{ __('Търсене') }}</div>
-                        <div class="pill"><span class="ic">{!! $svgSearch !!}</span><span class="qt"><span class="g-sc-typed">{{ $storyQuery }}</span><b class="g-sc-caret"></b></span></div>
-                    </div>
-                    <div class="pn p2">
-                        <div class="pill sm"><span class="ic">{!! $svgSearch !!}</span><span class="qt">{{ $storyQuery }}</span></div>
-                        <div class="ai"><div class="aih"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg><span class="mono">{{ __('AI отговор') }}</span></div><i class="sk" style="width:92%"></i><span class="tag">{{ __('Вашата счетоводна кантора') }}</span><i class="sk" style="width:70%"></i></div>
-                        <div class="mono rl">{{ __('Резултати') }}</div>
-                        <div class="row" style="top:242px"><i class="fav"></i><div class="tt"><i class="sk" style="width:62%"></i><i class="sk s2"></i></div><i class="sk s3"></i></div>
-                        <div class="row" style="top:340px"><i class="fav"></i><div class="tt"><i class="sk" style="width:55%"></i><i class="sk s2"></i></div><i class="sk s3"></i></div>
-                        <div class="row me" style="top:438px"><i class="fav">{{ mb_substr(__('Вашата счетоводна кантора'), 0, 1) }}</i><div class="tt"><b>{{ __('Вашата счетоводна кантора') }}</b><small>{{ __('Вашият сайт') }}</small></div><i class="sk s3"></i></div>
-                    </div>
-                    <div class="pn p3">
-                        <div class="sbar"><i></i><span>{{ __('Вашата счетоводна кантора') }}</span></div>
-                        <div class="h3"><i class="rg"></i><h3>{{ __('Вашата счетоводна кантора') }}</h3><p>{{ __('Ясен сайт, който се чете лесно на телефон.') }}</p><div class="btn3"><span data-sent="{{ __('Изпратено') }}">{{ __('Изпратете запитване') }}</span></div></div>
-                        <div class="cl">@foreach([0, 1, 2] as $n)<div>{!! $svgCheck !!}<span><i class="sk" style="width:{{ [86, 64, 76][$n] }}%"></i><i class="sk s2"></i></span></div>@endforeach</div>
-                    </div>
-                    <div class="pn p4">
-                        <div class="mono ql">{{ __('Запитвания') }}</div>
-                        <div class="toast"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b>{{ __('Ново запитване') }}</b><small>{{ __('от формата на сайта ви, преди малко') }}</small><i class="dt"></i></div>
-                        <div class="old"><i class="sk" style="width:50%"></i><i class="sk s2"></i></div>
-                        <div class="rep"><div class="mono">{{ __('Отчет за месеца') }}</div><small>{{ __('Пращаме го всеки месец') }}</small><div class="bars">@foreach($bars as $n => $h)<i class="{{ $n === 5 ? 'hi' : '' }}" style="height:{{ $h }}%"></i>@endforeach</div></div>
-                    </div>
-                </div><i class="thumb"></i></div>
-            </div></div></div>
-            <i class="g-pin g-sc-pin" aria-hidden="true"><b></b><i></i><s></s></i>
-            <i class="g-sc-rip" aria-hidden="true"></i><i class="g-sc-ring" aria-hidden="true"></i><i class="g-sc-flash" aria-hidden="true"></i>
-            @endif
         </div>
-        <div class="g-sc-paper" aria-hidden="true"></div>
-        <div class="g-sc-end"><div class="g-wrap"><div class="g-sc-endin">
-            @if(filled($heroLead))<p>{{ $heroLead }}</p>@endif
-            <div class="g-sc-btns">
-                <a class="g-btn" href="{{ g_offer_url() }}">{{ __('Изпратете запитване') }}<i></i></a>
-                <a class="g-btn g-ghost" href="{{ lroute('site-check') }}">{{ __('Проверете сайта си') }}<i></i></a>
-            </div>
-        </div></div></div>
     </div>
 </section>
 

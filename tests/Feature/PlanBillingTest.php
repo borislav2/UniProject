@@ -26,7 +26,7 @@ class PlanBillingTest extends TestCase
     {
         // One price model (17.11.2026): one price line, the monthly subscription, no start price.
         $items = $this->plans()['items'];
-        foreach ([[500, 0], [800, 1], [1200, 2]] as [$monthly, $i]) {
+        foreach ([[200, 0], [400, 1], [600, 2]] as [$monthly, $i]) {
             $this->assertNull(PlanBilling::startPrice($items[$i]));
             $this->assertSame($monthly, PlanBilling::monthlyPrice($items[$i]));
         }
@@ -48,8 +48,8 @@ class PlanBillingTest extends TestCase
         $items = $this->plans()['items'];
 
         // Without a start price the year is twelve months; yearly billing is 10 months (2 months free), the same figures as design G.
-        $this->assertSame(['monthly' => 500, 'once' => null, 'instead' => null, 'year' => 6000], PlanBilling::figures($billing, $items[0], 0, 'monthly'));
-        foreach ([[5000, 6000], [8000, 9600], [12000, 14400]] as $i => [$once, $instead]) {
+        $this->assertSame(['monthly' => 200, 'once' => null, 'instead' => null, 'year' => 2400], PlanBilling::figures($billing, $items[0], 0, 'monthly'));
+        foreach ([[2000, 2400], [4000, 4800], [6000, 7200]] as $i => [$once, $instead]) {
             $yearly = PlanBilling::figures($billing, $items[$i], $i, 'yearly');
             $this->assertSame([$once, $instead, $once], [$yearly['once'], $yearly['instead'], $yearly['year']]);
             $this->assertSame($this->plans()['g_items'][$i]['yearly'], $yearly['once']);
@@ -70,13 +70,13 @@ class PlanBillingTest extends TestCase
         $item = $this->plans()['items'][0];
 
         $yearly = PlanBilling::cell($billing, $item, 0, 'yearly');
-        $this->assertSame('€5' . self::TS . '000', $yearly['price']);
+        $this->assertSame('€2' . self::TS . '000', $yearly['price']);
         $this->assertSame('/ година', $yearly['suffix']);
-        $this->assertSame('вместо €6' . self::TS . '000 при месечно плащане', $yearly['sub']);
-        $this->assertSame('€5' . self::TS . '000 за абонамент за 12 месеца', $yearly['year']);
+        $this->assertSame('вместо €2' . self::TS . '400 при месечно плащане', $yearly['sub']);
+        $this->assertSame('€2' . self::TS . '000 за абонамент за 12 месеца', $yearly['year']);
 
         // Без цена на старта: 12 × месеца; текстът от пакета има предимство за месечния вариант.
-        $this->assertSame('€6' . self::TS . '000 за 12 месеца (12 × €500)', PlanBilling::cell($billing, $item, 0, 'monthly')['year']);
+        $this->assertSame('€2' . self::TS . '400 за 12 месеца (12 × €200)', PlanBilling::cell($billing, $item, 0, 'monthly')['year']);
         $item['year_total'] = 'Моят текст';
         $this->assertSame('Моят текст', PlanBilling::cell($billing, $item, 0, 'monthly')['year']);
 
@@ -94,33 +94,33 @@ class PlanBillingTest extends TestCase
     public function test_text_lines_state_the_monthly_subscription_and_the_yearly_option(): void
     {
         $lines = implode("\n", PlanBilling::textLines($this->plans(), true));
-        $this->assertStringContainsString('Core Изграждане. от €500 / месец', $lines);
-        $this->assertStringContainsString('Pro Ускорение. от €800 / месец', $lines);
-        $this->assertStringContainsString('Enterprise Партньорство. от €1 200 / месец', $lines);
-        $this->assertStringContainsString('€5' . self::TS . '000 вместо €6' . self::TS . '000', $lines);
-        $this->assertStringContainsString('€8' . self::TS . '000 вместо €9' . self::TS . '600', $lines);
-        $this->assertStringContainsString('€12' . self::TS . '000 вместо €14' . self::TS . '400', $lines);
+        $this->assertStringContainsString('Core Изграждане. от €200 / месец', $lines);
+        $this->assertStringContainsString('Pro Ускорение. от €400 / месец', $lines);
+        $this->assertStringContainsString('Enterprise Партньорство. от €600 / месец', $lines);
+        $this->assertStringContainsString('€2' . self::TS . '000 вместо €2' . self::TS . '400', $lines);
+        $this->assertStringContainsString('€4' . self::TS . '000 вместо €4' . self::TS . '800', $lines);
+        $this->assertStringContainsString('€6' . self::TS . '000 вместо €7' . self::TS . '200', $lines);
         $this->assertStringContainsString('Всичко необходимо, за да присъства бизнесът ви професионално онлайн.', $lines);
-        $this->assertDoesNotMatchRegularExpression(\App\Support\OnePriceModel2026::OLD_PATTERN, $lines);
+        $this->assertDoesNotMatchRegularExpression(OnePriceModelTest::OBSOLETE, $lines);
     }
 
     public function test_kreo_the_faq_answer_and_llms_use_the_one_price_model(): void
     {
         $knowledge = SiteKnowledge::text();
-        foreach (['от €500 / месец', 'от €800 / месец', 'от €1 200 / месец', 'само месечен абонамент, без еднократна стартова цена', 'Работен капацитет на месец'] as $text) {
+        foreach (['от €200 / месец', 'от €400 / месец', 'от €600 / месец', 'само месечен абонамент, без еднократна стартова цена', 'Работен капацитет на месец'] as $text) {
             $this->assertStringContainsString($text, $knowledge);
         }
-        $this->assertDoesNotMatchRegularExpression(\App\Support\OnePriceModel2026::OLD_PATTERN, $knowledge);
+        $this->assertDoesNotMatchRegularExpression(OnePriceModelTest::OBSOLETE, $knowledge);
         $this->assertStringNotContainsString('плъзгач', $knowledge);
 
         $answer = FaqResponder::answer('Колко струва сайт?');
-        $this->assertStringContainsString('от €500 / месец', $answer);
-        $this->assertStringContainsString('от €800 / месец', $answer);
+        $this->assertStringContainsString('от €200 / месец', $answer);
+        $this->assertStringContainsString('от €400 / месец', $answer);
         $this->assertStringContainsString('/paketi', $answer);
 
         $this->get('/llms.txt')->assertOk()
-            ->assertSee('- Core Изграждане. от €500 / месец', false)
-            ->assertSee('- Enterprise Партньорство. от €1 200 / месец', false)
+            ->assertSee('- Core Изграждане. от €200 / месец', false)
+            ->assertSee('- Enterprise Партньорство. от €600 / месец', false)
             ->assertDontSee('плъзгач', false);
     }
 

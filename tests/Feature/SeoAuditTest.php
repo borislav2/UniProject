@@ -273,7 +273,7 @@ class SeoAuditTest extends TestCase
 
         $this->design('g');
         $body = $this->get('/llms.txt')->assertOk()->getContent();
-        $this->assertStringContainsString('Core Изграждане. от €500/месец', $body);
+        $this->assertStringContainsString('Core Изграждане. от €200/месец', $body);
         $this->assertStringNotContainsString('Стартов двигател', $body);
         $this->assertStringContainsString('razrabotka-na-softuer', $body);
         $this->assertStringContainsString('Телефон ' . config('creatium.g_phone'), $body);
@@ -377,7 +377,7 @@ class SeoAuditTest extends TestCase
         $this->assertSame('ProfessionalService', $org['@type']);
         $this->assertSame(Schema::organizationId(), $org['@id']);
         $this->assertSame('+359 895 457 247', $org['telephone']);
-        $this->assertSame('€500 – €1200+', $org['priceRange'], 'both designs show the same monthly price range');
+        $this->assertSame('€200 – €600+', $org['priceRange'], 'both designs show the same monthly price range');
         $this->assertSame('http://localhost/images/logo.webp', $org['logo']);
         $this->assertContains('https://www.facebook.com/profile.php?id=61595819339267', $org['sameAs']);
         $this->assertContains('https://maps.app.goo.gl/vkBxxnC33SqBRcDH7', $org['sameAs']);
@@ -391,7 +391,7 @@ class SeoAuditTest extends TestCase
         [$org] = $this->jsonLd($this->get('/')->getContent());
         $this->assertSame(config('creatium.g_phone'), $org['telephone']);
         $this->assertSame(config('creatium.g_phone'), $org['contactPoint']['telephone']);
-        $this->assertSame('€500 – €1200+', $org['priceRange']);
+        $this->assertSame('€200 – €600+', $org['priceRange']);
         $this->get('/')->assertSee(config('creatium.g_phone'));
 
         // The LinkedIn page of the company joins sameAs as soon as the owners set it.

@@ -101,14 +101,14 @@ class OnlineOfferTest extends TestCase
         config(['creatium.design' => 'g']);
         $offer = $this->send($this->lead(), 'offer-active');
 
-        $this->assertSame(800, $offer->monthly);
-        $this->assertSame(8000, $offer->yearly);
+        $this->assertSame(400, $offer->monthly);
+        $this->assertSame(4000, $offer->yearly);
 
         // Config се променя след изпращането, страницата държи числата от писмото.
         config(['creatium.plans.g_items.1.monthly' => 999, 'creatium.plans.g_items.1.yearly' => 9990]);
         $html = $this->open($offer)->assertOk()->getContent();
-        $this->assertStringContainsString('€800', $html);
-        $this->assertMatchesRegularExpression('/€8[\s\x{00A0}\x{2009}\x{202F}]000/u', $html);
+        $this->assertStringContainsString('€400', $html);
+        $this->assertMatchesRegularExpression('/€4[\s\x{00A0}\x{2009}\x{202F}]000/u', $html);
         $this->assertStringNotContainsString('999', $html);
         $this->assertStringContainsString('Студио Лавандула', $html);
         $this->assertStringContainsString('Pro Ускорение', $html);
@@ -129,9 +129,9 @@ class OnlineOfferTest extends TestCase
         $this->assertStringContainsString('€450', $html);
 
         $individual = $this->send($this->lead(), 'offer-individual');
-        $this->assertSame(1200, $individual->monthly);
+        $this->assertSame(600, $individual->monthly);
         $this->assertTrue($individual->price_from);
-        $this->assertSame(12000, $individual->yearly);
+        $this->assertSame(6000, $individual->yearly);
     }
 
     public function test_the_page_works_in_the_old_design_and_in_english(): void
@@ -139,7 +139,7 @@ class OnlineOfferTest extends TestCase
         Mail::fake();
         config(['creatium.design' => 'current']);
         $offer = $this->send($this->lead(), 'offer-start');
-        $this->open($offer)->assertOk()->assertSee('Приемам офертата')->assertSee('€500');
+        $this->open($offer)->assertOk()->assertSee('Приемам офертата')->assertSee('€200');
 
         $en = $this->send($this->lead(['locale' => 'en']), 'offer-start');
         $this->assertSame('en', $en->locale);

@@ -8,16 +8,19 @@ use App\Support\Chat\FaqResponder;
 use App\Support\Chat\SiteKnowledge;
 use App\Support\OnePriceModel2026;
 use App\Support\PlanBilling;
+use App\Support\PackagePrices2026;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
  * Един модел на цените навсякъде (17.11.2026, решение на собствениците): като в дизайн Г, само месечно, без капаро.
- * Core Изграждане от €500, Pro Ускорение от €800, Enterprise Партньорство от €1 200 на месец; годишно €5 000, €8 000, €12 000.
+ * Core Изграждане от €200, Pro Ускорение от €400, Enterprise Партньорство от €600 на месец; годишно €2 000, €4 000, €6 000.
  */
 class OnePriceModelTest extends TestCase
 {
     use RefreshDatabase;
+
+    public const OBSOLETE = '/€\s?(?:500|800|1[\s\x{202F}\x{00A0},]?200|650|100|300|5[\s\x{202F}\x{00A0},]?000|8[\s\x{202F}\x{00A0},]?000|12[\s\x{202F}\x{00A0},]?000)(?!\d)|капаро|депозит|deposit|еднократно|one-off|non-refundable|не се връща/iu';
 
     private function urls(): array
     {
@@ -30,7 +33,7 @@ class OnePriceModelTest extends TestCase
         ], array_map(fn ($slug) => '/izrabotka-na-sait-za-' . $slug, array_keys(config('creatium.industry_pages'))))));
     }
 
-    /** The text of a page without the form budget options („€500 до €800“, „€2 000 до €5 000“ are budget ranges, not prices). */
+    /** The text of a page without the form budget options („€200 до €400“, „€2 000 до €2 000“ are budget ranges, not prices). */
     private function body(string $path): ?string
     {
         $response = $this->get($path);
@@ -54,7 +57,7 @@ class OnePriceModelTest extends TestCase
                 if ($body === null) {
                     continue;
                 }
-                if (preg_match_all(OnePriceModel2026::OLD_PATTERN, $body, $m)) {
+                if (preg_match_all(self::OBSOLETE, $body, $m)) {
                     $failures[] = "$design $path " . implode(', ', array_unique($m[0]));
                 }
                 foreach (['капаро', 'депозит', 'deposit', 'не се връща', 'non-refundable', 'one-off', 'еднократно'] as $word) {
@@ -75,11 +78,11 @@ class OnePriceModelTest extends TestCase
         foreach (['current', 'g'] as $design) {
             config(['creatium.design' => $design]);
             $bg = $norm($this->get('/paketi')->assertOk()->getContent());
-            foreach (['€500', '€800', '€1 200', '€5 000', '€8 000', '€12 000'] as $price) {
+            foreach (['€200', '€400', '€600', '€2 000', '€4 000', '€6 000'] as $price) {
                 $this->assertStringContainsString($price, $bg, "$design /paketi $price");
             }
             $en = $norm($this->get('/en/packages')->assertOk()->getContent());
-            foreach (['€500', '€800', '€5,000', '€8,000', '€12,000'] as $price) {
+            foreach (['€200', '€400', '€2,000', '€4,000', '€6,000'] as $price) {
                 $this->assertStringContainsString($price, $en, "$design /en/packages $price");
             }
         }
@@ -88,22 +91,22 @@ class OnePriceModelTest extends TestCase
         foreach (['current', 'g'] as $design) {
             config(['creatium.design' => $design]);
             $faq = $norm($this->get('/vaprosi')->assertOk()->getContent());
-            $this->assertStringContainsString('Core Изграждане е от €500 на месец', $faq);
+            $this->assertStringContainsString('Core Изграждане е от €200 на месец', $faq);
             $this->assertStringContainsString('Плащането е месечно, по абонамент.', $faq);
-            $this->assertStringContainsString('€5 000, €8 000 и €12 000 на година', $faq);
+            $this->assertStringContainsString('€2 000, €4 000 и €6 000 на година', $faq);
             $terms = $norm($this->get('/usloviya')->assertOk()->getContent());
             $this->assertStringContainsString('Плащате само месечен абонамент според избрания пакет.', $terms);
-            $this->assertStringContainsString('€5 000 вместо €6 000, €8 000 вместо €9 600 и €12 000 вместо €14 400', $terms);
+            $this->assertStringContainsString('€2 000 вместо €2 400, €4 000 вместо €4 800 и €6 000 вместо €7 200', $terms);
             $this->assertStringContainsString('Последна промяна 17.11.2026', $terms);
             $enTerms = $norm($this->get('/en/terms')->assertOk()->getContent());
             $this->assertStringContainsString('You pay only a monthly subscription according to the package you choose.', $enTerms);
             $this->assertStringContainsString('Last updated 17 November 2026', $enTerms);
             $llms = $this->get('/llms.txt')->assertOk()->getContent();
-            $this->assertStringContainsString('от €500', $llms);
-            $this->assertStringContainsString('от €800', $llms);
-            $this->assertStringContainsString('от €1', $llms);
+            $this->assertStringContainsString('от €200', $llms);
+            $this->assertStringContainsString('от €400', $llms);
+            $this->assertStringContainsString('от €600', $llms);
             $deck = $norm($this->get('/prezentatsiya')->assertOk()->getContent());
-            $this->assertStringContainsString('€500', $deck);
+            $this->assertStringContainsString('€200', $deck);
         }
     }
 
@@ -126,19 +129,19 @@ class OnePriceModelTest extends TestCase
             foreach (['bg', 'en'] as $locale) {
                 app()->setLocale($locale);
                 $knowledge = SiteKnowledge::text();
-                $this->assertDoesNotMatchRegularExpression(OnePriceModel2026::OLD_PATTERN, $knowledge, "$design $locale");
+                $this->assertDoesNotMatchRegularExpression(self::OBSOLETE, $knowledge, "$design $locale");
                 $this->assertStringNotContainsStringIgnoringCase('deposit', $knowledge);
-                $this->assertStringContainsString($locale === 'en' ? 'from €500 / month' : 'от €500 / месец', $knowledge);
+                $this->assertStringContainsString($locale === 'en' ? 'from €200 / month' : 'от €200 / месец', $knowledge);
                 $this->assertStringContainsString($locale === 'en' ? 'monthly subscription only, with no one-time start price' : 'само месечен абонамент, без еднократна стартова цена', mb_strtolower($knowledge));
                 $answer = FaqResponder::answer($locale === 'en' ? 'How much does a website cost?' : 'Колко струва сайт?');
-                $this->assertDoesNotMatchRegularExpression(OnePriceModel2026::OLD_PATTERN, $answer, "$design $locale");
+                $this->assertDoesNotMatchRegularExpression(self::OBSOLETE, $answer, "$design $locale");
             }
         }
     }
 
     public function test_the_offer_defaults_have_no_start_price_and_no_deposit_and_the_old_saved_sends_still_render(): void
     {
-        foreach (['offer-start' => ['500', '€5 000 вместо €6 000'], 'offer-active' => ['800', '€8 000 вместо €9 600'], 'offer-individual' => ['от €1 200', '']] as $key => [$monthly, $yearly]) {
+        foreach (['offer-start' => ['200', '€2 000 вместо €2 400'], 'offer-active' => ['400', '€4 000 вместо €4 800'], 'offer-individual' => ['от €600', '']] as $key => [$monthly, $yearly]) {
             $fields = ClientEmails::find($key)['fields'];
             $this->assertSame('', $fields['price']['default'], $key);
             $this->assertFalse($fields['price']['required'], $key);
@@ -150,7 +153,7 @@ class OnePriceModelTest extends TestCase
             $data = collect($fields)->map(fn ($f) => $f['default'] ?? '')->all() + ['client_name' => 'Мария', 'business' => 'Студио'];
             $html = view('emails.client.offer', ['data' => $data, 'package' => ClientEmails::find($key)['package'], 'subject' => 'x'])->render();
             $text = \App\Support\PlainText::fromHtml($html);
-            $this->assertDoesNotMatchRegularExpression(OnePriceModel2026::OLD_PATTERN, $html, $key);
+            $this->assertDoesNotMatchRegularExpression(self::OBSOLETE, $html, $key);
             $this->assertStringNotContainsStringIgnoringCase('остатък от старта', $html);
             $this->assertStringContainsString('/ месец', $text);
             // Only the monthly cell: the single price box is full width.
@@ -171,7 +174,7 @@ class OnePriceModelTest extends TestCase
             $data = collect($fields)->map(fn ($f) => $f['default'] ?? '')->all() + ['client_name' => 'Мария', 'business' => 'Студио'];
             $template = ClientEmails::find($key);
             $html = view($template['view'], ['data' => $data, 'package' => $template['package'] ?? null, 'subject' => 'x'])->render();
-            $this->assertDoesNotMatchRegularExpression(OnePriceModel2026::OLD_PATTERN, $html, $key);
+            $this->assertDoesNotMatchRegularExpression(self::OBSOLETE, $html, $key);
         }
     }
 
@@ -196,12 +199,12 @@ class OnePriceModelTest extends TestCase
             config(['creatium.design' => $design]);
             foreach (array_keys(config('creatium.industry_pages')) as $slug) {
                 $body = $this->get('/izrabotka-na-sait-za-' . $slug)->assertOk()->getContent();
-                $this->assertDoesNotMatchRegularExpression(OnePriceModel2026::OLD_PATTERN, $body, "$design $slug");
+                $this->assertDoesNotMatchRegularExpression(self::OBSOLETE, $body, "$design $slug");
             }
         }
         config(['creatium.design' => 'current']);
         $text = \Tests\Feature\PlainCopyTest::visibleText($this->get('/izrabotka-na-sait-za-kozmetichen-salon')->assertOk()->getContent());
-        $this->assertMatchesRegularExpression('/от €500 \/ месец/u', $text);
+        $this->assertMatchesRegularExpression('/от €200 \/ месец/u', $text);
     }
 
     // ---- the migration logic ------------------------------------------------------------------------------------------------------------
@@ -233,6 +236,7 @@ class OnePriceModelTest extends TestCase
                 $this->assertNotSame($old, $new);
                 $this->assertSame([], PlainCopyTest::offences($new), $new);
                 $this->assertSame([], OnePriceModel2026::leftovers([$new]), "New text still has an old price: $new");
+                [$new] = PackagePrices2026::transform([$new]);
                 $this->assertTrue(isset($defaults[$locale][$new]) || isset($views[$locale][$new]), "Not a current default ($locale): $new");
                 $this->assertFalse(isset($defaults[$locale][$old]), "Still a current default ($locale): $old");
             }
@@ -296,10 +300,10 @@ class OnePriceModelTest extends TestCase
         $this->assertSame('Годишното плащане е за 12 месеца абонамент, платени като 10. Enterprise Партньорство е по индивидуална оферта.', $plans['billing']['note']);
         $this->assertSame('Месечен абонамент. Плащате само месечната такса на избрания пакет', $plans['trust'][0]['text']);
         $this->assertSame('Моят текст', $plans['trust'][1]['text']);
-        $this->assertSame(config('creatium.plans.terms'), $plans['terms']);
+        $this->assertSame(config('creatium.plans.terms'), PackagePrices2026::transform($plans['terms']));
 
         $questions = ContentBlock::where(['key' => 'questions', 'locale' => 'bg'])->sole()->value;
-        $this->assertSame(config('creatium.questions.0.a'), $questions[0]['a']);
+        $this->assertSame(config('creatium.questions.0.a'), PackagePrices2026::transform($questions)[0]['a']);
         $this->assertSame('Моят отговор със стара цена €600.', $questions[1]['a']);
 
         $seo = ContentBlock::where(['key' => 'seo:packages', 'locale' => 'bg'])->sole()->value;
@@ -360,5 +364,26 @@ class OnePriceModelTest extends TestCase
 
         $this->assertSame(OnePriceModel2026::LISTS['bg'][0][0], ContentBlock::where('key', 'plans')->sole()->value['items'][0]['prices']);
         $this->assertSame(0, ContentBlock::where('key', 'like', '%:backup-%')->count());
+    }
+
+    public function test_december_prices_update_saved_defaults_once_and_preserve_custom_copy(): void
+    {
+        $old = [
+            'g_items' => [
+                ['tag' => 'PRO', 'monthly' => '800', 'yearly' => 8000],
+                ['tag' => 'CORE', 'monthly' => 510, 'yearly' => 5100],
+                ['tag' => 'ENTERPRISE', 'monthly' => 1200, 'yearly' => 12000],
+            ],
+            'items' => [['prices' => ['от €500 / месец']], ['prices' => ['Моя цена €800']]],
+        ];
+        $block = ContentBlock::create(['key' => 'plans', 'locale' => 'bg', 'value' => $old]);
+        PackagePrices2026::apply();
+        PackagePrices2026::apply();
+        $plans = $block->fresh()->value;
+        $this->assertSame([400, 510, 600], array_column($plans['g_items'], 'monthly'));
+        $this->assertSame([4000, 5100, 6000], array_column($plans['g_items'], 'yearly'));
+        $this->assertSame(['от €200 / месец'], $plans['items'][0]['prices']);
+        $this->assertSame($old['items'][1], $plans['items'][1]);
+        $this->assertSame($old, ContentBlock::where('key', 'plans:backup-2026-12-15')->sole()->value);
     }
 }

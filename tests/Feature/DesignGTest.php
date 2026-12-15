@@ -118,11 +118,11 @@ class DesignGTest extends TestCase
             $this->assertStringContainsString("<h3>{$name}</h3>", $html);
         }
         $nb = "\u{00A0}";
-        foreach (['от</span> €500', 'от</span> €800', "от</span> €1{$nb}200"] as $price) {
+        foreach (['от</span> €200', 'от</span> €400', "от</span> €600"] as $price) {
             $this->assertStringContainsString($price, $html);
         }
         $this->assertStringContainsString('/месец', $html);
-        $this->assertStringContainsString("€5{$nb}000<span class=\"g-per\">/година", $html);
+        $this->assertStringContainsString("€2{$nb}000<span class=\"g-per\">/година", $html);
         $this->assertStringContainsString('2 месеца безплатно', $html);
         $this->assertStringContainsString('<details class="g-grp">', $html);
         $this->assertStringNotContainsString('<details class="g-grp" open', $html);
@@ -150,11 +150,11 @@ class DesignGTest extends TestCase
         $this->assertSame(9, substr_count($html, 'class="g-micro"'));
         $this->assertStringContainsString('Projects built with growth in mind', $html);
         $this->assertStringContainsString('A plan for every stage of your business', $html);
-        $this->assertStringContainsString('>from</span> €500', $html);
+        $this->assertStringContainsString('>from</span> €200', $html);
         $this->assertStringContainsString('Monthly', $html);
         $this->assertStringContainsString('Yearly', $html);
         $this->assertStringContainsString('/month', $html);
-        $this->assertStringContainsString('€5,000', $html);
+        $this->assertStringContainsString('€2,000', $html);
         $this->assertStringContainsString('To <em>lend a hand</em> to every business', $html);
         $this->assertStringContainsString('Discuss your project with us', $html);
         // No Bulgarian text on the English page (the footer's industry row is Bulgarian only and is not shown in English).
@@ -423,11 +423,11 @@ class DesignGTest extends TestCase
         $this->assertStringContainsString('Предпочитате разговор?', $html);
         $nb = "\u{00A0}";
         $this->assertStringContainsString('от</span>', $html);
-        $this->assertStringContainsString('data-m="500" data-y="5000"', $html);
-        $this->assertStringContainsString('data-m="1200" data-y="12000"', $html);
+        $this->assertStringContainsString('data-m="200" data-y="2000"', $html);
+        $this->assertStringContainsString('data-m="600" data-y="6000"', $html);
         // Yearly default is the monthly figure times ten (2 months free) until the owners confirm their own.
-        $this->assertStringContainsString("€5{$nb}000 /година", $html);
-        $this->assertStringContainsString("€12{$nb}000 /година", $html);
+        $this->assertStringContainsString("€2{$nb}000 /година", $html);
+        $this->assertStringContainsString("€6{$nb}000 /година", $html);
         $this->assertStringContainsString('2 месеца безплатно', $html);
         // The one contact form's package choices use the new names (tag and name).
         $this->assertStringContainsString('name="g_plans[]"', $html);
@@ -538,8 +538,8 @@ class DesignGTest extends TestCase
         $this->assertMatchesRegularExpression('/<label for="phone">Телефон<\/label>/u', $html);
         $this->assertMatchesRegularExpression('/href="tel:\+?[0-9]+"/', $html);
         $this->assertMatchesRegularExpression('/<details class="g-more-fields" data-booking-details>/', $html);
-        // The budget list: first the not sure choice, then the four ranges.
-        $this->assertMatchesRegularExpression('/<option value="not-sure" selected>Не съм сигурен, търся препоръка<\/option>.*€500 до €800.*€800 до €1 500.*€1 500 до €3 000.*Над €3 000/su', $html);
+        // The budget list: first the not sure choice, then the five ranges.
+        $this->assertMatchesRegularExpression('/<option value="not-sure" selected>Не съм сигурен, търся препоръка<\/option>.*€200 до €500.*€500 до €800.*€800 до €1 500.*€1 500 до €3 000.*Над €3 000/su', $html);
     }
 
     public function test_g_contact_form_still_creates_the_lead_and_shows_a_thank_you_state(): void
@@ -743,7 +743,7 @@ class DesignGTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('<select class="g-in" id="budget" name="budget">', $html);
         $this->assertStringContainsString('Ориентировъчен месечен бюджет', $html);
-        foreach (['not-sure' => 'Не съм сигурен, търся препоръка', '500-800' => '€500 до €800', '800-1500' => '€800 до €1 500', '1500-3000' => '€1 500 до €3 000', 'over-3000' => 'Над €3 000'] as $key => $label) {
+        foreach (['not-sure' => 'Не съм сигурен, търся препоръка', '200-500' => '€200 до €500', '500-800' => '€500 до €800', '800-1500' => '€800 до €1 500', '1500-3000' => '€1 500 до €3 000', 'over-3000' => 'Над €3 000'] as $key => $label) {
             $this->assertStringContainsString('<option value="' . $key . '"', $html);
             $this->assertStringContainsString('>' . $label . '</option>', $html);
         }

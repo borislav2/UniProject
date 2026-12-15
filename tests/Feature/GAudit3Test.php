@@ -29,8 +29,8 @@ class GAudit3Test extends TestCase
             $this->assertMatchesRegularExpression('~<h2 class="g-pk-name"><b>' . mb_convert_case($tag, MB_CASE_TITLE, 'UTF-8') . '</b>' . $name . '</h2>~u', $html);
         }
         $this->assertStringNotContainsString('Дигитален старт', $html);
-        $this->assertStringContainsString('<b class="g-ptag g-mono">CORE</b> Изграждане <small>(от €500/месец)</small>', $html);
-        $this->assertStringContainsString('<b class="g-ptag g-mono">ENTERPRISE</b> Партньорство <small>(от €1', $html);
+        $this->assertStringContainsString('<b class="g-ptag g-mono">CORE</b> Изграждане <small>(от €200/месец)</small>', $html);
+        $this->assertStringContainsString('<b class="g-ptag g-mono">ENTERPRISE</b> Партньорство <small>(от €600', $html);
 
         config(['creatium.design' => 'current']);
         $this->get('/paketi')->assertOk()->assertSee('Core Изграждане')->assertDontSee('g-tier');

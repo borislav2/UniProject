@@ -21,10 +21,10 @@ class GPackagesRedesignTest extends TestCase
         $this->assertStringContainsString('data-b="y"', $html);
         $this->assertSame(3, substr_count($html, 'class="g-pk-card'));
         $this->assertSame(1, substr_count($html, 'g-pk-card is-ft'));
-        foreach (['data-m="500" data-y="5000"', 'data-m="800" data-y="8000"', 'data-m="1200" data-y="12000"'] as $needle) {
+        foreach (['data-m="200" data-y="2000"', 'data-m="400" data-y="4000"', 'data-m="600" data-y="6000"'] as $needle) {
             $this->assertStringContainsString($needle, $html);
         }
-        foreach (['€5' . "\u{00A0}" . '000', '€8' . "\u{00A0}" . '000', '€12' . "\u{00A0}" . '000', '€6' . "\u{00A0}" . '000'] as $money) {
+        foreach (['€2' . "\u{00A0}" . '000', '€4' . "\u{00A0}" . '000', '€6' . "\u{00A0}" . '000', '€2' . "\u{00A0}" . '400'] as $money) {
             $this->assertStringContainsString($money, $html);
         }
         $this->assertStringContainsString('2 месеца безплатно', $html);
@@ -49,7 +49,7 @@ class GPackagesRedesignTest extends TestCase
         $html = $this->get('/en/packages')->assertOk()->getContent();
         $this->assertStringContainsString('<em>your business</em>', $html);
         $this->assertStringContainsString('days', $html);
-        $this->assertStringContainsString('data-m="500" data-y="5000"', $html);
+        $this->assertStringContainsString('data-m="200" data-y="2000"', $html);
 
         $labels = \App\Support\Content::FIELD_LABELS;
         foreach (['g_title_accent', 'g_cards_note', 'g_guarantee_days', 'g_guarantee_unit'] as $key) {
