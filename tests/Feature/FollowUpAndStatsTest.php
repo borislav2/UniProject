@@ -73,9 +73,9 @@ class FollowUpAndStatsTest extends TestCase
 
         Mail::assertSent(OutreachFollowUpMail::class, function (OutreachFollowUpMail $mail) use ($prospect) {
             $html = $mail->render();
-            $this->assertStringContainsString('Пиша ви отново накратко', $html);
-            $this->assertStringContainsString('Липсва описание в резултатите на Google', $html);
-            $this->assertStringContainsString("/o/{$prospect->id}/booking?signature=", $html);
+            $this->assertStringContainsString('Открихме 1 проблем на сайта ви.', $html);
+            $this->assertStringNotContainsString('Липсва описание в резултатите на Google', $html);
+            $this->assertStringContainsString("/o/{$prospect->id}/check?signature=", $html);
             $this->assertStringContainsString('отпишете се тук', $html);
 
             return $mail->hasTo('info@lozata.bg') && $mail->mailSubject === 'Re: Резултати от проверка на сайта на Бизнес info@lozata.bg'

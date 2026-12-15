@@ -131,8 +131,9 @@ class GeoTest extends TestCase
                 }
                 $this->assertStringContainsString(site('questions')[0]['q'], $body);
                 $this->assertStringContainsString(site('questions')[0]['a'], $body);
-                $this->assertStringContainsString('500', $body);
-                $this->assertStringContainsString('800', $body);
+                $this->assertStringContainsString('€200', $body);
+                $this->assertStringContainsString('€400', $body);
+                $this->assertStringContainsString('€600', $body);
                 $this->assertStringContainsString($locale === 'en' ? 'monthly subscription' : 'месечен абонамент', $body);
                 $this->assertStringNotContainsString($locale === 'en' ? 'Втора статия' : 'Second article', $body);
                 $this->assertStringContainsString($locale === 'en' ? '[Second article](http://localhost/en/blog/second)' : '[Втора статия](http://localhost/blog/vtora)', $body);

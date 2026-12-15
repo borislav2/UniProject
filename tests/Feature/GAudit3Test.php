@@ -363,7 +363,7 @@ class GAudit3Test extends TestCase
             }
             $this->assertNotEmpty($c['services_page']['g_title'], $file);
             $this->assertCount(7, $c['services_page']['g_panel']['switches'], $file);
-            $this->assertCount(5, $c['contact_budgets_g'], $file);
+            $this->assertCount(6, $c['contact_budgets_g'], $file);
             $this->assertCount(6, $c['contact_directions_g'], $file);
             $this->assertCount(4, $c['about']['g_standards'], $file);
             $this->assertCount(2, $c['about']['g_intro'], $file);
