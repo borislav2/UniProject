@@ -5,10 +5,6 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Design G home, the scroll opening (resources/js/g-scroll.js, resources/css/g-scroll.css): server-rendered headline, four steps from
- * home_hero.g_story, both buttons, the same markup in English, and no change for the current design.
- */
 class GScrollHeroTest extends TestCase
 {
     use RefreshDatabase;
@@ -20,7 +16,7 @@ class GScrollHeroTest extends TestCase
         return $this->get($url)->assertOk()->getContent();
     }
 
-    public function test_bulgarian_home_has_the_headline_as_the_only_h1_the_four_steps_and_both_links(): void
+    public function test_bulgarian_home_has_the_headline_as_the_only_h1_and_both_links_without_steps(): void
     {
         $html = $this->home('/');
 
@@ -28,11 +24,8 @@ class GScrollHeroTest extends TestCase
         $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html));
         $this->assertMatchesRegularExpression('/<h1 class="g-h">Дигитални решения, изградени с мисъл за вашия <em>успех<\/em>\.<\/h1>/u', $html);
         $this->assertMatchesRegularExpression('/<div class="g-sc-wm" aria-hidden="true">Creat<span class="g-sc-i">ı<span class="g-pin g-pin-rest">/u', $html);
-        // The four steps are in the markup without JavaScript, in order, with their texts.
-        foreach (['Клиентът ви търси', 'Намира точно вас', 'Харесва това, което вижда', 'Пише ви'] as $i => $title) {
-            $this->assertStringContainsString('<span class="g-mono" data-of="04">0' . ($i + 1) . '</span><h2>' . $title . '</h2>', $html);
-        }
-        $this->assertStringContainsString('Хората търсят услугата ви в Google, в Google Maps и вече в ChatGPT.', $html);
+        $this->assertStringNotContainsString('g-sc-stk', $html);
+        $this->assertStringNotContainsString('Клиентът ви търси', $html);
         $this->assertStringNotContainsString('счетоводна кантора София', $html);
         $this->assertStringNotContainsString('Скролнете', $html);
         $this->assertStringContainsString('href="#kontakt">Изпратете запитване', $html);
@@ -67,13 +60,13 @@ class GScrollHeroTest extends TestCase
         $this->assertStringContainsString('border-radius: 50% 50% 50% 0', $css);
     }
 
-    public function test_english_home_uses_the_english_story(): void
+    public function test_english_home_omits_the_story(): void
     {
         $html = $this->home('/en');
 
         $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html));
         foreach (['Your customer is searching', 'They find you', 'They like what they see', 'They write to you'] as $title) {
-            $this->assertStringContainsString('<h2>' . $title . '</h2>', $html);
+            $this->assertStringNotContainsString('<h2>' . $title . '</h2>', $html);
         }
         $this->assertStringNotContainsString('accountant Sofia', $html);
         $this->assertStringNotContainsString('>Scroll<', $html);
@@ -81,13 +74,13 @@ class GScrollHeroTest extends TestCase
         $this->assertStringNotContainsString('Клиентът ви търси', $html);
     }
 
-    public function test_an_admin_edit_of_the_story_is_shown_and_an_old_save_still_gets_the_default_steps(): void
+    public function test_saved_hero_copy_cannot_restore_the_steps(): void
     {
-        \App\Models\ContentBlock::create(['key' => 'home_hero', 'locale' => 'bg', 'value' => ['title' => 'Стар заглавие', 'highlight' => 'Стар текст']]);
+        \App\Models\ContentBlock::create(['key' => 'home_hero', 'locale' => 'bg', 'value' => ['title' => 'Старо заглавие', 'g_story' => [['title' => 'Клиентът ви търси']]]]);
         app(\App\Support\Content::class)->flush();
         $html = $this->home('/');
-        $this->assertStringContainsString('<h2>Клиентът ви търси</h2>', $html);
-        $this->assertStringContainsString('Стар заглавие', $html);
+        $this->assertStringNotContainsString('Клиентът ви търси', $html);
+        $this->assertStringContainsString('Старо заглавие', $html);
     }
 
     public function test_the_current_design_home_is_unchanged(): void

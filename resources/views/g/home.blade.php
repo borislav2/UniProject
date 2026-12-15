@@ -44,10 +44,6 @@
 
 @section('content')
 
-@php
-    $storySteps = collect((array) ($hero['g_story'] ?? []))->filter(fn ($step) => filled($step['title'] ?? null))->values();
-    $stepOf = sprintf('%02d', $storySteps->count());
-@endphp
 <section class="g-sc" data-g-scene aria-label="{{ __('Начало') }}">
     <div class="g-sc-stage">
         <div class="g-sc-dark">
@@ -65,15 +61,6 @@
                             </div>
                         </div>
                     </div>
-                    @if($storySteps->isNotEmpty())
-                    <div class="g-sc-txt">
-                        <ol class="g-sc-stk">
-                            @foreach($storySteps as $step)
-                                <li class="g-sc-stp"><span class="g-mono" data-of="{{ $stepOf }}">{{ sprintf('%02d', $loop->iteration) }}</span><h2>{{ $step['title'] }}</h2>@if(filled($step['text'] ?? null))<p>{{ $step['text'] }}</p>@endif</li>
-                            @endforeach
-                        </ol>
-                    </div>
-                    @endif
                 </div>
             </div>
         </div>
