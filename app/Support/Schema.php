@@ -44,7 +44,7 @@ class Schema
         return \App\Support\Design::is('g') ? g_phones() : array_values((array) config('creatium.contact.phones'));
     }
 
-    /** „€500 – €1200+“ in both designs (the monthly figures of the packages), taken from the package figures themselves. */
+    /** „€200 – €600+“ in both designs (the monthly figures of the packages), taken from the package figures themselves. */
     public static function priceRange(): string
     {
         $plans = app(Content::class)->withDefaults('plans');

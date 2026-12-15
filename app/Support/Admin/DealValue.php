@@ -40,7 +40,7 @@ class DealValue
         return $project->expected_monthly;
     }
 
-    /** „€500“ за показване. */
+    /** „€200“ за показване. */
     public static function money(int $amount): string
     {
         return '€' . number_format($amount, 0, ',', ' ');

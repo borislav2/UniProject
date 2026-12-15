@@ -1,6 +1,4 @@
-{{-- First email to a business abroad (UK, Ireland, Netherlands), in British English. Plain business letter, no images, tables and inline styles only.
-     Same variables and tracked links as emails.outreach. Lines starting with a dash in the observation become a numbered list (OutreachMail::observationParts).
-     House rule for the English letter: no em or en dashes and no colons except in times and URLs. --}}
+{{-- Show the issue count and the free check instead of disclosing audit details. --}}
 @php
     $contact = config('creatium.contact');
     $legal = config('creatium.legal');
@@ -30,43 +28,16 @@
 
 <tr><td style="padding:22px 32px 0;{{ $f }}font-size:15px;line-height:1.65;color:#0C0E12;">
 <p style="margin:0 0 14px;">Hello{{ filled($data['first_name'] ?? null) ? ' ' . $data['first_name'] : '' }},</p>
-<p style="margin:0 0 14px;">{{ $teamSignature ? 'We are Creatium Lab, a small digital agency.' : 'My name is ' . $sender . ' and I am with Creatium Lab, a small digital agency.' }} We build and look after websites for small businesses, and we help them get found on Google, on Google Maps and in AI assistants.</p>
-@foreach($parts['intro'] as $paragraph)
-<p style="margin:0 0 14px;">{{ $paragraph }}</p>
-@endforeach
-</td></tr>
-
-@if($parts['items'])
-<tr><td style="padding:2px 32px 6px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FFFFFF;border:1px solid #D9DBDE;">
-@foreach($parts['items'] as $i => $item)
-<tr><td style="padding:{{ $loop->first ? '16px' : '6px' }} 18px {{ $loop->last ? '16px' : '6px' }};">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td valign="top" style="padding-right:12px;"><div style="width:22px;height:22px;line-height:22px;background:#C4300F;color:#FFFFFF;text-align:center;{{ $f }}font-size:12px;font-weight:bold;">{{ $i + 1 }}</div></td>
-<td valign="top" style="{{ $f }}font-size:14px;line-height:1.55;color:#0C0E12;"><strong style="color:#0C0E12;">{{ $item['title'] }}</strong>@if($item['detail'] !== '')<br><span style="color:#4A5058;">{{ $item['detail'] }}</span>@endif</td>
-</tr></table>
-</td></tr>
-@endforeach
-</table>
-</td></tr>
-@endif
-
-<tr><td style="padding:14px 32px 0;{{ $f }}font-size:15px;line-height:1.65;color:#0C0E12;">
-@foreach($parts['outro'] as $paragraph)
-<p style="margin:0 0 14px;">{{ $paragraph }}</p>
-@endforeach
-@if($parts['items'])
-<p style="margin:0 0 14px;">These are things a business owner rarely notices, because they do not show when you open your own site. They do affect how many enquiries and calls come in, and most can be fixed within a few days without a new website.</p>
-@endif
-@if(! empty($reportUrl))
-<p style="margin:0 0 14px;">We made a short check of your website and put the result on a personal page for you. It shows the score, the three most important things to fix and what is already fine. <a href="{{ $reportUrl }}" style="{{ $link }}">See the check of your website</a></p>
-@elseif($parts['items'])
-<p style="margin:0 0 14px;">You can see the full result yourself. Our free website check emails a detailed report in about a minute. You can try it at <a href="{{ $links['check'] }}" style="{{ $link }}">{{ $links['check_label'] }}</a></p>
+@if(($issueCount ?? 0) > 0)
+@include('emails._outreach-check', ['english' => true, 'plainText' => false])
 @else
+<p style="margin:0 0 14px;">{{ $teamSignature ? 'We are Creatium Lab, a small digital agency.' : 'My name is ' . $sender . ' and I am with Creatium Lab, a small digital agency.' }} We build and look after websites for small businesses, and we help them get found on Google, on Google Maps and in AI assistants.</p>
+@foreach(array_merge($parts['intro'], $parts['outro']) as $paragraph)
+<p style="margin:0 0 14px;">{{ $paragraph }}</p>
+@endforeach
 <p style="margin:0 0 14px;">If you would like a technical report for your own site, our free website check emails one in about a minute. You can try it at <a href="{{ $links['check'] }}" style="{{ $link }}">{{ $links['check_label'] }}</a></p>
-@endif
 <p style="margin:0 0 14px;">You can read about our services and how we work at <a href="{{ $links['site'] }}" style="{{ $link }}">{{ $host }}/en</a></p>
-<p style="margin:0 0 18px;">{{ $parts['items'] ? ($teamSignature ? 'If it would be useful, we can suggest a concrete plan for fixing them.' : 'If it would be useful, I can suggest a concrete plan for fixing them.') : ($teamSignature ? 'If you like, we can tell you what we would do for ' . $prospect->displayName() . '.' : 'If you like, I can tell you what I would do for ' . $prospect->displayName() . '.') }} Pick a time for a short call ({{ $links['minutes'] }} minutes) or simply reply to this email.</p>
+<p style="margin:0 0 18px;">{{ ($teamSignature ? 'If you like, we can tell you what we would do for ' . $prospect->displayName() . '.' : 'If you like, I can tell you what I would do for ' . $prospect->displayName() . '.') }} Pick a time for a short call ({{ $links['minutes'] }} minutes) or simply reply to this email.</p>
 </td></tr>
 
 <tr><td style="padding:0 32px 24px;">
@@ -74,6 +45,7 @@
 <td class="g-btn" bgcolor="#0C0E12" style="background:#0C0E12;"><a href="{{ $links['booking'] }}" style="display:inline-block;padding:12px 22px;{{ $f }}font-size:14px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Book a call</a></td>
 </tr></table>
 </td></tr>
+@endif
 
 <tr><td style="padding:0 32px;"><div style="border-top:1px solid #D9DBDE;line-height:1px;font-size:0;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 32px 26px;{{ $f }}font-size:14px;line-height:1.6;color:#0C0E12;">

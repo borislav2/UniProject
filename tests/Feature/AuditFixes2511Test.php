@@ -170,7 +170,7 @@ class AuditFixes2511Test extends TestCase
             $this->assertNotNull($catalog, $path);
             $this->assertCount(3, $catalog['itemListElement']);
             $this->assertSame($names, array_column($catalog['itemListElement'], 'name'), $path);
-            foreach ([500, 800, 1200] as $i => $monthly) {
+            foreach ([200, 400, 600] as $i => $monthly) {
                 $service = $catalog['itemListElement'][$i];
                 $this->assertSame('Service', $service['@type']);
                 $this->assertSame(Schema::organizationId(), $service['provider']['@id']);
@@ -193,7 +193,7 @@ class AuditFixes2511Test extends TestCase
         $plans = config('creatium.plans');
         $plans['g_items'][0]['from'] = '';
         $catalog = Schema::packages($plans);
-        $this->assertSame(500, $catalog['itemListElement'][0]['offers']['priceSpecification'][0]['price']);
+        $this->assertSame(200, $catalog['itemListElement'][0]['offers']['priceSpecification'][0]['price']);
         $this->assertArrayNotHasKey('minPrice', $catalog['itemListElement'][0]['offers']['priceSpecification'][0]);
 
         $this->design('current');
@@ -215,8 +215,8 @@ class AuditFixes2511Test extends TestCase
     public function test_the_price_article_states_our_real_prices_in_plain_sentences(): void
     {
         $data = $this->dataPost();
-        foreach ([[$data['body'], ['Core Изграждане е от €500 на месец', 'Pro Ускорение е от €800 на месец', 'от €1 200 на месец', '€5 000, €8 000 и €12 000', 'Няма еднократна стартова цена и няма капаро', '(/paketi)']],
-            [$data['body_en'], ['Core Build package is from €500 a month', 'Pro Accelerate package is from €800 a month', 'from €1,200 a month', '€5,000, €8,000 and €12,000', 'no one time start price and there is no deposit', '(/en/packages)']]] as [$body, $needles]) {
+        foreach ([[$data['body'], ['Core Изграждане е от €200 на месец', 'Pro Ускорение е от €400 на месец', 'от €600 на месец', '€2 000, €4 000 и €6 000', 'Няма еднократна стартова цена и няма капаро', '(/paketi)']],
+            [$data['body_en'], ['Core Build package is from €200 a month', 'Pro Accelerate package is from €400 a month', 'from €600 a month', '€2,000, €4,000 and €6,000', 'no one time start price and there is no deposit', '(/en/packages)']]] as [$body, $needles]) {
             foreach ($needles as $needle) {
                 $this->assertStringContainsString($needle, $body);
             }
@@ -276,8 +276,8 @@ class AuditFixes2511Test extends TestCase
     {
         StarterBlogPosts::import(now()->subYear(), 'daily-2026-11-a.php');
         $post = Post::where('slug->bg', $this->priceSlug())->first();
-        $this->assertStringContainsString('€500 на месец', $post->body['bg']);
-        $this->assertStringContainsString('€500 a month', $post->body['en']);
+        $this->assertStringContainsString('€200 на месец', $post->body['bg']);
+        $this->assertStringContainsString('€200 a month', $post->body['en']);
     }
 
     // 5. updated_at

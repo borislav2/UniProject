@@ -4,6 +4,9 @@
 @php($teamSignature = str_contains($sender, 'Creatium'))
 Здравейте{!! filled($data['first_name'] ?? null) ? ', ' . $data['first_name'] : '' !!},
 
+@if(($issueCount ?? 0) > 0)
+@include('emails._outreach-check', ['english' => false, 'plainText' => true])
+@else
 @if(! empty($data['lines']))
 @foreach($data['lines'] as $line)
 {!! $line !!}
@@ -12,13 +15,10 @@
 @else
 {!! $teamSignature ? 'Пишем ви отново' : 'Пиша ви отново' !!} накратко във връзка с писмото от {!! $data['first_date'] !!} за сайта на {!! $prospect->displayName() !!}.
 
-@if(filled($data['finding'] ?? null))
-Най-важното от проверката беше „{!! $data['finding'] !!}“. Обикновено се оправя за няколко дни, без нов сайт.
-
-@endif
 Ако темата е актуална за вас, изберете удобен час за кратък разговор ({{ $links['minutes'] }} минути) или просто отговорете на този имейл. Ако не е, няма да {!! $teamSignature ? 'ви пишем' : 'ви пиша' !!} повече по нея.
 @endif
 {!! $plain['booking'] !!}
+@endif
 
 С уважение,
 {!! $sender !!}

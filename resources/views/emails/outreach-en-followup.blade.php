@@ -20,15 +20,15 @@
 
 <tr><td style="padding:24px 32px 0;{{ $f }}font-size:15px;line-height:1.65;color:#0C0E12;">
 <p style="margin:0 0 14px;">Hello{{ filled($data['first_name'] ?? null) ? ' ' . $data['first_name'] : '' }},</p>
+@if(($issueCount ?? 0) > 0)
+@include('emails._outreach-check', ['english' => true, 'plainText' => false])
+@else
 @if(! empty($data['lines']))
 @foreach($data['lines'] as $line)
 <p style="margin:0 0 {{ $loop->last ? 18 : 14 }}px;">{{ $line }}</p>
 @endforeach
 @else
 <p style="margin:0 0 14px;">{{ $teamSignature ? 'This is a short follow up to our email' : 'This is a short follow up to my email' }} of {{ $data['first_date'] }} about the website of {{ $prospect->displayName() }}.</p>
-@if(filled($data['finding'] ?? null))
-<p style="margin:0 0 14px;">The most important point from the check was "<strong style="color:#0C0E12;">{{ $data['finding'] }}</strong>". It can usually be fixed within a few days, without a new website.</p>
-@endif
 <p style="margin:0 0 18px;">If this is relevant for you, pick a time for a short call ({{ $links['minutes'] }} minutes) or simply reply to this email. If it is not, {{ $teamSignature ? 'we will not write to you again about it' : 'I will not write to you again about it' }}.</p>
 @endif
 </td></tr>
@@ -38,6 +38,7 @@
 <td class="g-btn" bgcolor="#0C0E12" style="background:#0C0E12;"><a href="{{ $links['booking'] }}" style="display:inline-block;padding:12px 22px;{{ $f }}font-size:14px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Book a call</a></td>
 </tr></table>
 </td></tr>
+@endif
 
 <tr><td style="padding:0 32px;"><div style="border-top:1px solid #D9DBDE;line-height:1px;font-size:0;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 32px 26px;{{ $f }}font-size:14px;line-height:1.6;color:#0C0E12;">

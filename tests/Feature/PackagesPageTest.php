@@ -15,9 +15,9 @@ class PackagesPageTest extends TestCase
         $plans = config('creatium.plans');
         $this->assertCount(3, $plans['items']);
         // One price model (17.11.2026): a monthly subscription only, the same figures as design G.
-        $this->assertSame(['от €500 / месец'], $plans['items'][0]['prices']);
-        $this->assertSame(['от €800 / месец'], $plans['items'][1]['prices']);
-        $this->assertSame(['от €1 200 / месец'], $plans['items'][2]['prices']);
+        $this->assertSame(['от €200 / месец'], $plans['items'][0]['prices']);
+        $this->assertSame(['от €400 / месец'], $plans['items'][1]['prices']);
+        $this->assertSame(['от €600 / месец'], $plans['items'][2]['prices']);
         foreach ($plans['items'] as $i => $item) {
             $this->assertSame('', $item['deposit']);
             $this->assertSame($plans['g_items'][$i]['monthly'], \App\Support\PlanBilling::monthlyPrice($item));
@@ -42,7 +42,7 @@ class PackagesPageTest extends TestCase
         }
 
         $page = $this->get('/paketi')->assertOk();
-        $page->assertSee('€500')->assertSee('€800')->assertSee('€1 200')
+        $page->assertSee('€200')->assertSee('€400')->assertSee('€600')
             ->assertSee('Работен капацитет на месец')->assertSee('До 2 ч.')->assertSee('Няколко канала');
     }
 
@@ -66,7 +66,7 @@ class PackagesPageTest extends TestCase
             ->assertSee('/kontakti#konsultatsiya', false);
         $this->get('/en/packages')->assertOk()
             ->assertSee('Pro Accelerate')->assertSee('Enterprise Partnership')->assertDontSee('Scaling')
-            ->assertSee('from €500')->assertSee('€5,000 a year')->assertSee('€8,000 a year')->assertSee('€12,000 a year')->assertSee('from €1,200');
+            ->assertSee('from €200')->assertSee('€2,000 a year')->assertSee('€4,000 a year')->assertSee('€6,000 a year')->assertSee('from €600');
     }
 
     public function test_there_is_no_deposit_and_the_demo_is_not_called_free(): void
@@ -101,7 +101,7 @@ class PackagesPageTest extends TestCase
         $text = \Tests\Feature\PlainCopyTest::visibleText($this->hero($html));
         $ts = ' '; // visibleText() collapses the narrow no-break space of the prices
 
-        foreach (['от €500', 'от €800', "от €1{$ts}200", "€5{$ts}000 на година", "€8{$ts}000 на година", "€12{$ts}000 на година"] as $expected) {
+        foreach (['от €200', 'от €400', "от €600", "€2{$ts}000 на година", "€4{$ts}000 на година", "€6{$ts}000 на година"] as $expected) {
             $this->assertStringContainsString($expected, $text);
         }
         $this->assertSame(3, substr_count($text, 'абонамент, 2 месеца безплатно'));
@@ -155,11 +155,11 @@ class PackagesPageTest extends TestCase
         $plans = config('creatium.plans');
         $billing = \App\Support\PlanBilling::config($plans);
         $card = fn ($i) => \App\Support\PlanBilling::cardPrice($billing, $plans['items'][$i], $i);
-        $this->assertSame('от €500', $card(0)['from']);
+        $this->assertSame('от €200', $card(0)['from']);
         $this->assertSame('на месец', $card(0)['caption']);
-        $this->assertSame("€5\u{202F}000 на година", $card(0)['second']);
-        $this->assertSame("от €1\u{202F}200", $card(2)['from']);
-        $this->assertSame("€12\u{202F}000 на година", $card(2)['second']);
+        $this->assertSame("€2\u{202F}000 на година", $card(0)['second']);
+        $this->assertSame("от €600", $card(2)['from']);
+        $this->assertSame("€6\u{202F}000 на година", $card(2)['second']);
         // An old saved plan with a start line and a subscription line still reads (start price first).
         $old = ['prices' => ['€400 еднократно за изграждането и първия месец', 'след това €200 / месец']];
         $this->assertSame('от €400', \App\Support\PlanBilling::cardPrice($billing, $old, 0)['from']);

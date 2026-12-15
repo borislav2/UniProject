@@ -19,15 +19,15 @@
 
 <tr><td style="padding:24px 32px 0;{{ $f }}font-size:15px;line-height:1.65;color:#0C0E12;">
 <p style="margin:0 0 14px;">Здравейте{{ filled($data['first_name'] ?? null) ? ', ' . $data['first_name'] : '' }},</p>
+@if(($issueCount ?? 0) > 0)
+@include('emails._outreach-check', ['english' => false, 'plainText' => false])
+@else
 @if(! empty($data['lines']))
 @foreach($data['lines'] as $line)
 <p style="margin:0 0 {{ $loop->last ? 18 : 14 }}px;">{{ $line }}</p>
 @endforeach
 @else
 <p style="margin:0 0 14px;">{{ $teamSignature ? 'Пишем ви отново' : 'Пиша ви отново' }} накратко във връзка с писмото от {{ $data['first_date'] }} за сайта на {{ $prospect->displayName() }}.</p>
-@if(filled($data['finding'] ?? null))
-<p style="margin:0 0 14px;">Най-важното от проверката беше „<strong style="color:#0C0E12;">{{ $data['finding'] }}</strong>“. Обикновено се оправя за няколко дни, без нов сайт.</p>
-@endif
 <p style="margin:0 0 18px;">Ако темата е актуална за вас, изберете удобен час за кратък разговор ({{ $links['minutes'] }} минути) или просто отговорете на този имейл. Ако не е, няма да {{ $teamSignature ? 'ви пишем' : 'ви пиша' }} повече по нея.</p>
 @endif
 </td></tr>
@@ -37,6 +37,7 @@
 <td class="g-btn" bgcolor="#0C0E12" style="background:#0C0E12;"><a href="{{ $links['booking'] }}" style="display:inline-block;padding:12px 22px;{{ $f }}font-size:14px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Запазете час за разговор</a></td>
 </tr></table>
 </td></tr>
+@endif
 
 <tr><td style="padding:0 32px;"><div style="border-top:1px solid #D9DBDE;line-height:1px;font-size:0;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 32px 26px;{{ $f }}font-size:14px;line-height:1.6;color:#0C0E12;">

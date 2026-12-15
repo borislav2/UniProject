@@ -2,8 +2,8 @@
 
 {{-- /paketi in design G (packages redesign, 30.11.2026): hero with contour lines and the Месечно / Годишно switch, three plans (the middle one dark), the comparison,
      the guarantee band, the five steps, the questions, the closing call and the one contact form (#oferta). --}}
-@section('title', __('Пакети и цени за сайт и дигитален маркетинг от €500'))
-@section('meta_description', __('Изграждане от €500, Ускорение от €800 и Партньорство от €1 200 на месец. Ясна структура за изграждане, поддръжка и устойчив растеж.'))
+@section('title', __('Пакети и цени за сайт и дигитален маркетинг от €200'))
+@section('meta_description', __('Изграждане от €200, Ускорение от €400 и Партньорство от €600 на месец. Ясна структура за изграждане, поддръжка и устойчив растеж.'))
 @section('g_lean', 'inner')
 
 @push('head')

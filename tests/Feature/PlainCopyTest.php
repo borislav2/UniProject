@@ -117,10 +117,7 @@ class PlainCopyTest extends TestCase
         $failures = [];
         foreach ([new \App\Mail\OutreachMail($prospect, $data, 'Тема'), new \App\Mail\OutreachFollowUpMail($prospect, $data, 'Re: Тема')] as $mail) {
             $html = $mail->render();
-            $text = view($mail instanceof \App\Mail\OutreachFollowUpMail ? 'emails.outreach-followup-text' : 'emails.outreach-text', [
-                'data' => $data, 'parts' => \App\Mail\OutreachMail::observationParts($data['observation']), 'links' => $mail->links(), 'plain' => \App\Mail\OutreachMail::targets(), 'prospect' => $prospect,
-                'unsubscribeUrl' => $mail->unsubscribeUrl(), 'teamSignature' => false, 'sender' => 'Борислав',
-            ])->render();
+            $text = view($mail->content()->text, $mail->content()->with)->render();
             foreach ([self::visibleText($html), preg_replace('/\s+/u', ' ', $text)] as $t) {
                 foreach (self::offences($t) as $snippet) {
                     $failures[] = get_class($mail) . "  …{$snippet}…";

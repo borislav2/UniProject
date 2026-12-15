@@ -29,8 +29,8 @@ class GAudit3Test extends TestCase
             $this->assertMatchesRegularExpression('~<h2 class="g-pk-name"><b>' . mb_convert_case($tag, MB_CASE_TITLE, 'UTF-8') . '</b>' . $name . '</h2>~u', $html);
         }
         $this->assertStringNotContainsString('Дигитален старт', $html);
-        $this->assertStringContainsString('<b class="g-ptag g-mono">CORE</b> Изграждане <small>(от €500/месец)</small>', $html);
-        $this->assertStringContainsString('<b class="g-ptag g-mono">ENTERPRISE</b> Партньорство <small>(от €1', $html);
+        $this->assertStringContainsString('<b class="g-ptag g-mono">CORE</b> Изграждане <small>(от €200/месец)</small>', $html);
+        $this->assertStringContainsString('<b class="g-ptag g-mono">ENTERPRISE</b> Партньорство <small>(от €600', $html);
 
         config(['creatium.design' => 'current']);
         $this->get('/paketi')->assertOk()->assertSee('Core Изграждане')->assertDontSee('g-tier');
@@ -363,7 +363,7 @@ class GAudit3Test extends TestCase
             }
             $this->assertNotEmpty($c['services_page']['g_title'], $file);
             $this->assertCount(7, $c['services_page']['g_panel']['switches'], $file);
-            $this->assertCount(5, $c['contact_budgets_g'], $file);
+            $this->assertCount(6, $c['contact_budgets_g'], $file);
             $this->assertCount(6, $c['contact_directions_g'], $file);
             $this->assertCount(4, $c['about']['g_standards'], $file);
             $this->assertCount(2, $c['about']['g_intro'], $file);

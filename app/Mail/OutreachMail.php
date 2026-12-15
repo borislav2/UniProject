@@ -120,19 +120,36 @@ class OutreachMail extends Mailable
         ];
     }
 
+    /** Prefer the full audit, then the quick check. Never add overlapping results together. */
+    public function issueCount(): int
+    {
+        if ($this->prospect->isPartner()) {
+            return 0;
+        }
+
+        return count($this->prospect->site_report['issues'] ?? [])
+            ?: count($this->prospect->findings ?? [])
+            ?: (int) filled($this->data['finding'] ?? null);
+    }
+
     public function content(): Content
     {
         $english = $this->language() === 'en';
+        $parts = self::observationParts($this->data['observation']);
+        $count = $this->issueCount();
+        if (! $count && $parts['items']) {
+            // A manual list is not proof of any number of issues.
+            $parts = ['intro' => [], 'items' => [], 'outro' => []];
+        }
 
         return new Content(view: $english ? 'emails.outreach-en' : 'emails.outreach', text: $english ? 'emails.outreach-en-text' : 'emails.outreach-text', with: [
             'data' => $this->data,
-            'parts' => self::observationParts($this->data['observation']),
+            'parts' => $parts,
             'links' => $this->links(),
             'plain' => self::targets($this->language()),
             'prospect' => $this->prospect,
             'unsubscribeUrl' => $this->unsubscribeUrl(),
-            // Личният доклад за сайта (ADMIN-PLAN 1.1): само ако е направен, иначе писмото е както преди.
-            'reportUrl' => \App\Support\Outreach\SiteReports::has($this->prospect) ? \App\Support\Outreach\SiteReports::url($this->prospect) : null,
+            'issueCount' => $count,
         ]);
     }
 }

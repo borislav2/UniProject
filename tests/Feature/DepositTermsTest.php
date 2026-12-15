@@ -62,6 +62,6 @@ class DepositTermsTest extends TestCase
     public function test_the_terms_describe_the_monthly_subscription_of_the_individual_plan(): void
     {
         $this->get('/paketi')->assertOk()->assertSee('Enterprise Партньорство');
-        $this->get('/usloviya')->assertOk()->assertSee('Enterprise Партньорство е от €1 200 на месец според индивидуалната оферта')->assertDontSee('капаро');
+        $this->get('/usloviya')->assertOk()->assertSee('Enterprise Партньорство е от €600 на месец според индивидуалната оферта')->assertDontSee('капаро');
     }
 }

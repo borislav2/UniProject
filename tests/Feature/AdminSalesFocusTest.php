@@ -150,13 +150,13 @@ class AdminSalesFocusTest extends TestCase
     {
         $user = $this->person();
         $lead = $this->lead(['service' => 'Оферта за Pro Ускорение']);
-        $this->assertSame(800, DealValue::suggestion($lead));
-        $this->assertSame(500, DealValue::suggestion($this->lead(['service' => 'Оферта: Стартов двигател'])));
-        $this->assertSame(500, DealValue::suggestion($this->lead(['service' => 'Оферта за Pro Ускорение, Core Изграждане'])));
-        $this->assertSame(1200, DealValue::suggestion($this->lead(['service' => 'Оферта за Enterprise Партньорство'])));
+        $this->assertSame(400, DealValue::suggestion($lead));
+        $this->assertSame(200, DealValue::suggestion($this->lead(['service' => 'Оферта: Стартов двигател'])));
+        $this->assertSame(200, DealValue::suggestion($this->lead(['service' => 'Оферта за Pro Ускорение, Core Изграждане'])));
+        $this->assertSame(600, DealValue::suggestion($this->lead(['service' => 'Оферта за Enterprise Партньорство'])));
         $this->assertNull(DealValue::suggestion($this->lead(['service' => 'Google реклама'])));
 
-        $this->actingAs($user)->get('/admin/inquiries')->assertOk()->assertSee('По пакета: €800', false);
+        $this->actingAs($user)->get('/admin/inquiries')->assertOk()->assertSee('По пакета: €400', false);
         $this->assertNull($lead->fresh()->expected_monthly);
 
         // Записва се само това, което екипът въведе; без полето във формата сумата не се пипа.

@@ -113,7 +113,7 @@ class SearchConsoleWinsTest extends TestCase
             $this->get('/izrabotka-na-sait-za-malak-biznes')->assertOk()
                 ->assertSee($page['title'])
                 ->assertSee('Core Изграждане')
-                ->assertSee('от €500 / месец')
+                ->assertSee('от €200 / месец')
                 ->assertSee($page['faq'][0][0])
                 ->assertSee('"@type":"Service"', false)
                 ->assertSee('"@type":"FAQPage"', false)

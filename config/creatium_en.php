@@ -81,9 +81,9 @@ return [
 
     // Страница „Често задавани въпроси“ (/vaprosi). „group“ подрежда въпросите в теми; празно = без тема.
     'questions' => [
-        ['q' => 'How is the project budget set?', 'a' => 'The price is fixed and you know it before we start. Core Build is from €500 a month, Pro Accelerate is from €800 a month and Enterprise Partnership is from €1,200 a month under a custom quote. With yearly billing you get 2 months free, that is €5,000, €8,000 and €12,000 a year. What exactly you get and by when is written in the quote.', 'group' => 'Prices and payment'],
+        ['q' => 'How is the project budget set?', 'a' => 'The price is fixed and you know it before we start. Core Build is from €200 a month, Pro Accelerate is from €400 a month and Enterprise Partnership is from €600 a month under a custom quote. With yearly billing you get 2 months free, that is €2,000, €4,000 and €6,000 a year. What exactly you get and by when is written in the quote.', 'group' => 'Prices and payment'],
         ['q' => 'What is the monthly subscription for?', 'a' => 'To bring real results, a website needs constant care and development, not just to sit there as a business card. The monthly subscription covers round-the-clock technical security, hosting, regular backups and updates, as well as the marketing work. That means tracking visits in Google Analytics, looking after your Google Maps profile and making sure AI assistants (ChatGPT, Gemini) understand you, email communication and ongoing changes to the site.', 'group' => 'Prices and payment'],
-        ['q' => 'How does payment work?', 'a' => 'Payment is monthly, as a subscription. Core Build is from €500 a month, Pro Accelerate from €800 a month and Enterprise Partnership from €1,200 a month under a custom quote. You can also pay yearly and pay for 10 months instead of 12.', 'group' => 'Prices and payment'],
+        ['q' => 'How does payment work?', 'a' => 'Payment is monthly, as a subscription. Core Build is from €200 a month, Pro Accelerate from €400 a month and Enterprise Partnership from €600 a month under a custom quote. You can also pay yearly and pay for 10 months instead of 12.', 'group' => 'Prices and payment'],
         ['q' => 'How long is the monthly price fixed?', 'a' => 'The subscription price is fixed for the first 6 months. After that it may change, and we tell you in advance. With yearly billing the price holds for the whole paid year.', 'group' => 'Prices and payment'],
         ['q' => 'Is the ad budget included in the price?', 'a' => 'No. The ad budget for Facebook and Instagram is paid by you directly to Meta. We monitor the ads and tell you what they bring.', 'group' => 'Prices and payment'],
         ['q' => 'Is there a guarantee?', 'a' => 'Yes. If your website has no traffic 60 days after launch, we refund what you have paid. Visits are measured with Google Analytics, which we set up at the start.', 'group' => 'Prices and payment'],
@@ -140,14 +140,6 @@ return [
         'title' => 'Digital solutions built with your success in mind.',
         'highlight' => 'Custom websites. Branded marketing. Strategic solutions for more customers.',
         'g_highlight' => 'Branded marketing. Custom websites. Strategic solutions for more customers.',
-        'g_story' => [
-            ['title' => 'Your customer is searching', 'text' => 'People look for your service on Google, on Google Maps and now in ChatGPT.'],
-            ['title' => 'They find you', 'text' => 'We set up your website and profiles so that you show up where people look for you.'],
-            ['title' => 'They like what they see', 'text' => 'A fast, clear website that reads easily on a phone and leads to one action.'],
-            ['title' => 'They write to you', 'text' => 'The inquiry comes straight to you, and we track the result and send you a report every month.'],
-        ],
-        'g_story_query' => 'accountant Sofia',
-        'g_story_hint' => 'Scroll',
         'button' => 'Get a quote',
         'accent' => ['success'],
     ],
@@ -488,7 +480,7 @@ return [
             'slug' => 'website-design', 'icon' => 'code', 'menu' => 'Website design',
             'title' => 'A website that sells',
             'seo_title' => 'Website design for your business | Creatium Lab',
-            'seo_description' => 'A fast, modern website with enquiry forms, bookings and online payments. Fixed price from €500 a month and your approval before launch.',
+            'seo_description' => 'A fast, modern website with enquiry forms, bookings and online payments. Fixed price from €200 a month and your approval before launch.',
             'lead' => 'A fast, modern website that turns visitors into enquiries. You see it on a demo before it goes live.',
             'g_what' => 'We build you a website that loads fast on a phone and leads the visitor to a call, an enquiry or a booking.',
             'problems' => ['The site is slow or breaks on phones', 'People can\'t find how to call or write to you', 'Every change waits weeks for a developer'],
@@ -531,7 +523,7 @@ return [
                 ['title' => 'Strategy session and architecture', 'text' => 'We find out which services bring you the highest margin, what your customers\' objections are and how to structure the site so that it sells your strongest offer.', 'short' => 'Strategy', 'days' => 'Day 1 to 2'],
                 ['title' => 'A real, live demo version', 'text' => 'We build a working version of the site that you open on your own phone and computer, to feel the speed, the logic and the look in a real environment.', 'short' => 'Live demo', 'days' => 'Day 3 to 7'],
                 ['title' => 'Fine tuning down to the last detail', 'text' => 'We go through every section, every heading and every button together. We make the needed corrections until you are completely sure of the result.', 'short' => 'Corrections', 'days' => 'Day 8 to 10'],
-                ['title' => 'Official launch and full measurability', 'text' => 'We connect the domain, set up business email and add tracking for every call and enquiry. The whole build and the technical care that follows come together in the Core Build package from €500 a month.', 'short' => 'Official launch', 'days' => 'Day 11 to 14'],
+                ['title' => 'Official launch and full measurability', 'text' => 'We connect the domain, set up business email and add tracking for every call and enquiry. The whole build and the technical care that follows come together in the Core Build package from €200 a month.', 'short' => 'Official launch', 'days' => 'Day 11 to 14'],
             ],
             'g_faq' => [
                 ['q' => 'How long does the whole process take?', 'a' => 'Usually between one and two weeks after we agree on the structure and the main materials for your business.'],
@@ -1129,6 +1121,7 @@ return [
     // Нов дизайн Г, трети кръг: единствената контактна форма (бюджет и „конкретни направления“). Ключът е стойността във формата.
     'contact_budgets_g' => [
         'not-sure' => 'Not sure, I am looking for a recommendation',
+        '200-500' => '€200 to €500',
         '500-800' => '€500 to €800',
         '800-1500' => '€800 to €1,500',
         '1500-3000' => '€1,500 to €3,000',
@@ -1176,8 +1169,8 @@ return [
                 'name' => 'Build',
                 'tag' => 'CORE',
                 'from' => 'from',
-                'monthly' => 500,
-                'yearly' => 5000,
+                'monthly' => 200,
+                'yearly' => 2000,
                 'audience' => 'New or small businesses that have no established online presence, do not use active marketing, or whose current website simply does not generate enquiries and sales. The focus here is a fast market launch, building first trust and winning your first customers.',
                 'groups' => [
                     [
@@ -1211,8 +1204,8 @@ return [
                 'name' => 'Accelerate',
                 'tag' => 'PRO',
                 'from' => 'from',
-                'monthly' => 800,
-                'yearly' => 8000,
+                'monthly' => 400,
+                'yearly' => 4000,
                 'audience' => 'For businesses with a working product that look for predictability. The focus here is not just having a website, but actively attracting new customers every day through Google and Meta ads, dedicated email campaigns and custom software built around the needs of the business.',
                 'groups' => [
                     [
@@ -1248,8 +1241,8 @@ return [
                 'name' => 'Partnership',
                 'tag' => 'ENTERPRISE',
                 'from' => 'from',
-                'monthly' => 1200,
-                'yearly' => 12000,
+                'monthly' => 600,
+                'yearly' => 6000,
                 'audience' => 'For established companies, online shops and B2B businesses that want to scale and lead their market. The work here is like a full marketing and technology department that optimises the whole business economy, manages many advertising channels, builds software systems and automates sales.',
                 'groups' => [
                     [
@@ -1290,7 +1283,7 @@ return [
                 'badge' => '',
                 'highlighted' => false,
                 'audience' => 'Everything you need for your business to have a professional online presence.',
-                'prices' => ['from €500 / month'],
+                'prices' => ['from €200 / month'],
                 'deposit' => '',
                 'year_total' => '',
                 'upgrade_note' => '',
@@ -1322,7 +1315,7 @@ return [
                 'badge' => 'Recommended',
                 'highlighted' => true,
                 'audience' => 'Not just an online presence, but steady marketing activity that helps your business grow.',
-                'prices' => ['from €800 / month'],
+                'prices' => ['from €400 / month'],
                 'deposit' => '',
                 'year_total' => '',
                 'upgrade_note' => '',
@@ -1355,7 +1348,7 @@ return [
                 'badge' => '',
                 'highlighted' => false,
                 'audience' => 'You get a marketing partner who builds and runs the growth strategy for your business.',
-                'prices' => ['from €1,200 / month'],
+                'prices' => ['from €600 / month'],
                 'deposit' => '',
                 'year_total' => '',
                 'upgrade_note' => '',
@@ -1409,8 +1402,8 @@ return [
         'terms_title' => 'Terms you know in advance',
         'terms' => [
             ['title' => 'A fixed price', 'text' => 'The price and what you get are written in the quote.'],
-            ['title' => 'Monthly subscription', 'text' => 'You pay a monthly subscription according to the package you choose. Core Build is from €500 / month, Pro Accelerate from €800 / month and Enterprise Partnership from €1,200 / month under a custom quote.'],
-            ['title' => 'Yearly billing with 2 months free', 'text' => 'The yearly subscription is €5,000 instead of €6,000 for Core Build, €8,000 instead of €9,600 for Pro Accelerate and €12,000 instead of €14,400 for Enterprise Partnership. It is paid once for 12 months.'],
+            ['title' => 'Monthly subscription', 'text' => 'You pay a monthly subscription according to the package you choose. Core Build is from €200 / month, Pro Accelerate from €400 / month and Enterprise Partnership from €600 / month under a custom quote.'],
+            ['title' => 'Yearly billing with 2 months free', 'text' => 'The yearly subscription is €2,000 instead of €2,400 for Core Build, €4,000 instead of €4,800 for Pro Accelerate and €6,000 instead of €7,200 for Enterprise Partnership. It is paid once for 12 months.'],
             ['title' => 'Fixed subscription price for 6 months', 'text' => 'The subscription price is fixed for the first 6 months. After that it may change, and we tell you in advance. With yearly billing the price holds for the whole paid year.'],
             ['title' => 'Facebook and Instagram ads', 'text' => 'The ad budget for Facebook and Instagram is paid by you directly to Meta. We monitor the ads and tell you what they bring.'],
             ['title' => 'What the monthly fee covers', 'text' => 'We set up and look after hosting, the domain and business email addresses. Plus technical support, regular backups and a monthly report. The content items and the marketing depend on the package.'],

@@ -230,12 +230,12 @@ class OutreachMarketsTest extends TestCase
         $html = $mail->render();
         $this->assertStringContainsString('lang="en"', $html);
         $this->assertStringContainsString('Hello Sam,', $html);
-        $this->assertStringContainsString('My name is Borislav and I am with Creatium Lab, a small digital agency.', $html);
-        $this->assertStringContainsString('The website is not set up for mobile phones', $html);
-        $this->assertStringContainsString('Book a call', $html);
+        $this->assertStringContainsString('We found ' . count($prospect->findings) . ' issue', $html);
+        $this->assertStringNotContainsString('The website is not set up for mobile phones', $html);
+        $this->assertStringContainsString('Check your website for free', $html);
         $this->assertStringContainsString('unsubscribe here', $html);
         $this->assertStringContainsString('found the business on Google Maps and on its public website', $html);
-        foreach (['site', 'check', 'booking'] as $link) {
+        foreach (['site', 'check'] as $link) {
             $this->assertStringContainsString("/o/{$prospect->id}/{$link}?signature=", $html);
         }
         $this->assertStringNotContainsString('Здравейте', $html);
@@ -245,12 +245,9 @@ class OutreachMarketsTest extends TestCase
         $this->assertStringContainsString('/otpisvane/' . $prospect->id, $headers['List-Unsubscribe']);
         $this->assertSame('List-Unsubscribe=One-Click', $headers['List-Unsubscribe-Post']);
 
-        $text = view('emails.outreach-en-text', [
-            'data' => $data, 'parts' => OutreachMail::observationParts($data['observation']), 'links' => $mail->links(), 'plain' => OutreachMail::targets('en'),
-            'prospect' => $prospect, 'unsubscribeUrl' => $mail->unsubscribeUrl(),
-        ])->render();
+        $text = view('emails.outreach-en-text', $mail->content()->with)->render();
         $this->assertStringContainsString(route('en.site-check') . '?utm_source=outreach', $text);
-        $this->assertStringContainsString(route('en.contact') . '?utm_source=outreach&utm_medium=email&utm_campaign=first-email#konsultatsiya', $text);
+        $this->assertStringNotContainsString(route('en.contact') . '?utm_source=outreach&utm_medium=email&utm_campaign=first-email#konsultatsiya', $text);
         $this->assertStringContainsString('privacy policy at ' . route('en.privacy'), $text);
 
         // Правилото на собствениците: без тирета и двоеточия в писмото (освен часове и адреси).
@@ -267,7 +264,7 @@ class OutreachMarketsTest extends TestCase
         $data = ['first_name' => null, 'sender' => 'Creatium Lab', 'first_date' => '9 November 2026', 'finding' => 'The website is not set up for mobile phones'];
         $mail = new OutreachFollowUpMail($prospect, $data, 'Re: Hello');
         $html = $mail->render();
-        $this->assertStringContainsString('This is a short follow up to our email of 9 November 2026', $html);
+        $this->assertStringContainsString('We found ' . count($prospect->findings) . ' issue', $html);
         $this->assertStringContainsString('Hello,', $html);
         $this->assertSame([], PlainCopyTest::offences(PlainCopyTest::visibleText($html)));
 

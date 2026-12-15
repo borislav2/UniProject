@@ -37,7 +37,7 @@
     $validUntil = $t('valid_until') !== '' && strtotime($t('valid_until')) !== false ? \Illuminate\Support\Carbon::parse($t('valid_until'))->format('d.m.Y') : null;
     $outcomes = $ls('outcomes');
     $includes = $pr('includes');
-    // Цената е число (с € отпред) или кратък текст, напр. „от €1 200“ или „Съгласно индивидуално изготвената оферта“.
+    // Цената е число (с € отпред) или кратък текст, напр. „от €600“ или „Съгласно индивидуално изготвената оферта“.
     $money = fn ($value) => preg_match('/^\d[\d\s.,]*$/', $value) ? '€' . $value : $value;
     $bigStyle = fn ($value) => preg_match('/^\d[\d\s.,]*$/', $value) || mb_strlen($value) <= 12 ? 'font-size:34px;line-height:1.2;' : 'font-size:19px;line-height:1.35;';
     $trust = $pr('trust');
