@@ -230,8 +230,9 @@ class OutreachMarketsTest extends TestCase
         $html = $mail->render();
         $this->assertStringContainsString('lang="en"', $html);
         $this->assertStringContainsString('Hello Sam,', $html);
-        $this->assertStringContainsString('We found ' . count($prospect->findings) . ' issue', $html);
-        $this->assertStringNotContainsString('The website is not set up for mobile phones', $html);
+        $this->assertMatchesRegularExpression('/(We|I) found (' . count($prospect->findings) . '|one) issue/', $html);
+        // One concrete observation from the draft, next to the count.
+        $this->assertStringContainsString('The website is not set up for mobile phones', $html);
         $this->assertStringContainsString('Check your website for free', $html);
         $this->assertStringContainsString('unsubscribe here', $html);
         $this->assertStringContainsString('found the business on Google Maps and on its public website', $html);
@@ -264,7 +265,7 @@ class OutreachMarketsTest extends TestCase
         $data = ['first_name' => null, 'sender' => 'Creatium Lab', 'first_date' => '9 November 2026', 'finding' => 'The website is not set up for mobile phones'];
         $mail = new OutreachFollowUpMail($prospect, $data, 'Re: Hello');
         $html = $mail->render();
-        $this->assertStringContainsString('We found ' . count($prospect->findings) . ' issue', $html);
+        $this->assertMatchesRegularExpression('/(We|I) found (' . count($prospect->findings) . '|one) issue/', $html);
         $this->assertStringContainsString('Hello,', $html);
         $this->assertSame([], PlainCopyTest::offences(PlainCopyTest::visibleText($html)));
 

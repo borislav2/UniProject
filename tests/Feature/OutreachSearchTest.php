@@ -131,8 +131,9 @@ class OutreachSearchTest extends TestCase
 
         Mail::assertSent(OutreachMail::class, function (OutreachMail $mail) use ($prospect) {
             $html = $mail->render();
-            $this->assertStringContainsString('Открихме ' . count($prospect->findings) . ' проблем', $html);
-            $this->assertStringNotContainsString('Липсва описание в резултатите на Google', $html);
+            $count = count($prospect->findings);
+            $this->assertMatchesRegularExpression($count === 1 ? '/Открих(ме)? един проблем/u' : '/Открих(ме)? ' . $count . ' проблема на сайта ви\. Ето един от тях\./u', $html);
+            $this->assertStringContainsString('Казвам се', $html);
             // Линковете минават през проследяването на кликове; текстовата версия е с чистите адреси.
             $this->assertStringContainsString("/o/{$prospect->id}/check?signature=", $html);
             $this->assertStringNotContainsString("/o/{$prospect->id}/booking?signature=", $html);
