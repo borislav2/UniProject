@@ -2,9 +2,13 @@
     Сгъваем панел „Сценарий“ (ADMIN-PLAN 2.4): какво казваме и отговорите на възраженията. Ползва се до „Следващо обаждане“
     и в картата на запитването. Текстовете се редактират в admin.scripts.
 --}}
-@php($script = \App\Support\Admin\SalesScripts::filled(auth()->user()))
+@php
+    // Обаждане без сайт (от автопилота) има свой сценарий; навсякъде другаде е обичайният.
+    $noSiteCall = isset($call) && $call instanceof \App\Models\OutreachCall && $call->no_site;
+    $script = $noSiteCall ? \App\Support\Admin\SalesScripts::filledNoSite(auth()->user(), $call) : \App\Support\Admin\SalesScripts::filled(auth()->user());
+@endphp
 <details class="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm" data-sales-script>
-    <summary class="cursor-pointer font-semibold text-gray-800">Сценарий и възражения</summary>
+    <summary class="cursor-pointer font-semibold text-gray-800">{{ $noSiteCall ? 'Сценарий за бизнес без сайт и възражения' : 'Сценарий и възражения' }}</summary>
     <div class="mt-3 space-y-3">
         <div>
             <p class="text-xs font-bold uppercase tracking-wider text-gray-500">Начало</p>

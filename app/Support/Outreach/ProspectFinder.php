@@ -74,7 +74,7 @@ class ProspectFinder
     private function findBusinesses(OutreachSearch $search): void
     {
         try {
-            $found = $this->search->find($search->city, $search->category, $search->market());
+            $found = $this->search->find($search->city, $search->category, $search->market(), $this->noSite($search));
             $search->update(['serper_pages' => $this->search->lastPages]);
         } catch (Throwable $e) {
             $search->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 250)]);
@@ -82,7 +82,12 @@ class ProspectFinder
             return;
         }
 
+        $noSite = $this->noSite($search);
         foreach ($found as $item) {
+            // Режим „без сайт“: само бизнеси без собствен сайт и с телефон; тези със сайт не се записват.
+            if ($noSite && (! NoSite::isNoSite($item['website']) || blank($item['phone']))) {
+                continue;
+            }
             // Бизнес от по-старо търсене не се проверява наново.
             OutreachBusiness::firstOrCreate(['external_id' => $item['external_id']], [
                 'outreach_search_id' => $search->id,
@@ -100,11 +105,30 @@ class ProspectFinder
         $search->update(['status' => 'processing', 'found' => $search->businesses()->count()]);
     }
 
+    /** Режимът „без сайт“ важи за търсенията на автопилота (без човек). Търсене на човек пази старото поведение: бизнеси със сайт и имейл. */
+    private function noSite(OutreachSearch $search): bool
+    {
+        return $search->user_id === null && Autopilot::noSiteMode();
+    }
+
     private function process(OutreachSearch $search, OutreachBusiness $business): void
     {
         $found = null;
         $skip = null;
         try {
+            if ($this->noSite($search)) {
+                // Само обаждане: нито писмо, нито проверка на сайта. Който вече е говорил с бизнеса, се пропуска (виж BusinessMatch).
+                $skip = BusinessMatch::talkedReason(BusinessMatch::forInput($business->website, $business->phone, null, $business->country));
+                if ($skip) {
+                    Log::info('Outreach autopilot skipped a business', ['business' => $business->name, 'reason' => $skip]);
+                } elseif (NoSite::isNoSite($business->website) && $this->addCall($business, true)) {
+                    $search->increment('calls');
+                }
+                $business->update(['processed_at' => now(), 'email' => null, 'email_page' => null, 'skip_reason' => $skip]);
+
+                return;
+            }
+
             if ($business->website) {
                 $found = $this->emails->find($business->website);
             }
@@ -177,7 +201,7 @@ class ProspectFinder
         return true;
     }
 
-    private function addCall(OutreachBusiness $business): bool
+    private function addCall(OutreachBusiness $business, bool $noSite = false): bool
     {
         if (! $business->phone || OutreachCall::isForeign($business->phone, $business->city, $business->country)) {
             return false;
@@ -194,6 +218,8 @@ class ProspectFinder
             'city' => $business->city,
             'country' => $business->country ?: 'bg',
             'language' => $business->language ?: 'bg',
+            'no_site' => $noSite,
+            'site_url' => $noSite ? NoSite::pageUrl($business->website) : null,
             'source_url' => str_starts_with($business->external_id, 'osm:') ? 'https://www.openstreetmap.org/' . substr($business->external_id, 4) : null,
         ])->save();
 

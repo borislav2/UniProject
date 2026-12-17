@@ -64,6 +64,7 @@ class OutreachAutopilotController extends Controller
             'daily_searches' => (int) $validated['daily_searches'],
             'daily_limit' => filled($validated['daily_limit'] ?? null) ? (int) $validated['daily_limit'] : null,
             'plan' => $plan,
+            'no_site_mode' => $request->boolean('no_site_mode'),
         ]);
 
         return redirect()->route('admin.outreach.autopilot')->with('success', 'Настройките на автопилота са запазени.');

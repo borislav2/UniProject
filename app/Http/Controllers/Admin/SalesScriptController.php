@@ -21,6 +21,7 @@ class SalesScriptController extends Controller
 
         return view('admin.outreach.scripts', [
             'scripts' => SalesScripts::all(),
+            'noSiteScripts' => SalesScripts::noSite(),
             'say' => SalesScripts::SAY,
             'duty' => LeadDuty::settings(),
             'team' => User::orderBy('name')->get(['id', 'name', 'profile']),
@@ -36,6 +37,12 @@ class SalesScriptController extends Controller
             'objections' => 'nullable|array|max:20',
             'objections.*.label' => 'nullable|string|max:80',
             'objections.*.answer' => 'nullable|string|max:1500',
+            'no_site' => 'nullable|array',
+            'no_site.say' => 'nullable|array',
+            'no_site.say.*' => 'nullable|string|max:1500',
+            'no_site.objections' => 'nullable|array|max:20',
+            'no_site.objections.*.label' => 'nullable|string|max:80',
+            'no_site.objections.*.answer' => 'nullable|string|max:1500',
         ]);
 
         $errors = [];
@@ -52,6 +59,21 @@ class SalesScriptController extends Controller
             }
             if (filled($row['label'] ?? null) xor filled($row['answer'] ?? null)) {
                 $errors["objections.$i.answer"] = 'Ред ' . ($i + 1) . ': попълнете и възражението, и отговора (или изчистете реда).';
+            }
+        }
+        foreach ($input['no_site']['say'] ?? [] as $key => $text) {
+            if (isset(SalesScripts::SAY[$key]) && ($problems = SalesScripts::violations((string) $text))) {
+                $errors["no_site.say.$key"] = 'Бизнес без сайт, ' . mb_strtolower(SalesScripts::SAY[$key]) . ': ' . implode(', ', $problems) . '.';
+            }
+        }
+        foreach ($input['no_site']['objections'] ?? [] as $i => $row) {
+            foreach (['label' => 'Възражение', 'answer' => 'Отговор'] as $field => $name) {
+                if ($problems = SalesScripts::violations((string) ($row[$field] ?? ''))) {
+                    $errors["no_site.objections.$i.$field"] = 'Бизнес без сайт, ' . mb_strtolower($name) . ' (ред ' . ($i + 1) . '): ' . implode(', ', $problems) . '.';
+                }
+            }
+            if (filled($row['label'] ?? null) xor filled($row['answer'] ?? null)) {
+                $errors["no_site.objections.$i.answer"] = 'Бизнес без сайт, ред ' . ($i + 1) . ': попълнете и възражението, и отговора (или изчистете реда).';
             }
         }
         if ($errors) {

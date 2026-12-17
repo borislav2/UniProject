@@ -27,7 +27,7 @@ class OutreachCallController extends Controller
         if ($request->query() === [] && $remembered) {
             return redirect()->route('admin.outreach.calls.index', $remembered);
         }
-        $request->session()->put('outreach_calls_list_query', array_filter($request->only(['status', 'country', 'city', 'industry', 'phone', 'mobile', 'due', 'page'])) ?: null);
+        $request->session()->put('outreach_calls_list_query', array_filter($request->only(['status', 'country', 'city', 'industry', 'phone', 'mobile', 'due', 'no_site', 'page'])) ?: null);
 
         $filters = $this->filters($request);
         $path = config('creatium.outreach.harvey_no_website_csv');
@@ -49,7 +49,8 @@ class OutreachCallController extends Controller
             'dueCount' => OutreachCall::whereDate('callback_on', '<=', $today)->whereNotIn('status', OutreachCall::FINAL_STATUSES)->count(),
             'queueCount' => $this->filtered($filters)->queue()->count(),
             'today' => OutreachCall::todayStats(),
-            'cities' => OutreachCall::whereNotNull('city')->when($filters['country'], fn ($q, $v) => $q->where('country', $v))->distinct()->orderBy('city')->pluck('city'),
+            'noSiteCount' => OutreachCall::where('no_site', true)->count(),
+            'cities' => OutreachCall::whereNotNull('city')->when($filters['country'], fn ($q, $v) => $q->where('country', $v))->when($filters['no_site'], fn ($q) => $q->where('no_site', true))->distinct()->orderBy('city')->pluck('city'),
             'countries' => OutreachCall::selectRaw('country, count(*) as total')->groupBy('country')->pluck('total', 'country'),
             'industries' => OutreachCall::whereNotNull('industry')->distinct()->orderBy('industry')->pluck('industry'),
             'filters' => $filters,
@@ -183,7 +184,7 @@ class OutreachCallController extends Controller
         return back()->with('success', $message);
     }
 
-    /** @return array{status: ?string, country: ?string, city: ?string, industry: ?string, phone: bool, mobile: ?string, due: bool} */
+    /** @return array{status: ?string, country: ?string, city: ?string, industry: ?string, phone: bool, mobile: ?string, due: bool, no_site: bool} */
     private function filters(Request $request): array
     {
         return [
@@ -194,6 +195,7 @@ class OutreachCallController extends Controller
             'phone' => $request->boolean('phone'),
             'mobile' => in_array($request->input('mobile'), ['mobile', 'landline'], true) ? $request->input('mobile') : null,
             'due' => $request->boolean('due'),
+            'no_site' => $request->boolean('no_site'),
         ];
     }
 
@@ -204,6 +206,7 @@ class OutreachCallController extends Controller
             ->when($filters['country'], fn ($q, $v) => $q->where('country', $v))
             ->when($filters['city'], fn ($q, $v) => $q->where('city', $v))
             ->when($filters['industry'], fn ($q, $v) => $q->where('industry', $v))
+            ->when($filters['no_site'], fn ($q) => $q->where('no_site', true))
             ->when($filters['phone'], fn ($q) => $q->whereNotNull('phone'))
             ->when($filters['mobile'] === 'mobile', fn ($q) => $q->where('is_mobile', true))
             ->when($filters['mobile'] === 'landline', fn ($q) => $q->whereNotNull('phone')->where('is_mobile', false));
@@ -211,7 +214,7 @@ class OutreachCallController extends Controller
 
     private function filterQuery(array $filters): array
     {
-        return array_filter(['country' => $filters['country'], 'city' => $filters['city'], 'industry' => $filters['industry'], 'mobile' => $filters['mobile']]);
+        return array_filter(['country' => $filters['country'], 'city' => $filters['city'], 'industry' => $filters['industry'], 'mobile' => $filters['mobile'], 'no_site' => $filters['no_site'] ? 1 : null]);
     }
 
     /** Проявен интерес: прави запитване с данните на бизнеса и отваря го (повторно натискане отваря същото). */
