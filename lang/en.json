@@ -614,7 +614,6 @@
     "Още новини": "More news",
     "Прочетете още": "Read more",
     "Свързани статии": "Related articles",
-    "Всички статии": "All articles",
     "Всички статии от „:category“": "All articles in “:category”",
     "Новини за клиенти от Google и ChatGPT": "News on getting customers from Google and ChatGPT",
     "Практични статии за собственици на бизнес. Как да ви намират в Google и ChatGPT, какво да има сайтът и кои реклами и имейли се плащат.": "Practical articles for business owners. How customers find you in Google and ChatGPT, what your website needs, and which ads and emails pay off.",
@@ -972,5 +971,13 @@
     "Строители и ремонти": "Builders and renovation",
     "Адвокати": "Lawyers",
     "Счетоводители": "Accountants",
-    "Какво открихме в проверените сайтове": "What we found in the websites we checked"
+    "Какво открихме в проверените сайтове": "What we found in the websites we checked",
+    "SSL сертификатът на сайта е изтекъл": "The website's SSL certificate has expired",
+    "Браузърите показват на посетителите червено предупреждение, че сайтът не е сигурен, и повечето си тръгват. Сертификатът се подновява на хостинга, често с един бутон.": "Browsers show visitors a red warning that the site is not secure, and most of them leave. The certificate is renewed at the hosting provider, often with one button.",
+    "SSL сертификатът на сайта скоро изтича": "The website's SSL certificate expires soon",
+    "След изтичането браузърите ще показват на посетителите червено предупреждение. Подновете го преди това, обикновено от панела на хостинга.": "After it expires, browsers will show visitors a red warning. Renew it before then, usually from the hosting control panel.",
+    "Домейнът няма SPF запис за имейла": "The domain has no SPF record for email",
+    "Без него всеки може да изпраща писма, които изглеждат като от вашия адрес, а истинските ви писма по-често попадат в спам. Добавя се един запис в настройките на домейна.": "Without it anyone can send messages that look like they come from your address, and your real messages land in spam more often. One record is added in the domain settings.",
+    "Домейнът няма DMARC запис за имейла": "The domain has no DMARC record for email",
+    "DMARC казва на пощенските услуги какво да правят с фалшиви писма от вашето име. Без него пощата ви е по-лесна за представяне от чужд човек. Добавя се един запис в настройките на домейна.": "DMARC tells mail services what to do with fake messages sent in your name. Without it your email is easier for someone else to impersonate. One record is added in the domain settings."
 }

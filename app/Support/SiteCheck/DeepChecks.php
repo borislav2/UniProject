@@ -598,6 +598,7 @@ trait DeepChecks
 
     private function checkSecurity(array $home): void
     {
+        $this->checkExternalSecurity($home);
         $h = $home['headers'] ?? null;
         if (! $h || ! str_starts_with($home['url'], 'https://')) {
             return;
@@ -612,6 +613,38 @@ trait DeepChecks
         ]);
         if ($missing) {
             $this->addSite('no_security_headers', $home['url'], count($missing), implode(', ', $missing));
+        }
+    }
+
+    /** SSL срок и имейл защита (SPF, DMARC): публични данни, две кратки връзки в рамките на времето за проверката. */
+    private function checkExternalSecurity(array $home): void
+    {
+        $probe = app(SecurityProbe::class);
+        if (! $probe->enabled() || ! $this->timeLeft()) {
+            return;
+        }
+        $host = parse_url($home['url'], PHP_URL_HOST);
+        if (! $host) {
+            return;
+        }
+        $domain = preg_replace('/^www\./i', '', strtolower($host));
+
+        if (str_starts_with($home['url'], 'https://') && ($days = $probe->sslDaysLeft($host)) !== null) {
+            if ($days < 0) {
+                $this->addSite('ssl_expired', $home['url'], 1, (string) abs($days));
+            } elseif ($days <= 14) {
+                $this->addSite('ssl_expiring', $home['url'], 1, (string) $days);
+            }
+        }
+
+        $mail = $probe->emailAuth($domain);
+        if ($mail && $mail['mail']) {
+            if (! $mail['spf']) {
+                $this->addSite('no_spf', $domain, 1);
+            }
+            if (! $mail['dmarc']) {
+                $this->addSite('no_dmarc', $domain, 1);
+            }
         }
     }
 

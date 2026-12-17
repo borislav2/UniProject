@@ -374,6 +374,8 @@ return [
         // Обхождане на сайта (App\Support\SiteCheck\SiteCrawler): най-много страници и общо време в секунди.
         'crawl_limit' => max(1, (int) env('SITE_CHECK_CRAWL_LIMIT', 50)),
         'crawl_seconds' => max(5, (int) env('SITE_CHECK_CRAWL_SECONDS', 60)),
+        // SSL срок и SPF/DMARC на домейна (публични данни, App\Support\SiteCheck\SecurityProbe). Изключено в тестовете.
+        'security_probe' => (bool) env('SITE_CHECK_SECURITY', true),
 
         // Платените стъпки след безплатната проверка (26.11.2026). Само числата са тук, текстовете са в site_check_offers (BG и EN).
         // fix: „Оправяме трите най-важни проблема“, еднократна цена в евро, срок в дни и колко дни след това цената се приспада от пакет.
