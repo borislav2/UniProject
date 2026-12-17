@@ -17,6 +17,7 @@ class OutreachFollowUpMail extends OutreachMail
         return new Content(view: $english ? 'emails.outreach-en-followup' : 'emails.outreach-followup', text: $english ? 'emails.outreach-en-followup-text' : 'emails.outreach-followup-text', with: [
             'issueCount' => $this->issueCount(),
             'data' => $this->data,
+            'reportUrl' => $this->reportUrl(),
             'links' => $this->links(),
             'plain' => self::targets($this->language()),
             'prospect' => $this->prospect,

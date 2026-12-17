@@ -232,7 +232,7 @@ class OutreachReportCadenceTest extends TestCase
         $this->assertNull($p->fresh()->site_report);
     }
 
-    public function test_the_letter_and_reminder_show_only_the_count_and_free_check_in_both_languages(): void
+    public function test_the_letter_and_reminder_link_to_the_personal_report_in_both_languages(): void
     {
         $this->fakeAudit();
         $bg = $this->prospect(['findings' => [['title' => 'Не е настроен за телефон', 'detail' => 'x', 'status' => 'fail']]]);
@@ -255,12 +255,12 @@ class OutreachReportCadenceTest extends TestCase
                     $this->assertStringContainsString($prospect === $bg ? "Открихме $count проблем" : "We found $count issue", $body);
                     $this->assertStringNotContainsString('Hidden detail', $body);
                     $this->assertStringNotContainsString('Secret issue', $body);
-                    $this->assertStringNotContainsString('/doklad/', $body);
-                    $this->assertStringNotContainsString('/en/report/', $body);
+                    $path = $prospect === $bg ? '/doklad/' : '/en/report/';
+                    $this->assertStringContainsString($path . $prospect->id . '?', $body);
                     $this->assertStringContainsString('/otpisvane/', $body);
                 }
-                $this->assertStringContainsString('/check?', $html);
-                $this->assertStringContainsString(OutreachMail::targets($mail->language())['check'], $text);
+                $this->assertStringNotContainsString('/check?', $html);
+                $this->assertStringNotContainsString(OutreachMail::targets($mail->language())['check'], $text);
             }
         }
         // Отписването и one-click остават.
@@ -392,7 +392,7 @@ class OutreachReportCadenceTest extends TestCase
         $user = $this->user();
 
         $this->assertNull(Sender::deliver($p->fresh(), 'Тема', ['first_name' => '', 'observation' => 'Проверихме сайта ви и намерихме неща.', 'sender' => $user->name], $user->id));
-        Mail::assertSent(OutreachMail::class, fn ($m) => str_contains($m->render(), "/o/{$p->id}/check?signature=") && ! str_contains($m->render(), '/doklad/') && $m->headers()->text['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click');
+        Mail::assertSent(OutreachMail::class, fn ($m) => str_contains($m->render(), "/doklad/{$p->id}?") && $m->headers()->text['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click');
         $this->assertSame(1, ClientEmail::where('outreach_prospect_id', $p->id)->whereNotNull('sent_at')->count());
 
         // Бизнес, на когото не се пише по пазарни правила, не получава писмо дори да има доклад.

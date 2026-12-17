@@ -72,8 +72,8 @@ class MessageTemplatesTest extends TestCase
         // Безплатна е само проверката на сайта.
         $this->assertStringContainsString('безплатната проверка', MessageTemplates::DEFAULTS['bg']['site_check']);
         $this->assertStringContainsString('free website check', MessageTemplates::DEFAULTS['en']['site_check']);
-        $this->assertSame(['after_call', 'missed_call', 'site_check', 'industry_site'], array_keys(MessageTemplates::all('bg')));
-        $this->assertSame(['after_call', 'missed_call', 'site_check'], array_keys(MessageTemplates::all('en')));
+        $this->assertSame(['first_contact', 'after_call', 'missed_call', 'site_check', 'industry_site'], array_keys(MessageTemplates::all('bg')));
+        $this->assertSame(['first_contact', 'after_call', 'missed_call', 'site_check'], array_keys(MessageTemplates::all('en')));
 
         $this->assertNotEmpty(MessageTemplates::violations('Ето го – сайта'));
         $this->assertNotEmpty(MessageTemplates::violations('Ето го - сайта'));
@@ -117,7 +117,7 @@ class MessageTemplatesTest extends TestCase
 
         $this->assertSame('call', $messages['type']);
         $this->assertSame('0888 12 34 56', $messages['phone']);
-        $this->assertSame(['after_call', 'missed_call', 'site_check', 'industry_site'], array_column($messages['templates'], 'key'));
+        $this->assertSame(['first_contact', 'after_call', 'missed_call', 'site_check', 'industry_site'], array_column($messages['templates'], 'key'));
         $byKey = array_column($messages['templates'], null, 'key');
 
         $after = $byKey['after_call'];
@@ -143,7 +143,7 @@ class MessageTemplatesTest extends TestCase
 
         $this->assertSame([], MessageTemplates::forCall($this->makeCall(['phone' => '02 123 4567']), $user), 'landlines cannot receive Viber, WhatsApp or SMS');
         $other = MessageTemplates::forCall($this->makeCall(['industry' => 'physiotherapy']), $user);
-        $this->assertSame(['after_call', 'missed_call', 'site_check'], array_column($other['templates'], 'key'));
+        $this->assertSame(['first_contact', 'after_call', 'missed_call', 'site_check'], array_column($other['templates'], 'key'));
         $this->assertNull(MessageTemplates::industrySlug('physiotherapy'));
         $this->assertSame('restorant', MessageTemplates::industrySlug('Restaurant'));
         $this->assertSame('avtoservis', MessageTemplates::industrySlug('car_repair'));
@@ -157,7 +157,7 @@ class MessageTemplatesTest extends TestCase
         $messages = MessageTemplates::forCall($call, $user);
 
         $byKey = array_column($messages['templates'], null, 'key');
-        $this->assertSame(['after_call', 'missed_call', 'site_check'], array_keys($byKey), 'the industry sites are Bulgarian only');
+        $this->assertSame(['first_contact', 'after_call', 'missed_call', 'site_check'], array_keys($byKey), 'the industry sites are Bulgarian only');
         $this->assertStringStartsWith('Hello, thank you for the call.', $byKey['after_call']['text']);
         $this->assertStringContainsString('free website check for Acme Dental', $byKey['site_check']['text']);
         $this->assertStringContainsString(route('en.site-check'), $byKey['site_check']['text']);
