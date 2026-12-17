@@ -49,10 +49,10 @@ class OutreachProspect extends Model
         'site_report', 'site_report_at', 'report_opened_at', 'report_open_count', 'report_offer', 'report_offer_at', 'cadence_started_at', 'cadence_started_by', 'cadence_state',
         'mailbox', 'send_queued_at', 'send_queue', 'send_queue_error',
         'reply_snippet', 'replied_at', 'reply_kind', 'reply_message_id', 'reply_mailbox', 'followup_not_before',
-        'approved_auto', 'draft_source', 'auto_checked_at', 'auto_rejected',
+        'approved_auto', 'draft_source', 'auto_checked_at', 'auto_rejected', 'security', 'security_checked_at',
     ];
 
-    protected $casts = ['score_reasons' => 'array', 'draft_at' => 'datetime', 'sent_at' => 'datetime', 'unsubscribed_at' => 'datetime', 'score' => 'integer', 'findings' => 'array', 'site_checked_at' => 'datetime',
+    protected $casts = ['security' => 'array', 'security_checked_at' => 'datetime', 'score_reasons' => 'array', 'draft_at' => 'datetime', 'sent_at' => 'datetime', 'unsubscribed_at' => 'datetime', 'score' => 'integer', 'findings' => 'array', 'site_checked_at' => 'datetime',
         'clicked_at' => 'datetime', 'last_clicked_at' => 'datetime', 'click_count' => 'integer', 'followup_sent_at' => 'datetime',
         'site_report' => 'array', 'site_report_at' => 'datetime', 'report_opened_at' => 'datetime', 'report_open_count' => 'integer', 'report_offer_at' => 'datetime',
         'cadence_started_at' => 'datetime', 'cadence_state' => 'array', 'send_queued_at' => 'datetime', 'send_queue' => 'array',

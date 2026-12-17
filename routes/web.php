@@ -180,6 +180,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('outreach-search', [OutreachSearchController::class, 'store'])->middleware('throttle:20,1')->name('outreach.search.store');
     Route::post('outreach-search/{search}/work', [OutreachSearchController::class, 'work'])->name('outreach.search.work');
     Route::post('outreach-search/reset', [OutreachSearchController::class, 'reset'])->name('outreach.search.reset');
+    Route::get('outreach-security', [\App\Http\Controllers\Admin\OutreachSecurityController::class, 'index'])->name('outreach.security');
+    Route::post('outreach-security/scan', [\App\Http\Controllers\Admin\OutreachSecurityController::class, 'scan'])->middleware('throttle:6,1')->name('outreach.security.scan');
     Route::get('outreach-queue', [OutreachQueueController::class, 'index'])->name('outreach.queue');
     Route::post('outreach-queue/approve-selected', [OutreachQueueController::class, 'approveSelected'])->middleware('throttle:10,1')->name('outreach.queue.approve-selected');
     Route::post('outreach-queue/{prospect}/draft', [OutreachQueueController::class, 'saveDraft'])->name('outreach.queue.draft');
