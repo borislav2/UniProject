@@ -58,7 +58,7 @@
                     @endif
                 @endforeach
             </div>
-            @include('admin.partials.message-box', ['messages' => $messages])
+            @include('admin.partials.message-box', ['messages' => $messages, 'open' => $call->status === 'new'])
             @if($call->note)<p class="mt-4 rounded bg-gray-50 p-3 text-sm text-gray-700"><strong>Бележка:</strong> {{ $call->note }}</p>@endif
             <div class="mt-4 text-center">@if($call->project_id)<a href="{{ route('admin.projects.show', $call->project_id) }}" class="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100">Запитване →</a>@else<form action="{{ route('admin.outreach.calls.lead', $call) }}" method="POST" class="inline">@csrf<button class="rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50" title="Прояви интерес: направи запитване с етапи и следваща стъпка">Има интерес → направи запитване</button></form>@endif</div>
 

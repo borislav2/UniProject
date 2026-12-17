@@ -21,6 +21,7 @@ class MessageTemplates
 
     /** Ключ => [етикет, вид връзка]: home = сайтът, check = безплатната проверка, industry = сайтът за бранша на бизнеса. */
     public const KEYS = [
+        'first_contact' => ['Първи контакт', 'home'],
         'after_call' => ['След разговор', 'home'],
         'missed_call' => ['Пропуснато обаждане', 'home'],
         'site_check' => ['Безплатната проверка на сайта', 'check'],
@@ -29,12 +30,14 @@ class MessageTemplates
 
     public const DEFAULTS = [
         'bg' => [
+            'first_contact' => 'Здравейте, пиша ви от Creatium Lab за {business}. Правим сайтове за малки бизнеси, които улесняват клиентите да се свържат с вас. Ако темата ви е актуална, да ви изпратя кратък пример? {sender}',
             'after_call' => 'Здравейте {name}, благодаря за разговора. Повече за това какво правим за малките бизнеси има на {link}. Ако имате въпрос, пишете ми тук. {sender}, Creatium Lab',
             'missed_call' => 'Здравейте {name}, опитах да ви се обадя от Creatium Lab, но не успяхме да се чуем. Кога ви е удобно да звънна пак? Повече за нас има на {link}. {sender}',
             'site_check' => 'Здравейте {name}, ето безплатната проверка на сайта на {business}. За минута показва какво се вижда зле в Google и какво да се оправи първо. Пуска се на {link}. {sender}, Creatium Lab',
             'industry_site' => 'Здравейте {name}, ето как може да изглежда сайтът на {business} на адрес {link}. Каквото ви допада, можем да го нагодим по вашия бизнес. {sender}, Creatium Lab',
         ],
         'en' => [
+            'first_contact' => 'Hello, I am reaching out from Creatium Lab about {business}. We build websites that help customers get in touch with small businesses. Would you like me to send a quick example? {sender}',
             'after_call' => 'Hello {name}, thank you for the call. You can read more about what we do for small businesses at {link}. If you have a question, just reply here. {sender}, Creatium Lab',
             'missed_call' => 'Hello {name}, I tried to call you from Creatium Lab but we missed each other. When is a good time to call again? You can see more about us at {link}. {sender}',
             'site_check' => 'Hello {name}, here is our free website check for {business}. In a minute it shows what looks weak on Google and what to fix first. You can run it at {link}. {sender}, Creatium Lab',
@@ -187,6 +190,9 @@ class MessageTemplates
 
         $items = [];
         foreach (self::all($lang) as $key => $template) {
+            if ($key === 'first_contact' && empty($context['first_contact'])) {
+                continue;
+            }
             $link = self::link($lang, self::KEYS[$key][1], $context);
             if ($link === null) {
                 continue;
@@ -210,7 +216,7 @@ class MessageTemplates
     {
         $phone = collect($call->phones())->first(fn ($p) => $p['href'] && self::canMessage($p['label'], $call->country))['label'] ?? null;
         $lang = self::language($call->language ?: Markets::language($call->country));
-        $templates = $phone ? self::build($lang, ['business' => $call->name, 'industry' => $call->industry], $phone, $call->country, $user) : [];
+        $templates = $phone ? self::build($lang, ['business' => $call->name, 'industry' => $call->industry, 'first_contact' => $call->status === 'new'], $phone, $call->country, $user) : [];
 
         return $templates ? ['type' => 'call', 'id' => $call->id, 'phone' => $phone, 'templates' => $templates] : [];
     }

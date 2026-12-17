@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\OutreachProspect;
+use App\Support\Outreach\SiteReports;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
@@ -120,6 +121,11 @@ class OutreachMail extends Mailable
         ];
     }
 
+    protected function reportUrl(): ?string
+    {
+        return SiteReports::has($this->prospect) ? SiteReports::url($this->prospect) : null;
+    }
+
     /** Prefer the full audit, then the quick check. Never add overlapping results together. */
     public function issueCount(): int
     {
@@ -144,6 +150,7 @@ class OutreachMail extends Mailable
 
         return new Content(view: $english ? 'emails.outreach-en' : 'emails.outreach', text: $english ? 'emails.outreach-en-text' : 'emails.outreach-text', with: [
             'data' => $this->data,
+            'reportUrl' => $this->reportUrl(),
             'parts' => $parts,
             'links' => $this->links(),
             'plain' => self::targets($this->language()),
