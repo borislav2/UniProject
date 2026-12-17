@@ -133,9 +133,28 @@ class OutreachMail extends Mailable
             return 0;
         }
 
-        return count($this->prospect->site_report['issues'] ?? [])
+        // Only errors and warnings count: notices are optional polish and would inflate the number.
+        $fromReport = SiteReports::has($this->prospect)
+            ? collect(\App\Support\SiteCheck\SiteAudit::items($this->prospect->site_report + ['reachable' => true]))
+                ->where('severity', '!=', 'notice')->count()
+            : 0;
+
+        return $fromReport
             ?: count($this->prospect->findings ?? [])
             ?: (int) filled($this->data['finding'] ?? null);
+    }
+
+    /** The opening of the short letter with an issue count: who we are, then the personal opening line if the draft has one. */
+    protected function checkLead(array $parts): array
+    {
+        $english = $this->language() === 'en';
+        $sender = (string) ($this->data['sender'] ?? '');
+        $team = str_contains($sender, 'Creatium');
+        $who = $english
+            ? ($team ? 'We are Creatium Lab, a small digital agency.' : 'My name is ' . $sender . ' and I am with Creatium Lab, a small digital agency.') . ' We build and look after websites for small businesses.'
+            : ($team ? 'Пишем ви от Creatium Lab.' : 'Казвам се ' . $sender . ' и съм от Creatium Lab.') . ' Изработваме и поддържаме сайтове за малки и средни бизнеси.';
+
+        return array_values(array_filter([$who, $parts['intro'][0] ?? null]));
     }
 
     public function content(): Content
@@ -157,6 +176,8 @@ class OutreachMail extends Mailable
             'prospect' => $this->prospect,
             'unsubscribeUrl' => $this->unsubscribeUrl(),
             'issueCount' => $count,
+            'checkLead' => $count ? $this->checkLead($parts) : [],
+            'checkHighlight' => $count ? ($parts['items'][0] ?? null) : null,
         ]);
     }
 }

@@ -379,7 +379,7 @@ class LetterVariantsTest extends TestCase
         $base = ['first_name' => 'Иван', 'sender' => 'Creatium Lab', 'first_date' => '03.12.2026', 'finding' => 'Не е настроен за телефон'];
         $mailbox = ['address' => 'box@send.test', 'name' => 'Creatium Lab'];
         $legacy = (new OutreachFollowUpMail($p, $base, 'Re: Тема', $mailbox))->render();
-        $this->assertStringContainsString('Открихме 1 проблем на сайта ви.', $legacy);
+        $this->assertStringContainsString('Открихме един проблем на сайта ви.', $legacy);
 
         $lines = LetterVariants::followUp($p, '03.12.2026');
         $variant = (new OutreachFollowUpMail($p, $base + ['lines' => $lines], 'Re: Тема', $mailbox))->render();

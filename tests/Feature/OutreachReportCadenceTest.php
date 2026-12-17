@@ -239,22 +239,26 @@ class OutreachReportCadenceTest extends TestCase
         $en = $this->prospect(['country' => 'ie', 'language' => 'en', 'findings' => [['title' => 'Не е настроен за телефон', 'detail' => 'x', 'status' => 'fail']]]);
 
         $data = ['first_name' => 'Иван', 'observation' => "Hidden detail.\n– Secret issue.", 'sender' => 'Creatium Lab', 'lines' => ['Hidden detail.']];
-        $this->assertStringContainsString('Открихме 1 проблем на сайта ви.', (new OutreachMail($bg, $data, 'Тема'))->render());
+        $this->assertStringContainsString('Открихме един проблем на сайта ви.', (new OutreachMail($bg, $data, 'Тема'))->render());
 
         foreach ([$bg, $en] as $prospect) {
             SiteReports::generate($prospect);
             $prospect->refresh();
-            $count = count($prospect->site_report['issues']);
-            $this->assertGreaterThan(0, $count);
+            $this->assertGreaterThan(0, count($prospect->site_report['issues']));
             foreach ([OutreachMail::class, \App\Mail\OutreachFollowUpMail::class] as $class) {
                 $mail = new $class($prospect, $data, 'Subject');
                 $html = $mail->render();
                 $content = $mail->content();
                 $text = view($content->text, $content->with)->render();
+                // Errors and warnings only: notices never inflate the number.
+                $count = $mail->issueCount();
+                $this->assertGreaterThan(0, $count);
+                $first = $class === OutreachMail::class;
                 foreach ([$html, $text] as $body) {
-                    $this->assertStringContainsString($prospect === $bg ? "Открихме $count проблем" : "We found $count issue", $body);
-                    $this->assertStringNotContainsString('Hidden detail', $body);
-                    $this->assertStringNotContainsString('Secret issue', $body);
+                    $this->assertStringContainsString($prospect === $bg ? ($count === 1 ? 'Открихме един проблем' : "Открихме $count проблема") : ($count === 1 ? 'We found one issue' : "We found $count issues"), $body);
+                    // The first letter shows the personal opening and ONE observation; the reminder shows neither.
+                    $first ? $this->assertStringContainsString('Hidden detail', $body) : $this->assertStringNotContainsString('Hidden detail', $body);
+                    $first ? $this->assertStringContainsString('Secret issue', $body) : $this->assertStringNotContainsString('Secret issue', $body);
                     $path = $prospect === $bg ? '/doklad/' : '/en/report/';
                     $this->assertStringContainsString($path . $prospect->id . '?', $body);
                     $this->assertStringContainsString('/otpisvane/', $body);
