@@ -70,6 +70,13 @@
 <form action="{{ route('admin.outreach.autopilot.update') }}" method="POST" class="space-y-6">
     @csrf @method('PUT')
     <section class="rounded-lg bg-white p-5 shadow">
+        <h3 class="font-bold text-gray-900">Режим без сайт</h3>
+        <label class="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" name="no_site_mode" value="1" class="mt-1" @checked(old('no_site_mode', $settings['no_site_mode']))>
+            <span><span class="font-semibold text-gray-800">Търси бизнеси без сайт в цяла България</span>
+            <span class="block text-gray-600">Включено: автопилотът търси само в България (всички областни центрове и по-малките градове, най-отдавна търсените първи) бизнеси без собствен сайт или само със страница във Facebook или Instagram, които имат телефон. Те отиват в „Без сайт“ за обаждане, а след разговора пращате във Viber или SMS връзка към сайт за техния бранш. Бизнес със собствен сайт не става писмо. Търсенията, които пускате ръчно, работят постарому.</span></span></label>
+    </section>
+
+    <section class="rounded-lg bg-white p-5 shadow">
         <h3 class="font-bold text-gray-900">Лимити</h3>
         <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <label class="block text-sm"><span class="font-semibold text-gray-800">Нови бизнеси на ден</span>

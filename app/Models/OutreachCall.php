@@ -63,9 +63,9 @@ class OutreachCall extends Model
     /** След толкова обаждания без отговор бизнесът излиза от опашката. */
     public const MAX_NO_ANSWER = 2;
 
-    protected $fillable = ['external_id', 'name', 'phone', 'industry', 'city', 'source_url', 'status', 'note', 'called_at', 'callback_on', 'project_id', 'country', 'language'];
+    protected $fillable = ['external_id', 'name', 'phone', 'industry', 'city', 'source_url', 'status', 'note', 'called_at', 'callback_on', 'project_id', 'country', 'language', 'no_site', 'score', 'site_url'];
 
-    protected $casts = ['called_by' => 'integer', 'called_at' => 'datetime', 'callback_on' => 'date', 'is_mobile' => 'boolean', 'attempts' => 'integer'];
+    protected $casts = ['called_by' => 'integer', 'called_at' => 'datetime', 'callback_on' => 'date', 'is_mobile' => 'boolean', 'attempts' => 'integer', 'no_site' => 'boolean', 'score' => 'integer'];
 
     public function project()
     {
@@ -97,6 +97,9 @@ class OutreachCall extends Model
             if ($call->isDirty('phone')) {
                 $call->is_mobile = self::hasMobile($call->phone, $call->country);
             }
+            if ($call->no_site && ($call->isDirty(['phone', 'industry', 'site_url', 'no_site']) || ! $call->score)) {
+                $call->score = self::scoreFor($call);
+            }
         });
     }
 
@@ -126,10 +129,27 @@ class OutreachCall extends Model
             })
             ->orderByRaw('case when callback_on is not null then 0 when status = ? then 1 else 2 end', ['new'])
             ->orderBy('callback_on')
+            ->orderByDesc('score')
             ->orderByDesc('is_mobile')
             ->orderBy('city')
             ->orderBy('name')
             ->orderBy('id');
+    }
+
+    /**
+     * Точки 0 до 100 за обаждане без сайт (опашката го подрежда): мобилен номер 50 (там вдига собственикът), вид бизнес, който пасва на
+     * нашите сайтове за бранш до 25, за други видове точките на LeadScore за вида (до 12, удвоени), социална страница 10 (вече е онлайн
+     * и разбира какво е това). Рейтинг и отзиви не се пазят, затова не се броят.
+     */
+    public static function scoreFor(self $call): int
+    {
+        $points = $call->is_mobile ? 50 : 0;
+        $industry = mb_strtolower((string) $call->industry);
+        $fit = (int) (config('creatium.outreach.scoring.category')[$industry] ?? 0);
+        $points += \App\Support\Outreach\MessageTemplates::industrySlug($industry) ? 25 : min(24, $fit * 2);
+        $points += filled($call->site_url) ? 10 : 0;
+
+        return min(100, $points);
     }
 
     /** Обаждане днес ли е уговорено (или вече е минало). */

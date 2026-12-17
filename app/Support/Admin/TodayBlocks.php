@@ -392,6 +392,30 @@ class TodayBlocks
         ];
     }
 
+    /**
+     * „Нови без сайт“ (17.12.2026): обажданията от автопилота в режим без сайт, които още никой не е набрал, по градове (първо най-многото).
+     * Всеки ред води към „Следващо обаждане“ за този град. Обажданията не са закачени за човек, затова блокът е един за всички.
+     */
+    private function blockSalesNoSite(): array
+    {
+        $base = OutreachCall::where('no_site', true)->where('status', 'new');
+        $count = (clone $base)->count();
+        $cities = (clone $base)->selectRaw("coalesce(city, '') as city, count(*) as total")->groupBy('city')->orderByDesc('total')->orderBy('city')->limit($this->limit)->get();
+        $rows = $cities->map(fn ($row) => [
+            'title' => $row->city !== '' ? $row->city : 'Без град',
+            'sub' => $row->total . ' нови без сайт',
+            'chips' => [[(string) $row->total, 'bg-amber-100 text-amber-800']],
+            'actions' => [['Звъни', route('admin.outreach.calls.next', array_filter(['no_site' => 1, 'city' => $row->city ?: null])), 'get', true]],
+        ]);
+
+        return $this->block('Нови без сайт', $rows, [
+            'count' => $count,
+            'hint' => 'бизнеси без сайт от автопилота, по градове',
+            'url' => route('admin.outreach.calls.next', ['no_site' => 1]),
+            'empty' => 'Няма нови обаждания без сайт.',
+        ]);
+    }
+
     private function blockSalesHot(): array
     {
         $rows = Today::hotProspects()->map(function ($p) {

@@ -2,8 +2,10 @@
 
 namespace App\Support\Admin;
 
+use App\Models\OutreachCall;
 use App\Models\OutreachSetting;
 use App\Models\User;
+use App\Support\GPlans;
 use App\Support\Outreach\MessageTemplates;
 
 /**
@@ -40,7 +42,27 @@ class SalesScripts
         ['label' => 'Ще помисля', 'answer' => 'Разбира се. За да мислите по нещо конкретно, мога да ви пратя проверката на сайта ви и кратко описание какво предлагаме. Кога да ви се обадя пак, например след два дни?'],
     ];
 
+    /**
+     * Вторият сценарий „Бизнес без сайт“ (17.12.2026): за обажданията, които автопилотът намира в режим без сайт. Заместители освен {link} и {sender}:
+     * {demo_link} е сайтът за бранша на бизнеса (/demo/{slug}), иначе /proekti; {price} е месечната цена на първия пакет от plans.g_items (€200).
+     */
+    public const DEFAULT_NO_SITE_SAY = [
+        'opening' => 'Здравейте, казвам се {sender} от Creatium Lab. Ние сме трима души и правим сайтове за малки бизнеси в цяла България. Обаждам се, защото не намерих сайт на вашия бизнес, а днес хората първо търсят в Google и се обаждат на този, когото намерят. Удобно ли ви е да говорим две минути?',
+        'discovery' => "Как ви намират новите клиенти днес?\nТърсят ли ви хората в Google, когато им трябва вашата услуга?\nИмате ли страница във Facebook или разчитате на препоръки и телефон?\nКолко от запитванията идват от хора, които не ви познават?\nКой решава при вас за сайта и рекламата?",
+        'closing' => 'Когато човек потърси вашата услуга в Google и не ви намери, той се обажда на конкурента. Имаме готов сайт за вашия бранш и мога да ви пратя във Viber връзката {demo_link}, за да го видите на спокойствие. Пакетът Core Изграждане започва от {price} на месец, без капаро. Мога ли да ви пратя съобщението във Viber на този номер?',
+    ];
+
+    /** @var list<array{label: string, answer: string}> */
+    public const DEFAULT_NO_SITE_OBJECTIONS = [
+        ['label' => 'Нямам нужда, клиентите ме знаят', 'answer' => 'Радвам се, че имате доволни клиенти. Сайтът не е за тях, а за хората, които още не ви познават и търсят в Google в града ви. Приятелят на вашия клиент също ще потърси името ви, преди да се обади. Ако намери сайт, ви вярва повече. Мога да ви пратя във Viber пример за вашия бранш, за да видите за какво говоря.'],
+        ['label' => 'Имам Facebook', 'answer' => 'Страницата във Facebook е добро начало за хората, които вече ви следват. Сайтът е ваш и не зависи от правилата на една платформа. Той е мястото, което Google показва, когато някой търси вашата услуга. Не казвам да спирате Facebook, а да не губите хората, които не го използват за търсене. Пращам ви във Viber пример, за да сравните.'],
+        ['label' => 'Скъпо е', 'answer' => 'Разбирам. Затова работим с месечен абонамент без капаро. Пакетът Core Изграждане започва от {price} на месец и включва изграждане и поддръжка на сайта. Няма да ви карам да решавате по телефона. Мога да ви пратя във Viber примера и цената, за да ги видите на спокойствие.'],
+        ['label' => 'Нямам време', 'answer' => 'Разбирам, затова няма да ви задържам. Предлагам да ви пратя във Viber кратко съобщение с пример за сайт на вашия бранш. Прегледайте го когато ви е удобно, а ако имате въпрос, ми пишете там.'],
+        ['label' => 'Ще помисля', 'answer' => 'Разбира се. За да мислите по нещо конкретно, мога да ви пратя във Viber пример за сайт на вашия бранш и цената. Кога да ви се обадя пак, например след два дни?'],
+    ];
+
     private static ?array $memo = null;
+    private static ?array $memoNoSite = null;
 
     /** @return array{say: array<string, string>, objections: list<array{label: string, answer: string}>} */
     public static function all(): array
@@ -64,28 +86,111 @@ class SalesScripts
         return self::$memo = ['say' => $say, 'objections' => $objections ?: self::DEFAULT_OBJECTIONS];
     }
 
+    /**
+     * Сценарият „Бизнес без сайт“ (записан в sales_scripts, ключ no_site): същата форма като all(), празно поле връща текста по подразбиране.
+     *
+     * @return array{say: array<string, string>, objections: list<array{label: string, answer: string}>}
+     */
+    public static function noSite(): array
+    {
+        if (self::$memoNoSite !== null) {
+            return self::$memoNoSite;
+        }
+        $saved = OutreachSetting::get('sales_scripts', []);
+        $saved = is_array($saved) && is_array($saved['no_site'] ?? null) ? $saved['no_site'] : [];
+
+        $say = [];
+        foreach (self::DEFAULT_NO_SITE_SAY as $key => $default) {
+            $text = trim((string) ($saved['say'][$key] ?? ''));
+            $say[$key] = $text !== '' ? $text : $default;
+        }
+        $objections = collect($saved['objections'] ?? [])
+            ->map(fn ($o) => ['label' => trim((string) ($o['label'] ?? '')), 'answer' => trim((string) ($o['answer'] ?? ''))])
+            ->filter(fn ($o) => $o['label'] !== '' && $o['answer'] !== '')
+            ->values()->all();
+
+        return self::$memoNoSite = ['say' => $say, 'objections' => $objections ?: self::DEFAULT_NO_SITE_OBJECTIONS];
+    }
+
     public static function forget(): void
     {
         self::$memo = null;
+        self::$memoNoSite = null;
+    }
+
+    /** Месечната цена на първия пакет от plans.g_items, като „€200“ (същият източник като /paketi, с админските промени). */
+    public static function startingPrice(): string
+    {
+        $cards = GPlans::cards((array) site('plans'));
+
+        return (string) ($cards[0]['monthly'] ?? '');
+    }
+
+    /** Връзката към сайта за бранша на бизнеса (/demo/{slug}), иначе към проектите. */
+    public static function demoLink(?OutreachCall $call): string
+    {
+        $slug = $call ? MessageTemplates::industrySlug($call->industry) : null;
+
+        return $slug ? route('demo.show', $slug) : route('portfolio');
+    }
+
+    /** Като filled(), но за „Бизнес без сайт“: заместителите са и {demo_link} (за това обаждане) и {price}. */
+    public static function filledNoSite(?User $user, ?OutreachCall $call = null): array
+    {
+        $all = self::noSite();
+        $fill = fn (string $text) => trim(strtr($text, [
+            '{link}' => route('site-check'),
+            '{sender}' => MessageTemplates::senderName($user),
+            '{demo_link}' => self::demoLink($call),
+            '{price}' => self::startingPrice(),
+        ]));
+
+        return [
+            'opening' => $fill($all['say']['opening']),
+            'discovery' => array_values(array_filter(array_map('trim', preg_split('/\R/u', $all['say']['discovery'])))),
+            'closing' => $fill($all['say']['closing']),
+            'objections' => array_map(fn ($o) => ['label' => $o['label'], 'answer' => $fill($o['answer'])], $all['objections']),
+        ];
     }
 
     /** @param array{say?: array, objections?: array} $input */
     public static function save(array $input): void
     {
-        $say = [];
-        foreach (array_keys(self::DEFAULT_SAY) as $key) {
-            $say[$key] = trim(preg_replace('/[ \t]+/u', ' ', (string) ($input['say'][$key] ?? '')));
+        $saved = OutreachSetting::get('sales_scripts', []);
+        $saved = is_array($saved) ? $saved : [];
+        $values = ['say' => self::cleanSay($input['say'] ?? [], self::DEFAULT_SAY), 'objections' => self::cleanObjections($input['objections'] ?? [])];
+        // Сценарият „Бизнес без сайт“ се пази, ако формата не го праща.
+        if (array_key_exists('no_site', $input)) {
+            $values['no_site'] = ['say' => self::cleanSay($input['no_site']['say'] ?? [], self::DEFAULT_NO_SITE_SAY), 'objections' => self::cleanObjections($input['no_site']['objections'] ?? [])];
+        } elseif (isset($saved['no_site'])) {
+            $values['no_site'] = $saved['no_site'];
         }
+        OutreachSetting::put('sales_scripts', $values);
+        self::forget();
+    }
+
+    private static function cleanSay(array $say, array $defaults): array
+    {
+        $clean = [];
+        foreach (array_keys($defaults) as $key) {
+            $clean[$key] = trim(preg_replace('/[ \t]+/u', ' ', (string) ($say[$key] ?? '')));
+        }
+
+        return $clean;
+    }
+
+    private static function cleanObjections(array $rows): array
+    {
         $objections = [];
-        foreach ($input['objections'] ?? [] as $row) {
+        foreach ($rows as $row) {
             $label = trim(preg_replace('/\s+/u', ' ', (string) ($row['label'] ?? '')));
             $answer = trim((string) ($row['answer'] ?? ''));
             if ($label !== '' && $answer !== '' && mb_strtolower($label) !== mb_strtolower(self::OTHER)) {
                 $objections[] = ['label' => $label, 'answer' => $answer];
             }
         }
-        OutreachSetting::put('sales_scripts', ['say' => $say, 'objections' => $objections]);
-        self::forget();
+
+        return $objections;
     }
 
     /** Етикетите на възраженията + „Друго“: причините за загуба. @return list<string> */
@@ -123,8 +228,8 @@ class SalesScripts
             $problems[] = 'консултацията не е безплатна';
         }
         preg_match_all('/\{([^}]*)\}/u', $text, $found);
-        if (array_diff($found[1], ['link', 'sender'])) {
-            $problems[] = 'само {link} и {sender}';
+        if (array_diff($found[1], ['link', 'sender', 'demo_link', 'price'])) {
+            $problems[] = 'само {link}, {sender}, {demo_link} и {price}';
         }
 
         return $problems;

@@ -3,6 +3,7 @@
 namespace App\Support\Outreach;
 
 use App\Models\OutreachBusiness;
+use App\Models\OutreachCall;
 use App\Models\OutreachProspect;
 use App\Models\OutreachSearch;
 use App\Models\OutreachSetting;
@@ -60,12 +61,23 @@ class Autopilot
             // Общият таван на писмата на ден (всички кутии), null = OUTREACH_DAILY_LIMIT. Чете се през Outreach::dailyLimit().
             'daily_limit' => isset($saved['daily_limit']) && (int) $saved['daily_limit'] >= 1 ? min(500, (int) $saved['daily_limit']) : null,
             'plan' => $saved['plan'] ?? $defaults['plan'],
+            // „Режим без сайт“: записаната стойност от екрана, иначе OUTREACH_NO_SITE_MODE.
+            'no_site_mode' => (bool) ($saved['no_site_mode'] ?? $defaults['no_site_mode'] ?? false),
         ];
+    }
+
+    /**
+     * „Режим без сайт“: автопилотът търси само в България бизнеси без собствен сайт и ги праща в Обаждания (с телефон);
+     * бизнес със собствен сайт не става потенциален клиент за писмо. Търсенията на човек не се променят.
+     */
+    public static function noSiteMode(): bool
+    {
+        return self::settings()['no_site_mode'];
     }
 
     public static function saveSettings(array $values): void
     {
-        OutreachSetting::put('autopilot', array_intersect_key($values + self::settings(), array_flip(['paused', 'daily_new', 'daily_searches', 'daily_limit', 'plan'])));
+        OutreachSetting::put('autopilot', array_intersect_key($values + self::settings(), array_flip(['paused', 'daily_new', 'daily_searches', 'daily_limit', 'plan', 'no_site_mode'])));
     }
 
     /** Последното състояние: кога, какво и последната грешка (за „Здраве на системата“). */
@@ -84,11 +96,12 @@ class Autopilot
         return now('Europe/Sofia')->startOfDay()->utc();
     }
 
-    /** Нови бизнеси днес от търсенията на автопилота. */
+    /** Нови бизнеси днес от търсенията на автопилота: потенциални клиенти за писмо и обаждания без сайт. */
     public static function newToday(): int
     {
         return OutreachProspect::whereNotNull('outreach_search_id')->where('created_at', '>=', self::startOfDay())
-            ->whereHas('search', fn ($q) => $q->whereNull('user_id'))->count();
+            ->whereHas('search', fn ($q) => $q->whereNull('user_id'))->count()
+            + OutreachCall::where('no_site', true)->where('created_at', '>=', self::startOfDay())->count();
     }
 
     /** Търсения днес: само на автопилота или всички. */
@@ -261,8 +274,11 @@ class Autopilot
             ->get(['country', 'city', 'category'])
             ->map(fn ($s) => $s->country . '|' . $s->city . '|' . $s->category)->flip();
 
+        // Режим „без сайт“: само България, градовете по ред на най-отдавна търсен (всички 60 града се въртят, не само големите).
+        $noSite = ! empty($settings['no_site_mode']);
+
         $markets = collect($settings['plan'])
-            ->filter(fn ($plan, $code) => Markets::exists($code) && ! empty($plan['enabled']))
+            ->filter(fn ($plan, $code) => Markets::exists($code) && ! empty($plan['enabled']) && (! $noSite || $code === Markets::DEFAULT))
             ->map(fn ($plan, $code) => [
                 'code' => $code,
                 'last' => OutreachSearch::whereNull('user_id')->where('country', $code)->max('created_at') ?? '0',
@@ -273,6 +289,11 @@ class Autopilot
             $cities = array_keys(Markets::cities($market['code']));
             if (! empty($market['plan']['cities'])) {
                 $cities = array_values(array_intersect($cities, $market['plan']['cities']));
+            }
+            if ($noSite) {
+                $last = OutreachSearch::whereNull('user_id')->where('country', $market['code'])->selectRaw('city, max(created_at) as last')->groupBy('city')->pluck('last', 'city');
+                // Никога нетърсените първо (в реда на списъка), после по най-стара последна дата. Подредбата е стабилна.
+                $cities = collect($cities)->sortBy(fn ($city) => $last[$city] ?? '0')->values()->all();
             }
             $categories = array_values(array_filter($market['plan']['categories'] ?? [], fn ($c) => Markets::query($market['code'], $c) !== null));
 
