@@ -31,7 +31,8 @@ class GAudit4Test extends TestCase
         $html = $this->get('/proekti')->getContent();
         $this->assertStringContainsString('Изработка на сайт за къща за гости', $html);
         $this->assertStringContainsString('Изработка на сайт за фитнес', $html);
-        $this->assertStringContainsString('Изработка на сайт за адвокатска кантора', $html);
+        $this->assertStringContainsString('Изработка на сайт за адвокат', $html);
+        $this->assertStringContainsString('/izrabotka-na-sait-za-advokat', $html);
         $this->assertStringContainsString('/uslugi/izrabotka-na-sait', $html);
     }
 
