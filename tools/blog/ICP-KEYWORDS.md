@@ -86,36 +86,36 @@ More buying phrases (not tracked yet)
 Website basics
 - как да направя сайт за моя бизнес
 - какво трябва да има един сайт на малък бизнес
-- колко време отнема изработката на сайт
-- как да изберем домейн за фирмата
+- колко време отнема изработката на сайт [kolko-vreme-otnema-izrabotkata-na-sayt]
+- как да изберем домейн за фирмата [domeyn-s-istoriya-proverka-predi-pokupka]
 - как да направя фирмен имейл със собствен домейн
 - как да направя сайт на ресторанта си с меню
 - как да направя сайт на къща за гости с резервации
-- какво е gdpr на сайта и бисквитки банер
+- какво е gdpr на сайта и бисквитки банер [gdpr-na-sayta-i-baner-za-biskvitki-kakvo-tryabva-da-ima]
 
 Google and local search
-- как да изкарам фирмата си първа в google
+- как да изкарам фирмата си първа в google [kak-da-izkaram-firmata-si-parva-v-google]
 - как да настроя google бизнес профил [facebook-messenger-v-google-profila-na-firmata]
 - какво е google business profile
-- как да се появя в google maps
+- как да се появя в google maps [kak-da-se-poyavya-v-google-maps-pred-konkurentsiyata]
 - как да получа повече отзиви в google [poveche-otzivi-v-google-s-gotovi-saobshteniya]
 - как да отговоря на лош отзив в google
 - какво е seo на български
 - какво е локално seo
-- как да подобря сайта си за google
+- как да подобря сайта си за google [sitemap-xml-za-malak-sayt-kak-da-podobrya-sayta-za-google]
 
 Assistants and GEO
 - какво е geo
-- как да се появя в chatgpt
+- как да се появя в chatgpt [kak-da-se-poyavya-v-chatgpt-kato-malka-firma]
 - видимост в chatgpt за малък бизнес
 - как асистентите препоръчват фирми
 - какво е llms.txt [kakvo-e-llms-txt-i-tryabva-li-vi]
 
 Ads and email
-- как да направя реклама в google за малък бизнес
+- как да направя реклама в google за малък бизнес [reklama-v-google-za-malak-biznes-ot-kyde-da-zapochnete]
 - колко струва google ads за малък бизнес
 - как да рекламирам салон във фейсбук [kak-da-reklamiram-salon-vav-feysbuk-stapka-po-stapka]
-- как да рекламирам фитнес зала онлайн
+- как да рекламирам фитнес зала онлайн [kak-da-reklamiram-fitnes-zala-onlayn]
 - какво е имейл маркетинг за малък бизнес
 - как да събирам имейли на клиенти
 - имейл за изоставена количка в онлайн магазин
@@ -127,20 +127,20 @@ Ads and email
 - никой не ме намира в google [tarsene-na-imeto-na-firmata-v-google-proverka]
 - нямам запитвания от сайта
 - сайтът ми не се вижда добре на телефон
-- конкуренцията е пред мен в google maps
+- конкуренцията е пред мен в google maps [kak-da-se-poyavya-v-google-maps-pred-konkurentsiyata]
 - имам лоши отзиви в google
 - фалшив отзив в google какво да направя [falshiv-otziv-v-google-kakvo-da-napravite]
 - сайтът ми е хакнат [sayt-mi-e-haknat-kakvo-da-napravite-parvo]
-- сайтът ми показва предупреждение за сигурност
+- сайтът ми показва предупреждение за сигурност [sayt-pokazva-preduprezhdenie-za-sigurnost-kakvo-da-napravite]
 - забравих кой хостинг имам [koy-e-sobstvenik-na-domeyna-na-firmata-proverka]
 - домейнът ми изтича
 - старият ми сайт е остарял и няма кой да го поправи
 - плащам за реклама, но няма клиенти [plashtam-za-reklama-no-nyama-klienti-kakvo-da-proverya]
-- рекламата във фейсбук не носи запитвания
+- рекламата във фейсбук не носи запитвания [reklamata-vav-facebook-ne-nosi-zapitvaniya]
 - онлайн магазинът ми няма продажби [dostavka-i-vrashtane-v-onlayn-magazin-kak-da-gi-opishete]
 - клиентите оставят количката и не купуват
 - никой не отваря имейлите ми от кампании [nikoy-ne-otvarya-imeylite-ot-kampanii-kakvo-da-proverite]
-- chatgpt не знае за моята фирма
+- chatgpt не знае за моята фирма [chatgpt-ne-znae-za-moyata-firma-kakvo-da-napravya]
 
 ## 5. Phrases by business and city (combine for local pages and articles)
 
