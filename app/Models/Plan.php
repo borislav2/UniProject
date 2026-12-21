@@ -11,13 +11,13 @@ use Illuminate\Database\Eloquent\Model;
 class Plan extends Model
 {
     protected $fillable = [
-        'name', 'monthly', 'yearly', 'yearly_months', 'buyout_price', 'min_term_months', 'is_custom', 'is_recommended',
+        'name', 'monthly', 'yearly', 'yearly_months', 'buyout_price', 'min_term_months', 'is_custom', 'price_from', 'is_recommended',
         'is_public', 'email_forwarding', 'audience', 'features', 'limits', 'sort',
     ];
 
     protected $casts = [
         'monthly' => 'integer', 'yearly' => 'integer', 'yearly_months' => 'integer', 'buyout_price' => 'integer', 'min_term_months' => 'integer',
-        'is_custom' => 'boolean', 'is_recommended' => 'boolean', 'is_public' => 'boolean', 'email_forwarding' => 'boolean',
+        'is_custom' => 'boolean', 'price_from' => 'boolean', 'is_recommended' => 'boolean', 'is_public' => 'boolean', 'email_forwarding' => 'boolean',
         'audience' => 'array', 'features' => 'array', 'limits' => 'array',
     ];
 

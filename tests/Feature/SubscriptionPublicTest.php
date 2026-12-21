@@ -98,7 +98,7 @@ class SubscriptionPublicTest extends TestCase
             $block = config("$file.subscription");
             array_walk_recursive($block, function ($text) {
                 $this->assertDoesNotMatchRegularExpression('/[–—]|\s-\s/u', $text);
-                $this->assertStringNotContainsString(':', preg_replace('/:(price|months|plan|total)\b/', '', $text));
+                $this->assertStringNotContainsString(':', preg_replace('/:(price|months|plan|total|term|min_monthly|min_total)\b/', '', $text));
             });
         }
     }

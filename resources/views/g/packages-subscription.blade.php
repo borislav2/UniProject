@@ -111,8 +111,8 @@
         <table class="g-sub-t">
             <thead><tr><td></td>@foreach($standard as $plan)<th scope="col" @class(['is-rec' => $plan->is_recommended])>{{ $plan->name }}</th>@endforeach</tr></thead>
             <tbody>
-                <tr><th scope="row">{{ $t['row_monthly'] }}</th>@foreach($standard as $plan)<td>{{ $money($plan->monthly) }}</td>@endforeach</tr>
-                <tr><th scope="row">{{ $t['row_yearly'] }}</th>@foreach($standard as $plan)<td>{{ $money($plan->yearlyPrice()) }}</td>@endforeach</tr>
+                <tr><th scope="row">{{ $t['row_monthly'] }}</th>@foreach($standard as $plan)<td>{{ $catalog::price($plan, $plan->monthly) }}</td>@endforeach</tr>
+                <tr><th scope="row">{{ $t['row_yearly'] }}</th>@foreach($standard as $plan)<td>{{ $catalog::price($plan, $plan->yearlyPrice()) }}</td>@endforeach</tr>
                 <tr><th scope="row">{{ $t['row_term'] }}</th>@foreach($standard as $plan)<td>{{ strtr($t['calc_months'], [':months' => $plan->min_term_months]) }}</td>@endforeach</tr>
                 <tr><th scope="row">{{ $t['row_buyout'] }}</th>@foreach($standard as $plan)<td>{{ $plan->buyout_price !== null ? $money($plan->buyout_price) : $t['in_offer'] }}</td>@endforeach</tr>
                 @foreach((array) $t['base'] as $line)

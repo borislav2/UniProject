@@ -23,6 +23,7 @@ return new class extends Migration
             $table->unsignedInteger('buyout_price')->nullable();
             $table->unsignedTinyInteger('min_term_months')->default(12);
             $table->boolean('is_custom')->default(false);
+            $table->boolean('price_from')->default(false); // цената е начална („от“)
             $table->boolean('is_recommended')->default(false);
             $table->boolean('is_public')->default(true);
             $table->boolean('email_forwarding')->default(false);

@@ -32,7 +32,7 @@
             @endforeach
 
             <div class="space-y-2">
-                @foreach(['is_custom' => 'Индивидуална оферта (без цени)', 'is_recommended' => 'Препоръчан пакет (само един)', 'is_public' => 'Показва се на сайта (в новия модел)', 'email_forwarding' => 'Настройка на фирмен имейл с препращане (Cloudflare Email Routing), когато е приложимо'] as $field => $label)
+                @foreach(['is_custom' => 'Индивидуална оферта (без цени)', 'price_from' => 'Цената е начална (показва се с „от“)', 'is_recommended' => 'Препоръчан пакет (само един)', 'is_public' => 'Показва се на сайта (в новия модел)', 'email_forwarding' => 'Настройка на фирмен имейл с препращане (Cloudflare Email Routing), когато е приложимо'] as $field => $label)
                     <label class="flex items-start gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="{{ $field }}" value="1" class="mt-1" @checked($errors->any() ? old($field) : $plan->$field)> <span>{{ $label }}</span>
                     </label>

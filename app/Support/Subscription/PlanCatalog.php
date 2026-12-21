@@ -37,6 +37,12 @@ class PlanCatalog
         return str_replace(PlanBilling::THIN_SPACE, "\u{00A0}", PlanBilling::money($amount));
     }
 
+    /** Сума по плана, с „от“ / „from“ при начална цена (и за производните суми). Цената за откупуване е фиксирана и минава през money(). */
+    public static function price(Plan $plan, int $amount): string
+    {
+        return ($plan->price_from ? (app()->getLocale() === 'en' ? 'from ' : 'от ') : '') . self::money($amount);
+    }
+
     public static function lowestMonthly(): ?int
     {
         return self::plans()->where('is_custom', false)->min('monthly');
@@ -93,11 +99,11 @@ class PlanCatalog
                     foreach ([false, true] as $buyout) {
                         if ($q = self::quote($plan, $billing, $months, $buyout)) {
                             $matrix["{$plan->slug}|{$billing}|{$months}|" . (int) $buyout] = [
-                                'first' => self::money($q['first']),
-                                'subscription' => self::money($q['subscription']),
+                                'first' => self::price($plan, $q['first']),
+                                'subscription' => self::price($plan, $q['subscription']),
                                 'saving' => $q['saving'] > 0 ? self::money($q['saving']) : null,
                                 'buyout' => $buyout ? self::money($q['buyout']) : null,
-                                'total' => self::money($q['total']),
+                                'total' => self::price($plan, $q['total']),
                                 'paid' => $q['paid_months'],
                             ];
                         }

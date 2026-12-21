@@ -51,6 +51,7 @@ class PlanController extends Controller
                 'min_term_months' => $data['min_term_months'],
                 'sort' => $data['sort'],
                 'is_custom' => $custom,
+                'price_from' => ! $custom && $request->boolean('price_from'),
                 'is_recommended' => $request->boolean('is_recommended'),
                 'is_public' => $request->boolean('is_public'),
                 'email_forwarding' => $request->boolean('email_forwarding'),

@@ -154,4 +154,57 @@ html:has(.gp-deck), html:has(.gp-deck) body { margin: 0; background: #0C0E12; }
 /* Slide 10: the phone box is wider so two numbers fit on one line */
 .gp-grid.is-contact { grid-template-columns: 1fr 1fr 1.6fr; }
 .gp-grid.is-contact p.v { white-space: nowrap; }
-.gp-ent { margin-top: 22px; font-size: 22px; }
+
+/* Презентацията за абонаментния модел: същите блокове, по-голям текст и етикет „проект“. */
+.gp-v3 .gp-draft { position: absolute; top: 36px; right: 112px; z-index: 2; border: 1px solid var(--accent); padding: 8px 14px; font: 500 16px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
+.gp-v3 .is-ink .gp-draft { color: var(--accent); }
+.gp-v3 a { color: inherit; text-decoration: none; }
+.gp-v3 .gp-grid .gp-card h3 { font-size: 34px; line-height: 1.2; }
+.gp-v3 .gp-grid .gp-card p { font-size: 25px; line-height: 1.45; margin-top: 16px; }
+.gp-v3 .gp-node b { font-size: 29px; }
+.gp-v3 .gp-list li { padding: 12px 0; font-size: 26px; line-height: 1.35; gap: 16px; }
+.gp-v3 .gp-note { margin-top: 24px; font-size: 22px; color: var(--mute); max-width: 76rem; }
+.gp-v3 .is-ink .gp-note { color: var(--on-ink-mute); }
+.gp-v3 .gp-work { display: flex; flex-direction: column; background: var(--field); border: 1px solid var(--line); }
+.gp-v3 .gp-work img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: top; }
+.gp-v3 .gp-work div { padding: 24px 30px 28px; }
+.gp-v3 .gp-work h3 { font: 400 34px/1.2 var(--head); }
+.gp-v3 .gp-work p { font-size: 23px; line-height: 1.4; margin-top: 10px; min-height: 96px; }
+.gp-v3 .gp-link { display: inline-block; margin-top: 14px; font-size: 23px; border-bottom: 2px solid var(--accent); }
+.gp-v3 .gp-plan { padding: 30px 34px; }
+.gp-v3 .gp-plan h3 { font-size: 36px; margin-top: 10px; }
+.gp-v3 .gp-plan .aud { font-size: 20px; line-height: 1.4; min-height: 84px; margin-top: 8px; }
+.gp-v3 .gp-plan dl { margin: 18px 0 0; }
+.gp-v3 .gp-plan dt { font-size: 19px; color: var(--mute); }
+.gp-v3 .gp-plan.is-hi dt { color: var(--on-ink-mute); }
+.gp-v3 .gp-plan dd { margin: 2px 0 0; font: 300 30px/1.3 var(--head); }
+.gp-v3 .gp-plan dd.big { font-size: 58px; line-height: 1.1; }
+.gp-v3 .gp-plan .alt { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.gp-v3 .gp-demo { position: relative; }
+.gp-v3 .gp-grid.is-demos .gp-demo .shot { height: 160px; }
+.gp-v3 .gp-grid.is-demos .gp-demo b { font-size: 26px; }
+.gp-v3 .gp-tag { position: absolute; top: 12px; left: 12px; background: #0C0E12; color: #fff; padding: 7px 14px; font: 500 18px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.gp-v3 .gp-person b { font-size: 26px; }
+.gp-v3 .gp-person span { font-size: 20px; }
+.gp-v3 .gp-btn { display: inline-block; align-self: flex-start; background: var(--accent); color: #0B0C0F; padding: 20px 34px; font: 500 28px/1 var(--body); margin-top: 36px; }
+.gp-v3 .gp-contacts { display: flex; flex-wrap: wrap; gap: 20px 56px; font-size: 28px; }
+.gp-v3 .gp-contacts span { display: block; font: 500 15px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--on-ink-mute); }
+/* Слайдът с цените: по-малко въздух, същият размер на текста. */
+.gp-v3 .gp-pad.is-price { padding-top: 64px; padding-bottom: 80px; }
+.gp-v3 .is-price .gp-h { margin-top: 14px; }
+.gp-v3 .is-price .gp-plan { padding: 22px 34px; }
+.gp-v3 .is-price .gp-plan .aud { min-height: 84px; }
+.gp-v3 .is-price .gp-plan dl { margin-top: 10px; }
+.gp-v3 .is-price .gp-plan .alt { margin-top: 10px; padding-top: 8px; }
+.gp-v3 .is-price .gp-note { margin-top: 16px; }
+.gp-v3 .gp-h.is-xl { font-size: 84px; max-width: 90rem; }
+.gp-v3 .gp-slide .gp-pad.is-between .gp-note { font-size: 28px; }
+.gp-v3 .is-big .gp-card { min-height: 420px; padding: 48px; }
+.gp-v3 .gp-grid.is-big .gp-card h3 { font-size: 46px; }
+.gp-v3 .gp-grid.is-big .gp-card p { font-size: 33px; margin-top: 26px; }
+.gp-v3 .gp-node { padding-top: 34px; padding-bottom: 34px; }
+.gp-v3 .gp-node b { font-size: 36px; line-height: 1.25; }
+.gp-v3 .gp-core { font-size: 30px; }
+.gp-v3 .gp-list li { padding: 8px 0; }
+.gp-v3 .gp-note { margin-top: 18px; }
+.gp-v3 .gp-plan.is-hi .alt { border-top-color: var(--ink-line); }

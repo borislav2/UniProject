@@ -13,10 +13,10 @@
             @if($plan->is_recommended)<p class="g-mono g-sub-badge">{{ $t['recommended'] }}</p>@endif
             <{{ $planTag ?? 'h3' }} class="g-h g-sub-name">{{ $plan->name }}</{{ $planTag ?? 'h3' }}>
             @if(filled($plan->audience[$locale] ?? null))<p class="g-sub-aud">{{ $plan->audience[$locale] }}</p>@endif
-            <p class="g-sub-price" data-b="monthly"><strong>{{ $money($plan->monthly) }}</strong><span>{{ $t['per_month'] }}</span></p>
-            <p class="g-sub-price" data-b="yearly"><strong>{{ $money($plan->yearlyPrice()) }}</strong><span>{{ $t['per_year'] }}</span></p>
-            <p class="g-sub-term" data-b="monthly">{{ strtr($t['term_total'], [':months' => $plan->min_term_months]) }} <b>{{ $money($plan->monthly * $plan->min_term_months) }}</b></p>
-            <p class="g-sub-term" data-b="yearly">{{ strtr($t['term_total'], [':months' => $plan->min_term_months]) }} <b>{{ $money((int) ($plan->yearlyPrice() * $plan->min_term_months / 12)) }}</b></p>
+            <p class="g-sub-price" data-b="monthly"><strong>{{ \App\Support\Subscription\PlanCatalog::price($plan, $plan->monthly) }}</strong><span>{{ $t['per_month'] }}</span></p>
+            <p class="g-sub-price" data-b="yearly"><strong>{{ \App\Support\Subscription\PlanCatalog::price($plan, $plan->yearlyPrice()) }}</strong><span>{{ $t['per_year'] }}</span></p>
+            <p class="g-sub-term" data-b="monthly">{{ strtr($t['term_total'], [':months' => $plan->min_term_months]) }} <b>{{ \App\Support\Subscription\PlanCatalog::price($plan, $plan->monthly * $plan->min_term_months) }}</b></p>
+            <p class="g-sub-term" data-b="yearly">{{ strtr($t['term_total'], [':months' => $plan->min_term_months]) }} <b>{{ \App\Support\Subscription\PlanCatalog::price($plan, (int) ($plan->yearlyPrice() * $plan->min_term_months / 12)) }}</b></p>
             @if($plan->buyout_price !== null)<p class="g-sub-buyout">{{ strtr($t['buyout_line'], [':months' => $plan->min_term_months, ':price' => $money($plan->buyout_price)]) }}</p>@endif
             <ul class="g-sub-list">
                 @foreach(array_merge((array) $t['base'], $plan->email_forwarding ? [$t['email']] : [], $plan->features[$locale] ?? []) as $line)<li>{{ $line }}</li>@endforeach

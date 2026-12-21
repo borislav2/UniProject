@@ -144,6 +144,11 @@ class PageController extends Controller
      */
     public function presentation()
     {
+        // Абонаментният модел има своя презентация, смятана от PlanCatalog. Старата остава непроменена.
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            return view('presentation-subscription');
+        }
+
         return view('presentation', [
             'hero' => site('home_hero'),
             'problem' => site('home_problem'),
