@@ -728,6 +728,16 @@ return [
                 ['Will you write on my behalf?', 'Yes, in your business\'s tone. First we agree on what we can and cannot promise.'],
                 ['Can you buy reviews?', 'No. Fake reviews break Google\'s rules. We help you collect real reviews from happy customers.'],
             ],
+            'local_examples' => [
+                'title' => 'What this looks like for different local businesses',
+                'intro' => 'A Google profile answers a customer\'s questions before they reach your website. Which questions those are depends on the business.',
+                'items' => [
+                    ['title' => 'Law firm', 'text' => 'Someone with a problem checks the address, the opening hours and the reviews before calling. In the profile we list the areas the firm works in, and the details of each stay on the website.'],
+                    ['title' => 'Guest house', 'text' => 'A guest looks at the photos, the spot on the map and the reviews from last season. Current photos and answers about parking or pets save phone calls.'],
+                    ['title' => 'Real estate agency', 'text' => 'A customer looks for an agency in the neighbourhood and reads how you reply to reviews. The office address and the areas you cover should match those on the website.'],
+                    ['title' => 'Fitness club', 'text' => 'Opening hours, parking and distance decide it. We check the hours before holidays and add photos from the club itself.'],
+                ],
+            ],
             'g_direction' => 'google',
             'g_hero_title' => 'Turn local searches into a steady flow of calls and customers on site',
             'g_hero_text' => 'When someone looks for a service in your city, they do not dig through page three of Google. They open the map, look at the first three results, compare the stars and call. We help your business take exactly those positions and win the customer\'s trust before your competitors do.',

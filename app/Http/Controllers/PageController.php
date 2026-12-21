@@ -56,6 +56,10 @@ class PageController extends Controller
         $demo = $page && isset($page['demo']) ? collect(site('demos'))->firstWhere('slug', $page['demo']) : null;
         abort_unless($page && ($demo || ! isset($page['demo'])), 404);
         $content = $demo ?? $page;
+        // Въпроси само за страницата за бранша (не за демо сайта): видими и в FAQPage, защото двата изгледа ползват $content['faq'].
+        if (! empty($page['faq_extra'])) {
+            $content['faq'] = array_merge((array) ($content['faq'] ?? []), $page['faq_extra']);
+        }
 
         $alternates = ['bg' => route('industry', $slug), 'en' => self::serviceUrl('website', 'en')];
 

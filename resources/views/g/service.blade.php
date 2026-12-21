@@ -88,6 +88,8 @@
 </section>
 @endif
 
+@include('partials.service-local-examples')
+
 <section class="g-s g-tight g-svc-sec">
     <div class="g-wrap g-sys">
         <div class="g-sh">

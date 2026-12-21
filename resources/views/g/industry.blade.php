@@ -35,6 +35,8 @@
 
 @include('partials.industry-real')
 
+@include('partials.industry-structure')
+
 <section class="g-s g-tight">
     <div class="g-wrap">
         <div class="g-sh">

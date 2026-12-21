@@ -77,6 +77,8 @@
 </section>
 @endif
 
+@include('partials.service-local-examples')
+
 <section class="py-16 md:py-20 bg-brand-50/60 dark:bg-ink-900">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-brand-950 text-center dark:text-white">{{ __('Често задавани въпроси') }}</h2>
