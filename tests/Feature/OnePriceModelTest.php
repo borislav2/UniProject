@@ -231,6 +231,13 @@ class OnePriceModelTest extends TestCase
             }
         }
 
+        // Retired view defaults (SEO фаза 1, 21.12.2026) are history here: the migration ran long ago and HomeHero2026 moves them on.
+        foreach (\App\Support\HomeHero2026::RETIRED_VIEW_TEXTS as $loc => $texts) {
+            foreach ($texts as $text) {
+                $views[$loc][$text] = true;
+            }
+        }
+
         foreach (OnePriceModel2026::REPLACEMENTS as $locale => $map) {
             foreach ($map as $old => $new) {
                 $this->assertNotSame($old, $new);

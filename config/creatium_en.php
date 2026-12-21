@@ -1546,9 +1546,35 @@ return [
     // The /website-check page in design G. The check is both automatic (a report by email within minutes) and manual (a personal review
     // by a specialist within two working days). Goals are keys; their labels live here (the admin reads the Bulgarian ones).
     'site_check_page' => [
-        'title' => 'Find out exactly why your website is not bringing the customers you expect and how to change that',
-        'text' => 'Most business owners feel their online presence could work much better, but do not know where to start. Our team will carry out a thorough, hands-on review of your website, your Google positions and your visibility in AI search, to give you a clear picture without empty talk.',
-        'meta_description' => 'Check your website for free. The report reaches your inbox within minutes, and a specialist reviews it personally within two working days.',
+        'seo_title' => 'Free SEO Website Check Online',
+        'checks_title' => 'What we check on your website',
+        'checks_intro' => 'We check the home page and crawl up to :pages pages of the website. Everything is read from public pages, nothing is entered or changed on your site.',
+        'checks' => [
+            ['Technical SEO audit and website error check', 'Secure connection (HTTPS), redirect from http to https, blocks for search engines in the code and in robots.txt, sitemap, canonical addresses, duplicate addresses, broken links, server errors, mixed content, language versions (hreflang), security headers, SSL certificate expiry and the SPF and DMARC email records.'],
+            ['Website speed check', 'How fast the server answers on the home page and how heavy the images are. When the Google PageSpeed check is available, we add the speed on mobile.'],
+            ['Content and titles', 'Title and description for Google, one main heading (H1), heading order, images without a description (alt), repeated titles and repeated text.'],
+            ['Visibility in AI search', 'Whether ChatGPT, Perplexity and Claude can read the site according to robots.txt and whether there is structured data about the business (schema). We do not check whether the assistants recommend you right now.'],
+            ['Local presence and tracking', 'A phone number that dials with one tap, an address, a link to a privacy policy and how the link looks when shared. For tracking we note only the names of the tools that appear to be installed, never identifiers.'],
+        ],
+        'report_note' => 'An illustration of the report structure, with no data from a real website. Your report shows your own results.',
+        'score_title' => 'What the score means',
+        'score_text' => [
+            'The score runs from 0 to 100. It starts from the result of the home page and goes down for the problems we find in the pages we cover. Errors weigh the most, warnings less, and notices barely change the score.',
+            'It shows how well the technical base of the website is set up, not how many visitors you have or where you rank on Google. A high score does not guarantee positions, and a low one means there is something to fix first.',
+        ],
+        'limits_title' => 'What the check does not do',
+        'limits' => [
+            'It does not measure Google positions, traffic, sales or ads.',
+            'It does not enter the website admin and does not try passwords or hidden addresses.',
+            'It does not promise a result. It shows what is visible from outside and what to fix first.',
+            'The automatic report can miss things that only a human review sees. That is why a specialist reviews it too.',
+        ],
+        'data_title' => 'What happens to your address and email',
+        'data_text' => 'Your website address and email are saved as an inquiry, so we can send the report and write to you about it. You may get up to three short emails with explanations, each with a one click unsubscribe link. You can read more in the privacy policy.',
+        'study_text' => 'See what we most often find in the websites we have checked.',
+        'title' => 'Free SEO Website Check and Technical Audit',
+        'text' => 'Enter your website address and get a report by email with a score from 0 to 100, the most important errors and what to fix first. The automatic report arrives within minutes, and a specialist on our team reviews it personally within two working days.',
+        'meta_description' => 'A free SEO website analysis with an error and speed check. A technical SEO audit with a score and a report by email within minutes.',
         'domain_label' => 'Your website address',
         'email_label' => 'Business email',
         'goal_label' => 'What is your main goal right now',
@@ -1594,6 +1620,10 @@ return [
         'faq' => [
             ['q' => 'Why do you do this analysis for free?', 'a' => 'We believe the best way to start a conversation is to give you real value before we have worked together. When you see how thorough our approach is, you can decide for yourself whether you want our help with the work.'],
             ['q' => 'How long does the analysis take?', 'a' => 'You get the automatic report by email within minutes, and the results of the check, prepared personally by a specialist on our team, within two working days after you send the request.'],
+            ['q' => 'What is an SEO website check?', 'a' => 'It is a review of the website that shows whether search engines can find, read and show it. We check the technical base, the titles, the server response speed and the access for AI assistants, and tell you what to fix first.'],
+            ['q' => 'What does the technical SEO audit include?', 'a' => 'It includes the secure connection, blocks for search engines, the sitemap, duplicate and broken addresses, server errors, language versions, security headers and the certificate expiry. The full list is in the section called What we check on your website.'],
+            ['q' => 'What does the score from 0 to 100 mean?', 'a' => 'It shows how well the technical base of the website is set up. It does not show traffic or Google positions and it is not a promise of a result. You will find details in the section called What the score means.'],
+            ['q' => 'What happens to my website address and email?', 'a' => 'They are saved as an inquiry so that you receive the report. You may get up to three short emails about it, each with a one click unsubscribe link. We do not sell them or share them with third parties for marketing.'],
         ],
     ],
     'online_offer' => [

@@ -513,3 +513,4 @@ html.design-g.dark .g-ph-dark { --g-bg: #15171D; --g-surface: #1C1F27; --g-field
 .design-g .g-cs-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .design-g .g-cs-results strong { display: block; font-size: 32px; font-weight: 300; }
 @media (max-width: 860px) { .design-g .g-cs-top { grid-template-columns: 1fr; } }
+.design-g .g-bullets { list-style: disc; padding-left: 22px; display: grid; gap: 8px; }

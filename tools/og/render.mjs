@@ -10,8 +10,8 @@ import { pathToFileURL } from 'node:url';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
 const VARIANTS = [
-    { lang: 'bg', file: 'og-g.png', title: 'Дигитални решения, изградени с мисъл за вашия успех.', accent: 'успех' },
-    { lang: 'en', file: 'og-g-en.png', title: 'Digital solutions built with your success in mind.', accent: 'success' },
+    { lang: 'bg', file: 'og-g.png', title: 'Изработваме сайтове, които помагат на бизнеса ви да печели клиенти.', accent: 'клиенти' },
+    { lang: 'en', file: 'og-g-en.png', title: 'We build websites that help your business win customers.', accent: 'customers' },
 ];
 
 const dir = mkdtempSync(join(tmpdir(), 'og-'));

@@ -133,7 +133,7 @@ class DesignGTest extends TestCase
         $this->assertStringNotContainsString('Стратегия, дизайн, технологии и маркетинг <em>под един покрив</em>.', $html);
         $this->assertStringContainsString('Обсъдете проекта си с нас', $html);
         $this->assertStringContainsString('data-contact-form', $html);
-        $this->assertStringContainsString('<em>успех</em>.', $html);
+        $this->assertStringContainsString('<em>клиенти</em>.', $html);
         // SEO of the home page is the same: the JSON-LD blocks are still there.
         $this->assertSame(2, substr_count($html, 'application/ld+json'));
     }
@@ -696,7 +696,7 @@ class DesignGTest extends TestCase
         app(\App\Support\Content::class)->flush();
 
         config(['creatium.design' => 'g']);
-        $this->get('/')->assertOk()->assertSee('Брандиран маркетинг. Персонализирани сайтове. Стратегически решения за повече клиенти.')->assertDontSee('Стар админ текст.');
+        $this->get('/')->assertOk()->assertSee('Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google')->assertDontSee('Стар админ текст.');
 
         config(['creatium.design' => 'current']);
         $this->get('/')->assertOk()->assertSee('Стар админ текст.')->assertDontSee('Брандиран маркетинг. Персонализирани сайтове.');
