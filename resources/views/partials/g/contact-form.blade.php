@@ -14,6 +14,13 @@
     $oldBudget = old('budget', array_key_first($budgets));
     $bookingOpen = filled(old('consultation')) || $errors->has('consultation');
     $firstPhone = g_phones()[0] ?? null;
+    // The subscription model: plans are chosen by their stable slug (?plan=slug) and there is no old budget list.
+    $subPlans = \App\Support\Subscription\PlanCatalog::active() ? \App\Support\Subscription\PlanCatalog::plans() : null;
+    if ($subPlans) {
+        $gPlans = [];
+        $budgets = [];
+        $oldSlugs = (array) old('plan_slugs', $subPlans->contains('slug', request('plan')) ? [request('plan')] : []);
+    }
 @endphp
 <span id="contact-form"></span>
 <div id="g-contact-form" class="g-fbox">
@@ -73,6 +80,18 @@
                 <{{ $stepTag ?? 'h3' }} class="g-fstep-h" id="gf-step-2"><span class="g-mono">2.</span> {{ __('Избор на посока или пакет') }}</{{ $stepTag ?? 'h3' }}>
                 <p class="g-fq">{{ __('Кой вариант е най-близо до нуждите ви?') }}</p>
                 <p class="g-hint g-fq-hint">{{ __('Можете да изберете пакет или отделни направления.') }}</p>
+
+                @if($subPlans)
+                    <fieldset class="g-fld g-opts"@error('plan_slugs.*') data-g-invalid tabindex="-1" aria-describedby="err-plan_slugs"@enderror>
+                        <legend>{{ __('Готови пакети') }}</legend>
+                        <div class="g-chips">
+                            @foreach($subPlans as $plan)
+                                <label class="g-chip-opt"><input type="checkbox" name="plan_slugs[]" value="{{ $plan->slug }}" @checked(in_array($plan->slug, $oldSlugs, true))><span>{{ $plan->name }} <small>({{ $plan->is_custom ? ((array) site('subscription'))['custom'] : \App\Support\Subscription\PlanCatalog::money($plan->monthly) . ((array) site('subscription'))['per_month'] }})</small></span></label>
+                            @endforeach
+                        </div>
+                        @error('plan_slugs.*')<p class="g-err" id="err-plan_slugs">{{ $message }}</p>@enderror
+                    </fieldset>
+                @endif
 
                 @if($gPlans)
                     <fieldset class="g-fld g-opts"@error('g_plans.*') data-g-invalid tabindex="-1" aria-describedby="err-g_plans"@enderror>

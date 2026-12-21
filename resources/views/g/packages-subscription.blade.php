@@ -1,0 +1,144 @@
+@extends('layouts.public')
+
+{{-- /paketi with the subscription model (CREATIUM_CATALOG=2027). Cards, calculator, comparison, extra costs, questions, contact form. --}}
+@php
+    $catalog = \App\Support\Subscription\PlanCatalog::class;
+    $t = (array) site('subscription');
+    $locale = app()->getLocale() === 'en' ? 'en' : 'bg';
+    $plans = $catalog::plans();
+    $standard = $plans->where('is_custom', false)->values();
+    $money = fn (int $n) => $catalog::money($n);
+    $matrix = $catalog::matrix();
+    $default = $standard->firstWhere('is_recommended', true) ?? $standard->first();
+    $period = $default ? (collect($catalog::PERIODS)->first(fn ($m) => $m >= max($default->min_term_months, 24)) ?? 36) : 24;
+    $first = $default ? ($matrix["{$default->slug}|monthly|{$period}|0"] ?? null) : null;
+    $faq = collect((array) $t['faq'])->map(fn ($item) => ['q' => $catalog::fill($item['q']), 'a' => $catalog::fill($item['a'])])->all();
+    $limitRows = $standard->flatMap(fn ($p) => collect($catalog::limits($p, $locale))->filter(fn ($l) => $l['value'] !== '')->pluck('label'))->unique()->values();
+@endphp
+
+@section('title', __('Пакети и цени за уебсайт и маркетинг'))
+@section('meta_description', $catalog::fill($t['meta_description']))
+@section('g_lean', 'inner')
+
+@push('head')
+    @if($offers = $catalog::schema())
+        <script type="application/ld+json">{!! json_encode($offers, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    @endif
+    <script type="application/ld+json">{!! json_encode([
+        '@' . 'context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => collect($faq)->map(fn ($i) => ['@type' => 'Question', 'name' => $i['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['a']]])->all(),
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    @vite(['resources/css/g-sub.css', 'resources/js/g-sub.js'])
+@endpush
+
+@section('content')
+<div data-sub-root data-billing="monthly">
+<section class="g-ph g-sub-head" id="paketi">
+    <div class="g-wrap">
+        <span class="g-mono g-kick">{{ $t['kick'] }}</span>
+        <h1 class="g-h">{{ $t['title'] }}</h1>
+        <p class="g-lead">{{ $catalog::fill($t['lead']) }}</p>
+        <div class="g-sub-seg" role="group" aria-label="{{ $t['billing'] }}">
+            <button type="button" data-sub-toggle="monthly" aria-pressed="true">{{ $t['monthly'] }}</button>
+            <button type="button" data-sub-toggle="yearly" aria-pressed="false">{{ $t['yearly'] }}</button>
+        </div>
+        <p class="g-sub-note">{{ $t['yearly_note'] }}</p>
+    </div>
+</section>
+
+<section class="g-sub-plans" id="plans">
+    <div class="g-wrap">
+        @include('partials.g.sub-cards', ['planTag' => 'h2', 'full' => true])
+        @if($standard->contains('email_forwarding', true))<p class="g-sub-foot">{{ $t['email_note'] }}</p>@endif
+    </div>
+</section>
+</div>
+
+@if($default)
+<section class="g-s g-sub-calc" id="kalkulator" data-sub-calc>
+    <div class="g-wrap">
+        <div class="g-sh"><span class="g-mono g-kick">{{ $t['calc_kick'] }}</span><h2 class="g-h">{{ $t['calc_title'] }}</h2></div>
+        <div class="g-sub-calc-in">
+            <form class="g-sub-form" onsubmit="return false">
+                <fieldset>
+                    <legend>{{ $t['calc_plan'] }}</legend>
+                    @foreach($plans as $plan)
+                        <label><input type="radio" name="calc_plan" value="{{ $plan->slug }}" data-custom="{{ (int) $plan->is_custom }}" data-term="{{ $plan->min_term_months }}" data-buyout="{{ (int) ($plan->buyout_price !== null) }}" @checked($plan->is($default))><span>{{ $plan->name }}</span></label>
+                    @endforeach
+                </fieldset>
+                <fieldset data-calc-numbers>
+                    <legend>{{ $t['billing'] }}</legend>
+                    <label><input type="radio" name="calc_billing" value="monthly" checked><span>{{ $t['monthly'] }}</span></label>
+                    <label><input type="radio" name="calc_billing" value="yearly"><span>{{ $t['yearly'] }}</span></label>
+                </fieldset>
+                <fieldset data-calc-numbers>
+                    <legend>{{ $t['calc_period'] }}</legend>
+                    @foreach($catalog::PERIODS as $months)
+                        <label><input type="radio" name="calc_period" value="{{ $months }}" @checked($months === $period)><span>{{ strtr($t['calc_months'], [':months' => $months]) }}</span></label>
+                    @endforeach
+                </fieldset>
+                <fieldset data-calc-numbers>
+                    <legend>{{ $t['calc_end'] }}</legend>
+                    <label><input type="radio" name="calc_end" value="0" checked><span>{{ $t['calc_continue'] }}</span></label>
+                    <label><input type="radio" name="calc_end" value="1"><span>{{ $t['calc_buyout'] }}</span></label>
+                </fieldset>
+            </form>
+            <div class="g-sub-result" aria-live="polite">
+                <dl data-calc-numbers>
+                    <div><dt>{{ $t['calc_subscription'] }}</dt><dd data-out="subscription">{{ $first['subscription'] ?? '' }}</dd></div>
+                    <div data-row="saving" hidden><dt>{{ $t['calc_saving'] }}</dt><dd data-out="saving"></dd></div>
+                    <div data-row="buyout" hidden><dt>{{ $t['calc_buyout_price'] }}</dt><dd data-out="buyout"></dd></div>
+                    <div class="is-total"><dt>{{ $t['calc_total'] }}</dt><dd data-out="total">{{ $first['total'] ?? '' }}</dd></div>
+                </dl>
+                <p data-calc-numbers data-out="note" data-stays="{{ $t['calc_stays'] }}" data-buyout="{{ $t['calc_after_buyout'] }}">{{ strtr($t['calc_stays'], [':months' => $period]) }}</p>
+                <p data-calc-custom hidden>{{ $t['calc_custom'] }}</p>
+                <p class="g-sub-small">{{ $t['calc_estimate'] }}</p>
+                <a class="g-btn" data-calc-cta data-base="{{ lroute('packages') }}" href="{{ lroute('packages') }}?plan={{ $default->slug }}#oferta" data-pricing-cta data-plan-slug="{{ $default->slug }}">{{ $t['custom_button'] }} <i aria-hidden="true"></i></a>
+            </div>
+        </div>
+        <script type="application/json" data-sub-matrix>{!! json_encode($matrix, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!}</script>
+    </div>
+</section>
+
+<section class="g-s" id="sravnenie" data-sub-compare>
+    <div class="g-wrap">
+        <div class="g-sh"><span class="g-mono g-kick">{{ $t['compare_kick'] }}</span><h2 class="g-h">{{ $t['compare_title'] }}</h2></div>
+        <table class="g-sub-t">
+            <thead><tr><td></td>@foreach($standard as $plan)<th scope="col" @class(['is-rec' => $plan->is_recommended])>{{ $plan->name }}</th>@endforeach</tr></thead>
+            <tbody>
+                <tr><th scope="row">{{ $t['row_monthly'] }}</th>@foreach($standard as $plan)<td>{{ $money($plan->monthly) }}</td>@endforeach</tr>
+                <tr><th scope="row">{{ $t['row_yearly'] }}</th>@foreach($standard as $plan)<td>{{ $money($plan->yearlyPrice()) }}</td>@endforeach</tr>
+                <tr><th scope="row">{{ $t['row_term'] }}</th>@foreach($standard as $plan)<td>{{ strtr($t['calc_months'], [':months' => $plan->min_term_months]) }}</td>@endforeach</tr>
+                <tr><th scope="row">{{ $t['row_buyout'] }}</th>@foreach($standard as $plan)<td>{{ $plan->buyout_price !== null ? $money($plan->buyout_price) : $t['in_offer'] }}</td>@endforeach</tr>
+                @foreach((array) $t['base'] as $line)
+                    <tr><th scope="row">{{ $line }}</th>@foreach($standard as $plan)<td>{{ $t['yes'] }}</td>@endforeach</tr>
+                @endforeach
+                <tr><th scope="row">{{ $t['email_row'] }}</th>@foreach($standard as $plan)<td>{{ $plan->email_forwarding ? $t['yes'] : $t['no'] }}</td>@endforeach</tr>
+                @foreach($limitRows as $label)
+                    <tr><th scope="row">{{ $label }}</th>@foreach($standard as $plan)<td>{{ collect($catalog::limits($plan, $locale))->firstWhere('label', $label)['value'] ?? $t['in_offer'] }}</td>@endforeach</tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</section>
+@endif
+
+<section class="g-s" id="razhodi">
+    <div class="g-wrap">
+        <div class="g-sh"><span class="g-mono g-kick">{{ $t['extra_kick'] }}</span><h2 class="g-h">{{ $t['extra_title'] }}</h2></div>
+        <ul class="g-sub-extra">@foreach((array) $t['extra'] as $item)<li><h3>{{ $item['title'] }}</h3><p>{{ $item['text'] }}</p></li>@endforeach</ul>
+    </div>
+</section>
+
+<section class="g-s g-pk-faq" id="vaprosi">
+    <div class="g-wrap">
+        <div class="g-sh"><span class="g-mono g-kick">{{ $t['faq_kick'] }}</span><h2 class="g-h">{{ $t['faq_title'] }}</h2></div>
+        <div class="g-sub-qs">
+            @foreach($faq as $item)<details class="g-sub-q" @if($loop->first) open @endif><summary>{{ $item['q'] }}</summary><p>{{ $item['a'] }}</p></details>@endforeach
+        </div>
+    </div>
+</section>
+
+@include('partials.g.contact-section', ['anchor' => 'oferta'])
+@endsection

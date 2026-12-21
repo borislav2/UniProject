@@ -90,6 +90,10 @@ class PageController extends Controller
 
     public function packages()
     {
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            return view('g.packages-subscription');
+        }
+
         // New top-level keys (trust, compare, steps...) show even after an older admin save of the block.
         $plans = app(\App\Support\Content::class)->withDefaults('plans');
         $selected = request()->integer('paket', -1);

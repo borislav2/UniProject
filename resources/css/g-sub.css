@@ -1,0 +1,62 @@
+/* Subscription model pages (CREATIUM_CATALOG=2027). Loaded only by those views; uses the g tokens. */
+.design-g .g-sub-seg { display: inline-flex; margin-top: 28px; border: 1px solid var(--g-ink); }
+.design-g .g-sub-seg button { border: 0; background: transparent; color: var(--g-ink); padding: 11px 22px; font: 500 15px var(--g-body); cursor: pointer; }
+.design-g .g-sub-seg button[aria-pressed="true"] { background: var(--g-ink); color: var(--g-bg); }
+.design-g .g-sub-note, .design-g .g-sub-foot, .design-g .g-sub-small { margin-top: 12px; font-size: 14px; color: var(--g-mute); }
+.design-g .g-sub-cards { display: grid; gap: 16px; }
+@media (min-width: 900px) { .design-g .g-sub-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.design-g .g-sub-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 28px 24px; background: var(--g-surface); border: 1px solid var(--g-line); min-width: 0; }
+.design-g .g-sub-card.is-rec { border: 2px solid var(--g-ink); }
+.design-g .g-sub-badge { font-size: 12px; background: var(--g-ink); color: var(--g-bg); padding: 4px 8px; }
+.design-g .g-sub-name { font-size: 1.6rem; }
+.design-g .g-sub-price strong { font: 600 2.6rem/1.1 var(--g-head); }
+.design-g .g-sub-price span { color: var(--g-mute); margin-left: 4px; }
+.design-g [data-b="yearly"]:not(button) { display: none; }
+.design-g [data-billing="yearly"] [data-b="yearly"]:not(button) { display: block; }
+.design-g [data-billing="yearly"] [data-b="monthly"]:not(button) { display: none; }
+.design-g .g-sub-term, .design-g .g-sub-buyout { font-size: 15px; }
+.design-g .g-sub-buyout { color: var(--g-mute); }
+.design-g .g-sub-list, .design-g .g-sub-limits { list-style: none; display: grid; gap: 8px; width: 100%; border-top: 1px solid var(--g-line); padding-top: 14px; font-size: 15px; }
+.design-g .g-sub-list li { position: relative; padding-left: 18px; }
+.design-g .g-sub-list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; background: var(--g-ink); }
+.design-g .g-sub-limits { border: 0; padding: 0; }
+.design-g .g-sub-lh { font-size: 12px; margin-top: 6px; color: var(--g-mute); }
+.design-g .g-sub-pending { font-size: 14px; color: var(--g-mute); }
+.design-g .g-sub-card .g-btn { margin-top: auto; }
+.design-g .g-sub-ent { display: grid; gap: 16px; align-items: center; margin-top: 16px; padding: 28px 24px; border: 1px solid var(--g-ink); }
+@media (min-width: 900px) { .design-g .g-sub-ent { grid-template-columns: 220px 1fr auto; gap: 40px; } }
+.design-g .g-sub-ent-k { color: var(--g-mute); }
+.design-g .g-sub-ent .g-btn { justify-self: start; }
+.design-g .g-sub-calc-in { display: grid; gap: 24px; }
+@media (min-width: 900px) { .design-g .g-sub-calc-in { grid-template-columns: 1.1fr 1fr; gap: 48px; } }
+.design-g .g-sub-form { display: grid; gap: 22px; min-width: 0; }
+.design-g .g-sub-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.design-g .g-sub-form legend { font-weight: 500; margin-bottom: 10px; }
+.design-g .g-sub-form label { position: relative; cursor: pointer; }
+.design-g .g-sub-form input { position: absolute; opacity: 0; }
+.design-g .g-sub-form span { display: block; border: 1px solid var(--g-line-strong); padding: 10px 16px; font-size: 15px; }
+.design-g .g-sub-form input:checked + span { background: var(--g-ink); color: var(--g-bg); border-color: var(--g-ink); }
+.design-g .g-sub-form input:focus-visible + span { outline: 2px solid var(--g-accent); outline-offset: 2px; }
+.design-g .g-sub-form input:disabled + span { opacity: .4; cursor: not-allowed; }
+.design-g .g-sub-result { background: var(--g-surface); border: 1px solid var(--g-line); padding: 24px; align-self: start; display: grid; gap: 14px; justify-items: start; }
+.design-g .g-sub-result dl { width: 100%; margin: 0; }
+.design-g .g-sub-result dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--g-line); }
+.design-g .g-sub-result dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.design-g .g-sub-result .is-total { border-bottom: 0; }
+.design-g .g-sub-result .is-total dd { font: 600 2rem/1.1 var(--g-head); }
+.design-g .g-sub-t { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+.design-g .g-sub-t th, .design-g .g-sub-t td { border-bottom: 1px solid var(--g-line); padding: 12px 6px; text-align: center; vertical-align: top; overflow-wrap: anywhere; }
+.design-g .g-sub-t tbody th, .design-g .g-sub-t thead td { text-align: left; font-weight: 400; width: 34%; }
+.design-g .g-sub-t thead th { font: 600 14.5px var(--g-head); overflow-wrap: normal; padding-left: 2px; padding-right: 2px; }
+@media (min-width: 600px) { .design-g .g-sub-t thead th { font-size: 17px; } }
+.design-g .g-sub-t .is-rec { border-bottom: 3px solid var(--g-ink); }
+@media (min-width: 900px) { .design-g .g-sub-t { font-size: 15.5px; } }
+.design-g .g-sub-extra { list-style: none; display: grid; gap: 20px; }
+@media (min-width: 900px) { .design-g .g-sub-extra { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.design-g .g-sub-extra li { border-top: 1px solid var(--g-ink); padding-top: 14px; }
+.design-g .g-sub-extra p { color: var(--g-mute); margin-top: 6px; }
+.design-g .g-sub-qs { display: grid; max-width: 860px; }
+.design-g .g-sub-q { border-bottom: 1px solid var(--g-line); padding: 16px 0; }
+.design-g .g-sub-q summary { cursor: pointer; font-weight: 500; }
+.design-g .g-sub-q p { margin-top: 10px; color: var(--g-mute); }
+.design-g .g-sc-check { margin-top: 14px; font-size: 15px; }

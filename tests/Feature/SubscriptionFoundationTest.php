@@ -36,7 +36,7 @@ class SubscriptionFoundationTest extends TestCase
         return $over + ['name' => 'Start', 'monthly' => 39, 'yearly_months' => 10, 'buyout_price' => 249, 'min_term_months' => 12, 'sort' => 1];
     }
 
-    public function test_the_confirmed_prices_are_seeded_and_hidden(): void
+    public function test_the_confirmed_prices_are_seeded(): void
     {
         $plans = Plan::query()->orderBy('sort')->get();
 
@@ -45,7 +45,8 @@ class SubscriptionFoundationTest extends TestCase
         $this->assertSame([249, 499, 899, null], $plans->pluck('buyout_price')->all());
         $this->assertSame([390, 790, 1490, null], $plans->map->yearlyPrice()->all());
         $this->assertSame([false, true, true, false], $plans->pluck('email_forwarding')->all());
-        $this->assertSame(0, $plans->where('is_public', true)->count());
+        $this->assertSame(['business'], $plans->where('is_recommended', true)->pluck('slug')->values()->all());
+        $this->assertSame('legacy', config('creatium.catalog'));
     }
 
     public function test_only_an_admin_reaches_the_plans_and_company_screens(): void

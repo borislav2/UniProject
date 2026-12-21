@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Абонаментен модел: каталог с плановете, фирмени данни и снимка на изпратените оферти. Само добавя, нищо съществуващо не се променя.
- * Плановете се създават скрити (`is_public` = false) с потвърдените от собственика цени. Включените услуги и лимитите остават празни.
+ * Плановете се създават с потвърдените от собственика цени; сайтът ги показва само при CREATIUM_CATALOG=2027. Услугите и лимитите остават празни.
  */
 return new class extends Migration
 {
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('min_term_months')->default(12);
             $table->boolean('is_custom')->default(false);
             $table->boolean('is_recommended')->default(false);
-            $table->boolean('is_public')->default(false);
+            $table->boolean('is_public')->default(true);
             $table->boolean('email_forwarding')->default(false);
             $table->json('audience')->nullable();
             $table->json('features')->nullable();
@@ -42,7 +42,7 @@ return new class extends Migration
         ] as [$slug, $name, $monthly, $buyout, $custom, $email, $sort]) {
             DB::table('plans')->insert([
                 'slug' => $slug, 'name' => $name, 'monthly' => $monthly, 'buyout_price' => $buyout, 'is_custom' => $custom,
-                'email_forwarding' => $email, 'sort' => $sort, 'created_at' => $now, 'updated_at' => $now,
+                'email_forwarding' => $email, 'sort' => $sort, 'is_recommended' => $slug === 'business', 'created_at' => $now, 'updated_at' => $now,
             ]);
         }
 

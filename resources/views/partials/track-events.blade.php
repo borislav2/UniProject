@@ -36,6 +36,13 @@
         var method = href.indexOf('mailto:') === 0 || href.indexOf('/cdn-cgi/l/email-protection') !== -1 ? 'email'
             : (href.indexOf('viber:') === 0 ? 'viber' : (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp') !== -1 ? 'whatsapp' : null));
         if (method) { push({event: 'contact_click', contact_method: method, link_area: area(a)}); return; }
+        @if(\App\Support\Subscription\PlanCatalog::active())
+        if (a.hasAttribute('data-plan-slug')) {
+            var index = a.getAttribute('data-plan-index');
+            push({event: 'pricing_cta_click', plan_slug: a.getAttribute('data-plan-slug'), plan_index: index === null ? null : Number(index), price_catalog: '2027', link_area: area(a)});
+            return;
+        }
+        @endif
         var m = href.match(/[?&]paket=(\d+)/);
         if (m || a.hasAttribute('data-pricing-cta')) { push({event: 'pricing_cta_click', plan_index: m ? Number(m[1]) : null, link_area: area(a)}); }
     }, true);

@@ -5,7 +5,7 @@
 @section('content')
 <div class="mb-6">
     <h2 class="text-2xl font-bold text-gray-800">Абонаментни планове</h2>
-    <p class="text-sm text-gray-500 mt-1">Подготовка на новия модел. Плановете са скрити и сайтът още показва сегашните пакети.</p>
+    <p class="text-sm text-gray-500 mt-1">{{ \App\Support\Subscription\PlanCatalog::active() ? 'Сайтът показва тези планове.' : 'Новият модел е изключен. Сайтът още показва сегашните пакети.' }}</p>
 </div>
 
 <div class="bg-white rounded-lg shadow overflow-x-auto">

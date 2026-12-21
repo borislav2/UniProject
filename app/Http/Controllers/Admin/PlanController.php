@@ -27,7 +27,7 @@ class PlanController extends Controller
             'yearly' => 'nullable|integer|min:1|max:1000000',
             'yearly_months' => 'required|integer|min:1|max:12',
             'buyout_price' => 'nullable|integer|min:0|max:1000000',
-            'min_term_months' => 'required|integer|min:1|max:60',
+            'min_term_months' => 'required|integer|in:12,24,36',
             'sort' => 'required|integer|min:0|max:100',
             'audience_bg' => 'nullable|string|max:500', 'audience_en' => 'nullable|string|max:500',
             'features_bg' => 'nullable|string|max:5000', 'features_en' => 'nullable|string|max:5000',
@@ -52,6 +52,7 @@ class PlanController extends Controller
                 'sort' => $data['sort'],
                 'is_custom' => $custom,
                 'is_recommended' => $request->boolean('is_recommended'),
+                'is_public' => $request->boolean('is_public'),
                 'email_forwarding' => $request->boolean('email_forwarding'),
                 'audience' => ['bg' => trim((string) ($data['audience_bg'] ?? '')), 'en' => trim((string) ($data['audience_en'] ?? ''))],
                 'features' => ['bg' => $lines('features_bg'), 'en' => $lines('features_en')],
@@ -59,6 +60,6 @@ class PlanController extends Controller
             ]);
         });
 
-        return redirect()->route('admin.plans.index')->with('success', 'Планът „' . $plan->name . '“ е записан. Публичният сайт не се променя.');
+        return redirect()->route('admin.plans.index')->with('success', 'Планът „' . $plan->name . '“ е записан.');
     }
 }

@@ -106,6 +106,8 @@ class HomeController extends Controller
             'business_site' => 'nullable|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => ['nullable', 'required_with:consultation', 'string', 'max:25', 'regex:/^[0-9+()\-\s]{6,25}$/'],
+            'plan_slugs' => 'nullable|array',
+            'plan_slugs.*' => ['string', Rule::in(\App\Support\Subscription\PlanCatalog::plans()->pluck('slug')->all())],
             'g_plans' => 'nullable|array',
             'g_plans.*' => ['string', Rule::in(array_map(fn ($card) => (string) $card['index'], $plans))],
             'g_directions' => 'nullable|array',
@@ -127,12 +129,16 @@ class HomeController extends Controller
             'email.required' => __('Моля, въведете имейл.'),
             'email.email' => __('Моля, въведете валиден имейл.'),
             'g_plans.*.in' => __('Моля, изберете пакет от списъка.'),
+            'plan_slugs.*.in' => __('Моля, изберете пакет от списъка.'),
             'g_directions.*.in' => __('Моля, изберете направление от списъка.'),
             'budget.in' => __('Моля, изберете бюджет от списъка.'),
             'consent.accepted' => __('Моля, потвърдете, че сте запознати с Политиката за поверителност.'),
         ]);
 
         $chosenPlans = array_values(array_map(fn ($card) => \App\Support\GPlans::label($card), array_filter($plans, fn ($card) => in_array((string) $card['index'], $validated['g_plans'] ?? [], true))));
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            $chosenPlans = \App\Support\Subscription\PlanCatalog::plans()->whereIn('slug', $validated['plan_slugs'] ?? [])->pluck('name')->values()->all();
+        }
         $directionLabels = config('creatium.contact_directions_g');
         $directions = array_values(array_map(fn ($key) => $directionLabels[$key], array_intersect(array_keys($directionLabels), $validated['g_directions'] ?? [])));
 
