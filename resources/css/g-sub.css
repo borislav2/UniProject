@@ -76,3 +76,7 @@
     .design-g .g-sub-t tbody td { border: 0; padding: 0 4px; }
     .design-g .g-sub-t tbody td::before { content: attr(data-plan); display: block; font-size: 12px; color: var(--g-mute); margin-bottom: 2px; }
 }
+/* What is not included, and the draft rules */
+.design-g .g-sub-lists { display: grid; gap: 28px; margin-top: 32px; }
+@media (min-width: 900px) { .design-g .g-sub-lists { grid-template-columns: 1fr 1fr; gap: 48px; } }
+.design-g .g-sub-lists .g-sub-list { margin-top: 12px; }

@@ -18,22 +18,22 @@ class SubscriptionDeckTest extends TestCase
         return array_map(fn ($s) => preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', html_entity_decode(strip_tags(preg_replace('#<svg.*?</svg>#su', ' ', $s)), ENT_QUOTES | ENT_HTML5))), $m[0]);
     }
 
-    public function test_ten_draft_slides_in_both_languages_with_prices_from_the_catalog(): void
+    public function test_twelve_draft_slides_in_both_languages_with_prices_from_the_catalog(): void
     {
         config(['creatium.catalog' => '2027']);
         foreach (['/prezentatsiya' => 'Проект за преглед', '/en/presentation' => 'Draft for review'] as $url => $draft) {
             $slides = $this->slides($url);
-            $this->assertCount(10, $slides);
+            $this->assertCount(12, $slides);
             foreach ($slides as $slide) {
                 $this->assertStringContainsString($draft, $slide);
                 $this->assertDoesNotMatchRegularExpression('/[–—]|\s-\s|\p{L}:\s/u', $slide);
             }
             foreach (['€39', '€79', '€149', '€468', '€948', '€1', '€390', '€790', '€249', '€499', '€899'] as $needle) {
-                $this->assertStringContainsString($needle, $slides[6], "$url $needle");
+                $this->assertStringContainsString($needle, $slides[8], "$url $needle");
             }
             $this->assertStringContainsString('€468', $slides[0]);
         }
-        $this->assertStringContainsString('Обхватът предстои да бъде потвърден', $this->slides('/prezentatsiya')[3]);
+        $this->assertStringNotContainsString('Обхватът предстои да бъде потвърден', $this->slides('/prezentatsiya')[3]);
         $this->assertStringNotContainsStringIgnoringCase('inquir', implode(' ', $this->slides('/en/presentation')));
     }
 
@@ -60,10 +60,10 @@ class SubscriptionDeckTest extends TestCase
         $slides = $this->slides('/prezentatsiya');
         $this->assertStringContainsString('Фирмен сайт от €45 на месец', $slides[0]);
         $this->assertStringContainsString('общо от €540', $slides[0]);
-        $this->assertStringContainsString('от €45', $slides[6]);
-        $this->assertStringContainsString('от €540', $slides[6]);
-        $this->assertStringContainsString('€249', $slides[6]);
-        $this->assertStringNotContainsString('от €249', $slides[6]);
+        $this->assertStringContainsString('от €45', $slides[8]);
+        $this->assertStringContainsString('от €540', $slides[8]);
+        $this->assertStringContainsString('€249', $slides[8]);
+        $this->assertStringNotContainsString('от €249', $slides[8]);
     }
 
     public function test_the_current_presentation_is_unchanged_with_the_legacy_catalog(): void

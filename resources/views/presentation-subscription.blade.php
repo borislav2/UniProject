@@ -1,5 +1,5 @@
 @php
-    // Презентацията за абонаментния модел: 10 слайда 1600×900. Цените, сроковете и плановете идват от PlanCatalog, текстовете от
+    // Презентацията за абонаментния модел: 12 слайда 1600×900. Цените, сроковете и плановете идват от PlanCatalog, текстовете от
     // `subscription.deck` (без суми в тях). PDF: node tools/presentation/render.mjs. Проект за преглед, докато условията не са одобрени.
     use App\Support\Subscription\PlanCatalog;
     $sub = (array) site('subscription');
@@ -15,7 +15,6 @@
     $web = 'https://' . $domain;
     $team = array_filter((array) site('team'), fn ($m) => filled($m['name'] ?? null));
     $demos = array_slice((array) site('demos'), 0, 6);
-    $limitsFilled = $standard->contains(fn ($p) => ! empty($p->limits[$locale] ?? []));
     $draft = ! PlanCatalog::TERMS_APPROVED;
     // QR кодът води към страницата за контакт на езика на презентацията; прави се на място, без външна услуга.
     $qr = function (string $url): string {
@@ -25,7 +24,7 @@
     };
     $mark = fn () => $draft ? '<span class="gp-draft">' . e($t['draft']) . '</span>' : '';
     $page = 1;
-    $foot = function () use (&$page) { return '<div class="gp-foot"><span>Creatium Lab</span><span>' . str_pad((string) ++$page, 2, '0', STR_PAD_LEFT) . ' / 10</span></div>'; };
+    $foot = function () use (&$page) { return '<div class="gp-foot"><span>Creatium Lab</span><span>' . str_pad((string) ++$page, 2, '0', STR_PAD_LEFT) . ' / 12</span></div>'; };
     $num = fn (int $i) => str_pad((string) $i, 2, '0', STR_PAD_LEFT);
 @endphp
 <!DOCTYPE html>
@@ -99,37 +98,77 @@
     <div class="gp-pad">
         <p class="gp-k">{{ $t['scope_k'] }}</p>
         <h2 class="gp-h is-m">{{ $t['scope_title'] }}</h2>
-        <div class="gp-grid c2" style="margin-top:30px;">
-            <div class="gp-card is-tight">
-                <p class="gp-k">{{ $t['scope_plan'] }}</p>
-                <ul class="gp-list" style="margin-top:14px;">
-                    @foreach((array) $sub['base'] as $line)<li><span class="tick"><x-icon name="check" /></span><span>{{ $line }}</span></li>@endforeach
-                    @if($standard->contains('email_forwarding', true))
-                        <li><span class="tick"><x-icon name="check" /></span><span>{{ $standard->where('email_forwarding', true)->pluck('name')->implode(', ') }}. {{ $t['scope_email'] }}</span></li>
-                    @endif
-                    @foreach($standard as $plan)
-                        @if($extras = array_merge($plan->features[$locale] ?? [], array_map(fn ($l) => trim($l['label'] . ' ' . $l['value']), PlanCatalog::limits($plan, $locale))))
-                            <li><span class="tick"><x-icon name="check" /></span><span>{{ $plan->name }}. {{ implode(', ', $extras) }}</span></li>
-                        @endif
-                    @endforeach
-                    @unless($limitsFilled)
-                        <li><span class="tick"></span><span><b>{{ $t['scope_pending'] }}</b></span></li>
-                    @endunless
-                </ul>
-            </div>
-            <div class="gp-card is-tight">
-                <p class="gp-k">{{ $t['scope_extra'] }}</p>
-                <ul class="gp-list" style="margin-top:14px;">
-                    @foreach($t['extra'] as $line)<li><span class="gp-num">{{ $num($loop->iteration) }}</span><span>{{ $line }}</span></li>@endforeach
-                </ul>
-            </div>
+        <div class="gp-grid c3 is-scope">
+            @foreach($standard as $plan)
+                <div class="gp-card is-tight">
+                    <p class="gp-k">{{ $plan->name }}</p>
+                    <ul class="gp-list is-dense">
+                        @foreach(PlanCatalog::summary($plan, $locale) as $line)<li><span class="tick"><x-icon name="check" /></span><span>{{ $line }}</span></li>@endforeach
+                        @if(empty($plan->features[$locale] ?? []))<li><span class="tick"></span><span><b>{{ $t['scope_pending'] }}</b></span></li>@endif
+                    </ul>
+                </div>
+            @endforeach
         </div>
-        <p class="gp-note">{{ $t['scope_note'] }}</p>
     </div>
     {!! $foot() !!}
 </section>
 
 {{-- 5 --}}
+<section class="gp-slide">
+    {!! $mark() !!}
+    <div class="gp-pad is-price">
+        <p class="gp-k">{{ $t['compare_k'] }}</p>
+        <h2 class="gp-h is-m">{{ $t['compare_title'] }}</h2>
+        @php
+            // Само това, което се различава: лимитите и услугите, които Start няма.
+            $limitRows = $standard->flatMap(fn ($p) => collect(PlanCatalog::limits($p, $locale))->filter(fn ($l) => $l['value'] !== '')->pluck('label'))->unique()->values();
+            $common = $standard->first()?->features[$locale] ?? [];
+            $extraRows = $standard->flatMap(fn ($p) => $p->features[$locale] ?? [])->unique()->reject(fn ($f) => $standard->every(fn ($p) => in_array($f, $p->features[$locale] ?? [], true)))->values();
+        @endphp
+        <table class="gp-compare">
+            <thead><tr><td></td>@foreach($standard as $plan)<th>{{ $plan->name }}</th>@endforeach</tr></thead>
+            <tbody>
+                @foreach($limitRows as $label)
+                    <tr><th>{{ $label }}</th>@foreach($standard as $plan)<td>{{ collect(PlanCatalog::limits($plan, $locale))->firstWhere('label', $label)['value'] ?? $sub['in_offer'] }}</td>@endforeach</tr>
+                @endforeach
+                @foreach($extraRows as $line)
+                    <tr><th>{{ $line }}</th>@foreach($standard as $plan)<td>{{ in_array($line, $plan->features[$locale] ?? [], true) ? $sub['yes'] : $sub['no'] }}</td>@endforeach</tr>
+                @endforeach
+                <tr><th>{{ $sub['email_row'] }}</th>@foreach($standard as $plan)<td>{{ $plan->email_forwarding ? $sub['yes'] : $sub['no'] }}</td>@endforeach</tr>
+            </tbody>
+        </table>
+        @if($common)<p class="gp-note">{{ $t['compare_all'] }}</p>@endif
+    </div>
+    {!! $foot() !!}
+</section>
+
+{{-- 6 --}}
+<section class="gp-slide is-surface">
+    {!! $mark() !!}
+    <div class="gp-pad">
+        <p class="gp-k">{{ $sub['not_included_title'] }}</p>
+        <h2 class="gp-h is-m">{{ $t['separate_title'] }}</h2>
+        <div class="gp-grid c2" style="margin-top:30px;">
+            <div class="gp-card is-tight">
+                <p class="gp-k">{{ $sub['not_included_title'] }}</p>
+                <ul class="gp-list is-dense">
+                    @foreach((array) $sub['not_included'] as $line)<li><span class="gp-num">{{ $num($loop->iteration) }}</span><span>{{ $line }}</span></li>@endforeach
+                </ul>
+            </div>
+            @if(PlanCatalog::showRules())
+                <div class="gp-card is-tight" data-deck-rules>
+                    <p class="gp-k">{{ $sub['rules_title'] }}@unless(PlanCatalog::RULES_APPROVED) · {{ $sub['rules_draft'] }}@endunless</p>
+                    <ul class="gp-list is-dense">
+                        @foreach((array) $sub['rules'] as $line)<li><span class="tick"><x-icon name="check" /></span><span>{{ $line }}</span></li>@endforeach
+                    </ul>
+                </div>
+            @endif
+        </div>
+    </div>
+    {!! $foot() !!}
+</section>
+
+{{-- 7 --}}
 <section class="gp-slide">
     {!! $mark() !!}
     <div class="gp-pad">
@@ -148,7 +187,7 @@
     {!! $foot() !!}
 </section>
 
-{{-- 6 --}}
+{{-- 8 --}}
 <section class="gp-slide is-ink">
     {!! $mark() !!}
     <div class="gp-pad">
@@ -163,7 +202,7 @@
     {!! $foot() !!}
 </section>
 
-{{-- 7 --}}
+{{-- 9 --}}
 <section class="gp-slide is-surface">
     {!! $mark() !!}
     <div class="gp-pad is-price">
@@ -189,7 +228,7 @@
     {!! $foot() !!}
 </section>
 
-{{-- 8 --}}
+{{-- 10 --}}
 <section class="gp-slide is-ink">
     {!! $mark() !!}
     <div class="gp-pad">
@@ -209,7 +248,7 @@
     {!! $foot() !!}
 </section>
 
-{{-- 9 --}}
+{{-- 11 --}}
 <section class="gp-slide">
     {!! $mark() !!}
     <div class="gp-pad">
@@ -233,7 +272,7 @@
     {!! $foot() !!}
 </section>
 
-{{-- 10 --}}
+{{-- 12 --}}
 <section class="gp-slide is-ink">
     {!! $mark() !!}
     <div class="gp-pad is-between">

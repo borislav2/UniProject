@@ -20,6 +20,38 @@ class PlanCatalog
      */
     public const TERMS_APPROVED = false;
 
+    /** Правилата за редакциите и обхвата са проект. Докато не са одобрени, не се показват в production и не влизат в оферти. */
+    public const RULES_APPROVED = false;
+
+    public static function showRules(): bool
+    {
+        return self::RULES_APPROVED || ! app()->isProduction();
+    }
+
+    /**
+     * Услугите на плана за кратък изглед. Когато планът съдържа всичко от предишния стандартен, показва „Всичко от X“ и само
+     * новото. Ако администраторът промени списъците така, че това вече не е вярно, показва пълния списък.
+     */
+    public static function summary(Plan $plan, string $locale): array
+    {
+        $full = self::included($plan, $locale);
+        $standard = self::plans()->where('is_custom', false)->values();
+        $i = $standard->search(fn ($p) => $p->is($plan));
+        if (! $i) {
+            return $full;
+        }
+        $previous = $standard[$i - 1];
+        $before = self::included($previous, $locale);
+        if (! $before || array_diff($before, $full)) {
+            return $full;
+        }
+
+        return array_values(array_merge(
+            [strtr((string) config(($locale === 'en' ? 'creatium_en' : 'creatium') . '.subscription.all_from'), [':plan' => $previous->name])],
+            array_diff($full, $before),
+        ));
+    }
+
     /** Публичният сайт ползва новия каталог само с изричния превключвател и в дизайн Г (другият дизайн остава със сегашните пакети). */
     public static function active(): bool
     {
@@ -125,12 +157,12 @@ class PlanCatalog
         })->all();
     }
 
-    /** Включените услуги по плана: общите за всички, фирменият имейл и въведените в „Абонаментни планове“. Едно място за всички изгледи. */
+    /** Включените услуги по плана: въведените в „Абонаментни планове“ и фирменият имейл. Едно място за всички изгледи. */
     public static function included(Plan $plan, string $locale): array
     {
         $t = (array) config($locale === 'en' ? 'creatium_en.subscription' : 'creatium.subscription');
 
-        return array_values(array_merge((array) $t['base'], $plan->email_forwarding ? [$t['email']] : [], $plan->features[$locale] ?? []));
+        return array_values(array_merge($plan->features[$locale] ?? [], $plan->email_forwarding ? [$t['email']] : []));
     }
 
     /** Лимитите като редове „Етикет стойност“ (празен списък, докато не са въведени). */

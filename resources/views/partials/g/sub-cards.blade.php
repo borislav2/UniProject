@@ -19,7 +19,7 @@
             <p class="g-sub-term" data-b="yearly">{{ strtr($t['term_total'], [':months' => $plan->min_term_months]) }} <b>{{ \App\Support\Subscription\PlanCatalog::price($plan, (int) ($plan->yearlyPrice() * $plan->min_term_months / 12)) }}</b></p>
             @if($plan->buyout_price !== null)<p class="g-sub-buyout">{{ strtr($t['buyout_line'], [':months' => $plan->min_term_months, ':price' => $money($plan->buyout_price)]) }}</p>@endif
             <ul class="g-sub-list">
-                @foreach(\App\Support\Subscription\PlanCatalog::included($plan, $locale) as $line)<li>{{ $line }}</li>@endforeach
+                @foreach(\App\Support\Subscription\PlanCatalog::summary($plan, $locale) as $line)<li>{{ $line }}</li>@endforeach
             </ul>
             @php $limits = \App\Support\Subscription\PlanCatalog::limits($plan, $locale); @endphp
             @if($limits)

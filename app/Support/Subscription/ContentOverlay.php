@@ -82,12 +82,13 @@ class ContentOverlay
             $points = PlanCatalog::included($plan, $locale);
             $limits = PlanCatalog::limitLines($plan, $locale);
             $all = array_merge($points, $limits);
+            $short = array_merge(PlanCatalog::summary($plan, $locale), $limits);
             $price = $plan->is_custom ? $t['custom'] : $from . ' ' . PlanCatalog::money($plan->monthly) . ($locale === 'en' ? ' / month' : ' / месец');
             $audience = (string) ($plan->audience[$locale] ?? '') ?: ($plan->is_custom ? $t['custom_text'] : '');
             $items[] = [
                 'name' => $plan->name, 'badge' => $plan->is_recommended ? $t['recommended'] : '', 'highlighted' => $plan->is_recommended,
                 'audience' => $audience, 'prices' => [$price], 'deposit' => '', 'year_total' => '', 'upgrade_note' => '',
-                'button' => strtr($t['choose'], [':plan' => $plan->name]), 'card_items' => $all,
+                'button' => strtr($t['choose'], [':plan' => $plan->name]), 'card_items' => $short,
                 'build_title' => $t['included'], 'build_items' => $all, 'monthly_title' => '', 'monthly_items' => [],
             ];
             $cards[] = [
@@ -109,7 +110,9 @@ class ContentOverlay
             'g_yearly_note' => $t['yearly_note'],
             'billing' => ['yearly_months' => (int) (PlanCatalog::plans()->first()?->yearly_months ?? 10), 'yearly_label' => $t['yearly_note'], 'note' => ''],
             'trust' => $fixed['plans_trust'] ?? [],
-            'terms' => self::fill($fixed['plans_terms'] ?? []),
+            'terms' => array_merge(self::fill($fixed['plans_terms'] ?? []), [
+                ['title' => $t['not_included_title'], 'text' => implode(', ', $t['not_included']) . '.'],
+            ]),
         ] + $plans;
     }
 }

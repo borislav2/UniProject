@@ -294,6 +294,9 @@ class PageController extends Controller
         $lines[] = '';
         $plansBg = app(\App\Support\Content::class)->withDefaults('plans', 'bg');
         array_push($lines, ...\App\Support\Geo\LlmsFull::planLines($plansBg, $g));
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            $lines[] = '- ' . config('creatium.subscription.not_included_title') . '. ' . implode(', ', (array) config('creatium.subscription.not_included')) . '.';
+        }
         $lines[] = '- Всички пакети на ' . lroute('packages', [], 'bg');
         $lines[] = '';
         $lines[] = '## ' . \App\Support\Geo\TeamFacts::heading('bg');

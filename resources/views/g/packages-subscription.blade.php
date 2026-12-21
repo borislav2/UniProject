@@ -124,16 +124,13 @@
                 [$t['row_term'], fn ($p) => strtr($t['calc_months'], [':months' => $p->min_term_months])],
                 [$t['row_buyout'], fn ($p) => $p->buyout_price !== null ? $money($p->buyout_price) : $t['in_offer']],
             ];
-            foreach ((array) $t['base'] as $line) {
-                $rows[] = [$line, fn ($p) => $t['yes']];
-            }
-            $rows[] = [$t['email_row'], fn ($p) => $p->email_forwarding ? $t['yes'] : $t['no']];
-            foreach ($featureRows as $line) {
-                $rows[] = [$line, fn ($p) => in_array($line, $p->features[$locale] ?? [], true) ? $t['yes'] : $t['no']];
-            }
             foreach ($limitRows as $label) {
                 $rows[] = [$label, fn ($p) => collect($catalog::limits($p, $locale))->firstWhere('label', $label)['value'] ?? $t['in_offer']];
             }
+            foreach ($featureRows as $line) {
+                $rows[] = [$line, fn ($p) => in_array($line, $p->features[$locale] ?? [], true) ? $t['yes'] : $t['no']];
+            }
+            $rows[] = [$t['email_row'], fn ($p) => $p->email_forwarding ? $t['yes'] : $t['no']];
         @endphp
         <table class="g-sub-t">
             <thead><tr><td></td>@foreach($standard as $plan)<th scope="col" @class(['is-rec' => $plan->is_recommended])>{{ $plan->name }}</th>@endforeach</tr></thead>
@@ -151,6 +148,12 @@
     <div class="g-wrap">
         <div class="g-sh"><span class="g-mono g-kick">{{ $t['extra_kick'] }}</span><h2 class="g-h">{{ $t['extra_title'] }}</h2></div>
         <ul class="g-sub-extra">@foreach((array) $t['extra'] as $item)<li><h3>{{ $item['title'] }}</h3><p>{{ $item['text'] }}</p></li>@endforeach</ul>
+        <div class="g-sub-lists">
+            <div><h3>{{ $t['not_included_title'] }}</h3><ul class="g-sub-list">@foreach((array) $t['not_included'] as $line)<li>{{ $line }}</li>@endforeach</ul></div>
+            @if($catalog::showRules())
+                <div data-sub-rules><h3>{{ $t['rules_title'] }}</h3>@unless($catalog::RULES_APPROVED)<p class="g-mono g-sub-lh">{{ $t['rules_draft'] }}</p>@endunless<ul class="g-sub-list">@foreach((array) $t['rules'] as $line)<li>{{ $line }}</li>@endforeach</ul></div>
+            @endif
+        </div>
     </div>
 </section>
 
