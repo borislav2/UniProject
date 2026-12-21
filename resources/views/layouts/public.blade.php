@@ -54,7 +54,7 @@
         }
         $canonicalUrl = $seo['canonical_url'] ?? ($canonical ?? url()->current());
         // Share image in the G style. Images are cached for a year and social networks cache by URL, so the files carry new names:
-        // og-g.png (Bulgarian text) and og-g-en.png (English), made by tools/og.
+        // og-g-v2.png (Bulgarian text) and og-g-en-v2.png (English), made by tools/og.
         $ogImage = isset($seo['og_image']) ? asset($seo['og_image']) : \App\Support\Schema::shareImage();
 
         // The same page in the other language: for the switcher (always) and hreflang (only real translations).

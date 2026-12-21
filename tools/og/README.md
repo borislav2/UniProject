@@ -7,15 +7,15 @@ No claims and no numbers.
 
 | File | Language | Used on |
 | --- | --- | --- |
-| `public/images/og-g.png` | Bulgarian | every page without its own share image (root URLs) |
-| `public/images/og-g-en.png` | English | every page under `/en` |
+| `public/images/og-g-v2.png` | Bulgarian | every page without its own share image (root URLs) |
+| `public/images/og-g-en-v2.png` | English | every page under `/en` |
 
 Both are 1200 x 630 and under 300 KB. `App\Support\Schema::shareImage()` picks the file; `layouts/public` writes `og:image`, `og:image:width/height/type/alt`
 and `twitter:image(:alt)`; the Organization JSON-LD `image` and the blog posts without a cover use it too. A post or SEO page with its own
 image (admin) keeps it. The Organization `logo` is `images/logo-g.png` in design G.
 
 Images are cached for a year and social networks cache by URL: when the picture changes, give the file a new name
-(`og-g-2.png`) and change `Schema::shareImage()`, then ask Facebook (Sharing Debugger) and LinkedIn (Post Inspector) to refresh.
+(`og-g-v3.png`) and change `Schema::shareImage()`, then ask Facebook (Sharing Debugger) and LinkedIn (Post Inspector) to refresh.
 
 ## Rebuild
 

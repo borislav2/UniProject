@@ -9,7 +9,7 @@
     $faq = array_values((array) ($sc['faq'] ?? []));
     $different = array_values((array) ($sc['different'] ?? []));
 @endphp
-@section('title', __('Безплатна проверка на сайт за SEO, скорост и Google'))
+@section('title', $sc['seo_title'] ?? __('Безплатна проверка на сайт за SEO, скорост и Google'))
 @section('meta_description', $sc['meta_description'] ?? '')
 @section('g_lean', 'inner')
 
@@ -88,6 +88,8 @@
         </ol>
     </div>
 </section>
+
+@include('partials.site-check-explain')
 
 {{-- „След проверката“: двете платени стъпки по желание. Без бутони, защото поръчката иска отчет (линкът в имейла). --}}
 @php

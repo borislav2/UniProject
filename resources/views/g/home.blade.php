@@ -1,8 +1,8 @@
 @extends('layouts.public')
 
 {{-- Home page of the redesign (concept G). The same content blocks and SEO as the current home page, a different layout. --}}
-@section('title', __('Изработка на сайтове и дигитален маркетинг от €200'))
-@section('meta_description', __('Сайт, който носи запитвания, плюс видимост в Google, Google Maps и ChatGPT. За бизнеси в България, с фиксирана цена и калкулатор на ползата.'))
+@section('title', __('Изработка на сайтове и маркетинг'))
+@section('meta_description', __('Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви.'))
 
 @section('g_lean', '1')
 
@@ -59,6 +59,11 @@
                                 <a class="g-btn" href="{{ g_offer_url() }}">{{ __('Изпратете запитване') }}<i></i></a>
                                 <a class="g-btn g-ghost" href="{{ lroute('site-check') }}">{{ __('Проверете сайта си') }}<i></i></a>
                             </div>
+                            <nav class="g-sc-links" aria-label="{{ __('Още от нас') }}">
+                                <a href="{{ lroute('portfolio') }}">{{ __('Реални проекти') }}</a>
+                                <a href="{{ lroute('packages') }}">{{ __('Цени и пакети') }}</a>
+                                <a href="{{ lroute('services') }}">{{ __('Основни услуги') }}</a>
+                            </nav>
                         </div>
                     </div>
                 </div>

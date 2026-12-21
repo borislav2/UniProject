@@ -19,7 +19,7 @@
                     @endif
                 </div>
             </a>
-            <p class="g-case-links"><a class="g-link" href="{{ route('demo.show', $demo['slug']) }}" target="_blank" rel="noopener">Вижте сайта<x-icon name="arrow-right" class="g-ar" /></a></p>
+            <p class="g-case-links"><a class="g-link" href="{{ route('demo.show', $demo['slug']) }}" target="_blank" rel="noopener">{{ isset($page['real_project']) ? ($page['real_project']['more_title']) : 'Вижте сайта' }}<x-icon name="arrow-right" class="g-ar" /></a></p>
         </div>
         @endif
         <div>
@@ -32,6 +32,8 @@
         </div>
     </div>
 </section>
+
+@include('partials.industry-real')
 
 <section class="g-s g-tight">
     <div class="g-wrap">

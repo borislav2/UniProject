@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
-@section('title', __('Безплатна проверка на сайт за SEO, скорост и Google'))
-@section('meta_description', __('Въведете адреса на сайта си и получете безплатен отчет на имейла. Обхождаме до :n страници за счупени връзки, заглавия, скорост, HTTPS, sitemap и още.', ['n' => config('creatium.site_check.crawl_limit')]))
+@php $scTitle = (array) site('site_check_page'); @endphp
+@section('title', $scTitle['seo_title'] ?? __('Безплатна проверка на сайт за SEO, скорост и Google'))
+@section('meta_description', $scTitle['meta_description'] ?? '')
 
 @php
     $checks = [
@@ -136,6 +137,8 @@
         </div>
     </div>
 </section>
+
+@include('partials.site-check-explain')
 
 @include('partials.read-more', ['blogCategory' => ((array) site('blog_read_more'))['site-check'] ?? null])
 @endsection

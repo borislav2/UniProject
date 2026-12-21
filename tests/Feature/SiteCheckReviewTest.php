@@ -112,8 +112,7 @@ class SiteCheckReviewTest extends TestCase
         $html = $this->get('/proverka-na-sait')->assertOk()->getContent();
 
         foreach ([
-            'Разберете точно защо сайтът ви не носи очакваните клиенти и как да го промените',
-            'без празни приказки',
+            'Безплатна SEO проверка на сайт и технически одит',
             'Адрес на вашия уебсайт', 'Служебен имейл', 'Коя е основната ви цел в момента',
             'Повече запитвания', 'По-добро класиране в Google', 'По-бърз и модерен сайт',
             'Проверете сайта ми',
@@ -138,7 +137,7 @@ class SiteCheckReviewTest extends TestCase
 
         $faq = collect($this->jsonLd($html))->firstWhere('@type', 'FAQPage');
         $this->assertNotNull($faq);
-        $this->assertCount(2, $faq['mainEntity']);
+        $this->assertCount(6, $faq['mainEntity']);
         $this->assertStringContainsString('до два работни дни', $faq['mainEntity'][1]['acceptedAnswer']['text']);
         $this->assertStringContainsString('до няколко минути', $faq['mainEntity'][1]['acceptedAnswer']['text']);
 
@@ -151,7 +150,7 @@ class SiteCheckReviewTest extends TestCase
         $html = $this->get('/en/website-check')->assertOk()->getContent();
 
         foreach ([
-            'Find out exactly why your website is not bringing the customers you expect', 'Your website address', 'Business email', 'What is your main goal right now',
+            'Free SEO Website Check and Technical Audit', 'Your website address', 'Business email', 'What is your main goal right now',
             'More enquiries', 'Better ranking in Google', 'A faster, more modern website', 'Check my website',
             'Loading speed', 'Mobile usability', 'Technical SEO', 'Visibility in AI search',
             'Why this review is different from automatic online tools', 'Mobile experience', 'AI citation', 'Frequently asked questions',

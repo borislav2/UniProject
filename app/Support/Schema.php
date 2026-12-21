@@ -18,7 +18,7 @@ class Schema
     /** The default share image (Open Graph, Twitter card, JSON-LD image): design G, 1200 x 630, English text on /en. Made by tools/og. */
     public static function shareImage(): string
     {
-        return asset(app()->getLocale() === 'en' ? 'images/og-g-en.png' : 'images/og-g.png');
+        return asset(app()->getLocale() === 'en' ? 'images/og-g-en-v2.png' : 'images/og-g-v2.png');
     }
 
     /** The logo for JSON-LD: the G logo (PNG, crawlers do not read WebP logos reliably); the old design keeps its own file. */

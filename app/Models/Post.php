@@ -74,10 +74,16 @@ class Post extends Model
         return lroute('blog.show', ['slug' => $this->tr('slug', $locale)], $locale);
     }
 
+    /** The Markdown of the body with the price placeholders filled from the packages (App\Support\Seo\PostPlaceholders); a body without them is returned as it is. */
+    public function bodyMarkdown(?string $locale = null): string
+    {
+        return \App\Support\Seo\PostPlaceholders::expand((string) $this->tr('body', $locale), $locale);
+    }
+
     /** Body rendered from Markdown. Raw HTML is stripped, so editors cannot inject scripts. */
     public function bodyHtml(?string $locale = null): string
     {
-        return Str::markdown((string) $this->tr('body', $locale), [
+        return Str::markdown($this->bodyMarkdown($locale), [
             'html_input' => 'strip',
             'allow_unsafe_links' => false,
         ]);

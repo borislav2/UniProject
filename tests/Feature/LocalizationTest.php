@@ -18,7 +18,7 @@ class LocalizationTest extends TestCase
         }
 
         $this->get('/en')
-            ->assertSeeText('Digital solutions built with your success in mind.')
+            ->assertSeeText('We build websites that help your business win customers.')
             ->assertSee('The anatomy of your digital engine')
             ->assertSee('Get a quote')
             ->assertSee('What are you interested in');
@@ -26,7 +26,7 @@ class LocalizationTest extends TestCase
 
     public function test_bulgarian_stays_the_default(): void
     {
-        $this->get('/')->assertSee('<html lang="bg">', false)->assertSeeText('Дигитални решения, изградени с мисъл за вашия успех.');
+        $this->get('/')->assertSee('<html lang="bg">', false)->assertSeeText('Изработваме сайтове, които помагат на бизнеса ви да печели клиенти.');
     }
 
     public function test_pages_link_to_their_other_language(): void

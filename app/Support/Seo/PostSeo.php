@@ -42,7 +42,7 @@ class PostSeo
     public static function checks(Post $post, string $locale): array
     {
         $title = $post->tr('title', $locale);
-        $body = (string) $post->tr('body', $locale);
+        $body = $post->bodyMarkdown($locale);
         $keyword = trim((string) $post->tr('focus_keyword', $locale));
         $effTitle = self::effectiveTitle($post, $locale);
         $effDesc = self::effectiveDescription($post, $locale);
