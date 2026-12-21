@@ -54,4 +54,13 @@ class HomeSeoPhase1Test extends TestCase
 
         $this->assertSame([], HomeHero2026::apply());
     }
+
+    public function test_an_override_written_by_the_first_migration_gets_the_brand(): void
+    {
+        ContentBlock::create(['key' => 'seo:home', 'locale' => 'bg', 'value' => ['meta_title' => 'Изработка на сайтове и маркетинг']]);
+        $this->assertSame(['seo:home/bg'], HomeHero2026::apply());
+        $this->assertSame('Изработка на сайтове и маркетинг | Creatium Lab', ContentBlock::where(['key' => 'seo:home', 'locale' => 'bg'])->first()->value['meta_title']);
+        $this->assertSame([], HomeHero2026::apply());
+        $this->get('/')->assertSee('<title>Изработка на сайтове и маркетинг | Creatium Lab</title>', false);
+    }
 }
