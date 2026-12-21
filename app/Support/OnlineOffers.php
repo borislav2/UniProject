@@ -73,6 +73,7 @@ class OnlineOffers
             'price_from' => $from,
             'price_text' => $monthly === null && $text !== '' ? $text : null,
             'valid_until' => $valid !== '' && strtotime($valid) !== false ? \Illuminate\Support\Carbon::parse($valid)->toDateString() : null,
+            'snapshot' => self::snapshot($index, 'sent'),
             'data' => array_filter([
                 'deadline' => ClientEmails::fill((string) ($data['deadline'] ?? ''), $data),
                 'guarantee' => ClientEmails::fill((string) ($data['guarantee'] ?? ''), $data),
@@ -91,11 +92,38 @@ class OnlineOffers
         return ['bg' => route('online-offer', $token), 'en' => route('en.online-offer', $token)];
     }
 
-    /** Данните за страницата: снимката плюс пакетът, гаранцията и стъпките от config в текущия език. */
+    /**
+     * Какво получава клиентът по тази оферта, замразено в двата езика: пакетът, гаранцията и стъпките. Така смяна на пакетите
+     * не променя вече изпратена оферта.
+     */
+    public static function snapshot(?int $packageIndex, string $source): array
+    {
+        $snapshot = ['source' => $source, 'taken_at' => now()->toIso8601String()];
+        foreach (['bg', 'en'] as $locale) {
+            $snapshot[$locale] = self::content(app(Content::class)->withDefaults('plans', $locale), $packageIndex);
+        }
+
+        return $snapshot;
+    }
+
+    private static function content(array $plans, ?int $packageIndex): array
+    {
+        $card = collect(GPlans::cards($plans))->firstWhere('index', $packageIndex);
+
+        return [
+            'card' => $card,
+            'guarantee' => (array) ($plans['guarantee'] ?? []),
+            'stepsTitle' => (string) ($plans['g_steps_title'] ?? ''),
+            'steps' => collect((array) ($plans['g_steps'] ?? []))->filter(fn ($s) => filled($s['title'] ?? null))->values()->all(),
+            'yearlyNote' => (string) ($plans['g_yearly_note'] ?? ''),
+        ];
+    }
+
+    /** Данните за страницата: снимката на офертата; стара оферта без снимка още чете сегашните пакети. */
     public static function page(ClientOffer $offer): array
     {
-        $plans = (array) site('plans');
-        $card = collect(GPlans::cards($plans))->firstWhere('index', $offer->package_index);
+        $content = $offer->snapshot[app()->getLocale()] ?? self::content((array) site('plans'), $offer->package_index);
+        $card = $content['card'];
 
         return [
             'offer' => $offer,
@@ -104,10 +132,10 @@ class OnlineOffers
             'package' => $card ? GPlans::label($card) : (string) $offer->package_name,
             'monthly' => $offer->monthly !== null ? PlanBilling::money($offer->monthly) : null,
             'yearly' => $offer->yearly !== null ? PlanBilling::money($offer->yearly) : null,
-            'guarantee' => (array) ($plans['guarantee'] ?? []),
-            'stepsTitle' => (string) ($plans['g_steps_title'] ?? ''),
-            'steps' => collect((array) ($plans['g_steps'] ?? []))->filter(fn ($s) => filled($s['title'] ?? null))->values()->all(),
-            'yearlyNote' => (string) ($plans['g_yearly_note'] ?? ''),
+            'guarantee' => $content['guarantee'],
+            'stepsTitle' => $content['stepsTitle'],
+            'steps' => $content['steps'],
+            'yearlyNote' => $content['yearlyNote'],
             'noindex' => true,
             'hreflangAlternates' => [],
             'pageAlternates' => self::alternates($offer->token),

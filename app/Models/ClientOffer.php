@@ -11,12 +11,13 @@ class ClientOffer extends Model
 {
     protected $fillable = [
         'token', 'project_id', 'client_email_id', 'locale', 'template', 'package_index', 'package_name', 'client_name', 'business',
-        'monthly', 'yearly', 'price_from', 'price_text', 'valid_until', 'data',
+        'monthly', 'yearly', 'price_from', 'price_text', 'valid_until', 'data', 'snapshot',
         'first_opened_at', 'last_opened_at', 'open_count', 'accepted_at', 'question_at',
     ];
 
     protected $casts = [
         'data' => 'array',
+        'snapshot' => 'array',
         'price_from' => 'boolean',
         'valid_until' => 'date',
         'first_opened_at' => 'datetime',
