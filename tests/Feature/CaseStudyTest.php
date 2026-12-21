@@ -98,4 +98,37 @@ class CaseStudyTest extends TestCase
             $this->assertStringNotContainsString('Реален сайт на покривна фирма', $this->get('/izrabotka-na-sait-za-restorant')->getContent());
         }
     }
+
+    public function test_case_studies_are_unique_have_real_alt_correct_image_sizes_and_service_links(): void
+    {
+        $titles = [];
+        $descriptions = [];
+        foreach (['current', 'g'] as $design) {
+            config(['creatium.design' => $design]);
+            foreach (['/proekti/pokrivi-burgas', '/proekti/lasepro', '/en/projects/pokrivi-burgas', '/en/projects/lasepro'] as $path) {
+                $html = $this->get($path)->assertOk()->getContent();
+                preg_match('/<title>(.*?)<\/title>/su', $html, $t);
+                preg_match('/<meta name="description" content="([^"]*)"/u', $html, $d);
+                $titles[$path] = html_entity_decode($t[1]);
+                $descriptions[$path] = html_entity_decode($d[1]);
+                $this->assertSame(1, substr_count($html, 'Creatium Lab</title>') + (str_contains($t[1], 'Creatium Lab') ? 0 : 1), "$path brand at most once");
+
+                preg_match_all('/<img\b[^>]*>/u', substr($html, (int) strpos($html, '<main')), $imgs);
+                $hero = collect($imgs[0])->first(fn ($i) => str_contains($i, '/images/projects/'));
+                $this->assertNotNull($hero, "$path shows the project picture");
+                preg_match('/alt="([^"]*)"/u', $hero, $alt);
+                $this->assertGreaterThan(12, mb_strlen($alt[1]), "$path alt");
+                preg_match('/width="(\d+)" height="(\d+)"/', $hero, $wh);
+                preg_match('#src="[^"]*(/images/projects/[^"?]+)#', $hero, $src);
+                $size = getimagesize(public_path(ltrim($src[1], '/')));
+                $this->assertSame([(int) $wh[1], (int) $wh[2]], [$size[0], $size[1]], "$path image size");
+
+                $href = str_starts_with($path, '/en/') ? '/en/services/website-design' : '/uslugi/izrabotka-na-sait';
+                $this->assertStringContainsString('href="'.url($href).'"', $html, "$path service link");
+            }
+        }
+        $this->assertCount(count($titles), array_unique($titles), 'titles are unique');
+        $this->assertCount(count($descriptions), array_unique(array_map(fn ($d) => $d, $descriptions)), 'descriptions are unique');
+        $this->assertNotSame($titles['/proekti/pokrivi-burgas'], $titles['/proekti/lasepro']);
+    }
 }

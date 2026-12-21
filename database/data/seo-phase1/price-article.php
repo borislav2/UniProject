@@ -9,7 +9,7 @@
 return [
     'bg' => [
         'title' => 'Колко струва изработката на сайт?',
-        'meta_title' => 'Колко струва изработка на сайт, цени и пакети',
+        'meta_title' => 'Колко струва изработка на сайт, от какво зависи цената',
         'meta_description' => 'Цени за изработка на сайт, какво включва всеки пакет, месечна и годишна цена и какво трябва да пише в офертата.',
         'excerpt' => 'Конкретен отговор за цената на сайт, какво включва всеки пакет, как се различават месечното обслужване и еднократната изработка и какво да има в офертата.',
         'focus_keyword' => 'изработка на сайт цени',
@@ -146,7 +146,7 @@ MD,
     ],
     'en' => [
         'title' => 'How Much Does Website Development Cost?',
-        'meta_title' => 'Website Development Cost, Prices and Packages',
+        'meta_title' => 'Website Development Cost and What the Price Depends On',
         'meta_description' => 'Website development prices, what each package includes, monthly and yearly cost and what a good quote should say.',
         'excerpt' => 'A direct answer on what a website costs, what each package includes, how monthly service differs from a one-time build and what a quote should contain.',
         'focus_keyword' => 'website development cost',

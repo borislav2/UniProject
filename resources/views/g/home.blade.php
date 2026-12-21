@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 {{-- Home page of the redesign (concept G). The same content blocks and SEO as the current home page, a different layout. --}}
-@section('title', __('Изработка на уеб сайтове и дигитален маркетинг'))
+@section('title', __('Изработка на сайтове и маркетинг'))
 @section('meta_description', __('Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви.'))
 
 @section('g_lean', '1')

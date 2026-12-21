@@ -99,4 +99,25 @@ class PriceArticleTest extends TestCase
             $this->assertStringNotContainsString(':', $plain);
         }
     }
+
+    /** The price article answers „колко струва“ (information); /paketi owns „пакети и цени“ and the service page owns „изработка на сайт“ (offer). */
+    public function test_the_price_article_does_not_compete_with_the_packages_and_service_pages_for_the_same_phrase(): void
+    {
+        $data = PriceArticle2026::content();
+        $this->assertStringNotContainsString('пакети', mb_strtolower($data['bg']['meta_title']));
+        $this->assertStringNotContainsString('packages', mb_strtolower($data['en']['meta_title']));
+        $this->assertLessThanOrEqual(540, \App\Support\Seo\Snippet::width($data['bg']['meta_title'], 20));
+        $this->assertLessThanOrEqual(540, \App\Support\Seo\Snippet::width($data['en']['meta_title'], 20));
+
+        config(['creatium.design' => 'g']);
+        $titles = [];
+        foreach (['/', '/paketi', '/uslugi/izrabotka-na-sait', '/izrabotka-na-sait-za-malak-biznes'] as $path) {
+            preg_match('/<title>(.*?)<\/title>/su', $this->get($path)->getContent(), $m);
+            $titles[$path] = html_entity_decode($m[1]);
+        }
+        $titles['article'] = $data['bg']['meta_title'];
+        $heads = array_map(fn ($t) => implode(' ', array_slice(preg_split('/[\s,|]+/u', mb_strtolower($t), -1, PREG_SPLIT_NO_EMPTY), 0, 4)), $titles);
+        $this->assertCount(count($heads), array_unique($heads), 'no two titles of the price cluster start with the same four words: '.json_encode($heads, JSON_UNESCAPED_UNICODE));
+        $this->assertStringStartsWith('колко струва', mb_strtolower($titles['article']));
+    }
 }

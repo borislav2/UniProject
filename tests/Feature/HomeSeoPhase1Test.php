@@ -17,7 +17,7 @@ class HomeSeoPhase1Test extends TestCase
         foreach (['current', 'g'] as $design) {
             config(['creatium.design' => $design]);
             $html = $this->get('/')->assertOk()->getContent();
-            $this->assertStringContainsString('<title>Изработка на уеб сайтове и дигитален маркетинг', $html);
+            $this->assertStringContainsString('<title>Изработка на сайтове и маркетинг | Creatium Lab</title>', $html);
             $this->assertStringContainsString('content="Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви."', $html);
             $this->assertSame(1, substr_count($html, '<h1'));
             preg_match('/<h1[^>]*>(.*?)<\/h1>/su', $html, $h1);
@@ -33,7 +33,7 @@ class HomeSeoPhase1Test extends TestCase
 
         $en = $this->get('/en')->assertOk()->getContent();
         $this->assertStringContainsString('We build websites that help your business win', $en);
-        $this->assertStringContainsString('<title>Website design and digital marketing', $en);
+        $this->assertStringContainsString('<title>Website Design and Marketing | Creatium Lab</title>', $en);
     }
 
     public function test_saved_overrides_are_only_replaced_when_they_are_the_old_defaults(): void
