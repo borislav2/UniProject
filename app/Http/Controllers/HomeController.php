@@ -101,13 +101,13 @@ class HomeController extends Controller
     private function submitGContact(Request $request)
     {
         $plans = \App\Support\GPlans::cards(app(\App\Support\Content::class)->withDefaults('plans', 'bg'));
-        $validated = $request->validate([
+        $subscription = \App\Support\Subscription\PlanCatalog::active();
+        $subText = $subscription ? (array) site('subscription') : [];
+        $validated = $request->validate(array_merge([
             'name' => 'required|string|max:255',
             'business_site' => 'nullable|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => ['nullable', 'required_with:consultation', 'string', 'max:25', 'regex:/^[0-9+()\-\s]{6,25}$/'],
-            'plan_slugs' => 'nullable|array',
-            'plan_slugs.*' => ['string', Rule::in(\App\Support\Subscription\PlanCatalog::plans()->pluck('slug')->all())],
             'g_plans' => 'nullable|array',
             'g_plans.*' => ['string', Rule::in(array_map(fn ($card) => (string) $card['index'], $plans))],
             'g_directions' => 'nullable|array',
@@ -122,22 +122,32 @@ class HomeController extends Controller
             }],
             'consent' => 'accepted',
             \App\Support\Turnstile::FIELD => \App\Support\Turnstile::rules(),
-        ], \App\Support\Turnstile::messages() + [
+        ], $subscription ? [
+            'email' => 'nullable|required_without:phone|email|max:255',
+            'business_about' => 'required|string|max:200',
+            'plan_slug' => ['nullable', 'string', Rule::in([...\App\Support\Subscription\PlanCatalog::plans()->pluck('slug')->all(), 'unsure'])],
+            'billing_cycle' => 'nullable|in:monthly,yearly',
+            'legacy_package' => ['nullable', Rule::in(array_map(fn ($card) => (string) $card['index'], $plans))],
+        ] : []), \App\Support\Turnstile::messages() + [
             'name.required' => __('Моля, въведете вашето име.'),
             'phone.required_with' => __('Моля, въведете телефон, на който да ви се обадим в избрания час.'),
             'phone.regex' => __('Моля, въведете валиден телефонен номер.'),
             'email.required' => __('Моля, въведете имейл.'),
             'email.email' => __('Моля, въведете валиден имейл.'),
             'g_plans.*.in' => __('Моля, изберете пакет от списъка.'),
-            'plan_slugs.*.in' => __('Моля, изберете пакет от списъка.'),
+            'plan_slug.in' => __('Моля, изберете пакет от списъка.'),
+            'email.required_without' => $subText['form_contact_error'] ?? '',
+            'business_about.required' => $subText['form_about_error'] ?? '',
             'g_directions.*.in' => __('Моля, изберете направление от списъка.'),
             'budget.in' => __('Моля, изберете бюджет от списъка.'),
             'consent.accepted' => __('Моля, потвърдете, че сте запознати с Политиката за поверителност.'),
         ]);
 
         $chosenPlans = array_values(array_map(fn ($card) => \App\Support\GPlans::label($card), array_filter($plans, fn ($card) => in_array((string) $card['index'], $validated['g_plans'] ?? [], true))));
-        if (\App\Support\Subscription\PlanCatalog::active()) {
-            $chosenPlans = \App\Support\Subscription\PlanCatalog::plans()->whereIn('slug', $validated['plan_slugs'] ?? [])->pluck('name')->values()->all();
+        $plan = null;
+        if ($subscription) {
+            $plan = \App\Support\Subscription\PlanCatalog::plans()->firstWhere('slug', $validated['plan_slug'] ?? null);
+            $chosenPlans = $plan ? [$plan->name] : [];
         }
         $directionLabels = config('creatium.contact_directions_g');
         $directions = array_values(array_map(fn ($key) => $directionLabels[$key], array_intersect(array_keys($directionLabels), $validated['g_directions'] ?? [])));
@@ -157,7 +167,28 @@ class HomeController extends Controller
             $description = $message . ($lines ? "\n\n" . implode("\n", $lines) : '');
         }
 
-        return $this->storeLead($request, $validated + ['site_url' => $business], mb_substr($service, 0, 255), $description);
+        if (! $subscription) {
+            return $this->storeLead($request, $validated + ['site_url' => $business], mb_substr($service, 0, 255), $description);
+        }
+
+        $old = isset($validated['legacy_package']) ? collect($plans)->firstWhere('index', (int) $validated['legacy_package']) : null;
+        $extra = array_filter([
+            'С какво се занимава ' . $validated['business_about'],
+            ($validated['plan_slug'] ?? '') === 'unsure' ? 'Не знае кой план да избере.' : '',
+            $plan ? 'Плащане ' . (($validated['billing_cycle'] ?? 'monthly') === 'yearly' ? 'годишно' : 'месечно') : '',
+            $old ? 'Дошъл от стара връзка за пакет ' . \App\Support\GPlans::label($old) : '',
+        ]);
+
+        return $this->storeLead($request, $validated + [
+            'site_url' => $business,
+            'success_text' => $subText['form_success'],
+            'error_text' => $subText['form_error'],
+            'columns' => [
+                'plan_slug' => $plan?->slug,
+                'billing_cycle' => $plan ? ($validated['billing_cycle'] ?? 'monthly') : null,
+                'price_catalog' => '2027',
+            ],
+        ], mb_substr($service, 0, 255), implode("\n", $extra) . "\n" . $description);
     }
 
     /** The lead from a validated contact form: honeypot, the Project, the team email, Telegram and the booking confirmation. */
@@ -169,6 +200,8 @@ class HomeController extends Controller
             : (filled($validated['phone'] ?? null)
                 ? __('Получихме запитването ви. Ще ви се обадим до един работен ден.')
                 : __('Получихме запитването ви. Ще ви отговорим до един работен ден.'));
+
+        $success = $validated['success_text'] ?? $success;
 
         // Honeypot: real visitors never fill this hidden field.
         if ($request->filled('website')) {
@@ -182,7 +215,14 @@ class HomeController extends Controller
 
         $attribution = $request->session()->get(LeadAttribution::SESSION_KEY);
 
-        $lead = Project::create([
+        $email = filled($validated['email'] ?? null) ? mb_strtolower($validated['email']) : null;
+        // A second send of the same form within two minutes is the same enquiry (double click, resubmitted page).
+        if (isset($validated['columns']) && Project::where('source', 'website')->where('description', $description)->where('client_email', $email)
+            ->where('client_phone', filled($validated['phone'] ?? null) ? $validated['phone'] : null)->where('created_at', '>=', now()->subMinutes(2))->exists()) {
+            return back()->with('success', $success);
+        }
+
+        $attributes = [
             'name' => 'Запитване от ' . $validated['name'],
             'description' => $description,
             'website_url' => self::siteUrl($validated['site_url'] ?? null),
@@ -191,7 +231,7 @@ class HomeController extends Controller
             'manager' => 'Неразпределен',
             'category_id' => $leadCategory->id,
             'client_phone' => filled($validated['phone'] ?? null) ? $validated['phone'] : null,
-            'client_email' => mb_strtolower($validated['email']),
+            'client_email' => $email,
             'service' => $service,
             'consultation_at' => $consultationAt,
             'locale' => app()->getLocale(),
@@ -202,7 +242,18 @@ class HomeController extends Controller
             'utm_campaign' => $attribution['utm_campaign'] ?? null,
             'utm_content' => $attribution['utm_content'] ?? null,
             'referrer' => $attribution['referrer'] ?? null,
-        ]);
+        ] + ($validated['columns'] ?? []);
+
+        try {
+            $lead = Project::create($attributes);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if (! isset($validated['error_text'])) {
+                throw $e;
+            }
+            Log::error('Lead was not saved: ' . $e->getCode());
+
+            return back()->withInput()->with('lead_error', $validated['error_text']);
+        }
 
         try {
             Mail::to(config('creatium.notify_email'))->send(new NewLeadMail($lead));
@@ -212,7 +263,7 @@ class HomeController extends Controller
         }
         \App\Support\Notify\Telegram::newLead($lead);
 
-        if ($consultationAt) {
+        if ($consultationAt && $lead->client_email) {
             try {
                 Mail::to($lead->client_email)->send(new ConsultationBookedMail($lead));
             } catch (\Throwable $e) {
@@ -223,7 +274,8 @@ class HomeController extends Controller
         return back()
             ->with('success', $success)
             ->with('lead_created', true)
-            ->with('lead_service', $service);
+            ->with('lead_service', $service)
+            ->with('lead_plan', array_filter($validated['columns'] ?? []));
     }
 
     /**

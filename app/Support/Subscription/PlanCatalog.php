@@ -15,10 +15,16 @@ class PlanCatalog
 {
     public const PERIODS = [12, 24, 36];
 
+    /**
+     * Търговските условия (срок, годишна отстъпка, откупуване, прекратяване, ДДС) още не са одобрени (SUBSCRIPTION-OPEN-QUESTIONS.md).
+     * Докато е false, новият модел не се показва в production дори с CREATIUM_CATALOG=2027; нужна е нарочна промяна в кода.
+     */
+    public const TERMS_APPROVED = false;
+
     /** Публичният сайт ползва новия каталог само с изричния превключвател и в дизайн Г (другият дизайн остава със сегашните пакети). */
     public static function active(): bool
     {
-        return config('creatium.catalog') === '2027' && Design::is('g');
+        return config('creatium.catalog') === '2027' && Design::is('g') && (self::TERMS_APPROVED || ! app()->isProduction());
     }
 
     /** @return Collection<int, Plan> */
@@ -54,7 +60,7 @@ class PlanCatalog
      * Прогнозна сума за период. При откупуване абонаментът се брои само до края на минималния срок, после се добавя цената
      * за откупуване и нищо повече. Null при индивидуална оферта, период под минималния срок или откупуване без зададена цена.
      *
-     * @return array{paid_months:int, subscription:int, saving:int, buyout:int, total:int}|null
+     * @return array{first:int, paid_months:int, subscription:int, saving:int, buyout:int, total:int}|null
      */
     public static function quote(Plan $plan, string $billing, int $months, bool $buyout): ?array
     {
@@ -73,7 +79,9 @@ class PlanCatalog
         }
         $price = $buyout ? $plan->buyout_price : 0;
 
-        return ['paid_months' => $paid, 'subscription' => $subscription, 'saving' => $saving, 'buyout' => $price, 'total' => $subscription + $price];
+        $first = $billing === PlanBilling::YEARLY ? $plan->yearlyPrice() : $plan->monthly;
+
+        return ['first' => $first, 'paid_months' => $paid, 'subscription' => $subscription, 'saving' => $saving, 'buyout' => $price, 'total' => $subscription + $price];
     }
 
     /** Всички възможни резултати за калкулатора, с ключ „slug|billing|months|buyout“ и готови за показване суми. */
@@ -86,6 +94,7 @@ class PlanCatalog
                     foreach ([false, true] as $buyout) {
                         if ($q = self::quote($plan, $billing, $months, $buyout)) {
                             $matrix["{$plan->slug}|{$billing}|{$months}|" . (int) $buyout] = [
+                                'first' => self::money($q['first']),
                                 'subscription' => self::money($q['subscription']),
                                 'saving' => $q['saving'] > 0 ? self::money($q['saving']) : null,
                                 'buyout' => $buyout ? self::money($q['buyout']) : null,

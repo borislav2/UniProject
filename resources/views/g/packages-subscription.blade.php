@@ -49,7 +49,9 @@
 
 <section class="g-sub-plans" id="plans">
     <div class="g-wrap">
-        @include('partials.g.sub-cards', ['planTag' => 'h2', 'full' => true])
+        <h2 class="g-h g-sub-q-title">{{ $t['cards_title'] }}</h2>
+        @if(config('creatium.launch_offer') && ! app()->isProduction())<p class="g-sub-offer">{{ $t['launch_offer'] }}</p>@endif
+        @include('partials.g.sub-cards', ['planTag' => 'h3', 'full' => true])
         @if($standard->contains('email_forwarding', true))<p class="g-sub-foot">{{ $t['email_note'] }}</p>@endif
     </div>
 </section>
@@ -86,12 +88,14 @@
             </form>
             <div class="g-sub-result" aria-live="polite">
                 <dl data-calc-numbers>
+                    <div><dt>{{ $t['calc_first'] }}</dt><dd data-out="first">{{ $first['first'] ?? '' }}</dd></div>
                     <div><dt>{{ $t['calc_subscription'] }}</dt><dd data-out="subscription">{{ $first['subscription'] ?? '' }}</dd></div>
                     <div data-row="saving" hidden><dt>{{ $t['calc_saving'] }}</dt><dd data-out="saving"></dd></div>
                     <div data-row="buyout" hidden><dt>{{ $t['calc_buyout_price'] }}</dt><dd data-out="buyout"></dd></div>
                     <div class="is-total"><dt>{{ $t['calc_total'] }}</dt><dd data-out="total">{{ $first['total'] ?? '' }}</dd></div>
                 </dl>
                 <p data-calc-numbers data-out="note" data-stays="{{ $t['calc_stays'] }}" data-buyout="{{ $t['calc_after_buyout'] }}">{{ strtr($t['calc_stays'], [':months' => $period]) }}</p>
+                <p class="g-sub-small" data-calc-numbers>{{ $t['calc_separate'] }}</p>
                 <p data-calc-custom hidden>{{ $t['calc_custom'] }}</p>
                 <p class="g-sub-small">{{ $t['calc_estimate'] }}</p>
                 <a class="g-btn" data-calc-cta data-base="{{ lroute('packages') }}" href="{{ lroute('packages') }}?plan={{ $default->slug }}#oferta" data-pricing-cta data-plan-slug="{{ $default->slug }}">{{ $t['custom_button'] }} <i aria-hidden="true"></i></a>

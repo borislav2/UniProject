@@ -19,7 +19,12 @@
     if ($subPlans) {
         $gPlans = [];
         $budgets = [];
-        $oldSlugs = (array) old('plan_slugs', $subPlans->contains('slug', request('plan')) ? [request('plan')] : []);
+        $subText = (array) site('subscription');
+        // Only the slug and the billing cycle come from the address, never a price. An old ?paket= link keeps its meaning as „not sure“ plus the old name.
+        $legacyIndex = request()->filled('paket') && ctype_digit((string) request('paket')) ? (int) request('paket') : null;
+        $legacyCard = $legacyIndex === null ? null : collect(\App\Support\GPlans::cards(app(\App\Support\Content::class)->withDefaults('plans')))->firstWhere('index', $legacyIndex);
+        $oldSlug = (string) old('plan_slug', $subPlans->contains('slug', request('plan')) ? request('plan') : ($legacyCard ? 'unsure' : ''));
+        $oldBilling = old('billing_cycle', request('billing') === 'yearly' ? 'yearly' : 'monthly');
     }
 @endphp
 <span id="contact-form"></span>
@@ -29,11 +34,13 @@
             <p class="g-mono">{{ __('Изпратено') }}</p>
             <h2 class="g-h">{{ __('Благодарим!') }}</h2>
             <p>{{ session('success') }}</p>
+            @unless($subPlans)
             <ol class="g-next">
                 <li><b>{{ __('Преглеждаме запитването') }}</b><span>{{ __('Прочитаме какво търсите и подготвяме въпросите си.') }}</span></li>
                 <li><b>{{ __('Отговаряме до един работен ден') }}</b><span>{{ __('По имейл или телефон, както сте оставили.') }}</span></li>
                 <li><b>{{ __('Уговаряме разговор') }}</b><span>{{ __('Предлагаме следващата стъпка и ясна оферта.') }}</span></li>
             </ol>
+            @endunless
             @if($firstPhone)
                 <p class="g-hint">{{ __('Бързате ли? Обадете се на') }} <a href="{{ \App\Support\Phone::tel($firstPhone) }}">{{ $firstPhone }}</a>.</p>
             @endif
@@ -47,6 +54,7 @@
                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
             </div>
             <p class="g-hint g-req">{{ __('Полетата със звезда са задължителни.') }}</p>
+            @if(session('lead_error'))<p class="g-err" role="alert">{{ session('lead_error') }}</p>@endif
 
             <section class="g-fstep" aria-labelledby="gf-step-1">
                 <{{ $stepTag ?? 'h3' }} class="g-fstep-h" id="gf-step-1"><span class="g-mono">1.</span> {{ __('Основни данни') }}</{{ $stepTag ?? 'h3' }}>
@@ -63,8 +71,9 @@
                         @error('business_site')<p class="g-err" id="err-business_site">{{ $message }}</p>@enderror
                     </div>
                     <div class="g-fld">
-                        <label for="email">{{ __('Имейл') }} <b aria-hidden="true">*</b></label>
-                        <input class="g-in" type="email" id="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" placeholder="{{ __('ime@firma.bg') }}"@error('email') aria-invalid="true" aria-describedby="err-email"@enderror>
+                        <label for="email">{{ __('Имейл') }}@unless($subPlans) <b aria-hidden="true">*</b>@endunless</label>
+                        <input class="g-in" type="email" id="email" name="email" value="{{ old('email') }}" {{ $subPlans ? '' : 'required' }} maxlength="255" autocomplete="email" placeholder="{{ __('ime@firma.bg') }}"@error('email') aria-invalid="true" aria-describedby="err-email"@enderror>
+                        @if($subPlans)<p class="g-hint">{{ $subText['form_contact'] }}</p>@endif
                         @error('email')<p class="g-err" id="err-email">{{ $message }}</p>@enderror
                     </div>
                     <div class="g-fld">
@@ -74,6 +83,13 @@
                         @error('phone')<p class="g-err" id="err-phone">{{ $message }}</p>@enderror
                     </div>
                 </div>
+                @if($subPlans)
+                    <div class="g-fld">
+                        <label for="business_about">{{ $subText['form_about'] }} <b aria-hidden="true">*</b></label>
+                        <input class="g-in" type="text" id="business_about" name="business_about" value="{{ old('business_about') }}" required maxlength="200"@error('business_about') aria-invalid="true" aria-describedby="err-business_about"@enderror>
+                        @error('business_about')<p class="g-err" id="err-business_about">{{ $message }}</p>@enderror
+                    </div>
+                @endif
             </section>
 
             <section class="g-fstep" aria-labelledby="gf-step-2">
@@ -82,15 +98,25 @@
                 <p class="g-hint g-fq-hint">{{ __('Можете да изберете пакет или отделни направления.') }}</p>
 
                 @if($subPlans)
-                    <fieldset class="g-fld g-opts"@error('plan_slugs.*') data-g-invalid tabindex="-1" aria-describedby="err-plan_slugs"@enderror>
-                        <legend>{{ __('Готови пакети') }}</legend>
+                    <fieldset class="g-fld g-opts"@error('plan_slug') data-g-invalid tabindex="-1" aria-describedby="err-plan_slug"@enderror>
+                        <legend>{{ $subText['form_plan'] }}</legend>
                         <div class="g-chips">
                             @foreach($subPlans as $plan)
-                                <label class="g-chip-opt"><input type="checkbox" name="plan_slugs[]" value="{{ $plan->slug }}" @checked(in_array($plan->slug, $oldSlugs, true))><span>{{ $plan->name }} <small>({{ $plan->is_custom ? ((array) site('subscription'))['custom'] : \App\Support\Subscription\PlanCatalog::money($plan->monthly) . ((array) site('subscription'))['per_month'] }})</small></span></label>
+                                <label class="g-chip-opt"><input type="radio" name="plan_slug" value="{{ $plan->slug }}" @checked($oldSlug === $plan->slug)><span>{{ $plan->name }} <small>({{ $plan->is_custom ? $subText['custom'] : \App\Support\Subscription\PlanCatalog::money($plan->monthly) . $subText['per_month'] }})</small></span></label>
+                            @endforeach
+                            <label class="g-chip-opt"><input type="radio" name="plan_slug" value="unsure" @checked($oldSlug === 'unsure')><span>{{ $subText['form_unsure'] }}</span></label>
+                        </div>
+                        @error('plan_slug')<p class="g-err" id="err-plan_slug">{{ $message }}</p>@enderror
+                    </fieldset>
+                    <fieldset class="g-fld g-opts">
+                        <legend>{{ $subText['form_billing'] }}</legend>
+                        <div class="g-chips">
+                            @foreach(['monthly', 'yearly'] as $cycle)
+                                <label class="g-chip-opt"><input type="radio" name="billing_cycle" value="{{ $cycle }}" @checked($oldBilling === $cycle)><span>{{ $subText[$cycle] }}</span></label>
                             @endforeach
                         </div>
-                        @error('plan_slugs.*')<p class="g-err" id="err-plan_slugs">{{ $message }}</p>@enderror
                     </fieldset>
+                    @if($legacyCard)<input type="hidden" name="legacy_package" value="{{ $legacyIndex }}">@endif
                 @endif
 
                 @if($gPlans)

@@ -22,7 +22,7 @@
     var dl = window.dataLayer = window.dataLayer || [];
     function push(o) { dl.push(o); }
     @if($trackView)
-    push(@json($trackView));
+    push(@json(\App\Support\Subscription\PlanCatalog::active() && $trackView['event'] === 'pricing_view' ? $trackView + ['price_catalog' => '2027'] : $trackView));
     @endif
     @if(session('site_check_sent'))
     push({event: 'audit_complete', audit_status: 'report_requested'});
@@ -39,7 +39,7 @@
         @if(\App\Support\Subscription\PlanCatalog::active())
         if (a.hasAttribute('data-plan-slug')) {
             var index = a.getAttribute('data-plan-index');
-            push({event: 'pricing_cta_click', plan_slug: a.getAttribute('data-plan-slug'), plan_index: index === null ? null : Number(index), price_catalog: '2027', link_area: area(a)});
+            push({event: 'pricing_cta_click', plan_slug: a.getAttribute('data-plan-slug'), plan_index: index === null ? null : Number(index), price_catalog: '2027', billing_cycle: (href.match(/billing=(monthly|yearly)/) || [])[1], link_area: area(a)});
             return;
         }
         @endif

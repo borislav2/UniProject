@@ -4,7 +4,7 @@
     $locale = app()->getLocale() === 'en' ? 'en' : 'bg';
     $all = \App\Support\Subscription\PlanCatalog::plans();
     $money = fn (int $n) => \App\Support\Subscription\PlanCatalog::money($n);
-    $offer = fn ($plan) => lroute('packages') . '?plan=' . $plan->slug . '#oferta';
+    $offer = fn ($plan) => lroute('packages') . '?plan=' . $plan->slug . '&billing=monthly#oferta';
     $full = $full ?? false;
 @endphp
 <div class="g-sub-cards" data-sub-billing="monthly">

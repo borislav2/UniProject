@@ -51,6 +51,10 @@ if(d.readyState==='complete'){setTimeout(load,2500);}else{w.addEventListener('lo
 })(window,document,'script','dataLayer',@json(config('creatium.gtm_id')));</script>
 <!-- End Google Tag Manager -->
 @if(session('lead_created'))
+    @if(session('lead_plan'))
+    <script>dataLayer.push(Object.assign({event: 'generate_lead', lead_source: 'contact_form', lead_service: @json((string) session('lead_service'))}, @json(session('lead_plan'))));</script>
+    @else
     <script>dataLayer.push({event: 'generate_lead', lead_source: 'contact_form', lead_service: @json((string) session('lead_service'))});</script>
+    @endif
 @endif
 @include('partials/track-events')

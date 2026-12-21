@@ -9,6 +9,7 @@ if (root) {
     buttons.forEach((button) => button.addEventListener('click', () => {
         if (root.dataset.billing === button.dataset.subToggle) return;
         root.dataset.billing = button.dataset.subToggle;
+        root.querySelectorAll('a[data-plan-slug]').forEach((a) => { a.href = a.href.replace(/billing=(monthly|yearly)/, `billing=${button.dataset.subToggle}`); });
         buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
         track('pricing_billing_change', { billing_cycle: button.dataset.subToggle });
     }));
@@ -45,13 +46,14 @@ if (calc) {
         calc.querySelectorAll('[data-calc-numbers]').forEach((el) => { el.hidden = custom; });
         calc.querySelector('[data-calc-custom]').hidden = !custom;
         const cta = calc.querySelector('[data-calc-cta]');
-        cta.href = `${cta.dataset.base}?plan=${plan.value}#oferta`;
+        cta.href = `${cta.dataset.base}?plan=${plan.value}&billing=${picked('calc_billing').value}#oferta`;
         cta.dataset.planSlug = plan.value;
         if (custom) return;
 
         const s = state();
         const q = matrix[`${s.plan_slug}|${s.billing_cycle}|${s.period_months}|${s.buyout_selected ? 1 : 0}`];
         if (!q) return;
+        out('first').textContent = q.first;
         out('subscription').textContent = q.subscription;
         out('total').textContent = q.total;
         ['saving', 'buyout'].forEach((key) => {

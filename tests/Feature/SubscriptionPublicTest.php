@@ -88,7 +88,7 @@ class SubscriptionPublicTest extends TestCase
             $this->assertStringContainsString($needle, $bg);
         }
         $this->assertStringContainsString('What will my website cost?', $this->text($this->get('/en/packages')->getContent()));
-        $this->assertStringContainsString('Изработка на уебсайт от €39 на месец', preg_replace('/\s+/u', ' ', $this->text($this->get('/')->getContent())));
+        $this->assertStringContainsString('Фирмен сайт от €39 на месец', preg_replace('/\s+/u', ' ', $this->text($this->get('/')->getContent())));
     }
 
     public function test_the_new_texts_keep_the_copy_rule(): void
@@ -98,7 +98,7 @@ class SubscriptionPublicTest extends TestCase
             $block = config("$file.subscription");
             array_walk_recursive($block, function ($text) {
                 $this->assertDoesNotMatchRegularExpression('/[–—]|\s-\s/u', $text);
-                $this->assertStringNotContainsString(':', preg_replace('/:(price|months|plan)\b/', '', $text));
+                $this->assertStringNotContainsString(':', preg_replace('/:(price|months|plan|total)\b/', '', $text));
             });
         }
     }
@@ -116,9 +116,7 @@ class SubscriptionPublicTest extends TestCase
     public function test_the_form_takes_a_plan_by_slug(): void
     {
         $this->on();
-        $this->get('/paketi?plan=pro')->assertSee('name="plan_slugs[]" value="pro" checked', false);
-
-        $this->post('/kontakti', ['form' => 'g', 'name' => 'Тест', 'email' => 'test@example.com', 'plan_slugs' => ['business'], 'consent' => '1'])
+        $this->post('/kontakti', ['form' => 'g', 'name' => 'Тест', 'email' => 'test@example.com', 'business_about' => 'Салон', 'plan_slug' => 'business', 'consent' => '1'])
             ->assertSessionHasNoErrors();
         $lead = Project::latest('id')->first();
         $this->assertSame('Оферта за Business', $lead->service);

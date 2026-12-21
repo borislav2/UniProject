@@ -34,3 +34,15 @@
 - Условия BG и EN, прегледани от юрист.
 - Промените в GTM за `plan_slug` и събитията `pricing_*` (ръчно, не са правени).
 - Ако в „SEO“ има запазен админски запис `seo:packages`, описанието му ще надделее над новото.
+
+## Първите 10 (21.12.2026)
+- Новият модел не може да се публикува само с флага: в production се показва едва след `PlanCatalog::TERMS_APPROVED = true` в кода.
+- За одобрение: годишно плащане на 10 месечни такси, срок 12 месеца, нулева начална такса и кога е първата вноска, лимити, домейн, срок и права при откупуване, прекратяване, ДДС, Enterprise по оферта.
+- Стартовата оферта за първите 10 (преглед в Google и три препоръки, до 30 минути ръчна работа) е само макет: `CREATIUM_LAUNCH_OFFER=true`, никога в production. Няма брояч на получателите.
+- Изреченията „за кого е“ и двата текста за проектите са предложения за одобрение.
+- Отчетът „Първите 10“ не брои реални клиенти и суми: плащанията нямат клиентски идентификатор, план, вид плащане, възстановявания и отметка за тест. Добавянето им иска преглед на схемата.
+- GTM (ръчно, по-късно): променливи `plan_slug`, `billing_cycle`, `price_catalog` за `pricing_view`, `pricing_cta_click`, `generate_lead`; тригери за `pricing_calculator_start`, `pricing_calculator_result`, `pricing_billing_change`, `pricing_buyout_select`, `pricing_compare_view`.
+
+## Преглед локално и връщане
+- `CREATIUM_DESIGN=g CREATIUM_CATALOG=2027 php artisan migrate && npm run build && php artisan serve`
+- Връщане: `CREATIUM_CATALOG=legacy` (и `php artisan config:cache`). Кодът е на клона `subscription-model`; миграциите само добавят.
