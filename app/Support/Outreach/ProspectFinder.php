@@ -88,8 +88,10 @@ class ProspectFinder
             if ($noSite && (! NoSite::isNoSite($item['website']) || blank($item['phone']))) {
                 continue;
             }
+            // Данните от картата, които вече са в същия отговор (оценка, отзиви, вид, часове): без допълнителна заявка.
+            $enrichment = array_intersect_key($item, array_flip([...BusinessEnrichment::FIELDS, 'enriched_at']));
             // Бизнес от по-старо търсене не се проверява наново.
-            OutreachBusiness::firstOrCreate(['external_id' => $item['external_id']], [
+            $business = OutreachBusiness::firstOrCreate(['external_id' => $item['external_id']], [
                 'outreach_search_id' => $search->id,
                 'name' => $item['name'],
                 'category' => $search->category,
@@ -99,7 +101,11 @@ class ProspectFinder
                 'website' => $item['website'],
                 'phone' => $item['phone'],
                 'map_email' => $item['email'],
-            ]);
+            ] + $enrichment);
+            // По-старият запис без тези данни ги получава при повторно намиране, без да се пипа друго.
+            if (! $business->wasRecentlyCreated && $enrichment && $business->enriched_at === null) {
+                $business->update($enrichment);
+            }
         }
 
         $search->update(['status' => 'processing', 'found' => $search->businesses()->count()]);
@@ -209,6 +215,11 @@ class ProspectFinder
 
         $call = OutreachCall::firstOrNew(['external_id' => $business->external_id]);
         if ($call->exists) {
+            // Обаждане от по-старо търсене получава оценката и отзивите, ако още ги няма. Друго не се променя.
+            if ($call->enriched_at === null && ($extra = BusinessEnrichment::attributes($business))) {
+                $call->update($extra);
+            }
+
             return false;
         }
         $call->fill([
@@ -221,7 +232,7 @@ class ProspectFinder
             'no_site' => $noSite,
             'site_url' => $noSite ? NoSite::pageUrl($business->website) : null,
             'source_url' => str_starts_with($business->external_id, 'osm:') ? 'https://www.openstreetmap.org/' . substr($business->external_id, 4) : null,
-        ])->save();
+        ] + BusinessEnrichment::attributes($business))->save();
 
         return true;
     }

@@ -18,6 +18,10 @@ class OutreachCall extends Model
         'interested' => 'Интерес',
         'not_interested' => 'Без интерес',
         'client' => 'Клиент',
+        // Добавени с резултатите от обаждания (21.12.2026): стари редове ги нямат, старите статуси работят както преди.
+        'later' => 'По-късно',
+        'wrong_number' => 'Грешен номер',
+        'do_not_contact' => 'Не звънете',
     ];
 
     /** Видовете бизнес, както ги записва Harvey (OSM таг или търсената дума), на български. */
@@ -58,18 +62,26 @@ class OutreachCall extends Model
     ];
 
     /** Статуси, след които не звъним повече. */
-    public const FINAL_STATUSES = ['not_interested', 'client'];
+    public const FINAL_STATUSES = ['not_interested', 'client', 'wrong_number', 'do_not_contact'];
 
     /** След толкова обаждания без отговор бизнесът излиза от опашката. */
     public const MAX_NO_ANSWER = 2;
 
-    protected $fillable = ['external_id', 'name', 'phone', 'industry', 'city', 'source_url', 'status', 'note', 'called_at', 'callback_on', 'project_id', 'country', 'language', 'no_site', 'score', 'site_url'];
+    protected $fillable = ['external_id', 'name', 'phone', 'industry', 'city', 'source_url', 'status', 'note', 'called_at', 'callback_on', 'project_id', 'country', 'language', 'no_site', 'score', 'site_url',
+        'rating', 'reviews_count', 'maps_category', 'opening_hours', 'maps_url', 'enriched_at', 'commercial_score', 'commercial_signals', 'last_outcome', 'do_not_contact_at'];
 
-    protected $casts = ['called_by' => 'integer', 'called_at' => 'datetime', 'callback_on' => 'date', 'is_mobile' => 'boolean', 'attempts' => 'integer', 'no_site' => 'boolean', 'score' => 'integer'];
+    protected $casts = ['called_by' => 'integer', 'called_at' => 'datetime', 'callback_on' => 'date', 'is_mobile' => 'boolean', 'attempts' => 'integer', 'no_site' => 'boolean', 'score' => 'integer',
+        'rating' => 'float', 'reviews_count' => 'integer', 'enriched_at' => 'datetime', 'commercial_score' => 'integer', 'commercial_signals' => 'array', 'do_not_contact_at' => 'datetime'];
 
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    /** Историята на обажданията: един ред за опит (резултат, възражение или етап, бележка, следващо действие). */
+    public function logs()
+    {
+        return $this->hasMany(OutreachCallLog::class)->orderByDesc('created_at')->orderByDesc('id');
     }
 
     /** Броячът за деня: колко бизнеса са обадени днес (София) и с какъв резултат. */
@@ -99,6 +111,10 @@ class OutreachCall extends Model
             }
             if ($call->no_site && ($call->isDirty(['phone', 'industry', 'site_url', 'no_site']) || ! $call->score)) {
                 $call->score = self::scoreFor($call);
+            }
+            // Търговският приоритет е отделно число от score (там е само редът на опашката): не се броят същите сигнали два пъти.
+            if ($call->commercial_score === null || $call->isDirty(['no_site', 'rating', 'reviews_count', 'industry', 'maps_category', 'commercial_signals'])) {
+                $call->commercial_score = \App\Support\Outreach\CommercialScore::for($call)['earned'];
             }
         });
     }
