@@ -199,6 +199,14 @@ class PageController extends Controller
             }
         }
 
+        // Страници за реални проекти (на двата езика).
+        foreach (\App\Support\CaseStudies::slugs() as $slug) {
+            $alternates = ['bg' => \App\Support\CaseStudies::url($slug, 'bg'), 'en' => \App\Support\CaseStudies::url($slug, 'en')];
+            foreach ($alternates as $url) {
+                $urls[] = ['loc' => $url, 'alternates' => $alternates];
+            }
+        }
+
         // Страниците за браншове са само на български.
         foreach (array_keys(config('creatium.industry_pages')) as $slug) {
             $urls[] = ['loc' => route('industry', $slug), 'alternates' => []];

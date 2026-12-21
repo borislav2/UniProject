@@ -11,7 +11,7 @@
         'site-check' => __('Безплатна проверка на сайт'), 'about' => __('За нас'), 'faq' => __('Често задавани въпроси'),
         'contact' => __('Контакти'), 'blog.index' => __('Новини'), 'website-study' => __('Какво открихме в проверените сайтове'),
     ];
-    $crumbParents = ['services.show' => 'services', 'blog.category' => 'blog.index', 'blog.show' => 'blog.index'];
+    $crumbParents = ['services.show' => 'services', 'blog.category' => 'blog.index', 'blog.show' => 'blog.index', 'case-study' => 'portfolio'];
     $crumbs = [];
     if ($routeName === 'industry') {
         $crumbs[] = [config('creatium.service_pages.website.menu'), \App\Http\Controllers\PageController::serviceUrl('website', 'bg')];

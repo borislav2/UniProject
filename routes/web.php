@@ -60,6 +60,9 @@ foreach (['bg', 'en'] as $locale) {
 
         Route::get($locale === 'en' ? '/services/{slug}' : '/uslugi/{slug}', [PageController::class, 'service'])->where('slug', '[a-z0-9-]+')->name('services.show');
 
+        // Страница за реален проект (SEO фаза 1): само слугове от creatium.case_studies.
+        Route::get($locale === 'en' ? '/projects/{slug}' : '/proekti/{slug}', [\App\Http\Controllers\CaseStudyController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('case-study');
+
         Route::get($locale === 'en' ? '/presentation' : '/prezentatsiya', [PageController::class, 'presentation'])->name('presentation');
 
         Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');

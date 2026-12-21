@@ -31,6 +31,9 @@
                                 @endforeach
                             </div>
                         @endif
+                        @if($caseUrl = \App\Support\CaseStudies::urlForProject($project))
+                            <a href="{{ $caseUrl }}" class="mt-auto pt-5 inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-900 dark:text-brand-300 dark:hover:text-white">{{ __('Как го направихме') }} <x-icon name="arrow-right" class="text-xs" /></a>
+                        @endif
                         @if($project->website_url)
                             <a href="{{ $project->website_url }}" target="_blank" rel="noopener" class="mt-auto pt-5 inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-900 dark:text-brand-300 dark:hover:text-white">
                                 {{ __('Посетете сайта') }}: {{ preg_replace('/^www\./', '', (string) parse_url($project->website_url, PHP_URL_HOST)) }} <x-icon name="arrow-up-right-from-square" class="text-xs" />
