@@ -90,7 +90,7 @@ class PostSchema
             $l[] = '> **' . $words['summary'] . '** ' . trim(preg_replace('/\s+/u', ' ', (string) $post->tr('excerpt', $locale)));
         }
         $l[] = '';
-        $l[] = trim((string) $post->tr('body', $locale));
+        $l[] = trim($post->bodyMarkdown($locale));
 
         return implode("\n", $l) . "\n";
     }
