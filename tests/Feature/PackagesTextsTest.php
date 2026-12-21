@@ -88,6 +88,30 @@ class PackagesTextsTest extends TestCase
         $this->assertStringContainsString('[[plan:0:from]]', app(Content::class)->get('questions', 'bg')[0]['a']);
     }
 
+    public function test_the_website_service_description_has_the_plan_price_and_fits(): void
+    {
+        foreach (['bg' => ['/uslugi/', 'Фиксирана цена от €200 на месец'], 'en' => ['/en/services/', 'Fixed price from €200 a month']] as $locale => [$prefix, $expected]) {
+            $slug = config(($locale === 'en' ? 'creatium_en' : 'creatium') . '.service_pages.website.slug');
+            $html = $this->text($prefix . $slug);
+            preg_match('/<meta name="description" content="([^"]*)"/', $html, $m);
+            $this->assertStringContainsString($expected, $m[1]);
+            $this->assertSame('ok', Snippet::descriptionState($m[1]));
+            $this->assertStringNotContainsString('[[', $html);
+        }
+    }
+
+    public function test_changing_a_plan_changes_the_service_description(): void
+    {
+        $plans = config('creatium.plans');
+        $plans['g_items'][0]['monthly'] = 250;
+        app(Content::class)->save('plans', 'bg', $plans);
+
+        foreach (['current', 'g'] as $design) {
+            config(['creatium.design' => $design]);
+            $this->assertStringContainsString('Фиксирана цена от €250 на месец', $this->text('/uslugi/izrabotka-na-sait'));
+        }
+    }
+
     public function test_the_default_title_of_packages_has_the_brand_once(): void
     {
         foreach (['current', 'g'] as $design) {

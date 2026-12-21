@@ -34,6 +34,9 @@ class PageController extends Controller
         // and hreflang until design G is the public design, when it becomes a normal indexable page by itself.
         $notYetPublic = ! empty($pages[$key]['g_only']) && ! \App\Support\Design::is('g');
 
+        // Цената в описанието идва от `plans` (заместител в config), за meta, og и JSON-LD наведнъж.
+        $pages[$key]['seo_description'] = \App\Support\Seo\PostPlaceholders::inline($pages[$key]['seo_description']);
+
         return gview('service', [
             'noindex' => $notYetPublic,
             'key' => $key,

@@ -250,6 +250,10 @@ class OnePriceModelTest extends TestCase
             }
         }
 
+        // The website service description now takes its price from `plans`.
+        $defaults['bg']['Бърз, модерен сайт с форми за запитване, резервации и онлайн плащане. Фиксирана цена от €200 на месец и одобрение преди пускане.'] = true;
+        $defaults['en']['A fast, modern website with enquiry forms, bookings and online payments. Fixed price from €200 a month and your approval before launch.'] = true;
+
         foreach (OnePriceModel2026::REPLACEMENTS as $locale => $map) {
             foreach ($map as $old => $new) {
                 $this->assertNotSame($old, $new);
