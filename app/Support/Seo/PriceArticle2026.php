@@ -17,6 +17,8 @@ class PriceArticle2026
     /** Показва се като маркер, че новият текст вече е записан. */
     public const MARK = '[[plans_table]]';
 
+    public const LABEL = 'price-article-2026';
+
     public static function content(): array
     {
         return require database_path('data/seo-phase1/price-article.php');
@@ -54,7 +56,8 @@ class PriceArticle2026
 
     public static function apply(Post $post): string
     {
-        $id = PostRevisions::save($post, 'price-article-2026');
+        // При повторен запис с --force копие не се прави: първото копие е оригиналът и той остава за --restore.
+        $id = self::applied($post) ? (string) (collect(PostRevisions::all($post))->where('label', self::LABEL)->last()['id'] ?? '') : PostRevisions::save($post, self::LABEL);
         foreach (self::plan($post) as $locale => $fields) {
             foreach ($fields as $field => $change) {
                 $value = (array) ($post->{$field} ?? []);

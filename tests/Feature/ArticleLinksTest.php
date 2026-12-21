@@ -87,4 +87,38 @@ class ArticleLinksTest extends TestCase
             }
         }
     }
+
+    public function test_hand_added_links_and_repeated_runs_never_duplicate_and_restore_only_touches_this_commands_copy(): void
+    {
+        $this->seed2();
+        // an editor already added the same links by hand (different wording)
+        $post = Post::where('slug->bg', 'otzivi-v-google')->first();
+        $item = ArticleLinks2026::data()['otzivi-v-google']['bg'];
+        preg_match_all('/\]\(([^)]+)\)/', $item['text'], $m);
+        $hand = 'Ръчно добавен абзац '.implode(' ', array_map(fn ($h) => "[връзка]($h)", $m[1])).'.';
+        $post->body = ['bg' => "Увод.\n\n$hand\n\n{$item['before']}\n\nТекст.", 'en' => $post->tr('body', 'en')];
+        $post->save();
+        $statuses = collect(ArticleLinks2026::plan())->where('slug', 'otzivi-v-google')->pluck('status', 'locale')->all();
+        $this->assertSame('present', $statuses['bg']);
+
+        $this->artisan('creatium:weave-article-links --apply')->assertSuccessful();
+        $this->artisan('creatium:weave-article-links --apply')->assertSuccessful();
+        foreach (ArticleLinks2026::data() as $slug => $locales) {
+            $p = Post::where('slug->bg', $slug)->first();
+            $this->assertCount($slug === 'otzivi-v-google' ? 1 : 1, \App\Support\Seo\PostRevisions::all($p), "$slug has one revision after two runs");
+            foreach ($locales as $locale => $it) {
+                preg_match_all('/\]\(([^)]+)\)/', $it['text'], $mm);
+                foreach ($mm[1] as $href) {
+                    $this->assertSame(1, substr_count($p->tr('body', $locale), "]($href)"), "$slug $locale $href appears once");
+                }
+            }
+        }
+        // a revision from another tool is never restored by this command
+        $p = Post::where('slug->bg', 'kakvo-e-geo')->first();
+        $before = $p->body;
+        \App\Support\Seo\PostRevisions::save($p, 'another-tool');
+        $this->artisan('creatium:weave-article-links --restore')->assertSuccessful();
+        $this->assertNotSame($before, Post::find($p->id)->body, 'restored to the original, not to the other tool copy');
+        $this->assertStringNotContainsString(ArticleLinks2026::data()['kakvo-e-geo']['bg']['text'], Post::find($p->id)->tr('body', 'bg'));
+    }
 }

@@ -50,4 +50,21 @@ class TrackEventsTest extends TestCase
         $this->flushSession();
         $this->assertStringNotContainsString("event: 'audit_complete'", $this->get('/proverka-na-sait')->getContent());
     }
+
+    public function test_the_event_script_is_included_once_per_page_and_carries_no_personal_data(): void
+    {
+        config(['creatium.gtm_id' => 'GTM-TEST123']);
+        foreach (['current', 'g'] as $design) {
+            config(['creatium.design' => $design]);
+            foreach (['/', '/paketi', '/proekti', '/kontakti', '/proverka-na-sait', '/en', '/en/packages', '/proekti/lasepro'] as $path) {
+                $html = $this->get($path)->assertOk()->getContent();
+                $this->assertSame(1, substr_count($html, "event: 'phone_click'"), "$design $path: one listener set");
+                $this->assertSame(1, substr_count($html, "document.addEventListener('submit'"), "$design $path");
+            }
+        }
+        $script = file_get_contents(resource_path('views/partials/track-events.blade.php'));
+        foreach (['getAttribute(\'href\')', 'value', 'innerText', 'textContent', 'location.search', 'phone:', 'email:'] as $leak) {
+            $this->assertStringNotContainsString($leak, preg_replace('/getAttribute\(.href.\)\s*\|\|/', '', substr($script, strpos($script, '<script>'))), $leak === 'getAttribute(\'href\')' ? 'href is only matched, never pushed' : $leak);
+        }
+    }
 }

@@ -18,8 +18,8 @@ class WeaveArticleLinks extends Command
         if ($this->option('restore')) {
             foreach (array_keys(ArticleLinks2026::data()) as $slug) {
                 $post = Post::query()->where('slug->bg', $slug)->first();
-                $found = $post ? PostRevisions::restore($post, $this->option('revision') ?: null) : null;
-                $found && $found['label'] === 'article-links-2026'
+                $found = $post ? PostRevisions::restore($post, $this->option('revision') ?: null, 'article-links-2026') : null;
+                $found
                     ? $this->info("$slug  върнато копие {$found['id']}")
                     : $this->line("$slug  няма копие от тази команда");
             }

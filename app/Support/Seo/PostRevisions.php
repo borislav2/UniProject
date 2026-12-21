@@ -34,21 +34,21 @@ class PostRevisions
         foreach (self::FIELDS as $field) {
             $fields[$field] = $post->{$field};
         }
-        $id = now()->format('YmdHis');
         $all = self::all($post);
+        $id = now()->format('YmdHis').'-'.(count($all) + 1);
         $all[] = ['id' => $id, 'label' => $label, 'at' => now()->toDateTimeString(), 'updated_at' => $post->updated_at?->toDateTimeString(), 'fields' => $fields];
         OutreachSetting::put(self::key($post), array_slice($all, -self::KEEP));
 
         return $id;
     }
 
-    /** Връща копие (последното, ако не е посочено) и възстановява и `updated_at`. */
-    public static function restore(Post $post, ?string $id = null): ?array
+    /** Връща копие (последното, ако не е посочено; с `$label` само копие на тази команда) и възстановява и `updated_at`. */
+    public static function restore(Post $post, ?string $id = null, ?string $label = null): ?array
     {
         $all = self::all($post);
         $found = null;
         foreach (array_reverse($all) as $revision) {
-            if ($id === null || $revision['id'] === $id) {
+            if (($id === null || $revision['id'] === $id) && ($label === null || ($revision['label'] ?? null) === $label)) {
                 $found = $revision;
                 break;
             }

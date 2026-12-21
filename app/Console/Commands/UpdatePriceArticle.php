@@ -25,7 +25,7 @@ class UpdatePriceArticle extends Command
         }
 
         if ($this->option('restore')) {
-            $found = PostRevisions::restore($post, $this->option('revision') ?: null);
+            $found = PostRevisions::restore($post, $this->option('revision') ?: null, PriceArticle2026::LABEL);
             if (! $found) {
                 $this->error('Няма такова копие. Налични: '.implode(', ', array_column(PostRevisions::all($post), 'id')));
 

@@ -120,4 +120,20 @@ class PriceArticleTest extends TestCase
         $this->assertCount(count($heads), array_unique($heads), 'no two titles of the price cluster start with the same four words: '.json_encode($heads, JSON_UNESCAPED_UNICODE));
         $this->assertStringStartsWith('колко струва', mb_strtolower($titles['article']));
     }
+
+    public function test_force_does_not_overwrite_the_original_copy_and_restore_ignores_other_revisions(): void
+    {
+        $post = $this->makePost();
+        $before = Post::find($post->id);
+        $this->artisan('creatium:update-price-article --apply')->assertSuccessful();
+        $this->artisan('creatium:update-price-article --apply --force')->assertSuccessful();
+        $this->assertCount(1, PostRevisions::all(Post::find($post->id)), 'a forced rewrite keeps the single original copy');
+        PostRevisions::save(Post::find($post->id), 'another-tool');
+
+        $this->artisan('creatium:update-price-article --restore')->assertSuccessful();
+        $back = Post::find($post->id);
+        $this->assertSame($before->body, $back->body);
+        $this->assertSame($before->excerpt, $back->excerpt);
+        $this->assertSame($before->title, $back->title);
+    }
 }
