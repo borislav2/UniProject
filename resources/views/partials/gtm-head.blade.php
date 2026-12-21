@@ -53,3 +53,4 @@ if(d.readyState==='complete'){setTimeout(load,2500);}else{w.addEventListener('lo
 @if(session('lead_created'))
     <script>dataLayer.push({event: 'generate_lead', lead_source: 'contact_form', lead_service: @json((string) session('lead_service'))});</script>
 @endif
+@include('partials/track-events')
