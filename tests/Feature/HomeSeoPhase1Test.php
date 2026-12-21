@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ContentBlock;
+use App\Support\HomeHero2026;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** SEO phase 1 (21.12.2026): the home page says what we do, links to proof and keeps the free check secondary. */
+class HomeSeoPhase1Test extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_home_has_the_new_title_h1_description_and_links_in_both_designs_and_languages(): void
+    {
+        foreach (['current', 'g'] as $design) {
+            config(['creatium.design' => $design]);
+            $html = $this->get('/')->assertOk()->getContent();
+            $this->assertStringContainsString('<title>Изработка на уеб сайтове и дигитален маркетинг', $html);
+            $this->assertStringContainsString('content="Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви."', $html);
+            $this->assertSame(1, substr_count($html, '<h1'));
+            preg_match('/<h1[^>]*>(.*?)<\/h1>/su', $html, $h1);
+            $this->assertStringStartsWith("Изработваме сайтове, които помагат на бизнеса ви да печели клиенти.", trim(preg_replace('/\s+/u', ' ', strip_tags($h1[1]))));
+        }
+        config(['creatium.design' => 'g']);
+        $html = $this->get('/')->getContent();
+        foreach (['/proekti', '/paketi', '/uslugi'] as $path) {
+            $this->assertStringContainsString('href="'.url($path).'"', $html);
+        }
+        $this->assertStringContainsString('g-sc-links', $html);
+        $this->assertStringContainsString('class="g-btn g-ghost" href="'.url('/proverka-na-sait').'"', $html);
+
+        $en = $this->get('/en')->assertOk()->getContent();
+        $this->assertStringContainsString('We build websites that help your business win', $en);
+        $this->assertStringContainsString('<title>Website design and digital marketing', $en);
+    }
+
+    public function test_saved_overrides_are_only_replaced_when_they_are_the_old_defaults(): void
+    {
+        ContentBlock::create(['key' => 'home_hero', 'locale' => 'bg', 'value' => ['title' => 'Дигитални решения, изградени с мисъл за вашия успех.', 'highlight' => 'Ръчно написан текст.', 'accent' => ['успех']]]);
+        ContentBlock::create(['key' => 'seo:home', 'locale' => 'bg', 'value' => ['meta_title' => 'Нашето собствено заглавие', 'meta_description' => HomeHero2026::OLD_SEO['bg']['description'][0]]]);
+
+        $this->assertEqualsCanonicalizing(['home_hero/bg', 'seo:home/bg'], HomeHero2026::apply());
+
+        $hero = ContentBlock::where(['key' => 'home_hero', 'locale' => 'bg'])->first()->value;
+        $this->assertSame('Изработваме сайтове, които помагат на бизнеса ви да печели клиенти.', $hero['title']);
+        $this->assertSame('Ръчно написан текст.', $hero['highlight']);
+        $this->assertSame(['клиенти'], $hero['accent']);
+        $seo = ContentBlock::where(['key' => 'seo:home', 'locale' => 'bg'])->first()->value;
+        $this->assertSame('Нашето собствено заглавие', $seo['meta_title']);
+        $this->assertStringStartsWith('Създаваме бързи уебсайтове', $seo['meta_description']);
+        $this->assertSame('Дигитални решения, изградени с мисъл за вашия успех.', ContentBlock::where(['key' => 'home_hero:backup-2026-12-21', 'locale' => 'bg'])->first()->value['title']);
+
+        $this->assertSame([], HomeHero2026::apply());
+    }
+}

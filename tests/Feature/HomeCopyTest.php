@@ -16,13 +16,13 @@ class HomeCopyTest extends TestCase
         $this->get('/')->assertOk()
             ->assertDontSee('Рекламните кодове са настроени')
             ->assertDontSee('Правим това от 4 години.')
-            ->assertSee('Дигитални решения, изградени с мисъл за вашия')
-            ->assertSee('Персонализирани сайтове. Брандиран маркетинг.')
+            ->assertSee('Изработваме сайтове, които помагат на бизнеса ви да печели')
+            ->assertSee('Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google')
             ->assertSee('Работим с бизнеси, които имат продукт или услуга с потенциал')
             ->assertSee('Цялостен подход към дигиталното ви присъствие')
             ->assertDontSee('Източник:')->assertDontSee('Технологична инфраструктура')
             ->assertDontSee('id="kalkulator"', false)->assertDontSee('Подобрението за вашия бизнес')
-            ->assertSee('Изработка на сайтове и дигитален маркетинг от €200')
+            ->assertSee('Изработка на уеб сайтове и дигитален маркетинг')
             ->assertDontSee('Готова система, не визитка')
             ->assertDontSee('Изработка на уебсайтове и дигитален маркетинг')
             ->assertDontSee('Без посредници')
@@ -33,7 +33,7 @@ class HomeCopyTest extends TestCase
     public function test_home_page_hero_and_the_four_squares(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('<span class="text-accent">успех</span>', false)
+            ->assertSee('<span class="text-accent">клиенти</span>', false)
             ->assertSee('href="' . url('/paketi') . '#oferta"', false)
             ->assertSeeTextInOrder(['Партньор, който ви води стъпка по стъпка', 'Не ви оставяме сами в нито един момент.', 'Прецизен контрол над данните и бюджета', 'Лесно управление и пълна поддръжка', 'Изградено по доказан процес и световен стандарт']);
         $this->get('/en')->assertOk()->assertSeeText('A partner who guides you step by step')->assertSeeText('Built on a proven process and a global standard');

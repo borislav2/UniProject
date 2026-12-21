@@ -979,5 +979,10 @@
     "Домейнът няма SPF запис за имейла": "The domain has no SPF record for email",
     "Без него всеки може да изпраща писма, които изглеждат като от вашия адрес, а истинските ви писма по-често попадат в спам. Добавя се един запис в настройките на домейна.": "Without it anyone can send messages that look like they come from your address, and your real messages land in spam more often. One record is added in the domain settings.",
     "Домейнът няма DMARC запис за имейла": "The domain has no DMARC record for email",
-    "DMARC казва на пощенските услуги какво да правят с фалшиви писма от вашето име. Без него пощата ви е по-лесна за представяне от чужд човек. Добавя се един запис в настройките на домейна.": "DMARC tells mail services what to do with fake messages sent in your name. Without it your email is easier for someone else to impersonate. One record is added in the domain settings."
+    "DMARC казва на пощенските услуги какво да правят с фалшиви писма от вашето име. Без него пощата ви е по-лесна за представяне от чужд човек. Добавя се един запис в настройките на домейна.": "DMARC tells mail services what to do with fake messages sent in your name. Without it your email is easier for someone else to impersonate. One record is added in the domain settings.",
+    "Изработка на уеб сайтове и дигитален маркетинг": "Website design and digital marketing",
+    "Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви.": "We build fast websites, improve your presence on Google and track where your inquiries come from.",
+    "Още от нас": "More from us",
+    "Цени и пакети": "Pricing and packages",
+    "Основни услуги": "Main services"
 }

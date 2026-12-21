@@ -137,11 +137,11 @@ return [
     ],
 
     'home_hero' => [
-        'title' => 'Digital solutions built with your success in mind.',
-        'highlight' => 'Custom websites. Branded marketing. Strategic solutions for more customers.',
-        'g_highlight' => 'Branded marketing. Custom websites. Strategic solutions for more customers.',
+        'title' => 'We build websites that help your business win customers.',
+        'highlight' => 'We build fast websites, improve your presence on Google and track where your inquiries come from.',
+        'g_highlight' => 'We build fast websites, improve your presence on Google and track where your inquiries come from.',
         'button' => 'Get a quote',
-        'accent' => ['success'],
+        'accent' => ['customers'],
     ],
 
     'home_problem' => [
