@@ -107,7 +107,7 @@ class LlmsFull
 
     public static function cacheKey(string $locale): string
     {
-        return 'llms-full:' . $locale;
+        return 'llms-full:' . $locale . (\App\Support\Subscription\PlanCatalog::active() ? ':2027' : '');
     }
 
     public static function flush(): void
@@ -263,9 +263,15 @@ class LlmsFull
         $l[] = '';
         $l[] = '## ' . $t['packages'];
         $l[] = '';
-        $l[] = $t['price_model'];
+        $l[] = (\App\Support\Subscription\PlanCatalog::active() ? \App\Support\Subscription\PlanCatalog::fill((string) config($locale === 'en' ? 'creatium_en.subscription.lead' : 'creatium.subscription.lead')) : $t['price_model']);
         $l[] = '';
         array_push($l, ...self::planLines($content->withDefaults('plans', $locale), $g, $locale));
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            $l[] = '';
+            foreach ((array) ($content->withDefaults('plans', $locale)['terms'] ?? []) as $term) {
+                $l[] = '- ' . $term['title'] . '. ' . $term['text'];
+            }
+        }
         $l[] = '- ' . $t['all_packages'] . ' ' . lroute('packages');
 
         // FAQ

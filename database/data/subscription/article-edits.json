@@ -1,0 +1,48 @@
+{
+ "kolko-struva-sait-za-malak-biznes-2026": {
+  "bg": [
+   [
+    "Тъй като говорим за цени, ще бъдем конкретни и за себе си. Работим с фиксирани цени и само с месечен абонамент. Няма еднократна стартова цена и няма капаро, а цената в офертата е тази, която плащате.",
+    "Тъй като говорим за цени, ще бъдем конкретни и за себе си. Работим с месечен абонамент без първоначална такса. Първата вноска е при подписване."
+   ],
+   [
+    "Пакетът [[plan:0:label]] е [[plan:0:from]] [[plan:0:monthly]] на месец.",
+    "Пакетът [[plan:0:label]] е [[plan:0:from]] [[plan:0:monthly]] на месец. Включва хостинг, сигурност, техническа поддръжка и SEO оптимизация на сайта."
+   ],
+   [
+    "Пакетът [[plan:1:label]] е [[plan:1:from]] [[plan:1:monthly]] на месец.",
+    "Пакетът [[plan:1:label]] е [[plan:1:from]] [[plan:1:monthly]] на месец. Включва същото и настройка на фирмен имейл с препращане, когато е приложимо."
+   ],
+   [
+    "Пакетът [[plan:2:label]] е [[plan:2:from]] [[plan:2:monthly]] на месец и се определя с оферта.",
+    "Пакетът [[plan:2:label]] е [[plan:2:from]] [[plan:2:monthly]] на месец. Точният обхват на всеки пакет се записва в офертата."
+   ],
+   [
+    "Ако платите за цяла година, [[free_months]] месеца са безплатни. Така годишните суми са [[plan:0:from]] [[plan:0:yearly]], [[plan:1:from]] [[plan:1:yearly]] и [[plan:2:from]] [[plan:2:yearly]] за трите пакета.",
+    "Ако платите за цяла година, [[free_months]] месеца са безплатни. Минималният срок е 12 месеца, после абонаментът продължава месец за месец. Ето сумите за различни периоди.\n\n[[subscription_table]]\n\nДомейнът и рекламният бюджет се плащат отделно. Подробности има на страницата с [пакети и цени](/paketi)."
+   ]
+  ],
+  "en": [
+   [
+    "Since we are talking about prices, we will be specific about ourselves too. We work with fixed prices and only with a monthly subscription. There is no one time start price and there is no deposit, and the price in the offer is the price you pay.",
+    "Since we are talking about prices, we will be specific about ourselves too. We work with a monthly subscription and no upfront fee. The first payment is due on signing."
+   ],
+   [
+    "The [[plan:0:label]] package is [[plan:0:from]] [[plan:0:monthly]] a month.",
+    "The [[plan:0:label]] package is [[plan:0:from]] [[plan:0:monthly]] a month. It includes hosting, security, technical support and SEO for the website."
+   ],
+   [
+    "The [[plan:1:label]] package is [[plan:1:from]] [[plan:1:monthly]] a month.",
+    "The [[plan:1:label]] package is [[plan:1:from]] [[plan:1:monthly]] a month. It includes the same plus a company email address with forwarding, where applicable."
+   ],
+   [
+    "The [[plan:2:label]] package is [[plan:2:from]] [[plan:2:monthly]] a month and is set by an offer.",
+    "The [[plan:2:label]] package is [[plan:2:from]] [[plan:2:monthly]] a month. The exact scope of each package is written in the offer."
+   ],
+   [
+    "If you pay for a whole year, [[free_months]] months are free. That makes the yearly amounts [[plan:0:from]] [[plan:0:yearly]], [[plan:1:from]] [[plan:1:yearly]] and [[plan:2:from]] [[plan:2:yearly]] for the three packages.",
+    "If you pay for a whole year, [[free_months]] months are free. The minimum term is 12 months, after which the subscription continues month by month. Here are the totals for different periods.\n\n[[subscription_table]]\n\nThe domain and the advertising budget are paid separately. You will find the details on the [packages and prices](/en/packages) page."
+   ]
+  ]
+ }
+}

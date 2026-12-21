@@ -23,7 +23,29 @@ class PostPlaceholders
 {
     public static function has(?string $markdown): bool
     {
-        return $markdown !== null && str_contains($markdown, '[[') && preg_match('/\[\[(plans_table|plan:|plan_includes:|free_months)/', $markdown) === 1;
+        return $markdown !== null && str_contains($markdown, '[[') && preg_match('/\[\[(plans_table|subscription_table|plan:|plan_includes:|free_months)/', $markdown) === 1;
+    }
+
+    /** Общите суми за 12, 24 и 36 месеца по план, от PlanCatalog. Без включен нов модел редът остава празен. */
+    private static function subscriptionTable(bool $en): string
+    {
+        $catalog = \App\Support\Subscription\PlanCatalog::class;
+        if (! $catalog::active()) {
+            return '';
+        }
+        $head = $en ? '| Package | 12 months | 24 months | 36 months | With a buyout |' : '| Пакет | 12 месеца | 24 месеца | 36 месеца | С откупуване |';
+        $rows = [$head, '| --- | --- | --- | --- | --- |'];
+        foreach ($catalog::plans()->where('is_custom', false) as $plan) {
+            $cells = [];
+            foreach ($catalog::PERIODS as $months) {
+                $q = $catalog::quote($plan, 'monthly', $months, false);
+                $cells[] = $q ? $catalog::money($q['total']) : '';
+            }
+            $buy = $catalog::quote($plan, 'monthly', $plan->min_term_months, true);
+            $rows[] = '| ' . $plan->name . ' | ' . implode(' | ', $cells) . ' | ' . ($buy ? $catalog::money($buy['total']) : '') . ' |';
+        }
+
+        return implode("\n", $rows);
     }
 
     public static function expand(?string $markdown, ?string $locale = null): string
@@ -40,6 +62,7 @@ class PostPlaceholders
 
         $markdown = str_replace('[[free_months]]', (string) (12 - $months), $markdown);
         $markdown = str_replace('[[plans_table]]', self::table($cards, $en), $markdown);
+        $markdown = str_replace('[[subscription_table]]', self::subscriptionTable($en), $markdown);
         $markdown = preg_replace_callback('/\[\[plan_includes:(\d+)\]\]/', fn ($m) => self::includes($cards[(int) $m[1]] ?? null), $markdown);
 
         return (string) preg_replace_callback('/\[\[plan:(\d+):(\w+)\]\]/', function ($m) use ($cards) {

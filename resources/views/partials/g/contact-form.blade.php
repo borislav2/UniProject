@@ -22,7 +22,7 @@
         $subText = (array) site('subscription');
         // Only the slug and the billing cycle come from the address, never a price. An old ?paket= link keeps its meaning as „not sure“ plus the old name.
         $legacyIndex = request()->filled('paket') && ctype_digit((string) request('paket')) ? (int) request('paket') : null;
-        $legacyCard = $legacyIndex === null ? null : collect(\App\Support\GPlans::cards(app(\App\Support\Content::class)->withDefaults('plans')))->firstWhere('index', $legacyIndex);
+        $legacyCard = $legacyIndex === null ? null : collect(\App\Support\GPlans::cards(app(\App\Support\Content::class)->legacy('plans')))->firstWhere('index', $legacyIndex);
         $oldSlug = (string) old('plan_slug', $subPlans->contains('slug', request('plan')) ? request('plan') : ($legacyCard ? 'unsure' : ''));
         $oldBilling = old('billing_cycle', request('billing') === 'yearly' ? 'yearly' : 'monthly');
     }

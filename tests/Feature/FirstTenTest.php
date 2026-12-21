@@ -143,6 +143,6 @@ class FirstTenTest extends TestCase
             return $u;
         };
         $this->actingAs($user('developer'))->get(route('admin.first-ten'))->assertForbidden();
-        $this->actingAs($user('admin'))->get(route('admin.first-ten'))->assertOk()->assertSee('Няма надеждни данни')->assertSee('МАКЕТ С ИЗМИСЛЕНИ ДАННИ');
+        $this->actingAs($user('admin'))->get(route('admin.first-ten'))->assertOk()->assertSee('Още няма клиент с платен годишен план.')->assertDontSee('МАКЕТ');
     }
 }

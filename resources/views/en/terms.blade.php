@@ -16,6 +16,12 @@
             <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">2. Inquiries and offers</h2>
             <p>Sending an inquiry through the form does not commit you to anything and does not create a contract. After our call we send you a written offer with the scope, price and timeline. Work starts once you confirm the offer. Packages and prices on the site are indicative; the ones in the confirmed offer apply.</p>
         </div>
+        @if(\App\Support\Subscription\PlanCatalog::active())
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">3. Price, payment and subscription</h2>
+            <p>The price, term, payment and subscription conditions are written in the offer and the contract you receive before you agree.</p>
+        </div>
+        @else
         <div>
             <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">3. Price, payment, subscription, guarantee and ads</h2>
             <ul class="list-disc pl-5 space-y-2">
@@ -25,6 +31,7 @@
                 <li><strong class="text-gray-900 dark:text-white">Ad budget.</strong> The ad budget for Facebook and Instagram is not included in the price. You pay it directly to Meta. We monitor the ads and tell you what they bring.</li>
             </ul>
         </div>
+        @endif
         <div>
             <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">4. Intellectual property</h2>
             <p>The text, design, logo and other content on the site belong to Creatium Lab and may not be copied or used without our written permission.</p>

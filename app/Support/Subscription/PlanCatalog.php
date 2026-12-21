@@ -3,7 +3,6 @@
 namespace App\Support\Subscription;
 
 use App\Models\Plan;
-use App\Support\Design;
 use App\Support\PlanBilling;
 use Illuminate\Support\Collection;
 
@@ -24,7 +23,7 @@ class PlanCatalog
     /** Публичният сайт ползва новия каталог само с изричния превключвател и в дизайн Г (другият дизайн остава със сегашните пакети). */
     public static function active(): bool
     {
-        return config('creatium.catalog') === '2027' && Design::is('g') && (self::TERMS_APPROVED || ! app()->isProduction());
+        return config('creatium.catalog') === '2027' && (self::TERMS_APPROVED || ! app()->isProduction());
     }
 
     /** @return Collection<int, Plan> */

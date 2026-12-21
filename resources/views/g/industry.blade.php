@@ -73,6 +73,16 @@
             <div class="g-cta">
                 <a class="g-btn" href="{{ lroute('contact') }}#konsultatsiya">Запазете час за разговор</a>
                 <a class="g-btn g-ghost" href="{{ lroute('packages') }}">Вижте пакетите</a>
+                @if(\App\Support\Subscription\PlanCatalog::active() && request()->path() === 'izrabotka-na-sait-za-malak-biznes')
+                    @php $subText = (array) site('subscription'); @endphp
+                    <div class="g-sub-explain">
+                        <h2 class="g-h">{{ $subText['cost_title'] }}</h2>
+                        <p>{{ \App\Support\Subscription\PlanCatalog::fill($subText['cost_text']) }}</p>
+                        <a class="g-btn g-ghost" href="{{ lroute('packages') }}#kalkulator">{{ $subText['cost_button'] }}</a>
+                        <p>{{ $subText['cost_examples'] }}</p>
+                        <ul>@foreach(array_slice((array) site('demos'), 0, 5) as $demo)<li><a href="{{ route('demo.show', $demo['slug']) }}">{{ $demo['industry'] }}</a></li>@endforeach</ul>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

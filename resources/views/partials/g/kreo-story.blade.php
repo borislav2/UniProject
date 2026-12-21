@@ -8,10 +8,6 @@
     $kreoPage = (array) (site('service_pages')['website'] ?? []);
     $kreoSteps = collect((array) ($kreoPage['g_process'] ?? []))->filter(fn ($step) => filled($step['title'] ?? null))->take(4)->values();
     $kreoLang = app()->getLocale() === 'en' ? 'en' : 'bg';
-    // The subscription model has its own last step: the old text names a package price and company mailboxes, which the new model does not promise.
-    if (\App\Support\Subscription\PlanCatalog::active() && $kreoSteps->count() === 4) {
-        $kreoSteps = $kreoSteps->replace([3 => array_merge($kreoSteps[3], ['text' => ((array) site('subscription'))['home_step']])]);
-    }
 @endphp
 @if($kreoSteps->count() === 4)
 <section class="g-s g-kreo" id="kak-rabotim" aria-labelledby="kak-rabotim-h" data-g-kreo data-site="{{ demo_img('restorant') }}">

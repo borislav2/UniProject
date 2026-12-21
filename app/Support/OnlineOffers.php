@@ -27,18 +27,27 @@ class OnlineOffers
     /** Шаблонът на писмото и индексът на пакета му в plans.g_items. */
     public const TEMPLATES = ['offer-start' => 0, 'offer-active' => 1, 'offer-individual' => 2];
 
+    /** При абонаментния модел: Start, Business, Pro, Enterprise. */
+    public const SUBSCRIPTION_TEMPLATES = ['offer-start' => 0, 'offer-active' => 1, 'offer-pro' => 2, 'offer-individual' => 3];
+
+    public static function templates(): array
+    {
+        return \App\Support\Subscription\PlanCatalog::active() ? self::SUBSCRIPTION_TEMPLATES : self::TEMPLATES;
+    }
+
     private const BOTS = '/bot|crawl|spider|preview|scan|safelinks|proofpoint|mimecast|barracuda|headless|python|curl|wget|java\/|go-http|okhttp/i';
 
     public static function isOfferTemplate(string $key): bool
     {
-        return isset(self::TEMPLATES[$key]);
+        return isset(self::templates()[$key]);
     }
 
     /** Прави записа за изпратена оферта. Вика се преди писмото, за да има линк в него. */
     public static function create(ClientEmail $log, string $template, array $data): ClientOffer
     {
-        $index = self::TEMPLATES[$template];
-        $card = collect(GPlans::cards(config('creatium.plans')))->firstWhere('index', $index);
+        $index = self::templates()[$template];
+        $subscription = \App\Support\Subscription\PlanCatalog::active();
+        $card = collect(GPlans::cards($subscription ? app(Content::class)->withDefaults('plans', 'bg') : config('creatium.plans')))->firstWhere('index', $index);
         $text = trim((string) ($data['monthly_price'] ?? ''));
         $n = preg_replace('/\D/', '', $text);
         $monthly = $n !== '' ? (int) $n : null;
@@ -100,7 +109,8 @@ class OnlineOffers
     {
         $snapshot = ['source' => $source, 'taken_at' => now()->toIso8601String()];
         foreach (['bg', 'en'] as $locale) {
-            $snapshot[$locale] = self::content(app(Content::class)->withDefaults('plans', $locale), $packageIndex);
+            // Стара оферта, замразена назад, помни старите пакети; новоизпратената помни действащите.
+            $snapshot[$locale] = self::content($source === 'backfill' ? app(Content::class)->legacy('plans', $locale) : app(Content::class)->withDefaults('plans', $locale), $packageIndex);
         }
 
         return $snapshot;
@@ -122,7 +132,7 @@ class OnlineOffers
     /** Данните за страницата: снимката на офертата; стара оферта без снимка още чете сегашните пакети. */
     public static function page(ClientOffer $offer): array
     {
-        $content = $offer->snapshot[app()->getLocale()] ?? self::content((array) site('plans'), $offer->package_index);
+        $content = $offer->snapshot[app()->getLocale()] ?? self::content(app(Content::class)->legacy('plans'), $offer->package_index);
         $card = $content['card'];
 
         return [

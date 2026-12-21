@@ -5,25 +5,15 @@ namespace App\Support\Subscription;
 use Carbon\CarbonImmutable;
 
 /**
- * Изчисленията на отчета „Първите 10“. Работи с редове плащания, не с базата: днес `client_payments` няма постоянен клиентски
- * идентификатор, план, вид плащане и възстановявания, затова истински клиенти и суми още не се броят (вижте admin/first-ten).
+ * Правилото „нов платил клиент“. Редовете идват от Finance\Ledger (клиент, вид, план, дата, евро).
  *
- * Ред: client_id, plan_slug, billing_cycle, paid_on (Y-m-d), amount (евро), refunded (евро), is_test.
+ * Ред: client_id, type, plan_slug, billing_cycle, paid_on (Y-m-d), amount, refunded, is_test, existing.
  */
 class FirstTenReport
 {
     public const CLIENT_GOAL = 10;
 
     public const MONEY_GOAL = 2000;
-
-    /** Полетата, без които отчетът не може да брои реални плащания. */
-    public const MISSING = [
-        'Постоянен клиентски идентификатор (един клиент с няколко проекта)',
-        'План (plan_slug) и вид плащане при всяко плащане',
-        'Възстановени суми',
-        'Отметка за тестов запис',
-        'Връзка между запитване, оферта и плащане (за процент на конверсия)',
-    ];
 
     /**
      * Нов клиент е този, чието първо потвърдено плащане изобщо е в периода и е по нов план. Сумите са неговите плащания в периода
@@ -45,14 +35,24 @@ class FirstTenReport
         $rows = [];
         foreach ($byClient as $id => $list) {
             usort($list, fn ($a, $b) => strcmp($a['paid_on'], $b['paid_on']));
-            $first = $list[0];
-            $newPlan = filled($first['plan_slug'] ?? null) && ! str_starts_with($first['plan_slug'], 'legacy-');
-            if (! $newPlan || $first['paid_on'] < $from || $first['paid_on'] > $to || ($plan && $first['plan_slug'] !== $plan)) {
+            // Стар клиент: отбелязан като такъв или с каквото и да е плащане преди периода.
+            if ($list[0]['paid_on'] < $from || array_filter($list, fn ($p) => ! empty($p['existing']))) {
+                continue;
+            }
+            $first = null;
+            foreach ($list as $p) {
+                if (($p['type'] ?? 'subscription') === 'subscription') {
+                    $first = $p;
+                    break;
+                }
+            }
+            $newPlan = $first && filled($first['plan_slug'] ?? null) && ! str_starts_with($first['plan_slug'], 'legacy-');
+            if (! $newPlan || $first['paid_on'] > $to || ($plan && $first['plan_slug'] !== $plan)) {
                 continue;
             }
             $received = 0.0;
             foreach ($list as $p) {
-                if ($p['paid_on'] >= $from && $p['paid_on'] <= $to) {
+                if ($p['paid_on'] <= $to) {
                     $received += (float) $p['amount'] - (float) ($p['refunded'] ?? 0);
                 }
             }
@@ -62,24 +62,13 @@ class FirstTenReport
             $rows[] = [
                 'client_id' => (string) $id,
                 'plan' => $first['plan_slug'],
+                'billing_cycle' => $first['billing_cycle'] ?? null,
+                'first_paid_on' => $first['paid_on'],
                 'received' => round($received, 2),
                 'monthly_equivalent' => ($first['billing_cycle'] ?? null) === 'yearly' ? round((float) $first['amount'] / 12, 2) : null,
             ];
         }
 
         return ['clients' => count($rows), 'money' => round(array_sum(array_column($rows, 'received')), 2), 'without_id' => $withoutId, 'rows' => $rows];
-    }
-
-    /** Измислени редове за макета. Никъде не се смесват с реалните числа. */
-    public static function sample(): array
-    {
-        $day = fn (int $back) => CarbonImmutable::now()->subDays($back)->toDateString();
-
-        return [
-            ['client_id' => 'A', 'plan_slug' => 'start', 'billing_cycle' => 'monthly', 'paid_on' => $day(40), 'amount' => 39],
-            ['client_id' => 'A', 'plan_slug' => 'start', 'billing_cycle' => 'monthly', 'paid_on' => $day(10), 'amount' => 39],
-            ['client_id' => 'B', 'plan_slug' => 'business', 'billing_cycle' => 'yearly', 'paid_on' => $day(20), 'amount' => 790],
-            ['client_id' => 'C', 'plan_slug' => 'pro', 'billing_cycle' => 'monthly', 'paid_on' => $day(5), 'amount' => 149, 'refunded' => 149],
-        ];
     }
 }

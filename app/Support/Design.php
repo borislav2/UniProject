@@ -20,7 +20,8 @@ class Design
 
     public static function configured(): string
     {
-        return config('creatium.design') === 'g' ? 'g' : 'current';
+        // Абонаментният модел има изгледи само в дизайн Г, затова при него старият дизайн (със старите цени) не се показва.
+        return config('creatium.design') === 'g' || \App\Support\Subscription\PlanCatalog::active() ? 'g' : 'current';
     }
 
     /** A logged-in user with access to the admin panel (the same check as CheckAdminAccess). */

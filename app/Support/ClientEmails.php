@@ -21,6 +21,13 @@ class ClientEmails
 
     public static function all(): array
     {
+        $templates = self::baseTemplates();
+
+        return \App\Support\Subscription\PlanCatalog::active() ? \App\Support\Subscription\OfferTemplates::apply($templates) : $templates;
+    }
+
+    private static function baseTemplates(): array
+    {
         $common = [
             'client_name' => ['label' => 'Име на клиента', 'help' => 'Както ще се обърнем: „Здравейте, …“', 'required' => true],
             'business' => ['label' => 'Име на бизнеса / компанията', 'help' => 'напр. Студио „Лавандула“ (за личния преглед: адресът на сайта)', 'required' => true],

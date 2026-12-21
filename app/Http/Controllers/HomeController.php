@@ -127,7 +127,7 @@ class HomeController extends Controller
             'business_about' => 'required|string|max:200',
             'plan_slug' => ['nullable', 'string', Rule::in([...\App\Support\Subscription\PlanCatalog::plans()->pluck('slug')->all(), 'unsure'])],
             'billing_cycle' => 'nullable|in:monthly,yearly',
-            'legacy_package' => ['nullable', Rule::in(array_map(fn ($card) => (string) $card['index'], $plans))],
+            'legacy_package' => ['nullable', Rule::in(['0', '1', '2'])],
         ] : []), \App\Support\Turnstile::messages() + [
             'name.required' => __('Моля, въведете вашето име.'),
             'phone.required_with' => __('Моля, въведете телефон, на който да ви се обадим в избрания час.'),
@@ -171,7 +171,7 @@ class HomeController extends Controller
             return $this->storeLead($request, $validated + ['site_url' => $business], mb_substr($service, 0, 255), $description);
         }
 
-        $old = isset($validated['legacy_package']) ? collect($plans)->firstWhere('index', (int) $validated['legacy_package']) : null;
+        $old = isset($validated['legacy_package']) ? collect(\App\Support\GPlans::cards(app(\App\Support\Content::class)->legacy('plans', 'bg')))->firstWhere('index', (int) $validated['legacy_package']) : null;
         $extra = array_filter([
             'С какво се занимава ' . $validated['business_about'],
             ($validated['plan_slug'] ?? '') === 'unsure' ? 'Не знае кой план да избере.' : '',

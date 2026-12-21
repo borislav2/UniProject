@@ -52,7 +52,7 @@ class DealValue
         $subscription = \App\Models\Plan::query()->whereNotNull('monthly')->get()
             ->map(fn ($plan) => ['names' => [Plans::normalize($plan->name)], 'monthly' => (int) $plan->monthly])->all();
 
-        return collect(GPlans::cards(app(Content::class)->withDefaults('plans', 'bg')))
+        return collect(GPlans::cards(app(Content::class)->legacy('plans', 'bg')))
             ->filter(fn ($card) => ($card['monthly_n'] ?? null) !== null)
             ->map(fn ($card) => [
                 'names' => array_values(array_unique([Plans::normalize(GPlans::label($card)), Plans::normalize($card['name'])])),

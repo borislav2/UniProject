@@ -16,7 +16,7 @@
     $limitRows = $standard->flatMap(fn ($p) => collect($catalog::limits($p, $locale))->filter(fn ($l) => $l['value'] !== '')->pluck('label'))->unique()->values();
 @endphp
 
-@section('title', __('Пакети и цени за уебсайт и маркетинг'))
+@section('title', $catalog::fill($t['seo_title']))
 @section('meta_description', $catalog::fill($t['meta_description']))
 @section('g_lean', 'inner')
 

@@ -67,6 +67,7 @@ class Profiles
             'categories' => $item('admin.categories.index', 'admin.categories.*', 'tags', 'Категории на проекти'),
             'technologies' => $item('admin.technologies.index', 'admin.technologies.*', 'cogs', 'Технологии'),
             'users' => $item('admin.users.index', 'admin.users.*', 'users', 'Потребители'),
+            'finance' => $item('admin.finance.index', 'admin.finance.*', 'chart-line', 'Финанси'),
             'first-ten' => $item('admin.first-ten', 'admin.first-ten', 'chart-line', 'Първите 10'),
             'plans' => $item('admin.plans.index', 'admin.plans.*', 'file-contract', 'Абонаментни планове'),
             'company' => $item('admin.company.edit', 'admin.company.*', 'user-gear', 'Фирмени данни'),
@@ -83,7 +84,7 @@ class Profiles
             'Клиенти' => ['inquiries', 'site-checks', 'projects', 'clients', 'client-emails', 'chats'],
             'Продажби' => ['outreach', 'outreach-queue', 'outreach-search', 'outreach-autopilot', 'outreach-calls', 'calls-next', 'linkedin', 'opportunities', 'seo', 'stats', 'reviews'],
             'Сайт' => ['posts', 'post-calendar', 'post-categories', 'content'],
-            'Настройки' => ['categories', 'technologies', 'users', 'first-ten', 'plans', 'company', 'health', 'profile'],
+            'Настройки' => ['categories', 'technologies', 'users', 'finance', 'first-ten', 'plans', 'company', 'health', 'profile'],
         ];
     }
 
@@ -218,7 +219,7 @@ class Profiles
         $menu = [];
         foreach ($structure as $group => $keys) {
             foreach ($keys as $k) {
-                if (in_array($k, ['users', 'first-ten', 'plans', 'company'], true) && ! $canManageUsers) {
+                if (in_array($k, ['users', 'finance', 'first-ten', 'plans', 'company'], true) && ! $canManageUsers) {
                     continue;
                 }
                 $menu[$group][] = $catalog[$k];

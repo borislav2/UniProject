@@ -21,6 +21,13 @@ class Plan extends Model
         'audience' => 'array', 'features' => 'array', 'limits' => 'array',
     ];
 
+    protected static function booted(): void
+    {
+        $flush = fn () => app(\App\Support\Content::class)->flush();
+        static::saved($flush);
+        static::deleted($flush);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

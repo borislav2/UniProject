@@ -14,16 +14,22 @@ class ArticleEdits
 {
     public const LABEL = 'article-edits-task1';
 
-    public static function data(): array
+    /** Наборите замени: файл и етикет на копието. `subscription` минава след `task1` и е за деня на пускане на новия модел. */
+    public const SETS = [
+        'task1' => ['data/seo-task1/article-edits.json', self::LABEL],
+        'subscription' => ['data/subscription/article-edits.json', 'article-edits-subscription'],
+    ];
+
+    public static function data(string $set = 'task1'): array
     {
-        return json_decode(file_get_contents(database_path('data/seo-task1/article-edits.json')), true, 512, JSON_THROW_ON_ERROR);
+        return json_decode(file_get_contents(database_path(self::SETS[$set][0])), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /** @return list<array{slug: string, locale: string, status: string, old: ?string, body: ?string}> status: change, applied, edited, no-post, no-locale */
-    public static function plan(): array
+    public static function plan(string $set = 'task1'): array
     {
         $out = [];
-        foreach (self::data() as $slug => $locales) {
+        foreach (self::data($set) as $slug => $locales) {
             $post = Post::query()->where('slug->bg', $slug)->first();
             foreach ($locales as $locale => $edits) {
                 $row = ['slug' => $slug, 'locale' => $locale, 'status' => 'change', 'old' => null, 'body' => null];
@@ -59,12 +65,12 @@ class ArticleEdits
     }
 
     /** Записва само редовете със статус `change`; връща номерата на копията по статия. */
-    public static function apply(array $plan): array
+    public static function apply(array $plan, string $set = 'task1'): array
     {
         $ids = [];
         foreach (collect($plan)->where('status', 'change')->groupBy('slug') as $slug => $rows) {
             $post = Post::query()->where('slug->bg', $slug)->first();
-            $ids[$slug] = PostRevisions::save($post, self::LABEL);
+            $ids[$slug] = PostRevisions::save($post, self::SETS[$set][1]);
             $body = (array) $post->body;
             foreach ($rows as $row) {
                 $body[$row['locale']] = $row['body'];

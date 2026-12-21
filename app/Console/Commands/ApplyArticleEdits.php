@@ -11,23 +11,29 @@ use Illuminate\Support\Facades\File;
 
 class ApplyArticleEdits extends Command
 {
-    protected $signature = 'creatium:apply-article-edits {--apply : Записва (първо пази копие)} {--restore : Връща последното копие на тази команда} {--revision= : Номер на копие за --restore}';
+    protected $signature = 'creatium:apply-article-edits {--apply : Записва (първо пази копие)} {--restore : Връща последното копие на тази команда} {--revision= : Номер на копие за --restore} {--set=task1 : task1 или subscription}';
 
     protected $description = 'Статията за бюджета на малък бизнес и връзка от „какво трябва да има сайтът“. Без опции само преглед.';
 
     public function handle(): int
     {
+        $set = (string) $this->option('set');
+        if (! isset(ArticleEdits::SETS[$set])) {
+            $this->error('Непознат набор. Има task1 и subscription.');
+
+            return self::FAILURE;
+        }
         if ($this->option('restore')) {
-            foreach (array_keys(ArticleEdits::data()) as $slug) {
+            foreach (array_keys(ArticleEdits::data($set)) as $slug) {
                 $post = Post::query()->where('slug->bg', $slug)->first();
-                $found = $post ? PostRevisions::restore($post, $this->option('revision') ?: null, ArticleEdits::LABEL) : null;
+                $found = $post ? PostRevisions::restore($post, $this->option('revision') ?: null, ArticleEdits::SETS[$set][1]) : null;
                 $found ? $this->info("$slug  върнато копие {$found['id']}") : $this->line("$slug  няма копие от тази команда");
             }
 
             return self::SUCCESS;
         }
 
-        $plan = ArticleEdits::plan();
+        $plan = ArticleEdits::plan($set);
         $dir = storage_path('app/seo-previews');
         File::ensureDirectoryExists($dir);
         foreach ($plan as $row) {
@@ -46,7 +52,7 @@ class ApplyArticleEdits extends Command
 
             return self::SUCCESS;
         }
-        foreach (ArticleEdits::apply($plan) as $slug => $id) {
+        foreach (ArticleEdits::apply($plan, $set) as $slug => $id) {
             $this->info("$slug  записано, копие $id");
         }
         $this->line('Връщане  php artisan creatium:apply-article-edits --restore');
