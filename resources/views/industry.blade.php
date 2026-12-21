@@ -17,7 +17,7 @@
                 @endif
             </a>
             <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <a href="{{ route('demo.show', $demo['slug']) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-900 dark:text-brand-300 dark:hover:text-white">Вижте сайта {{ $demo['name'] }} <x-icon name="arrow-right" class="text-xs" /></a>
+                <a href="{{ route('demo.show', $demo['slug']) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-900 dark:text-brand-300 dark:hover:text-white">{{ isset($page['real_project']) ? $page['real_project']['more_title'].', '.$demo['name'] : 'Вижте сайта '.$demo['name'] }} <x-icon name="arrow-right" class="text-xs" /></a>
             </div>
         </div>
         @endif
@@ -38,6 +38,8 @@
         </div>
     </div>
 </section>
+
+@include('partials.industry-real')
 
 <section class="py-16 md:py-24 bg-brand-50/60 dark:bg-ink-900">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

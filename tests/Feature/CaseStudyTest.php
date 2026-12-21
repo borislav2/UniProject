@@ -82,4 +82,20 @@ class CaseStudyTest extends TestCase
             $this->assertStringNotContainsString($secret, $html);
         }
     }
+
+    public function test_the_construction_page_leads_with_the_real_project_and_keeps_the_demo_as_an_extra(): void
+    {
+        foreach (['current', 'g'] as $design) {
+            config(['creatium.design' => $design]);
+            $html = $this->get('/izrabotka-na-sait-za-stroitelna-firma')->assertOk()->getContent();
+            $this->assertStringContainsString('Реален сайт на покривна фирма', $html);
+            $this->assertStringContainsString('href="'.url('/proekti/pokrivi-burgas').'"', $html);
+            $this->assertStringContainsString('Заявка за оглед със снимка', $html);
+            $this->assertStringContainsString('Още един пример за строителна фирма', $html);
+            $this->assertStringContainsString('/demo/pokrivi', $html);
+            $this->assertStringContainsString('Покривни екипи', $html);
+            $this->assertSame(1, substr_count($html, '<h1'));
+            $this->assertStringNotContainsString('Реален сайт на покривна фирма', $this->get('/izrabotka-na-sait-za-restorant')->getContent());
+        }
+    }
 }
