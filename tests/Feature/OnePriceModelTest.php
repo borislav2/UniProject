@@ -93,7 +93,7 @@ class OnePriceModelTest extends TestCase
             $faq = $norm($this->get('/vaprosi')->assertOk()->getContent());
             $this->assertStringContainsString('Core Изграждане е от €200 на месец', $faq);
             $this->assertStringContainsString('Плащането е месечно, по абонамент.', $faq);
-            $this->assertStringContainsString('€2 000, €4 000 и €6 000 на година', $faq);
+            $this->assertStringContainsString('от €2 000, от €4 000 и от €6 000 на година', $faq);
             $terms = $norm($this->get('/usloviya')->assertOk()->getContent());
             $this->assertStringContainsString('Плащате само месечен абонамент според избрания пакет.', $terms);
             $this->assertStringContainsString('€2 000 вместо €2 400, €4 000 вместо €4 800 и €6 000 вместо €7 200', $terms);
@@ -238,6 +238,18 @@ class OnePriceModelTest extends TestCase
             }
         }
 
+        // Answers and titles with typed sums, retired in SEO задача 1 (placeholders from `plans`, PackagesTexts2026).
+        foreach (\App\Support\Seo\PackagesTexts2026::OLD_ANSWERS as $loc => $answers) {
+            foreach ($answers as $text) {
+                $defaults[$loc][$text] = true;
+            }
+        }
+        foreach (\App\Support\Seo\PackagesTexts2026::RETIRED_VIEW_TEXTS as $loc => $texts) {
+            foreach ($texts as $text) {
+                $views[$loc][$text] = true;
+            }
+        }
+
         foreach (OnePriceModel2026::REPLACEMENTS as $locale => $map) {
             foreach ($map as $old => $new) {
                 $this->assertNotSame($old, $new);
@@ -310,7 +322,7 @@ class OnePriceModelTest extends TestCase
         $this->assertSame(config('creatium.plans.terms'), PackagePrices2026::transform($plans['terms']));
 
         $questions = ContentBlock::where(['key' => 'questions', 'locale' => 'bg'])->sole()->value;
-        $this->assertSame(config('creatium.questions.0.a'), PackagePrices2026::transform($questions)[0]['a']);
+        $this->assertSame(\App\Support\Seo\PackagesTexts2026::OLD_ANSWERS['bg'][$questions[0]['q']], PackagePrices2026::transform($questions)[0]['a']);
         $this->assertSame('Моят отговор със стара цена €600.', $questions[1]['a']);
 
         $seo = ContentBlock::where(['key' => 'seo:packages', 'locale' => 'bg'])->sole()->value;

@@ -57,6 +57,16 @@ class PostPlaceholders
         }, $markdown);
     }
 
+    /**
+     * Кратък текст извън статия (отговор на въпрос, мета описание). Празно „от“ не оставя двоен интервал.
+     */
+    public static function inline(?string $text): string
+    {
+        $text = (string) $text;
+
+        return self::has($text) ? (string) preg_replace('/ {2,}/', ' ', self::expand($text)) : $text;
+    }
+
     /** @param list<array<string, mixed>> $cards */
     private static function table(array $cards, bool $en): string
     {

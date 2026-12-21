@@ -90,7 +90,7 @@ class PageController extends Controller
         // New top-level keys (trust, compare, steps...) show even after an older admin save of the block.
         $plans = app(\App\Support\Content::class)->withDefaults('plans');
         $selected = request()->integer('paket', -1);
-        $faq = \App\Support\Plans::faq($plans, (array) site('questions'));
+        $faq = \App\Support\Plans::faq($plans, \App\Support\Faq::all());
 
         // Картите показват само годишния абонамент (собствениците, ноември 2026), без превключвател и без ?plashtane.
         $billing = \App\Support\PlanBilling::config($plans);
@@ -126,7 +126,7 @@ class PageController extends Controller
     /** Често задавани въпроси: отделна страница, по теми („group“), с FAQPage данни за Google. */
     public function faq()
     {
-        $questions = collect(site('questions') ?? [])->filter(fn ($item) => filled($item['q'] ?? null) && filled($item['a'] ?? null));
+        $questions = collect(\App\Support\Faq::all())->filter(fn ($item) => filled($item['q'] ?? null) && filled($item['a'] ?? null));
 
         return gview('faq', ['groups' => $questions->groupBy(fn ($item) => $item['group'] ?? '')]);
     }

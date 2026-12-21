@@ -69,7 +69,7 @@ class LlmsFull
         $plans = app(Content::class)->withDefaults('plans', $locale);
         $trust = collect((array) ($plans['trust'] ?? []));
         $trustText = fn (string $icon) => trim((string) ($trust->firstWhere('icon', $icon)['text'] ?? ''));
-        $questions = collect((array) site('questions'))->filter(fn ($q) => filled($q['q'] ?? null) && filled($q['a'] ?? null));
+        $questions = collect(\App\Support\Faq::all())->filter(fn ($q) => filled($q['q'] ?? null) && filled($q['a'] ?? null));
         $ads = $questions->first(fn ($q) => preg_match('/Рекламният бюджет|ad budget/ui', $q['q']));
         $guarantee = (array) ($plans['guarantee'] ?? []);
         $reportSentence = '';
@@ -269,7 +269,7 @@ class LlmsFull
         $l[] = '- ' . $t['all_packages'] . ' ' . lroute('packages');
 
         // FAQ
-        $questions = array_values(array_filter((array) site('questions'), fn ($q) => filled($q['q'] ?? null) && filled($q['a'] ?? null)));
+        $questions = array_values(array_filter(\App\Support\Faq::all(), fn ($q) => filled($q['q'] ?? null) && filled($q['a'] ?? null)));
         if ($questions) {
             $l[] = '';
             $l[] = '## ' . $t['faq'];

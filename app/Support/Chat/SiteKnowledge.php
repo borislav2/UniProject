@@ -161,7 +161,7 @@ class SiteKnowledge
             }
         }
 
-        if ($questions = site('questions')) {
+        if ($questions = \App\Support\Faq::all()) {
             $out[] = "\n## " . __('Често задавани въпроси');
             foreach ($questions as $item) {
                 $out[] = 'Q: ' . $item['q'] . "\nA: " . $item['a'];

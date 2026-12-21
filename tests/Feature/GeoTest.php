@@ -130,7 +130,7 @@ class GeoTest extends TestCase
                     $this->assertStringContainsString($service['includes'][0], $body);
                 }
                 $this->assertStringContainsString(site('questions')[0]['q'], $body);
-                $this->assertStringContainsString(site('questions')[0]['a'], $body);
+                $this->assertStringContainsString(\App\Support\Faq::all()[0]['a'], $body);
                 $this->assertStringContainsString('€200', $body);
                 $this->assertStringContainsString('€400', $body);
                 $this->assertStringContainsString('€600', $body);
