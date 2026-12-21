@@ -14,8 +14,8 @@ const base = (process.argv[2] || 'http://127.0.0.1:8123').replace(/\/$/, '');
 const publicFiles = join(root, 'public/files');
 
 const files = [
-    ['/prezentatsiya', 'creatium-lab-prezentatsiya.pdf', 'preview-v3-bg.pdf'],
-    ['/en/presentation', 'creatium-lab-presentation.pdf', 'preview-v3-en.pdf'],
+    ['/prezentatsiya', 'creatium-lab-prezentatsiya.pdf', 'preview-v4-bg.pdf'],
+    ['/en/presentation', 'creatium-lab-presentation.pdf', 'preview-v4-en.pdf'],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });

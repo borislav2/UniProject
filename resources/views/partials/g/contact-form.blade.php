@@ -107,6 +107,7 @@
                             <label class="g-chip-opt"><input type="radio" name="plan_slug" value="unsure" @checked($oldSlug === 'unsure')><span>{{ $subText['form_unsure'] }}</span></label>
                         </div>
                         @error('plan_slug')<p class="g-err" id="err-plan_slug">{{ $message }}</p>@enderror
+                        <p class="g-hint"><a href="{{ lroute('packages') }}#sravnenie">{{ $subText['compare_title'] }}</a></p>
                     </fieldset>
                     <fieldset class="g-fld g-opts">
                         <legend>{{ $subText['form_billing'] }}</legend>

@@ -208,3 +208,6 @@ html:has(.gp-deck), html:has(.gp-deck) body { margin: 0; background: #0C0E12; }
 .gp-v3 .gp-list li { padding: 8px 0; }
 .gp-v3 .gp-note { margin-top: 18px; }
 .gp-v3 .gp-plan.is-hi .alt { border-top-color: var(--ink-line); }
+
+.gp-v3 a.gp-demo { display: block; }
+.gp-v3 .gp-qr { position: absolute; right: 112px; top: 300px; background: #fff; padding: 14px; line-height: 0; }

@@ -70,4 +70,29 @@ class SubscriptionDeckTest extends TestCase
     {
         $this->get('/prezentatsiya')->assertSee('Три пакета с ясни цени.')->assertDontSee('Проект за преглед')->assertDontSee('data-catalog', false);
     }
+
+    public function test_features_and_limits_entered_once_reach_every_surface(): void
+    {
+        config(['creatium.catalog' => '2027']);
+        Plan::where('slug', 'start')->firstOrFail()->update(['features' => ['bg' => ['Пробна услуга'], 'en' => ['Trial service']], 'limits' => ['bg' => ['Пробен лимит | 7'], 'en' => ['Trial limit | 7']]]);
+
+        foreach (['/paketi' => 'Пробна услуга', '/' => 'Пробна услуга', '/prezentatsiya' => 'Пробна услуга', '/en/presentation' => 'Trial service', '/en/packages' => 'Trial service', '/llms.txt' => 'Пробен лимит 7', '/llms-full.txt' => 'Пробен лимит 7'] as $url => $needle) {
+            $this->assertStringContainsString($needle, $this->get($url)->assertOk()->getContent(), $url);
+        }
+        $this->assertStringContainsString('Пробен лимит 7', app(\App\Support\Chat\SiteKnowledge::class)->text());
+        $this->assertStringContainsString("Пробен лимит 7", \App\Support\ClientEmails::all()['offer-start']['fields']['outcomes']['default']);
+        $offer = \App\Support\OnlineOffers::snapshot(0, 'sent');
+        $this->assertStringContainsString('Пробен лимит 7', json_encode($offer['bg'], JSON_UNESCAPED_UNICODE));
+        $this->assertStringContainsString('<td data-plan="Business">по оферта</td>', $this->get('/paketi')->getContent());
+    }
+
+    public function test_six_demo_links_and_a_qr_to_the_contact_page(): void
+    {
+        config(['creatium.catalog' => '2027']);
+        foreach (['/prezentatsiya', '/en/presentation'] as $url) {
+            $html = $this->get($url)->getContent();
+            $this->assertSame(6, preg_match_all('#class="gp-demo" href="https://creatiumlab\.com/demo/[a-z-]+"#', $html));
+            $this->assertStringContainsString('data:image/svg+xml;base64,', $html);
+        }
+    }
 }

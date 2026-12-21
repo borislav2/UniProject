@@ -125,6 +125,20 @@ class PlanCatalog
         })->all();
     }
 
+    /** Включените услуги по плана: общите за всички, фирменият имейл и въведените в „Абонаментни планове“. Едно място за всички изгледи. */
+    public static function included(Plan $plan, string $locale): array
+    {
+        $t = (array) config($locale === 'en' ? 'creatium_en.subscription' : 'creatium.subscription');
+
+        return array_values(array_merge((array) $t['base'], $plan->email_forwarding ? [$t['email']] : [], $plan->features[$locale] ?? []));
+    }
+
+    /** Лимитите като редове „Етикет стойност“ (празен списък, докато не са въведени). */
+    public static function limitLines(Plan $plan, string $locale): array
+    {
+        return array_map(fn ($l) => trim($l['label'] . ' ' . $l['value']), self::limits($plan, $locale));
+    }
+
     /** OfferCatalog за JSON-LD. Индивидуалната оферта не получава измислена цена и затова няма Offer. */
     public static function schema(): ?array
     {

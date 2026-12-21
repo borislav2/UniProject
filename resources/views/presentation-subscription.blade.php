@@ -17,6 +17,12 @@
     $demos = array_slice((array) site('demos'), 0, 6);
     $limitsFilled = $standard->contains(fn ($p) => ! empty($p->limits[$locale] ?? []));
     $draft = ! PlanCatalog::TERMS_APPROVED;
+    // QR кодът води към страницата за контакт на езика на презентацията; прави се на място, без външна услуга.
+    $qr = function (string $url): string {
+        $writer = new \BaconQrCode\Writer(new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle(240, 2), new \BaconQrCode\Renderer\Image\SvgImageBackEnd()));
+
+        return 'data:image/svg+xml;base64,' . base64_encode($writer->writeString($url));
+    };
     $mark = fn () => $draft ? '<span class="gp-draft">' . e($t['draft']) . '</span>' : '';
     $page = 1;
     $foot = function () use (&$page) { return '<div class="gp-foot"><span>Creatium Lab</span><span>' . str_pad((string) ++$page, 2, '0', STR_PAD_LEFT) . ' / 10</span></div>'; };
@@ -191,11 +197,11 @@
         <h2 class="gp-h is-m">{{ $t['demos_title'] }}</h2>
         <div class="gp-grid c3 is-demos">
             @foreach($demos as $demo)
-                <div class="gp-demo">
+                <a class="gp-demo" href="{{ $web . '/demo/' . $demo['slug'] }}">
                     <span class="gp-tag">{{ $t['demo'] }}</span>
                     <div class="shot">@if(is_file(public_path('images/demos/' . $demo['slug'] . '.webp')))<img src="{{ demo_img($demo['slug']) }}" alt="">@endif</div>
                     <div class="meta"><b>{{ $demo['industry'] }}</b></div>
-                </div>
+                </a>
             @endforeach
         </div>
         <p class="gp-note">{{ $t['demos_text'] }}</p>
@@ -238,6 +244,7 @@
             <p class="gp-lead">{{ $t['contact_text'] }}</p>
             <a class="gp-btn" href="{{ $web . $t['contact_path'] }}">{{ $t['contact_button'] }}</a>
         </div>
+        <a class="gp-qr" href="{{ $web . $t['contact_path'] }}"><img src="{{ $qr($web . $t['contact_path']) }}" alt="{{ $domain . $t['contact_path'] }}" width="240" height="240"></a>
         <div class="gp-contacts">
             <p><span>{{ $t['site'] }}</span><a href="{{ $web . $t['contact_path'] }}">{{ $domain . $t['contact_path'] }}</a></p>
             <p><span>{{ $t['email'] }}</span><a href="mailto:{{ $contact['email'] }}">{{ $contact['email'] }}</a></p>

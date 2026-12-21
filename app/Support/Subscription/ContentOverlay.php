@@ -79,19 +79,24 @@ class ContentOverlay
 
         foreach (PlanCatalog::plans() as $plan) {
             /** @var Plan $plan */
-            $points = array_values(array_merge((array) $t['base'], $plan->email_forwarding ? [$t['email']] : [], $plan->features[$locale] ?? []));
+            $points = PlanCatalog::included($plan, $locale);
+            $limits = PlanCatalog::limitLines($plan, $locale);
+            $all = array_merge($points, $limits);
             $price = $plan->is_custom ? $t['custom'] : $from . ' ' . PlanCatalog::money($plan->monthly) . ($locale === 'en' ? ' / month' : ' / месец');
             $audience = (string) ($plan->audience[$locale] ?? '') ?: ($plan->is_custom ? $t['custom_text'] : '');
             $items[] = [
                 'name' => $plan->name, 'badge' => $plan->is_recommended ? $t['recommended'] : '', 'highlighted' => $plan->is_recommended,
                 'audience' => $audience, 'prices' => [$price], 'deposit' => '', 'year_total' => '', 'upgrade_note' => '',
-                'button' => strtr($t['choose'], [':plan' => $plan->name]), 'card_items' => $points,
-                'build_title' => $t['included'], 'build_items' => $points, 'monthly_title' => '', 'monthly_items' => [],
+                'button' => strtr($t['choose'], [':plan' => $plan->name]), 'card_items' => $all,
+                'build_title' => $t['included'], 'build_items' => $all, 'monthly_title' => '', 'monthly_items' => [],
             ];
             $cards[] = [
                 'name' => $plan->name, 'tag' => '', 'from' => $plan->is_custom ? '' : $from,
                 'monthly' => $plan->is_custom ? null : $plan->monthly, 'yearly' => $plan->yearlyPrice(), 'audience' => $audience,
-                'groups' => [['title' => $t['included'], 'points' => array_map(fn ($p) => ['title' => $p, 'text' => ''], $points)]],
+                'groups' => array_values(array_filter([
+                    ['title' => $t['included'], 'points' => array_map(fn ($p) => ['title' => $p, 'text' => ''], $points)],
+                    $limits ? ['title' => $t['limits'], 'points' => array_map(fn ($p) => ['title' => $p, 'text' => ''], $limits)] : null,
+                ])),
             ];
         }
 

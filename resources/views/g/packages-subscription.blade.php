@@ -13,6 +13,8 @@
     $period = $default ? (collect($catalog::PERIODS)->first(fn ($m) => $m >= max($default->min_term_months, 24)) ?? 36) : 24;
     $first = $default ? ($matrix["{$default->slug}|monthly|{$period}|0"] ?? null) : null;
     $faq = collect((array) $t['faq'])->map(fn ($item) => ['q' => $catalog::fill($item['q']), 'a' => $catalog::fill($item['a'])])->all();
+    // Услугите, въведени само за някои планове, стават редове „Да / Не“ в сравнението.
+    $featureRows = $standard->flatMap(fn ($p) => $p->features[$locale] ?? [])->unique()->values();
     $limitRows = $standard->flatMap(fn ($p) => collect($catalog::limits($p, $locale))->filter(fn ($l) => $l['value'] !== '')->pluck('label'))->unique()->values();
 @endphp
 
@@ -97,6 +99,12 @@
                 <p data-calc-numbers data-out="note" data-stays="{{ $t['calc_stays'] }}" data-buyout="{{ $t['calc_after_buyout'] }}">{{ strtr($t['calc_stays'], [':months' => $period]) }}</p>
                 <p class="g-sub-small" data-calc-numbers>{{ $t['calc_separate'] }}</p>
                 <p data-calc-custom hidden>{{ $t['calc_custom'] }}</p>
+                @foreach($standard as $plan)
+                    <div class="g-sub-inc" data-inc="{{ $plan->slug }}" @unless($plan->is($default)) hidden @endunless>
+                        <p class="g-mono g-sub-lh">{{ $t['included'] }} {{ $plan->name }}</p>
+                        <ul class="g-sub-list">@foreach(array_merge($catalog::included($plan, $locale), $catalog::limitLines($plan, $locale)) as $line)<li>{{ $line }}</li>@endforeach</ul>
+                    </div>
+                @endforeach
                 <p class="g-sub-small">{{ $t['calc_estimate'] }}</p>
                 <a class="g-btn" data-calc-cta data-base="{{ lroute('packages') }}" href="{{ lroute('packages') }}?plan={{ $default->slug }}#oferta" data-pricing-cta data-plan-slug="{{ $default->slug }}">{{ $t['custom_button'] }} <i aria-hidden="true"></i></a>
             </div>
@@ -108,19 +116,30 @@
 <section class="g-s" id="sravnenie" data-sub-compare>
     <div class="g-wrap">
         <div class="g-sh"><span class="g-mono g-kick">{{ $t['compare_kick'] }}</span><h2 class="g-h">{{ $t['compare_title'] }}</h2></div>
+        {{-- One table. On a phone each row becomes a label with the three plans under it (g-sub.css), so nothing is squeezed or scrolls sideways. --}}
+        @php
+            $rows = [
+                [$t['row_monthly'], fn ($p) => $catalog::price($p, $p->monthly)],
+                [$t['row_yearly'], fn ($p) => $catalog::price($p, $p->yearlyPrice())],
+                [$t['row_term'], fn ($p) => strtr($t['calc_months'], [':months' => $p->min_term_months])],
+                [$t['row_buyout'], fn ($p) => $p->buyout_price !== null ? $money($p->buyout_price) : $t['in_offer']],
+            ];
+            foreach ((array) $t['base'] as $line) {
+                $rows[] = [$line, fn ($p) => $t['yes']];
+            }
+            $rows[] = [$t['email_row'], fn ($p) => $p->email_forwarding ? $t['yes'] : $t['no']];
+            foreach ($featureRows as $line) {
+                $rows[] = [$line, fn ($p) => in_array($line, $p->features[$locale] ?? [], true) ? $t['yes'] : $t['no']];
+            }
+            foreach ($limitRows as $label) {
+                $rows[] = [$label, fn ($p) => collect($catalog::limits($p, $locale))->firstWhere('label', $label)['value'] ?? $t['in_offer']];
+            }
+        @endphp
         <table class="g-sub-t">
             <thead><tr><td></td>@foreach($standard as $plan)<th scope="col" @class(['is-rec' => $plan->is_recommended])>{{ $plan->name }}</th>@endforeach</tr></thead>
             <tbody>
-                <tr><th scope="row">{{ $t['row_monthly'] }}</th>@foreach($standard as $plan)<td>{{ $catalog::price($plan, $plan->monthly) }}</td>@endforeach</tr>
-                <tr><th scope="row">{{ $t['row_yearly'] }}</th>@foreach($standard as $plan)<td>{{ $catalog::price($plan, $plan->yearlyPrice()) }}</td>@endforeach</tr>
-                <tr><th scope="row">{{ $t['row_term'] }}</th>@foreach($standard as $plan)<td>{{ strtr($t['calc_months'], [':months' => $plan->min_term_months]) }}</td>@endforeach</tr>
-                <tr><th scope="row">{{ $t['row_buyout'] }}</th>@foreach($standard as $plan)<td>{{ $plan->buyout_price !== null ? $money($plan->buyout_price) : $t['in_offer'] }}</td>@endforeach</tr>
-                @foreach((array) $t['base'] as $line)
-                    <tr><th scope="row">{{ $line }}</th>@foreach($standard as $plan)<td>{{ $t['yes'] }}</td>@endforeach</tr>
-                @endforeach
-                <tr><th scope="row">{{ $t['email_row'] }}</th>@foreach($standard as $plan)<td>{{ $plan->email_forwarding ? $t['yes'] : $t['no'] }}</td>@endforeach</tr>
-                @foreach($limitRows as $label)
-                    <tr><th scope="row">{{ $label }}</th>@foreach($standard as $plan)<td>{{ collect($catalog::limits($plan, $locale))->firstWhere('label', $label)['value'] ?? $t['in_offer'] }}</td>@endforeach</tr>
+                @foreach($rows as [$label, $value])
+                    <tr><th scope="row">{{ $label }}</th>@foreach($standard as $plan)<td data-plan="{{ $plan->name }}">{{ $value($plan) }}</td>@endforeach</tr>
                 @endforeach
             </tbody>
         </table>

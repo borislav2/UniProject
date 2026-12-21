@@ -19,16 +19,15 @@
             <p class="g-sub-term" data-b="yearly">{{ strtr($t['term_total'], [':months' => $plan->min_term_months]) }} <b>{{ \App\Support\Subscription\PlanCatalog::price($plan, (int) ($plan->yearlyPrice() * $plan->min_term_months / 12)) }}</b></p>
             @if($plan->buyout_price !== null)<p class="g-sub-buyout">{{ strtr($t['buyout_line'], [':months' => $plan->min_term_months, ':price' => $money($plan->buyout_price)]) }}</p>@endif
             <ul class="g-sub-list">
-                @foreach(array_merge((array) $t['base'], $plan->email_forwarding ? [$t['email']] : [], $plan->features[$locale] ?? []) as $line)<li>{{ $line }}</li>@endforeach
+                @foreach(\App\Support\Subscription\PlanCatalog::included($plan, $locale) as $line)<li>{{ $line }}</li>@endforeach
             </ul>
-            @if($full)
-                @php $limits = \App\Support\Subscription\PlanCatalog::limits($plan, $locale); @endphp
+            @php $limits = \App\Support\Subscription\PlanCatalog::limits($plan, $locale); @endphp
+            @if($limits)
                 <p class="g-mono g-sub-lh">{{ $t['limits'] }}</p>
-                @if($limits)
-                    <ul class="g-sub-limits">@foreach($limits as $limit)<li>{{ $limit['label'] }} <b>{{ $limit['value'] }}</b></li>@endforeach</ul>
-                @else
-                    <p class="g-sub-pending">{{ $t['limits_pending'] }}</p>
-                @endif
+                <ul class="g-sub-limits">@foreach($limits as $limit)<li>{{ $limit['label'] }} <b>{{ $limit['value'] }}</b></li>@endforeach</ul>
+            @elseif($full)
+                <p class="g-mono g-sub-lh">{{ $t['limits'] }}</p>
+                <p class="g-sub-pending">{{ $t['limits_pending'] }}</p>
             @endif
             <a class="g-btn {{ $plan->is_recommended ? '' : 'g-ghost' }}" href="{{ $offer($plan) }}" data-pricing-cta data-plan-slug="{{ $plan->slug }}" data-plan-index="{{ $i }}">{{ strtr($t['choose'], [':plan' => $plan->name]) }} <i aria-hidden="true"></i></a>
         </article>

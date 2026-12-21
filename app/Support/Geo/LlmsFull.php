@@ -142,6 +142,12 @@ class LlmsFull
             foreach (GPlans::cards($plans) as $card) {
                 $yearly = $locale === 'en' ? 'When paid yearly ' . $card['yearly'] . ' a year, 2 months free' : 'При годишно плащане ' . $card['yearly'] . ' на година, 2 месеца безплатно';
                 $lines[] = '- ' . GPlans::label($card) . '. ' . GPlans::priceLine($card) . (filled($card['yearly']) ? '. ' . $yearly : '') . (filled($card['audience']) ? '. ' . rtrim($card['audience'], '.') : '');
+                // При абонаментния модел асистентът получава и обхвата с лимитите на всеки план.
+                if (\App\Support\Subscription\PlanCatalog::active()) {
+                    foreach ((array) ($card['groups'] ?? []) as $group) {
+                        $lines[] = '  - ' . $group['title'] . '. ' . implode(', ', array_column($group['points'], 'title'));
+                    }
+                }
             }
 
             return $lines;

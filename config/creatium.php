@@ -1723,7 +1723,7 @@ return [
             'match' => 'pokrivi-burgas.eu',
             'name' => 'Pokrivi Burgas',
             'url' => 'https://pokrivi-burgas.eu',
-            'image' => 'images/projects/pokrivi-burgas-960.webp',
+            'image' => 'images/projects/pokrivi-burgas-2026-12-960.webp',
             'industry_page' => 'stroitelna-firma',
             'services' => ['website', 'seo', 'support'],
             'seo_title' => 'Pokrivi Burgas, сайт за покривна фирма в Бургас',

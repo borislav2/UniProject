@@ -31,6 +31,7 @@ class OfferTemplates
             $set('yearly_terms', $plan->is_custom ? '' : 'Абонаментът за година напред е ' . PlanCatalog::money($plan->yearlyPrice()) . ', тоест 10 месечни такси за 12 месеца.');
             $set('subscription_terms', $plan->is_custom ? '' : "Минимален срок {$plan->min_term_months} месеца, после месец за месец с 30 дни предизвестие. Домейнът се плаща от Вас. Откупуване след срока за " . PlanCatalog::money((int) $plan->buyout_price) . '.');
             $set('guarantee', '');
+            $set('outcomes', implode("\n", array_merge(PlanCatalog::included($plan, 'bg'), PlanCatalog::limitLines($plan, 'bg'))));
             $set('deadline', 'Уточняваме заедно, според обхвата');
             $set('ps', '');
 

@@ -63,3 +63,16 @@
 .design-g .g-sub-q-title { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 20px; }
 .design-g .g-sub-offer { border: 1px dashed var(--g-line-strong); padding: 14px 18px; margin-bottom: 16px; }
 .design-g .g-sc-terms { margin-top: 18px; font-size: 14.5px; opacity: .85; }
+
+/* What the chosen plan includes, under the calculator result */
+.design-g .g-sub-inc { width: 100%; }
+.design-g .g-sub-inc .g-sub-list { margin-top: 8px; padding-top: 10px; }
+/* Comparison on a phone: the label on its own line, the three plans under it with their names */
+@media (max-width: 699px) {
+    .design-g .g-sub-t, .design-g .g-sub-t tbody { display: block; }
+    .design-g .g-sub-t thead { display: none; }
+    .design-g .g-sub-t tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--g-line); padding: 12px 0; }
+    .design-g .g-sub-t tbody th { grid-column: 1 / -1; width: auto; font-weight: 500; border: 0; padding: 0 0 8px; }
+    .design-g .g-sub-t tbody td { border: 0; padding: 0 4px; }
+    .design-g .g-sub-t tbody td::before { content: attr(data-plan); display: block; font-size: 12px; color: var(--g-mute); margin-bottom: 2px; }
+}

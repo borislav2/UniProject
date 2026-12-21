@@ -43,6 +43,7 @@ if (calc) {
         buyout.disabled = !custom && plan.dataset.buyout !== '1';
         if (buyout.disabled && buyout.checked) form.querySelector('input[name="calc_end"][value="0"]').checked = true;
 
+        calc.querySelectorAll('[data-inc]').forEach((el) => { el.hidden = el.dataset.inc !== plan.value; });
         calc.querySelectorAll('[data-calc-numbers]').forEach((el) => { el.hidden = custom; });
         calc.querySelector('[data-calc-custom]').hidden = !custom;
         const cta = calc.querySelector('[data-calc-cta]');
