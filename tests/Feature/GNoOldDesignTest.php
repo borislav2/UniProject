@@ -220,4 +220,10 @@ class GNoOldDesignTest extends TestCase
             $this->assertStringNotContainsString('Manrope', $bytes, $pdf);
         }
     }
+
+    public function test_a_button_inside_g_prose_keeps_its_own_text_colour(): void
+    {
+        $css = file_get_contents(resource_path('css/g-pages.css'));
+        $this->assertMatchesRegularExpression('/\.design-g \.g-prose a\.g-btn\s*\{[^}]*color:\s*var\(--g-on-ink\)/', $css);
+    }
 }

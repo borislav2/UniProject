@@ -514,3 +514,9 @@ html.design-g.dark .g-ph-dark { --g-bg: #15171D; --g-surface: #1C1F27; --g-field
 .design-g .g-cs-results strong { display: block; font-size: 32px; font-weight: 300; }
 @media (max-width: 860px) { .design-g .g-cs-top { grid-template-columns: 1fr; } }
 .design-g .g-bullets { list-style: disc; padding-left: 22px; display: grid; gap: 8px; }
+
+/* Бутон вътре в текст (g-prose): правилото за връзките в текста не бива да връща цвета на буквите към цвета на фона (/izsledvane-na-saitove) */
+.design-g .g-prose a.g-btn { color: var(--g-on-ink); text-decoration: none; }
+.design-g .g-prose a.g-btn:hover { color: var(--g-accent-btn-fg); }
+.design-g .g-prose a.g-btn.g-ghost { color: var(--g-ink); }
+.design-g .g-prose a.g-btn.g-ghost:hover { color: var(--g-on-ink); }
