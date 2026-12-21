@@ -157,7 +157,12 @@
         <p class="gp-k">{{ __('Пакети') }}</p>
         <h2 class="gp-h is-l">{{ __('Три пакета с ясни цени.') }}</h2>
         <div class="gp-grid c3 gp-push">
-            @foreach($plans['items'] as $plan)
+            {{-- With the subscription model there are four plans: the three standard ones as cards, the individual one in a line below. --}}
+            @php
+                $subOn = \App\Support\Subscription\PlanCatalog::active();
+                $slideCards = $subOn ? array_slice($plans['items'], 0, 3) : $plans['items'];
+            @endphp
+            @foreach($slideCards as $plan)
                 <div class="gp-plan {{ ! empty($plan['highlighted']) ? 'is-hi' : '' }}">
                     @if(filled($plan['badge'] ?? null))<span class="gp-badge">{{ $plan['badge'] }}</span>@else<span class="gp-badge-gap"></span>@endif
                     <h3>{{ $plan['name'] }}</h3>
@@ -172,6 +177,9 @@
                 </div>
             @endforeach
         </div>
+        @if($subOn && ($extra = $plans['items'][3] ?? null))
+            <p class="gp-ent">{{ $extra['name'] }}. {{ ((array) site('subscription'))['custom_text'] }}</p>
+        @endif
     </div>
     <div class="gp-foot"><span>Creatium Lab</span><span>{{ $n() }}</span></div>
 </section>

@@ -154,3 +154,4 @@ html:has(.gp-deck), html:has(.gp-deck) body { margin: 0; background: #0C0E12; }
 /* Slide 10: the phone box is wider so two numbers fit on one line */
 .gp-grid.is-contact { grid-template-columns: 1fr 1fr 1.6fr; }
 .gp-grid.is-contact p.v { white-space: nowrap; }
+.gp-ent { margin-top: 22px; font-size: 22px; }
