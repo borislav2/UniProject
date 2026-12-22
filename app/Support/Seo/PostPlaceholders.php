@@ -40,10 +40,10 @@ class PostPlaceholders
             $cells = [];
             foreach ($catalog::PERIODS as $months) {
                 $q = $catalog::quote($plan, 'monthly', $months, false);
-                $cells[] = $q ? $catalog::money($q['total']) : '';
+                $cells[] = $q ? $catalog::price($plan, $q['total']) : '';
             }
             $buy = $catalog::quote($plan, 'monthly', $plan->min_term_months, true);
-            $rows[] = '| ' . $plan->name . ' | ' . implode(' | ', $cells) . ' | ' . ($buy ? $catalog::money($buy['total']) : '') . ' |';
+            $rows[] = '| ' . $plan->name . ' | ' . implode(' | ', $cells) . ' | ' . ($buy ? $catalog::price($plan, $buy['total']) : '') . ' |';
         }
 
         return implode("\n", $rows);

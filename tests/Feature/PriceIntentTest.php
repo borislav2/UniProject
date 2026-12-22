@@ -195,4 +195,28 @@ class PriceIntentTest extends TestCase
             }
         }
     }
+
+    public function test_every_standard_plan_is_shown_as_a_starting_price(): void
+    {
+        config(['creatium.catalog' => '2027', 'creatium.design' => 'g']);
+        foreach (['/paketi' => ['от €39', 'от €79', 'от €149'], '/en/packages' => ['from €39', 'from €79', 'from €149'], '/' => ['от €468'], '/llms.txt' => ['от €39']] as $url => $needles) {
+            $text = str_replace("\u{00A0}", ' ', html_entity_decode($this->get($url)->assertOk()->getContent()));
+            foreach ($needles as $needle) {
+                $this->assertStringContainsString($needle, $text, "$url $needle");
+            }
+        }
+        $this->assertSame('от 39', \App\Support\ClientEmails::all()['offer-start']['fields']['monthly_price']['default']);
+    }
+
+    public function test_software_leaves_the_pro_package_and_only_default_texts_change(): void
+    {
+        foreach (['bg' => 'creatium', 'en' => 'creatium_en'] as $locale => $file) {
+            $this->assertDoesNotMatchRegularExpression('/собствен софтуер|custom software/iu', json_encode(config("$file.plans"), JSON_UNESCAPED_UNICODE), $locale);
+        }
+        [$title, $text] = \App\Support\ProSoftware2027::POINTS[0];
+        $old = ['g_items' => [['groups' => [['title' => 'Управление на каналите, софтуер и кампании', 'points' => [['title' => 'Уебсайт', 'text' => 'а'], ['title' => $title, 'text' => $text], ['title' => $title, 'text' => 'Мой текст']]]]]]];
+        $group = \App\Support\ProSoftware2027::transform($old)['g_items'][0]['groups'][0];
+        $this->assertSame('Управление на каналите и кампании', $group['title']);
+        $this->assertSame([['title' => 'Уебсайт', 'text' => 'а'], ['title' => $title, 'text' => 'Мой текст']], $group['points']);
+    }
 }

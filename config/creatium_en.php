@@ -1292,7 +1292,7 @@ return [
                 'from' => 'from',
                 'monthly' => 400,
                 'yearly' => 4000,
-                'audience' => 'For businesses with a working product that look for predictability. The focus here is not just having a website, but actively attracting new customers every day through Google and Meta ads, dedicated email campaigns and custom software built around the needs of the business.',
+                'audience' => 'For businesses with a working product that look for predictability. The focus here is not just having a website, but actively attracting new customers every day through Google and Meta ads and dedicated email campaigns.',
                 'groups' => [
                     [
                         'title' => 'Marketing strategy and control',
@@ -1303,7 +1303,7 @@ return [
                         ],
                     ],
                     [
-                        'title' => 'Channel management, software and campaigns',
+                        'title' => 'Channel management and campaigns',
                         'points' => [
                             ['title' => 'Clean code website with support', 'text' => 'Building and fully maintaining a fast site, with hosting, security and regular content updates included.'],
                             ['title' => 'AI search optimisation (GEO)', 'text' => 'Fully structuring your information so that your brand becomes the first recommended option in ChatGPT, Gemini and Perplexity.'],
@@ -1311,7 +1311,6 @@ return [
                             ['title' => 'Meta Ads (Facebook and Instagram)', 'text' => 'Building ad campaigns and testing new visuals, videos and texts to attract new customers.'],
                             ['title' => 'Landing pages', 'text' => 'Designing and programming dedicated pages for specific offers and a higher conversion rate.'],
                             ['title' => 'Email marketing to find contacts', 'text' => 'Sending bulk messages and campaigns through a dedicated system to find new potential customers.'],
-                            ['title' => 'Custom software development', 'text' => 'Building custom software modules, scripts and internal tools that automate your workflow.'],
                             ['title' => 'Review management (Google Maps)', 'text' => 'Collecting good reviews systematically, to raise the share of visitors who become customers.'],
                         ],
                     ],
@@ -1960,7 +1959,7 @@ return [
         'faq_kick' => 'Before you decide',
         'faq_title' => 'Questions about the subscription',
         'faq' => [
-            ['q' => 'What do I get for :price per month?', 'a' => 'A website we build and maintain, with hosting, security, technical support and basic technical SEO. The scope depends on the plan and is listed above.'],
+            ['q' => 'What do I get from :price per month?', 'a' => 'A website we build and maintain, with hosting, security, technical support and basic technical SEO. The scope depends on the plan and is listed above.'],
             ['q' => 'Why is there no upfront fee?', 'a' => 'The monthly payments cover the build. That is why the minimum term is :months months. The first payment is due on signing.'],
             ['q' => 'What happens after :months months?', 'a' => 'The subscription continues month by month and ends with 30 days notice. You can also buy the website.'],
             ['q' => 'Can I buy my website?', 'a' => 'Yes, after the minimum term. The buyout price of each standard package is shown above.'],

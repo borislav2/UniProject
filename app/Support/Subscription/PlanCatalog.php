@@ -185,8 +185,8 @@ class PlanCatalog
                 'url' => lroute('packages'),
                 'provider' => ['@id' => \App\Support\Schema::organizationId()],
                 'offers' => ['@type' => 'Offer', 'priceCurrency' => 'EUR', 'url' => lroute('packages'), 'priceSpecification' => [
-                    ['@type' => 'UnitPriceSpecification', 'price' => $plan->monthly, 'priceCurrency' => 'EUR', 'unitCode' => 'MON', 'billingDuration' => 'P1M'],
-                    ['@type' => 'UnitPriceSpecification', 'price' => $plan->yearlyPrice(), 'priceCurrency' => 'EUR', 'unitCode' => 'ANN', 'billingDuration' => 'P1Y'],
+                    ['@type' => 'UnitPriceSpecification', ($plan->price_from ? 'minPrice' : 'price') => $plan->monthly, 'priceCurrency' => 'EUR', 'unitCode' => 'MON', 'billingDuration' => 'P1M'],
+                    ['@type' => 'UnitPriceSpecification', ($plan->price_from ? 'minPrice' : 'price') => $plan->yearlyPrice(), 'priceCurrency' => 'EUR', 'unitCode' => 'ANN', 'billingDuration' => 'P1Y'],
                 ]],
             ];
         }

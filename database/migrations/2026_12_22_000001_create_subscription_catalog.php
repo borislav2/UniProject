@@ -42,7 +42,7 @@ return new class extends Migration
             ['enterprise', 'Enterprise', null, null, true, false, 4],
         ] as [$slug, $name, $monthly, $buyout, $custom, $email, $sort]) {
             DB::table('plans')->insert([
-                'slug' => $slug, 'name' => $name, 'monthly' => $monthly, 'buyout_price' => $buyout, 'is_custom' => $custom,
+                'slug' => $slug, 'name' => $name, 'monthly' => $monthly, 'buyout_price' => $buyout, 'is_custom' => $custom, 'price_from' => ! $custom,
                 'email_forwarding' => $email, 'sort' => $sort, 'is_recommended' => $slug === 'business', 'created_at' => $now, 'updated_at' => $now,
             ]);
         }

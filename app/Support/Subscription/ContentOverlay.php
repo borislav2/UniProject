@@ -83,7 +83,7 @@ class ContentOverlay
             $limits = PlanCatalog::limitLines($plan, $locale);
             $all = array_merge($points, $limits);
             $short = array_merge(PlanCatalog::summary($plan, $locale), $limits);
-            $price = $plan->is_custom ? $t['custom'] : $from . ' ' . PlanCatalog::money($plan->monthly) . ($locale === 'en' ? ' / month' : ' / месец');
+            $price = $plan->is_custom ? $t['custom'] : ($plan->price_from ? $from . ' ' : '') . PlanCatalog::money($plan->monthly) . ($locale === 'en' ? ' / month' : ' / месец');
             $audience = (string) ($plan->audience[$locale] ?? '') ?: ($plan->is_custom ? $t['custom_text'] : '');
             $items[] = [
                 'name' => $plan->name, 'badge' => $plan->is_recommended ? $t['recommended'] : '', 'highlighted' => $plan->is_recommended,
@@ -92,7 +92,7 @@ class ContentOverlay
                 'build_title' => $t['included'], 'build_items' => $all, 'monthly_title' => '', 'monthly_items' => [],
             ];
             $cards[] = [
-                'name' => $plan->name, 'tag' => '', 'from' => $plan->is_custom ? '' : $from,
+                'name' => $plan->name, 'tag' => '', 'from' => $plan->is_custom || ! $plan->price_from ? '' : $from,
                 'monthly' => $plan->is_custom ? null : $plan->monthly, 'yearly' => $plan->yearlyPrice(), 'audience' => $audience,
                 'groups' => array_values(array_filter([
                     ['title' => $t['included'], 'points' => array_map(fn ($p) => ['title' => $p, 'text' => ''], $points)],

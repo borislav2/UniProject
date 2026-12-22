@@ -73,7 +73,7 @@
                                 $subQuote = $subStart ? \App\Support\Subscription\PlanCatalog::quote($subStart, 'monthly', $subStart->min_term_months, false) : null;
                             @endphp
                             @if($subQuote)
-                                <p class="g-sc-terms">{{ strtr($subText['hero_terms'], [':months' => $subStart->min_term_months, ':total' => \App\Support\Subscription\PlanCatalog::money($subQuote['total'])]) }}@if($subStart->buyout_price !== null) {{ strtr($subText['hero_buyout'], [':price' => \App\Support\Subscription\PlanCatalog::money($subStart->buyout_price)]) }}@endif</p>
+                                <p class="g-sc-terms">{{ strtr($subText['hero_terms'], [':months' => $subStart->min_term_months, ':total' => \App\Support\Subscription\PlanCatalog::price($subStart, $subQuote['total'])]) }}@if($subStart->buyout_price !== null) {{ strtr($subText['hero_buyout'], [':price' => \App\Support\Subscription\PlanCatalog::money($subStart->buyout_price)]) }}@endif</p>
                             @endif
                             <p class="g-sc-check"><a href="{{ lroute('site-check') }}">{{ $subText['hero_check'] }}</a></p>
                             @else

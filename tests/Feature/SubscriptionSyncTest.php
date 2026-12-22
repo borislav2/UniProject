@@ -64,7 +64,7 @@ class SubscriptionSyncTest extends TestCase
         $this->on();
         $all = ClientEmails::all();
         $this->assertSame(['offer-start', 'offer-active', 'offer-pro', 'offer-individual'], array_values(array_filter(array_keys($all), fn ($k) => str_starts_with($k, 'offer-'))));
-        $this->assertSame('39', $all['offer-start']['fields']['monthly_price']['default']);
+        $this->assertSame('от 39', $all['offer-start']['fields']['monthly_price']['default']);
         $this->assertSame('', $all['offer-start']['fields']['guarantee']['default']);
         $this->assertStringContainsString('200', \App\Support\OnlineOffers::page($old)['monthly']);
         $this->assertSame('Core Изграждане', \App\Support\OnlineOffers::page($old)['package']);

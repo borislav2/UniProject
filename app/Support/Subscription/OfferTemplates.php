@@ -17,7 +17,7 @@ class OfferTemplates
             if (! ($plan = $plans->get($index))) {
                 continue;
             }
-            $price = $plan->is_custom ? null : PlanCatalog::money($plan->monthly);
+            $price = $plan->is_custom ? null : PlanCatalog::price($plan, $plan->monthly);
             $fields = $base['fields'];
             $set = function (string $field, string $value) use (&$fields) {
                 if (isset($fields[$field])) {
@@ -25,10 +25,10 @@ class OfferTemplates
                 }
             };
             $set('price', '');
-            $set('monthly_price', $plan->is_custom ? 'по оферта' : (string) $plan->monthly);
+            $set('monthly_price', $plan->is_custom ? 'по оферта' : ($plan->price_from ? 'от ' : '') . $plan->monthly);
             $set('monthly_label', $plan->is_custom ? 'Индивидуална оферта' : 'Месечен абонамент');
             $set('payment', 'Без първоначална такса. Първата вноска е при подписване.');
-            $set('yearly_terms', $plan->is_custom ? '' : 'Абонаментът за година напред е ' . PlanCatalog::money($plan->yearlyPrice()) . ', тоест 10 месечни такси за 12 месеца.');
+            $set('yearly_terms', $plan->is_custom ? '' : 'Абонаментът за година напред е ' . PlanCatalog::price($plan, $plan->yearlyPrice()) . ', тоест 10 месечни такси за 12 месеца.');
             $set('subscription_terms', $plan->is_custom ? '' : "Минимален срок {$plan->min_term_months} месеца, после месец за месец с 30 дни предизвестие. Домейнът се плаща от Вас. Откупуване след срока за " . PlanCatalog::money((int) $plan->buyout_price) . '. Отделно се договарят ' . implode(', ', (array) config('creatium.subscription.not_included')) . '.');
             $set('guarantee', '');
             $set('outcomes', implode("\n", array_merge(PlanCatalog::included($plan, 'bg'), PlanCatalog::limitLines($plan, 'bg'))));

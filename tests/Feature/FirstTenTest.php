@@ -105,7 +105,7 @@ class FirstTenTest extends TestCase
     {
         $this->on();
         $home = preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', html_entity_decode(strip_tags($this->get('/')->getContent()))));
-        foreach (['Фирмен сайт от €39 на месец', 'общо €468', 'Откупуване по избор след срока за €249.', 'Вече имате сайт? Проверете го безплатно'] as $needle) {
+        foreach (['Фирмен сайт от €39 на месец', 'общо от €468', 'Откупуване по избор след срока за €249.', 'Вече имате сайт? Проверете го безплатно'] as $needle) {
             $this->assertStringContainsString($needle, $home);
         }
         $this->assertStringNotContainsString('Без първоначална такса', $home);

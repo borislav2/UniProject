@@ -102,7 +102,7 @@
                         <legend>{{ $subText['form_plan'] }}</legend>
                         <div class="g-chips">
                             @foreach($subPlans as $plan)
-                                <label class="g-chip-opt"><input type="radio" name="plan_slug" value="{{ $plan->slug }}" @checked($oldSlug === $plan->slug)><span>{{ $plan->name }} <small>({{ $plan->is_custom ? $subText['custom'] : \App\Support\Subscription\PlanCatalog::money($plan->monthly) . $subText['per_month'] }})</small></span></label>
+                                <label class="g-chip-opt"><input type="radio" name="plan_slug" value="{{ $plan->slug }}" @checked($oldSlug === $plan->slug)><span>{{ $plan->name }} <small>({{ $plan->is_custom ? $subText['custom'] : \App\Support\Subscription\PlanCatalog::price($plan, $plan->monthly) . $subText['per_month'] }})</small></span></label>
                             @endforeach
                             <label class="g-chip-opt"><input type="radio" name="plan_slug" value="unsure" @checked($oldSlug === 'unsure')><span>{{ $subText['form_unsure'] }}</span></label>
                         </div>

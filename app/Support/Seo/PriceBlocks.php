@@ -75,6 +75,7 @@ class PriceBlocks
                 $rows[] = ($en ? '| Larger scope' : '| По-голям обхват') . " | {$custom->name} | $quote |";
             }
             $rows[] = $en ? "| Online shop | not part of the plans | $quote |" : "| Онлайн магазин | не е част от плановете | $quote |";
+            $rows[] = $en ? "| Custom software | not part of the plans | $quote |" : "| Софтуер по поръчка | не е част от плановете | $quote |";
 
             return implode("\n", $rows);
         }
@@ -84,6 +85,7 @@ class PriceBlocks
             $rows[] = '| ' . ($en ? 'Website together with advertising and email' : 'Сайт заедно с реклама и имейли') . ' | ' . GPlans::label($cards[1]) . ' | ' . self::sum($cards[1], $cards[1]['monthly_n']) . ' |';
         }
         $rows[] = $en ? "| Online shop | individual quote | $quote |" : "| Онлайн магазин | индивидуална оферта | $quote |";
+        $rows[] = $en ? "| Custom software | individual quote | $quote |" : "| Софтуер по поръчка | индивидуална оферта | $quote |";
 
         return implode("\n", $rows);
     }
