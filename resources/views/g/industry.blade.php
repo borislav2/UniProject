@@ -97,6 +97,10 @@
     </div>
 </section>
 
+@if($slug === 'malak-biznes')
+<div class="g-wrap">@include('partials.price-article-link', ['slug' => 'kolko-struva-sait-za-malak-biznes-2026', 'text' => __('Как да планирате бюджет за сайт на малък бизнес'), 'class' => 'g-sub-foot'])</div>
+@endif
+
 @include('partials.read-more', ['blogCategory' => $page['blog_category'] ?? null])
 
 <section class="g-s g-tight g-last">

@@ -105,6 +105,10 @@
     </div>
 </section>
 
+@if($slug === 'malak-biznes')
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 my-6">@include('partials.price-article-link', ['slug' => 'kolko-struva-sait-za-malak-biznes-2026', 'text' => __('Как да планирате бюджет за сайт на малък бизнес'), 'class' => 'font-semibold text-brand-700 underline dark:text-brand-300'])</div>
+@endif
+
 @include('partials.read-more', ['blogCategory' => $page['blog_category'] ?? null])
 
 <section class="py-16 md:py-20 bg-brand-50/60 dark:bg-ink-900">

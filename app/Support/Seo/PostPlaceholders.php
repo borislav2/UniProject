@@ -14,6 +14,7 @@ use App\Support\PlanBilling;
  *  [[plan:N:monthly]]     „€200“   (N е номерът на пакета от нула; също yearly, name, label, from, price_line)
  *  [[plan_includes:N]]    какво включва пакетът, по групи
  *  [[free_months]]        колко месеца са безплатни при годишно плащане
+ *  [[price:X]]            готов блок от статията за цената според каталога (answer, types, payments, faq), вж. PriceBlocks
  *
  * Така цената в статията се сменя там, където се сменя на сайта, и никога не остава стара. Непознат или липсващ заместител
  * (например пакет без цена) се маха заедно с мястото си: по-добре празно, отколкото измислена сума. Статия без заместители
@@ -23,7 +24,7 @@ class PostPlaceholders
 {
     public static function has(?string $markdown): bool
     {
-        return $markdown !== null && str_contains($markdown, '[[') && preg_match('/\[\[(plans_table|subscription_table|plan:|plan_includes:|free_months)/', $markdown) === 1;
+        return $markdown !== null && str_contains($markdown, '[[') && preg_match('/\[\[(plans_table|subscription_table|price:|plan:|plan_includes:|free_months)/', $markdown) === 1;
     }
 
     /** Общите суми за 12, 24 и 36 месеца по план, от PlanCatalog. Без включен нов модел редът остава празен. */
@@ -60,6 +61,7 @@ class PostPlaceholders
         $months = PlanBilling::config($plans)['yearly_months'];
         $en = $locale === 'en';
 
+        $markdown = (string) preg_replace_callback('/\[\[price:(\w+)\]\]/', fn ($m) => PriceBlocks::render($m[1], $locale), $markdown);
         $markdown = str_replace('[[free_months]]', (string) (12 - $months), $markdown);
         $markdown = str_replace('[[plans_table]]', self::table($cards, $en), $markdown);
         $markdown = str_replace('[[subscription_table]]', self::subscriptionTable($en), $markdown);

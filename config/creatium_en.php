@@ -555,7 +555,7 @@ return [
             'blog_category' => 'sajtove',
             'slug' => 'website-design', 'icon' => 'code', 'menu' => 'Website design',
             'title' => 'A website that sells',
-            'seo_title' => 'Website design for your business | Creatium Lab',
+            'seo_title' => 'Professional website design and build | Creatium Lab',
             'seo_description' => 'A fast, modern website with enquiry forms, bookings and online payments. Fixed price [[plan:0:from]] [[plan:0:monthly]] a month and your approval before launch.',
             'lead' => 'A fast, modern website that turns visitors into enquiries. You see it on a demo before it goes live.',
             'g_what' => 'We build you a website that loads fast on a phone and leads the visitor to a call, an enquiry or a booking.',

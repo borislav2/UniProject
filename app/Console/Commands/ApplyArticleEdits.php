@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\File;
 
 class ApplyArticleEdits extends Command
 {
-    protected $signature = 'creatium:apply-article-edits {--apply : Записва (първо пази копие)} {--restore : Връща последното копие на тази команда} {--revision= : Номер на копие за --restore} {--set=task1 : task1 или subscription}';
+    protected $signature = 'creatium:apply-article-edits {--apply : Записва (първо пази копие)} {--restore : Връща последното копие на тази команда} {--revision= : Номер на копие за --restore} {--set=task1 : task1, subscription или intent}';
 
     protected $description = 'Статията за бюджета на малък бизнес и връзка от „какво трябва да има сайтът“. Без опции само преглед.';
 
@@ -19,7 +19,7 @@ class ApplyArticleEdits extends Command
     {
         $set = (string) $this->option('set');
         if (! isset(ArticleEdits::SETS[$set])) {
-            $this->error('Непознат набор. Има task1 и subscription.');
+            $this->error('Непознат набор. Има task1, subscription и intent.');
 
             return self::FAILURE;
         }
@@ -40,9 +40,12 @@ class ApplyArticleEdits extends Command
             $this->line(sprintf('%-48s %s  %s', $row['slug'], $row['locale'], $row['status']));
             if ($row['status'] === 'change') {
                 // преглед: сегашният и новият текст (както ще се покаже) в отделни файлове за diff
+                foreach ($row['fields'] as $field => $value) {
+                    $this->line("    $field ще е  $value");
+                }
                 $base = "$dir/{$row['slug']}.{$row['locale']}";
                 File::put("$base.old.md", $row['old']);
-                File::put("$base.new.md", PostPlaceholders::expand($row['body'], $row['locale']));
+                File::put("$base.new.md", PostPlaceholders::expand($row['body'] ?? $row['old'], $row['locale']));
                 $this->line("    diff -u storage/app/seo-previews/{$row['slug']}.{$row['locale']}.old.md storage/app/seo-previews/{$row['slug']}.{$row['locale']}.new.md");
             }
         }

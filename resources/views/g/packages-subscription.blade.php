@@ -163,6 +163,7 @@
         <div class="g-sub-qs">
             @foreach($faq as $item)<details class="g-sub-q" @if($loop->first) open @endif><summary>{{ $item['q'] }}</summary><p>{{ $item['a'] }}</p></details>@endforeach
         </div>
+        @include('partials.price-article-link', ['slug' => 'kolko-struva-sait', 'text' => __('Колко струва изработката на уеб сайт и от какво зависи цената')])
     </div>
 </section>
 

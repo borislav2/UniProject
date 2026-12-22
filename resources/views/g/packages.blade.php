@@ -161,6 +161,7 @@
                 </details>
             @endforeach
         </div>
+        @include('partials.price-article-link', ['slug' => 'kolko-struva-sait', 'text' => __('Колко струва изработката на уеб сайт и от какво зависи цената')])
     </div>
 </section>
 @endif

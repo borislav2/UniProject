@@ -1,0 +1,98 @@
+{
+ "kolko-struva-sait": {
+  "bg": {
+   "body": [
+    [
+     "Изработката на сайт при нас се плаща като месечен абонамент. [[plan:0:label]] е [[plan:0:from]] [[plan:0:monthly]] на месец, [[plan:1:label]] е [[plan:1:from]] [[plan:1:monthly]] на месец, а [[plan:2:label]] е [[plan:2:from]] [[plan:2:monthly]] на месец по индивидуална оферта. Това не е цена само за изработката, а за сайт, хостинг и поддръжка заедно, затова я сравнявайте за една година, а не като единичен разход.",
+     "[[price:answer]]"
+    ],
+    [
+     "## Месечна и годишна цена, как се плаща\n\n- **Месечно** плащате една вноска всеки месец.\n- **Годишно** плащате сумата за цялата година наведнъж и ползвате 12 месеца, а плащате за по-малко.\n- В цената на [[plan:0:label]] са включени сайтът, хостингът и поддръжката. По-високите пакети добавят реклама, имейл комуникация и по-широка работа по видимостта.",
+     "## Цена според вида сайт\n\n[[price:types]]\n\n## Месечна и годишна цена, как се плаща\n\n[[price:payments]]"
+    ],
+    [
+     "### Колко струва изработка на сайт за малък бизнес?\n\nПри нас [[plan:0:label]] е [[plan:0:from]] [[plan:0:monthly]] на месец или [[plan:0:from]] [[plan:0:yearly]] на година при годишно плащане. В цената са сайтът, хостингът и поддръжката. По-сложни нужди, като онлайн магазин или собствен софтуер, се оферират индивидуално.\n\n### Колко струва сайт на месец?\n\n[[plan:0:label]] е [[plan:0:from]] [[plan:0:monthly]], [[plan:1:label]] е [[plan:1:from]] [[plan:1:monthly]], а [[plan:2:label]] е [[plan:2:from]] [[plan:2:monthly]] на месец, по индивидуална оферта. Най-подходящия пакет може да видите на страницата с [цените](/paketi).",
+     "[[price:faq]]"
+    ],
+    [
+     "### Какво е включено в месечната цена?\n\nАбонаментът покрива хостинга, сигурността, редовните архиви и обновления, както и маркетинговите дейности според избрания пакет. Подробният списък е в раздела по-горе и в страницата за [изработка на сайт](/uslugi/izrabotka-na-sait).\n\n",
+     ""
+    ],
+    [
+     "[Поискайте индивидуална оферта](/kontakti#kontakt) и опишете накратко бизнеса си. Ако първо искате да видите как стои сегашният ви сайт, използвайте [безплатната проверка на сайт](/proverka-na-sait). За по-малки фирми има и страница за [сайт за малък бизнес](/izrabotka-na-sait-za-malak-biznes).",
+     "[Поискайте индивидуална оферта](/kontakti#kontakt) и опишете накратко бизнеса си. Ако първо искате да видите как стои сегашният ви сайт, използвайте [безплатната проверка на сайт](/proverka-na-sait). За по-малки фирми има и страница за [сайт за малък бизнес](/izrabotka-na-sait-za-malak-biznes). Как да разпределите бюджета според нуждите си, вижте в [бюджет за сайт на малък бизнес](/blog/kolko-struva-sait-za-malak-biznes-2026)."
+    ]
+   ],
+   "title": [
+    "Колко струва изработката на сайт?",
+    "Колко струва изработката на уеб сайт?"
+   ],
+   "meta_title": [
+    "Колко струва изработка на сайт, от какво зависи цената",
+    "Колко струва изработката на сайт? Цени и примери"
+   ],
+   "excerpt": [
+    "Конкретен отговор за цената на сайт, какво включва всеки пакет, как се различават месечното обслужване и еднократната изработка и какво да има в офертата.",
+    "Цената зависи от обхвата на сайта. По-долу са сумите за месец и за година при нас, какво влиза в тях, какво се плаща отделно и два реални сайта."
+   ]
+  },
+  "en": {
+   "body": [
+    [
+     "Building a website with us is paid as a monthly subscription. [[plan:0:label]] is [[plan:0:from]] [[plan:0:monthly]] a month, [[plan:1:label]] is [[plan:1:from]] [[plan:1:monthly]] a month, and [[plan:2:label]] is [[plan:2:from]] [[plan:2:monthly]] a month by individual quote. That is not a price for the build alone. It covers the website, hosting and maintenance together, so compare it over one year, not as a single cost.",
+     "[[price:answer]]"
+    ],
+    [
+     "## Monthly and yearly price, how payment works\n\n- **Monthly** means one payment every month.\n- **Yearly** means you pay for the whole year at once and use 12 months while paying for fewer.\n- The price of [[plan:0:label]] includes the website, hosting and maintenance. The higher packages add advertising, email communication and broader work on visibility.",
+     "## Price by type of website\n\n[[price:types]]\n\n## Monthly and yearly price, how payment works\n\n[[price:payments]]"
+    ],
+    [
+     "### How much does a website cost for a small business?\n\nWith us [[plan:0:label]] is [[plan:0:from]] [[plan:0:monthly]] a month, or [[plan:0:from]] [[plan:0:yearly]] a year with yearly payment. The website, hosting and maintenance are included. More complex needs, such as an online shop or custom software, are quoted individually.\n\n### How much does a website cost per month?\n\n[[plan:0:label]] is [[plan:0:from]] [[plan:0:monthly]], [[plan:1:label]] is [[plan:1:from]] [[plan:1:monthly]], and [[plan:2:label]] is [[plan:2:from]] [[plan:2:monthly]] a month, by individual quote. You can see the details on the [pricing](/en/packages) page.",
+     "[[price:faq]]"
+    ],
+    [
+     "### What is included in the monthly price?\n\nThe subscription covers hosting, security, regular backups and updates, and the marketing work in the chosen package. The detailed list is in the section above and on the [website design](/en/services/website-design) page.\n\n",
+     ""
+    ]
+   ],
+   "meta_title": [
+    "Website Development Cost and What the Price Depends On",
+    "Website Development Cost, Prices and Examples"
+   ],
+   "excerpt": [
+    "A direct answer on what a website costs, what each package includes, how monthly service differs from a one-time build and what a quote should contain.",
+    "The price depends on the scope of the site. Below are our monthly and yearly prices, what they include, what is paid separately and two real websites."
+   ]
+  }
+ },
+ "kolko-struva-sait-za-malak-biznes-2026": {
+  "bg": {
+   "title": [
+    "Колко струва сайт за малък бизнес през 2026 година",
+    "Как да планирате бюджет за сайт на малък бизнес"
+   ],
+   "meta_title": [
+    "Цена на сайт за малък бизнес през 2026",
+    "Бюджет за сайт на малък бизнес, как да го планирате"
+   ],
+   "meta_description": [
+    "",
+    "Как да разпределите бюджета за сайт на малък бизнес според това какво трябва да прави той и какво може да почака."
+   ]
+  },
+  "en": {
+   "title": [
+    "How Much a Small Business Website Costs in 2026",
+    "How to plan a website budget for a small business"
+   ],
+   "meta_title": [
+    "Small business website cost in 2026",
+    "Small business website budget, how to plan it"
+   ],
+   "meta_description": [
+    "",
+    "How to plan a website budget for a small business around what the site has to do and what can wait until later."
+   ]
+  }
+ }
+}

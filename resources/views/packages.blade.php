@@ -285,6 +285,7 @@
                 @endforeach
             </div>
             <a href="{{ lroute('faq') }}" class="mt-8 inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-900 dark:text-brand-300 dark:hover:text-white">{{ __('Всички въпроси') }} <x-icon name="arrow-right" class="text-xs" /></a>
+            @include('partials.price-article-link', ['slug' => 'kolko-struva-sait', 'text' => __('Колко струва изработката на уеб сайт и от какво зависи цената'), 'class' => 'mt-4 font-semibold text-brand-700 underline dark:text-brand-300'])
         </div>
     </section>
 @endif
