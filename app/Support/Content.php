@@ -137,6 +137,9 @@ class Content
         [$top, $path] = array_pad(explode('.', $key, 2), 2, null);
 
         $value = $this->override($top, $locale) ?? $this->default($top, $locale);
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            $value = \App\Support\Subscription\ContentOverlay::apply($top, $locale, $value);
+        }
 
         return $path === null ? $value : data_get($value, $path);
     }
@@ -150,6 +153,16 @@ class Content
         $locale ??= app()->getLocale();
 
         return (array) $this->get($key, $locale) + (array) $this->default($key, $locale);
+    }
+
+    /** Като withDefaults(), но без абонаментния модел: за админа, вече изпратените оферти и старите пакети. */
+    public function legacy(string $key, ?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+        [$top, $path] = array_pad(explode('.', $key, 2), 2, null);
+        $value = $this->override($top, $locale) ?? $this->default($top, $locale);
+
+        return (array) ($path === null ? $value : data_get($value, $path)) + (array) $this->default($key, $locale);
     }
 
     /** The value from the config files, ignoring admin edits. */
@@ -168,7 +181,13 @@ class Content
     /** SEO overrides for a page ("home", "blog.index", ...), only the filled-in fields. */
     public function seo(string $page, ?string $locale = null): array
     {
-        return array_filter((array) $this->override("seo:$page", $locale ?? app()->getLocale()), 'filled');
+        $seo = array_filter((array) $this->override("seo:$page", $locale ?? app()->getLocale()), 'filled');
+        // При новия модел: пакетите имат ново заглавие и описание; другаде пада само поле със стара цена или име. Записът остава.
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            $seo = $page === 'packages' ? [] : array_filter($seo, fn ($v) => ! is_string($v) || ! preg_match(\App\Support\Subscription\ContentOverlay::STALE, $v));
+        }
+
+        return $seo;
     }
 
     public function save(string $key, string $locale, mixed $value, ?int $userId = null): void

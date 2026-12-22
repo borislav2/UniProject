@@ -16,10 +16,10 @@
         <div class="g-pb-t">
             <span class="g-mono g-pb-k">{{ sprintf('%02d', $n) }} / {{ __('Реален проект') }}</span>
             <{{ $level }} class="g-pb-name">{{ $project->name }}</{{ $level }}>
-            <p class="g-pb-text">{{ $project->description }}</p>
+            <p class="g-pb-text">{{ ($text ?? null) ?: $project->description }}</p>
             <div class="g-pb-links">
                 @if($project->website_url)<a class="g-link" href="{{ $project->website_url }}" target="_blank" rel="noopener">{{ __('Посетете сайта') }} {{ $host }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
-                @if($caseUrl = \App\Support\CaseStudies::urlForProject($project))<a class="g-link" href="{{ $caseUrl }}">{{ __('Как го направихме') }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
+                @if($caseUrl = \App\Support\CaseStudies::urlForProject($project))<a class="g-link" href="{{ $caseUrl }}">{{ ($caseLabel ?? null) ?: __('Как го направихме') }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
                 <a class="g-link g-sub" href="{{ $industryLink['href'] }}">{{ $industryLink['label'] }}</a>
             </div>
         </div>

@@ -520,3 +520,8 @@ html.design-g.dark .g-ph-dark { --g-bg: #15171D; --g-surface: #1C1F27; --g-field
 .design-g .g-prose a.g-btn:hover { color: var(--g-accent-btn-fg); }
 .design-g .g-prose a.g-btn.g-ghost { color: var(--g-ink); }
 .design-g .g-prose a.g-btn.g-ghost:hover { color: var(--g-on-ink); }
+
+/* Subscription model notes on a service and an industry page (CREATIUM_CATALOG=2027) */
+.design-g .g-sub-explain { display: grid; gap: 12px; justify-items: start; margin-top: 28px; border-top: 1px solid var(--g-line); padding-top: 20px; max-width: 46em; }
+.design-g .g-sub-explain h2 { font-size: 1.4rem; }
+.design-g .g-sub-explain ul { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; }

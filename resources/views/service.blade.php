@@ -77,6 +77,8 @@
 </section>
 @endif
 
+@include('partials.service-local-examples')
+
 <section class="py-16 md:py-20 bg-brand-50/60 dark:bg-ink-900">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-brand-950 text-center dark:text-white">{{ __('Често задавани въпроси') }}</h2>
@@ -93,6 +95,10 @@
         </div>
     </div>
 </section>
+
+@if($key === 'website')
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 my-6">@include('partials.price-article-link', ['slug' => 'kolko-struva-sait', 'text' => __('Колко струва изработката на уеб сайт и от какво зависи цената'), 'class' => 'font-semibold text-brand-700 underline dark:text-brand-300'])</div>
+@endif
 
 @include('partials.read-more', ['blogCategory' => $page['blog_category'] ?? null])
 

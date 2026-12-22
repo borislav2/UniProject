@@ -294,5 +294,26 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::middleware('role:admin')->group(function () {
         Route::resource('users', UserController::class);
+        Route::get('plans', [\App\Http\Controllers\Admin\PlanController::class, 'index'])->name('plans.index');
+        Route::get('plans/{plan}/edit', [\App\Http\Controllers\Admin\PlanController::class, 'edit'])->name('plans.edit');
+        Route::put('plans/{plan}', [\App\Http\Controllers\Admin\PlanController::class, 'update'])->name('plans.update');
+        Route::controller(\App\Http\Controllers\Admin\FinanceController::class)->group(function () {
+            Route::get('finance', 'index')->name('finance.index');
+            Route::get('finance/clients', 'clients')->name('finance.clients');
+            Route::post('finance/clients', 'storeClient')->name('finance.clients.store');
+            Route::post('finance/clients/{client}/project', 'linkProject')->name('finance.clients.project');
+            Route::post('finance/clients/{client}/subscriptions', 'storeSubscription')->name('finance.subscriptions.store');
+            Route::post('finance/clients/{client}/payments', 'storePayment')->name('finance.payments.store');
+            Route::post('finance/clients/{client}/bonus', 'bonus')->name('finance.bonus');
+            Route::post('finance/subscriptions/{subscription}/end', 'endSubscription')->name('finance.subscriptions.end');
+            Route::post('finance/payments/{payment}/receive', 'receive')->name('finance.payments.receive');
+            Route::post('finance/payments/{payment}/refund', 'refund')->name('finance.payments.refund');
+            Route::post('finance/expenses', 'storeExpense')->name('finance.expenses');
+            Route::post('finance/funds', 'moveFund')->name('finance.funds');
+            Route::post('finance/goals', 'goals')->name('finance.goals');
+        });
+        Route::get('first-ten', \App\Http\Controllers\Admin\FirstTenController::class)->name('first-ten');
+        Route::get('company', [\App\Http\Controllers\Admin\CompanyController::class, 'edit'])->name('company.edit');
+        Route::put('company', [\App\Http\Controllers\Admin\CompanyController::class, 'update'])->name('company.update');
     });
 });

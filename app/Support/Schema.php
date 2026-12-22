@@ -47,6 +47,11 @@ class Schema
     /** „€200 – €600+“ in both designs (the monthly figures of the packages), taken from the package figures themselves. */
     public static function priceRange(): string
     {
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            $monthly = \App\Support\Subscription\PlanCatalog::plans()->where('is_custom', false)->pluck('monthly')->filter();
+
+            return $monthly->isEmpty() ? '' : '€' . $monthly->min() . ' – €' . $monthly->max() . '+';
+        }
         $plans = app(Content::class)->withDefaults('plans');
         if (\App\Support\Design::is('g')) {
             $from = collect((array) ($plans['g_items'] ?? []))->map(fn ($p) => self::number($p['monthly'] ?? null))->filter()->values();

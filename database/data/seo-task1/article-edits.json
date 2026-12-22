@@ -1,0 +1,62 @@
+{
+ "kolko-struva-sait-za-malak-biznes-2026": {
+  "bg": [
+   [
+    "## Първо се пита какво трябва да прави сайтът\n\nСалон за красота във Варна, на който трябва само да се виждат услугите, цените, адресът и бутон за обаждане, има съвсем различна задача от автосервиз в Бургас, който иска клиентите да си запазват час онлайн. Първият сайт е сравнително лесен. Вторият изисква система за резервации, която трябва да се свърже със заетостта на сервиза и да изпраща потвърждения.\n\nКолкото повече действия очаквате от посетителя, толкова повече работа има зад кулисите. Формата за запитване е малка задача. Онлайн плащане, регистрация на клиенти или календар със свободни часове са значително по-големи.\n\n## Колко страници и колко текст има\n\nСайт от пет страници се прави по-бързо от сайт с четиридесет. Но броят не е всичко. Важно е кой пише текстовете и кой подготвя снимките. Ако вие сами предоставите готови, ясни текстове и добри снимки, работата се ускорява. Ако разчитате екипът да ги измисли, да ги напише и да организира снимане, това са допълнителни часове труд на няколко различни хора.\n\nМного оферти изглеждат евтини точно защото приемат, че текстовете и снимките вече са готови. После се оказва, че това е най-трудната част и тя е останала за вас.\n\n## Дизайнът по ваша мярка срещу готов шаблон\n\nГотовият шаблон е като конфекция. Подхожда на много хора, струва по-малко и е готов бързо. Дизайнът по поръчка е като шито по мярка, защото се прави специално за вашия бизнес, вашите цветове и вашия начин на работа. Той отнема повече време и затова струва повече.\n\nНито единият вариант не е по принцип по-добър. Един адвокат или зъболекар често има полза от дизайн, който предава сериозност и доверие. Малък семеен пансион в Банско може да се справи отлично с добре настроен шаблон, стига снимките на къщата да са хубави.\n\n## Какво не се вижда, но се плаща\n\nЧаст от цената отива за неща, които посетителят не забелязва, но които решават дали сайтът ще работи добре. Тук влиза скоростта на зареждане, правилното показване на телефон, основната подредба, която помага на Google да разбере за какво е страницата, и сигурността на връзката.\n\nКъм това се добавят домейнът и хостингът, които почти винаги се плащат всяка година отделно от изработката. Попитайте изрично какво е включено, как се подновява и кой е собственик на домейна. Домейнът трябва да е на ваше име, а не на името на изпълнителя.\n\n## Поддръжката след пускането\n\nСайтът не е нещо, което се прави веднъж и се забравя. Системите се обновяват, сертификатите изтичат, понякога нещо се чупи след промяна в браузърите. Ако никой не следи това, един ден сайтът просто спира да работи, а вие научавате от клиент.\n\nЗатова при всяка оферта е добре да попитате какво става след пускането, кой отговаря при проблем и колко време отнема отговорът. Някои хора предпочитат да плащат ежемесечно и да знаят, че някой се грижи за сайта, а други държат на еднократна цена и сами поемат риска. И двата подхода са законни, важно е да знаете кой от тях избирате.\n\n",
+    "## Три примерни ситуации\n\nИзберете онази, която прилича най-много на вашия бизнес. Това са примерни ситуации за ориентир, не са наши клиенти. Общите неща, които оформят цената, описахме в [колко струва изработката на сайт](/blog/kolko-struva-sait).\n\n### Местна услуга, която чака запитвания\n\nНапример водопроводчик, който работи в един град.\n\n- **Минимумът** е ясно какво правите и къде, услугите с по няколко думи, телефон с едно натискане, снимки от реална работа и кратка форма за запитване.\n- **Може да почака** блог, отделна страница за всеки квартал, онлайн записване на час и второ езиково издание.\n- **Оскъпява** писането на текстове и снимането от нулата, много отделни страници и системата за часове, която трябва да познава заетостта ви.\n\nКак изглежда услугата за такъв бизнес, показваме на страницата за [сайт за малък бизнес](/izrabotka-na-sait-za-malak-biznes).\n\n### Къща за гости със запитване за дати\n\nНапример няколко стаи в планинско село.\n\n- **Минимумът** е стаите със снимки и удобства, правилата за настаняване, къде се намирате, телефон и форма с дати и брой гости, която вие потвърждавате.\n- **Може да почака** плащане с карта, втори език и отделни страници за всяка забележителност наоколо.\n- **Оскъпява** календарът, който трябва да се синхронизира с други платформи, сезонни цени с много изключения и професионалното снимане.\n\n### Малък каталог със заявка за продукт\n\nНапример ателие, което прави мебели по поръчка.\n\n- **Минимумът** е категории, по една страница за всеки продукт със снимка и описание и бутон за заявка, който изпраща кой продукт е избран.\n- **Може да почака** количка, онлайн плащане и складови наличности.\n- **Оскъпяват** стотиците продукти с варианти, връзката със склад или счетоводна програма и преводът на целия каталог.\n\n"
+   ],
+   [
+    "Пакетът Core Изграждане е от €200 на месец.",
+    "Пакетът [[plan:0:label]] е [[plan:0:from]] [[plan:0:monthly]] на месец."
+   ],
+   [
+    "Пакетът Pro Ускорение е от €400 на месец.",
+    "Пакетът [[plan:1:label]] е [[plan:1:from]] [[plan:1:monthly]] на месец."
+   ],
+   [
+    "Пакетът Enterprise Партньорство е от €600 на месец и се определя с оферта.",
+    "Пакетът [[plan:2:label]] е [[plan:2:from]] [[plan:2:monthly]] на месец и се определя с оферта."
+   ],
+   [
+    "Ако платите за цяла година, плащате за 10 месеца вместо за 12. Така годишните суми са €2 000, €4 000 и €6 000 за трите пакета.",
+    "Ако платите за цяла година, [[free_months]] месеца са безплатни. Така годишните суми са [[plan:0:from]] [[plan:0:yearly]], [[plan:1:from]] [[plan:1:yearly]] и [[plan:2:from]] [[plan:2:yearly]] за трите пакета."
+   ]
+  ],
+  "en": [
+   [
+    "## First you ask what the site must do\n\nA beauty salon in Varna that only needs to show its services, prices, address and a call button has a very different task from a car service in Burgas that wants customers to book a time online. The first site is fairly simple. The second needs a booking system that connects to the workshop's schedule and sends confirmations.\n\nThe more actions you expect from a visitor, the more work there is behind the scenes. An enquiry form is a small task. Online payment, customer registration or a calendar of free slots are considerably bigger.\n\n## How many pages and how much text there is\n\nA site of five pages is built faster than one of forty. But the number is not everything. It matters who writes the texts and who prepares the photos. If you provide ready, clear texts and good photos yourself, the work speeds up. If you expect the team to invent the texts, write them and organise a photo shoot, that is extra hours of work by several different people.\n\nMany quotes look cheap precisely because they assume that the texts and photos are already done. Then it turns out that this is the hardest part and it has been left to you.\n\n## A design made for you or a ready template\n\nA ready template is like off the peg clothing. It suits many people, costs less and is ready quickly. A custom design is like a tailored suit, because it is made specially for your business, your colours and your way of working. It takes more time and therefore costs more.\n\nNeither option is better in principle. A lawyer or a dentist often benefits from a design that conveys seriousness and trust. A small family guest house in Bansko can do very well with a well set up template, as long as the photos of the house are good.\n\n## What you cannot see but still pay for\n\nPart of the price goes to things the visitor does not notice but which decide whether the site works well. This includes loading speed, correct display on a phone, the underlying structure that helps Google understand what a page is about, and the security of the connection.\n\nOn top of that come the domain and the hosting, which are almost always paid every year separately from the build. Ask explicitly what is included, how it renews and who owns the domain. The domain should be in your name and not in the name of the contractor.\n\n## Maintenance after launch\n\nA website is not something you make once and forget. Systems are updated, certificates expire, and sometimes something breaks after a change in the browsers. If nobody watches this, one day the site simply stops working and you find out from a customer.\n\nSo with every quote it is good to ask what happens after launch, who is responsible when there is a problem and how long the reply takes. Some people prefer to pay monthly and know that someone looks after the site, and others prefer a one time price and take the risk themselves. Both approaches are legitimate, and what matters is that you know which one you are choosing.\n\n",
+    "## Three example situations\n\nPick the one closest to your business. They are examples to help you decide, not our clients. The general things that shape the price are described in [how much website development costs](/en/blog/how-much-does-a-website-cost).\n\n### A local service waiting for inquiries\n\nFor example a plumber who works in one town.\n\n- **The minimum** is a clear statement of what you do and where, your services in a few words each, a phone number that dials with one tap, photos of real work and a short inquiry form.\n- **It can wait** a blog, a separate page for every neighbourhood, online time booking and a second language.\n- **It raises the cost** writing texts and taking photos from scratch, many separate pages and a booking system that has to know when you are busy.\n\n### A guest house taking date requests\n\nFor example a few rooms in a mountain village.\n\n- **The minimum** is the rooms with photos and amenities, the house rules, where you are, a phone number and a form with dates and number of guests that you confirm yourself.\n- **It can wait** card payment, a second language and separate pages for every sight nearby.\n- **It raises the cost** a calendar that has to sync with other platforms, seasonal prices with many exceptions and professional photography.\n\n### A small catalog with product requests\n\nFor example a workshop that makes furniture to order.\n\n- **The minimum** is categories, one page per product with a photo and description and a request button that sends which product was chosen.\n- **It can wait** a shopping cart, online payment and stock levels.\n- **It raises the cost** hundreds of products with variants, a link to a warehouse or accounting system and translating the whole catalog.\n\n"
+   ],
+   [
+    "The Core Build package is from €200 a month.",
+    "The [[plan:0:label]] package is [[plan:0:from]] [[plan:0:monthly]] a month."
+   ],
+   [
+    "The Pro Accelerate package is from €400 a month.",
+    "The [[plan:1:label]] package is [[plan:1:from]] [[plan:1:monthly]] a month."
+   ],
+   [
+    "The Enterprise Partnership package is from €600 a month and is set by an offer.",
+    "The [[plan:2:label]] package is [[plan:2:from]] [[plan:2:monthly]] a month and is set by an offer."
+   ],
+   [
+    "If you pay for a whole year, you pay for 10 months instead of 12. That makes the yearly amounts €2,000, €4,000 and €6,000 for the three packages.",
+    "If you pay for a whole year, [[free_months]] months are free. That makes the yearly amounts [[plan:0:from]] [[plan:0:yearly]], [[plan:1:from]] [[plan:1:yearly]] and [[plan:2:from]] [[plan:2:yearly]] for the three packages."
+   ]
+  ]
+ },
+ "kakvo-tryabva-da-ima-saytat-na-malak-biznes": {
+  "bg": [
+   [
+    "## Чести въпроси",
+    "Ако се чудите колко ще струва всичко това, три примерни ситуации с минимума и нещата, които могат да почакат, описахме в [бюджета за сайт на малък бизнес](/blog/kolko-struva-sait-za-malak-biznes-2026).\n\n## Чести въпроси"
+   ]
+  ],
+  "en": [
+   [
+    "## Frequently asked questions",
+    "If you wonder what all this would cost, three example situations with the minimum and what can wait are described in [the budget for a small business website](/en/blog/small-business-website-cost-2026).\n\n## Frequently asked questions"
+   ]
+  ]
+ }
+}

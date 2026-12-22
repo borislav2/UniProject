@@ -12,18 +12,29 @@ use App\Models\Post;
  */
 class ArticleLinks2026
 {
-    public static function data(): array
+    /** Наборите от връзки: всеки със свой файл и свое име на копията, за да се връщат поотделно. */
+    public const SETS = [
+        'phase1' => ['file' => 'data/seo-phase1/article-links.php', 'label' => 'article-links-2026'],
+        'phase21' => ['file' => 'data/seo-phase2/article-links.php', 'label' => 'article-links-phase2-1'],
+    ];
+
+    public static function data(string $set = 'phase1'): array
     {
-        return require database_path('data/seo-phase1/article-links.php');
+        return require database_path(self::SETS[$set]['file']);
+    }
+
+    public static function label(string $set = 'phase1'): string
+    {
+        return self::SETS[$set]['label'];
     }
 
     /**
      * @return list<array{slug: string, locale: string, status: string, text: string, body: ?string}> status: add, present, no-heading, no-post, no-locale
      */
-    public static function plan(): array
+    public static function plan(string $set = 'phase1'): array
     {
         $out = [];
-        foreach (self::data() as $slug => $locales) {
+        foreach (self::data($set) as $slug => $locales) {
             $post = Post::query()->where('slug->bg', $slug)->first();
             foreach ($locales as $locale => $item) {
                 $row = ['slug' => $slug, 'locale' => $locale, 'status' => 'add', 'text' => $item['text'], 'body' => null];
@@ -55,12 +66,12 @@ class ArticleLinks2026
     }
 
     /** Записва планираното и връща номерата на копията по статия. */
-    public static function apply(array $plan): array
+    public static function apply(array $plan, string $set = 'phase1'): array
     {
         $ids = [];
         foreach (collect($plan)->where('status', 'add')->groupBy('slug') as $slug => $rows) {
             $post = Post::query()->where('slug->bg', $slug)->first();
-            $ids[$slug] = PostRevisions::save($post, 'article-links-2026');
+            $ids[$slug] = PostRevisions::save($post, self::label($set));
             $body = (array) $post->body;
             foreach ($rows as $row) {
                 $body[$row['locale']] = $row['body'];

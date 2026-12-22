@@ -69,7 +69,7 @@ class LlmsFull
         $plans = app(Content::class)->withDefaults('plans', $locale);
         $trust = collect((array) ($plans['trust'] ?? []));
         $trustText = fn (string $icon) => trim((string) ($trust->firstWhere('icon', $icon)['text'] ?? ''));
-        $questions = collect((array) site('questions'))->filter(fn ($q) => filled($q['q'] ?? null) && filled($q['a'] ?? null));
+        $questions = collect(\App\Support\Faq::all())->filter(fn ($q) => filled($q['q'] ?? null) && filled($q['a'] ?? null));
         $ads = $questions->first(fn ($q) => preg_match('/Рекламният бюджет|ad budget/ui', $q['q']));
         $guarantee = (array) ($plans['guarantee'] ?? []);
         $reportSentence = '';
@@ -107,7 +107,7 @@ class LlmsFull
 
     public static function cacheKey(string $locale): string
     {
-        return 'llms-full:' . $locale;
+        return 'llms-full:' . $locale . (\App\Support\Subscription\PlanCatalog::active() ? ':2027' : '');
     }
 
     public static function flush(): void
@@ -142,6 +142,12 @@ class LlmsFull
             foreach (GPlans::cards($plans) as $card) {
                 $yearly = $locale === 'en' ? 'When paid yearly ' . $card['yearly'] . ' a year, 2 months free' : 'При годишно плащане ' . $card['yearly'] . ' на година, 2 месеца безплатно';
                 $lines[] = '- ' . GPlans::label($card) . '. ' . GPlans::priceLine($card) . (filled($card['yearly']) ? '. ' . $yearly : '') . (filled($card['audience']) ? '. ' . rtrim($card['audience'], '.') : '');
+                // При абонаментния модел асистентът получава и обхвата с лимитите на всеки план.
+                if (\App\Support\Subscription\PlanCatalog::active()) {
+                    foreach ((array) ($card['groups'] ?? []) as $group) {
+                        $lines[] = '  - ' . $group['title'] . '. ' . implode(', ', array_column($group['points'], 'title'));
+                    }
+                }
             }
 
             return $lines;
@@ -263,13 +269,19 @@ class LlmsFull
         $l[] = '';
         $l[] = '## ' . $t['packages'];
         $l[] = '';
-        $l[] = $t['price_model'];
+        $l[] = (\App\Support\Subscription\PlanCatalog::active() ? \App\Support\Subscription\PlanCatalog::fill((string) config($locale === 'en' ? 'creatium_en.subscription.lead' : 'creatium.subscription.lead')) : $t['price_model']);
         $l[] = '';
         array_push($l, ...self::planLines($content->withDefaults('plans', $locale), $g, $locale));
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            $l[] = '';
+            foreach ((array) ($content->withDefaults('plans', $locale)['terms'] ?? []) as $term) {
+                $l[] = '- ' . $term['title'] . '. ' . $term['text'];
+            }
+        }
         $l[] = '- ' . $t['all_packages'] . ' ' . lroute('packages');
 
         // FAQ
-        $questions = array_values(array_filter((array) site('questions'), fn ($q) => filled($q['q'] ?? null) && filled($q['a'] ?? null)));
+        $questions = array_values(array_filter(\App\Support\Faq::all(), fn ($q) => filled($q['q'] ?? null) && filled($q['a'] ?? null)));
         if ($questions) {
             $l[] = '';
             $l[] = '## ' . $t['faq'];

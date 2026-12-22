@@ -28,6 +28,10 @@ class DemoSitesTest extends TestCase
 
             // Nothing on the page (title and toast included) calls it a demo, a concept, a sample or made up.
             $html = $response->getContent();
+            // SEO фаза 2.1: a single discreet note says it is a demonstration; nothing else may call it that.
+            $note = 'Демонстрационен сайт. Посочените цени и данни са примерни.';
+            $this->assertSame(1, substr_count($html, $note), $demo['slug'] . ' has the note once');
+            $html = str_replace($note, '', $html);
             $text = mb_strtolower($this->visibleText($html) . ' ' . (preg_match('#<title>(.*?)</title>#s', $html, $m) ? $m[1] : '') . ' ' . (preg_match('#id="demo-toast"[^>]*>(.*?)</div>#s', $html, $t) ? $t[1] : ''));
             foreach (['демо', 'концепц', 'измисл', 'примерен', 'примерн'] as $word) {
                 $this->assertStringNotContainsString($word, $text, $demo['slug'] . ': ' . $word);

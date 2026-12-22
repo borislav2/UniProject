@@ -8,6 +8,9 @@
 
 @push('head')
 @include('partials.home-ld')
+@if(\App\Support\Subscription\PlanCatalog::active())
+@vite(['resources/css/g-sub.css'])
+@endif
 @vite(['resources/js/g-scroll.js', 'resources/js/g-3d.js'])
 <link rel="preload" href="{{ rescue(fn () => \Illuminate\Support\Facades\Vite::asset('resources/fonts/g/geologica-wordmark.woff2'), '', false) }}" as="font" type="font/woff2" crossorigin>
 @vite(['resources/js/g-kreo.js'])
@@ -38,6 +41,10 @@
     $reviewCount = (int) ($reviews['count'] ?? 0);
     $testimonials = collect((array) ($trust['testimonials'] ?? []))->filter(fn ($t) => filled($t['quote'] ?? null))->values();
     $results = collect((array) ($trust['results'] ?? []))->filter(fn ($r) => filled($r['value'] ?? null) && filled($r['text'] ?? null))->values();
+    // The subscription model (CREATIUM_CATALOG=2027): its own hero text and buttons, and its plan cards.
+    $subOn = \App\Support\Subscription\PlanCatalog::active();
+    $subText = $subOn ? (array) site('subscription') : [];
+
     $hasProof = $reviewCount > 0 || $testimonials->isNotEmpty() || $results->isNotEmpty();
 
 @endphp
@@ -53,6 +60,23 @@
                     <div class="g-sc-hero">
                         <div class="g-sc-wm" aria-hidden="true">Creat<span class="g-sc-i">ı<span class="g-pin g-pin-rest"><b></b><i></i></span></span>um <b>Lab</b></div>
                         <div class="g-sc-ht">
+                            @if($subOn)
+                            @php $subAccent = \App\Support\Subscription\PlanCatalog::fill($subText['hero_accent']); @endphp
+                            <h1 class="g-h">{!! str_replace(e($subAccent), '<em>' . e($subAccent) . '</em>', e(\App\Support\Subscription\PlanCatalog::fill($subText['hero_title']))) !!}</h1>
+                            <p class="g-sc-lead">{{ $subText['hero_lead'] }}</p>
+                            <div class="g-sc-btns">
+                                <a class="g-btn" href="{{ lroute('packages') }}">{{ $subText['hero_packages'] }}<i></i></a>
+                                <a class="g-btn g-ghost" href="#proekti">{{ $subText['hero_projects'] }}<i></i></a>
+                            </div>
+                            @php
+                                $subStart = \App\Support\Subscription\PlanCatalog::plans()->where('is_custom', false)->sortBy('monthly')->first();
+                                $subQuote = $subStart ? \App\Support\Subscription\PlanCatalog::quote($subStart, 'monthly', $subStart->min_term_months, false) : null;
+                            @endphp
+                            @if($subQuote)
+                                <p class="g-sc-terms">{{ strtr($subText['hero_terms'], [':months' => $subStart->min_term_months, ':total' => \App\Support\Subscription\PlanCatalog::price($subStart, $subQuote['total'])]) }}@if($subStart->buyout_price !== null) {{ strtr($subText['hero_buyout'], [':price' => \App\Support\Subscription\PlanCatalog::money($subStart->buyout_price)]) }}@endif</p>
+                            @endif
+                            <p class="g-sc-check"><a href="{{ lroute('site-check') }}">{{ $subText['hero_check'] }}</a></p>
+                            @else
                             <h1 class="g-h">{!! $accent($hero['title'], $hero['accent'] ?? []) !!}</h1>
                             @if(filled($heroLead))<p class="g-sc-lead">{{ $heroLead }}</p>@endif
                             <div class="g-sc-btns">
@@ -64,6 +88,7 @@
                                 <a href="{{ lroute('packages') }}">{{ __('Цени и пакети') }}</a>
                                 <a href="{{ lroute('services') }}">{{ __('Основни услуги') }}</a>
                             </nav>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -72,22 +97,30 @@
     </div>
 </section>
 
-{{-- The six services as a two column hairline list under the hero --}}
-@if($parts->isNotEmpty())
-<section class="g-s g-svc-home" aria-label="{{ __('Услуги') }}">
-    <div class="g-wrap">
-        <nav class="g-parts">
-            @foreach($parts as $part)
-                <a href="{{ $part['href'] }}"><b>{{ $part['label'] }}</b>@if(filled($part['text']))<small>{{ $part['text'] }}</small>@endif</a>
-            @endforeach
-        </nav>
-    </div>
-</section>
-@endif
+{{-- With the subscription model the projects follow the first screen and the services come after them. --}}
+@unless($subOn)
+@include('partials.g.home-services')
+@endunless
 
 {{-- Projects right after the hero: the real public projects as bands (at most two, the same partial as /proekti, a laptop and a phone that scroll);
      without any real project the earlier cards of the industry sites stay, so the block is never empty. --}}
-@php $homeBands = $projects->take(2)->values(); @endphp
+@php
+    $homeBands = $projects->take(2)->values();
+    $subCases = [];
+    if ($subOn) {
+        // The two case study projects first, each with its short text and a link to its page.
+        foreach (['pokrivi-burgas', 'lasepro'] as $slug) {
+            $match = (string) config("creatium.case_studies.$slug.match");
+            if ($found = $projects->first(fn ($p) => str_ends_with((string) parse_url((string) $p->website_url, PHP_URL_HOST), $match))) {
+                $subCases[$found->id] = $subText['projects'][$slug];
+            }
+        }
+        $homeBands = $projects->sortByDesc(fn ($p) => isset($subCases[$p->id]))->take(2)->values();
+        if (count($subCases) === 2) {
+            $homeBands = collect(array_keys($subCases))->map(fn ($id) => $projects->firstWhere('id', $id));
+        }
+    }
+@endphp
 @if($homeBands->isNotEmpty())
 @push('head')
 @vite('resources/js/g-portfolio.js')
@@ -103,7 +136,7 @@
         </div>
     </div>
     @foreach($homeBands as $project)
-        @include('partials.g.project-band', ['project' => $project, 'n' => $loop->iteration, 'level' => 'h3', 'priority' => false])
+        @include('partials.g.project-band', ['project' => $project, 'n' => $loop->iteration, 'level' => 'h3', 'priority' => false, 'text' => $subCases[$project->id] ?? null, 'caseLabel' => isset($subCases[$project->id]) ? $subText['project_button'] : null])
     @endforeach
     <div class="g-pbm">
         <div class="g-wrap g-more">
@@ -172,10 +205,22 @@ $industryLink = g_industry_link($demo);
 </section>
 @endif
 
+@if($subOn)
+@include('partials.g.home-services')
+@endif
+
 {{-- How we work: the four steps of the website service told with Kreo (a sticky 3D story on a wide screen, a list with stills elsewhere) --}}
 @include('partials.g.kreo-story')
 
 {{-- Packages: three equal cards, monthly or yearly, with the groups of what is included --}}
+@if($subOn)
+<section class="g-s" id="paketi">
+    <div class="g-wrap">
+        <div class="g-sh"><span class="g-mono g-kick">{{ $subText['kick'] }}</span><h2 class="g-h">{{ $subText['title'] }}</h2></div>
+        <div data-billing="monthly">@include('partials.g.sub-cards')</div>
+    </div>
+</section>
+@else
 <section class="g-s" id="paketi">
     <div class="g-wrap">
         <div class="g-sh">
@@ -185,6 +230,7 @@ $industryLink = g_industry_link($demo);
         @include('partials.g.plan-cards', ['gTilt' => true])
     </div>
 </section>
+@endif
 
 {{-- Proof: rendered only when there is a Google rating, a testimonial or a result (nothing is made up) --}}
 @if($hasProof)

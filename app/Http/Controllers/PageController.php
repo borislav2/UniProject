@@ -34,6 +34,9 @@ class PageController extends Controller
         // and hreflang until design G is the public design, when it becomes a normal indexable page by itself.
         $notYetPublic = ! empty($pages[$key]['g_only']) && ! \App\Support\Design::is('g');
 
+        // Цената в описанието идва от `plans` (заместител в config), за meta, og и JSON-LD наведнъж.
+        $pages[$key]['seo_description'] = \App\Support\Seo\PostPlaceholders::inline($pages[$key]['seo_description']);
+
         return gview('service', [
             'noindex' => $notYetPublic,
             'key' => $key,
@@ -56,6 +59,10 @@ class PageController extends Controller
         $demo = $page && isset($page['demo']) ? collect(site('demos'))->firstWhere('slug', $page['demo']) : null;
         abort_unless($page && ($demo || ! isset($page['demo'])), 404);
         $content = $demo ?? $page;
+        // Въпроси само за страницата за бранша (не за демо сайта): видими и в FAQPage, защото двата изгледа ползват $content['faq'].
+        if (! empty($page['faq_extra'])) {
+            $content['faq'] = array_merge((array) ($content['faq'] ?? []), $page['faq_extra']);
+        }
 
         $alternates = ['bg' => route('industry', $slug), 'en' => self::serviceUrl('website', 'en')];
 
@@ -83,10 +90,14 @@ class PageController extends Controller
 
     public function packages()
     {
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            return view('g.packages-subscription');
+        }
+
         // New top-level keys (trust, compare, steps...) show even after an older admin save of the block.
         $plans = app(\App\Support\Content::class)->withDefaults('plans');
         $selected = request()->integer('paket', -1);
-        $faq = \App\Support\Plans::faq($plans, (array) site('questions'));
+        $faq = \App\Support\Plans::faq($plans, \App\Support\Faq::all());
 
         // Картите показват само годишния абонамент (собствениците, ноември 2026), без превключвател и без ?plashtane.
         $billing = \App\Support\PlanBilling::config($plans);
@@ -122,7 +133,7 @@ class PageController extends Controller
     /** Често задавани въпроси: отделна страница, по теми („group“), с FAQPage данни за Google. */
     public function faq()
     {
-        $questions = collect(site('questions') ?? [])->filter(fn ($item) => filled($item['q'] ?? null) && filled($item['a'] ?? null));
+        $questions = collect(\App\Support\Faq::all())->filter(fn ($item) => filled($item['q'] ?? null) && filled($item['a'] ?? null));
 
         return gview('faq', ['groups' => $questions->groupBy(fn ($item) => $item['group'] ?? '')]);
     }
@@ -133,6 +144,11 @@ class PageController extends Controller
      */
     public function presentation()
     {
+        // Абонаментният модел има своя презентация, смятана от PlanCatalog. Старата остава непроменена.
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            return view('presentation-subscription');
+        }
+
         return view('presentation', [
             'hero' => site('home_hero'),
             'problem' => site('home_problem'),
@@ -278,6 +294,9 @@ class PageController extends Controller
         $lines[] = '';
         $plansBg = app(\App\Support\Content::class)->withDefaults('plans', 'bg');
         array_push($lines, ...\App\Support\Geo\LlmsFull::planLines($plansBg, $g));
+        if (\App\Support\Subscription\PlanCatalog::active()) {
+            $lines[] = '- ' . config('creatium.subscription.not_included_title') . '. ' . implode(', ', (array) config('creatium.subscription.not_included')) . '.';
+        }
         $lines[] = '- Всички пакети на ' . lroute('packages', [], 'bg');
         $lines[] = '';
         $lines[] = '## ' . \App\Support\Geo\TeamFacts::heading('bg');

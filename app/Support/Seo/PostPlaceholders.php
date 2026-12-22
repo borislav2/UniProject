@@ -14,6 +14,7 @@ use App\Support\PlanBilling;
  *  [[plan:N:monthly]]     „€200“   (N е номерът на пакета от нула; също yearly, name, label, from, price_line)
  *  [[plan_includes:N]]    какво включва пакетът, по групи
  *  [[free_months]]        колко месеца са безплатни при годишно плащане
+ *  [[price:X]]            готов блок от статията за цената според каталога (answer, types, payments, faq), вж. PriceBlocks
  *
  * Така цената в статията се сменя там, където се сменя на сайта, и никога не остава стара. Непознат или липсващ заместител
  * (например пакет без цена) се маха заедно с мястото си: по-добре празно, отколкото измислена сума. Статия без заместители
@@ -23,7 +24,29 @@ class PostPlaceholders
 {
     public static function has(?string $markdown): bool
     {
-        return $markdown !== null && str_contains($markdown, '[[') && preg_match('/\[\[(plans_table|plan:|plan_includes:|free_months)/', $markdown) === 1;
+        return $markdown !== null && str_contains($markdown, '[[') && preg_match('/\[\[(plans_table|subscription_table|price:|plan:|plan_includes:|free_months)/', $markdown) === 1;
+    }
+
+    /** Общите суми за 12, 24 и 36 месеца по план, от PlanCatalog. Без включен нов модел редът остава празен. */
+    private static function subscriptionTable(bool $en): string
+    {
+        $catalog = \App\Support\Subscription\PlanCatalog::class;
+        if (! $catalog::active()) {
+            return '';
+        }
+        $head = $en ? '| Package | 12 months | 24 months | 36 months | With a buyout |' : '| Пакет | 12 месеца | 24 месеца | 36 месеца | С откупуване |';
+        $rows = [$head, '| --- | --- | --- | --- | --- |'];
+        foreach ($catalog::plans()->where('is_custom', false) as $plan) {
+            $cells = [];
+            foreach ($catalog::PERIODS as $months) {
+                $q = $catalog::quote($plan, 'monthly', $months, false);
+                $cells[] = $q ? $catalog::price($plan, $q['total']) : '';
+            }
+            $buy = $catalog::quote($plan, 'monthly', $plan->min_term_months, true);
+            $rows[] = '| ' . $plan->name . ' | ' . implode(' | ', $cells) . ' | ' . ($buy ? $catalog::price($plan, $buy['total']) : '') . ' |';
+        }
+
+        return implode("\n", $rows);
     }
 
     public static function expand(?string $markdown, ?string $locale = null): string
@@ -38,8 +61,10 @@ class PostPlaceholders
         $months = PlanBilling::config($plans)['yearly_months'];
         $en = $locale === 'en';
 
+        $markdown = (string) preg_replace_callback('/\[\[price:(\w+)\]\]/', fn ($m) => PriceBlocks::render($m[1], $locale), $markdown);
         $markdown = str_replace('[[free_months]]', (string) (12 - $months), $markdown);
         $markdown = str_replace('[[plans_table]]', self::table($cards, $en), $markdown);
+        $markdown = str_replace('[[subscription_table]]', self::subscriptionTable($en), $markdown);
         $markdown = preg_replace_callback('/\[\[plan_includes:(\d+)\]\]/', fn ($m) => self::includes($cards[(int) $m[1]] ?? null), $markdown);
 
         return (string) preg_replace_callback('/\[\[plan:(\d+):(\w+)\]\]/', function ($m) use ($cards) {
@@ -55,6 +80,16 @@ class PostPlaceholders
                 default => '',
             } : '';
         }, $markdown);
+    }
+
+    /**
+     * Кратък текст извън статия (отговор на въпрос, мета описание). Празно „от“ не оставя двоен интервал.
+     */
+    public static function inline(?string $text): string
+    {
+        $text = (string) $text;
+
+        return self::has($text) ? (string) preg_replace('/ {2,}/', ' ', self::expand($text)) : $text;
     }
 
     /** @param list<array<string, mixed>> $cards */

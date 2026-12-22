@@ -14,7 +14,7 @@ class FaqResponder
     public static function pairs(): array
     {
         $pairs = self::topics();
-        foreach (site('questions') ?? [] as $item) {
+        foreach (\App\Support\Faq::all() as $item) {
             $pairs[] = [$item['q'], $item['a']];
         }
         foreach (site('service_pages') ?? [] as $page) {

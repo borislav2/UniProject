@@ -23,6 +23,10 @@
 
     @yield('content')
 
+    {{-- SEO фаза 2.1: дискретно обозначение, поискано от собствениците. Стои веднага след сайта на примерния бизнес, преди раздела с истинския пакет на Creatium Lab,
+         за да не изглежда, че и нашите цени са примерни. --}}
+    <p data-demo-note class="px-4 py-3 text-center font-sans text-xs text-gray-500 bg-white">Демонстрационен сайт. Посочените цени и данни са примерни.</p>
+
     @includeWhen(! empty($demo['problems']), \App\Support\Design::is('g') ? 'partials.demo-case-g' : 'partials.demo-case')
 
     <div class="bg-[#0f1a2b] text-white font-sans">

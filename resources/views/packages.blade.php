@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', __('Цена за изработка на сайт с пакети от €200'))
+@section('title', __('Пакети и цени за уебсайт и маркетинг'))
 @section('meta_description', __('Core Изграждане от €200/месец, Pro Ускорение от €400/месец и Enterprise Партньорство от €600/месец. Фиксирана цена и 2 месеца безплатно при годишен план.'))
 
 @php
@@ -285,6 +285,7 @@
                 @endforeach
             </div>
             <a href="{{ lroute('faq') }}" class="mt-8 inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-900 dark:text-brand-300 dark:hover:text-white">{{ __('Всички въпроси') }} <x-icon name="arrow-right" class="text-xs" /></a>
+            @include('partials.price-article-link', ['slug' => 'kolko-struva-sait', 'text' => __('Колко струва изработката на уеб сайт и от какво зависи цената'), 'class' => 'mt-4 font-semibold text-brand-700 underline dark:text-brand-300'])
         </div>
     </section>
 @endif

@@ -88,6 +88,8 @@
 </section>
 @endif
 
+@include('partials.service-local-examples')
+
 <section class="g-s g-tight g-svc-sec">
     <div class="g-wrap g-sys">
         <div class="g-sh">
@@ -118,10 +120,17 @@
             <div class="g-cta">
                 <a class="g-btn" href="{{ lroute('contact') }}#konsultatsiya">{{ __('Запазете час за разговор') }}</a>
                 <a class="g-btn g-ghost" href="{{ lroute('packages') }}">{{ __('Вижте пакетите') }}</a>
+                @if(\App\Support\Subscription\PlanCatalog::active() && request()->routeIs('services.show', 'en.services.show') && ($page['menu'] ?? '') === ((array) site('service_pages'))['website']['menu'])
+                    <div class="g-sub-explain"><h2 class="g-h">{{ ((array) site('subscription'))['service_title'] }}</h2><p>{{ \App\Support\Subscription\PlanCatalog::fill(((array) site('subscription'))['service_text']) }}</p></div>
+                @endif
             </div>
         </div>
     </div>
 </section>
+
+@if($key === 'website')
+<div class="g-wrap">@include('partials.price-article-link', ['slug' => 'kolko-struva-sait', 'text' => __('Колко струва изработката на уеб сайт и от какво зависи цената')])</div>
+@endif
 
 @if($key === 'website' && app()->getLocale() === 'bg')
 <section class="g-s g-tight">
