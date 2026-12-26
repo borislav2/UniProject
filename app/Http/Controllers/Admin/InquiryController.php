@@ -71,11 +71,12 @@ class InquiryController extends Controller
         ]);
     }
 
-    public function read(Project $project)
+    /** Извиква се от бутона и на заден план, когато редът се отвори за първи път. */
+    public function read(Request $request, Project $project)
     {
         $this->website($project)->forceFill(['read_at' => $project->read_at ?? now(), 'first_viewed_at' => $project->first_viewed_at ?? now()])->save();
 
-        return back();
+        return $request->expectsJson() ? response()->noContent() : back();
     }
 
     public function unread(Project $project)

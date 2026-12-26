@@ -156,6 +156,12 @@ class Project extends Model
         return $this->isOpenLead() && $this->next_action_at && $this->next_action_at->isPast();
     }
 
+    /** Името на човека или бизнеса без представката, с която се записват запитванията. */
+    public function customerName(): string
+    {
+        return preg_replace('/^(Запитване( за оферта)? от |Проверка на сайт: )/u', '', (string) $this->name);
+    }
+
     public function scopeOpenLeads(Builder $query): Builder
     {
         return $query->whereIn('stage', self::OPEN_STAGES);

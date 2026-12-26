@@ -52,15 +52,15 @@ class AdminSimplifyTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/data-adm-help="[^"]+"\s+open/', $html);
     }
 
-    public function test_brand_menu_has_subscriptions_and_seo_and_the_new_button_is_not_hidden_on_phone(): void
+    public function test_brand_menu_has_finance_and_seo_and_the_new_button_is_not_hidden_on_phone(): void
     {
         $html = $this->actingAs($this->person('brand', 'Мария'))->get('/admin/dnes')->assertOk()->getContent();
         $nav = substr($html, strpos($html, 'class="adm-nav"'));
-        $main = explode('class="adm-more"', $nav, 2)[0];
+        $main = substr($nav, 0, strpos($nav, 'adm-side-foot'));
 
-        $this->assertStringContainsString('Абонаменти', $main);
+        $this->assertStringContainsString('Финанси', $main);
         $this->assertStringContainsString('href="' . route('admin.seo.index') . '"', $main);
-        $this->assertStringContainsString('href="' . route('admin.clients.index') . '"', $main);
+        $this->assertStringContainsString('href="' . route('admin.finance.index') . '"', $main);
         $this->assertStringNotContainsString('adm-menu adm-hide-sm" data-adm-menu>' . "\n" . '                    <summary class="adm-btn sm adm-new"', $html);
         $this->assertStringContainsString('adm-new', $html);
     }

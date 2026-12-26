@@ -248,6 +248,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('outreach/{prospect}', [OutreachController::class, 'update'])->name('outreach.update');
     Route::post('outreach/{prospect}/lead', [OutreachController::class, 'toLead'])->name('outreach.lead');
 
+    Route::get('projects/badeshti', [ProjectController::class, 'future'])->name('projects.future');
     Route::get('projects/search', [ProjectController::class, 'search'])->name('projects.search');
     Route::get('projects/{project}/brif', [ProjectController::class, 'brief'])->whereNumber('project')->name('projects.brief');
     Route::patch('projects/{project}/pipeline', [ProjectController::class, 'pipeline'])->name('projects.pipeline');

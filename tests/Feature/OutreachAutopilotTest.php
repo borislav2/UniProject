@@ -430,9 +430,10 @@ class OutreachAutopilotTest extends TestCase
         $this->prospect(['company' => 'Menu Firm']);
         $this->prospect(['company' => 'Second Firm']);
 
-        $menu = collect(Profiles::menu('sales'))->flatten(1)->pluck('route')->all();
-        $this->assertContains('admin.outreach.queue', $menu);
-        $this->assertGreaterThan(array_search('admin.outreach.index', $menu), array_search('admin.outreach.queue', $menu));
+        // Един ред „Проекти“ с брояча на чакащите писма; самият екран е таб в „Потенциални клиенти“.
+        $projects = collect(Profiles::menu('sales'))->flatten(1)->firstWhere('label', 'Проекти');
+        $this->assertContains('queue', $projects['badges']);
+        $this->actingAs($user)->get('/admin/outreach')->assertSee(route('admin.outreach.queue'), false);
         $this->assertSame('sales-queue', Profiles::todaySections('sales')[''][0]);
 
         $today = $this->actingAs($user)->get('/admin/dnes?user=all')->assertOk();

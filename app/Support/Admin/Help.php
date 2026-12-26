@@ -47,7 +47,7 @@ class Help
             ],
         ],
         'admin.site-checks' => [
-            'title' => 'Проверки на сайт',
+            'title' => 'Използване на тула',
             'what' => 'Хората, които са пуснали безплатната проверка на сайта си от нашия сайт. Всяка заявка получава автоматичен отчет на имейла до минути и личен преглед от специалист от нас до два работни дни.',
             'why' => 'Проверката показва какво не е наред при тях и е естествен повод да им се обадим или пишем. Личният преглед е обещание към клиента, затова има срок.',
             'steps' => [
@@ -85,6 +85,16 @@ class Help
                 'Променете каквото е нужно, например статус, срок или адрес на сайта.',
                 'Отметнете „публичен“ само за завършени проекти, които искате да се виждат на сайта.',
                 'Запазете.',
+            ],
+        ],
+        'admin.projects.future' => [
+            'title' => 'Бъдещи клиенти',
+            'what' => 'Хората, с които вече говорим, но още не са се съгласили.',
+            'why' => 'Тук се вижда кой чака обаждане или оферта и коя следваща стъпка е най-скоро.',
+            'steps' => [
+                'Започнете от горе, там са най-близките стъпки. Просрочените са в червено.',
+                'Отворете реда, за да видите историята и да запишете какво сте се разбрали.',
+                'Когато човекът се съгласи, сменете етапа на „Спечелен“ и той минава в „Сегашни клиенти“.',
             ],
         ],
         'admin.projects' => [
@@ -511,25 +521,18 @@ class Help
     public static function sections(): array
     {
         $extra = [
-            'admin.seo.index' => ['admin.seo.posts', 'admin.seo.health', 'admin.seo.keywords', 'admin.seo.ai'],
-            'admin.outreach.calls.index' => [],
-        ];
-        $labels = [
-            'admin.seo.posts' => 'SEO, Статии',
-            'admin.seo.health' => 'SEO, SEO здраве',
-            'admin.seo.keywords' => 'SEO, Ключови думи',
-            'admin.seo.ai' => 'SEO, AI споменавания',
+            'admin.seo.index' => ['admin.seo.posts' => 'SEO, Статии', 'admin.seo.health' => 'SEO, SEO здраве', 'admin.seo.keywords' => 'SEO, Ключови думи', 'admin.seo.ai' => 'SEO, AI споменавания'],
+            'admin.outreach.index' => ['admin.outreach.search.index' => 'Търсене на бизнеси', 'admin.outreach.queue' => 'За одобрение', 'admin.outreach.calls.index' => 'Без сайт, за обаждане', 'admin.outreach.calls.next' => 'Следващо обаждане', 'admin.linkedin.index' => 'LinkedIn', 'admin.outreach.autopilot' => 'Автопилот'],
         ];
         $out = [];
         foreach (Profiles::menu('all', true) as $group => $items) {
-            foreach ($items as $item) {
-                $help = self::forRoute($item['route']);
-                if (! $help) {
-                    continue;
-                }
-                $out[$group][] = ['label' => $item['label'], 'route' => $item['route'], 'help' => $help];
-                foreach ($extra[$item['route']] ?? [] as $route) {
-                    $out[$group][] = ['label' => $labels[$route], 'route' => $route, 'help' => self::forRoute($route)];
+            foreach ($items as $section) {
+                foreach ($section['tabs'] as $item) {
+                    foreach ([$item['route'] => $item['label']] + ($extra[$item['route']] ?? []) as $route => $label) {
+                        if ($help = self::forRoute($route)) {
+                            $out[$group][] = ['label' => $label, 'route' => $route, 'help' => $help];
+                        }
+                    }
                 }
             }
         }

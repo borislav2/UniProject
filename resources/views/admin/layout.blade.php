@@ -23,18 +23,15 @@
     $profileKey = $me->profile();
     $canUsers = $me->isAdmin();
     $menu = \App\Support\Admin\Profiles::menu($profileKey, $canUsers);
-    $others = \App\Support\Admin\Profiles::others($profileKey, $canUsers);
     $isActive = fn (array $item) => request()->routeIs(...$item['match']);
     $current = null;
     $currentGroup = null;
-    foreach ([$menu, $others] as $part) {
-        foreach ($part as $group => $items) {
-            foreach ($items as $item) {
-                if (! $current && $isActive($item)) { $current = $item; $currentGroup = $group; }
-            }
+    foreach ($menu as $group => $items) {
+        foreach ($items as $item) {
+            if (! $current && $isActive($item)) { $current = $item; $currentGroup = $group; }
         }
     }
-    $moreOpen = $current && collect($others)->flatten(1)->contains(fn ($i) => $i['route'] === $current['route']);
+    $sum = fn (array $keys) => array_sum(array_map(fn ($key) => \App\Support\Admin\Badges::get($key), $keys));
     $title = trim($__env->yieldContent('title', 'Админ'));
     $bottom = \App\Support\Admin\Profiles::phoneNav($profileKey);
     $quick = \App\Support\Admin\Profiles::quickActions($profileKey);
@@ -53,7 +50,7 @@
                 @foreach($menu as $group => $items)
                     @if($group !== '')<p class="adm-group">{{ $group }}</p>@endif
                     @foreach($items as $item)
-                        @php $count = \App\Support\Admin\Badges::get($item['badge']); @endphp
+                        @php $count = $sum($item['badges']); @endphp
                         <a href="{{ route($item['route']) }}" class="adm-link" @if($isActive($item)) aria-current="page" @endif>
                             <x-icon name="{{ $item['icon'] }}" />
                             <span class="adm-label">{{ $item['label'] }}</span>
@@ -61,24 +58,6 @@
                         </a>
                     @endforeach
                 @endforeach
-
-                @if($others)
-                    {{-- Разделите извън профила не са заключени: стоят тук и излизат в търсенето (Ctrl+K). --}}
-                    <details class="adm-more" @if($moreOpen) open @endif>
-                        <summary>Всички раздели <x-icon name="chevron-down" /></summary>
-                        @foreach($others as $group => $items)
-                            @if($group !== '')<p class="adm-group">{{ $group }}</p>@endif
-                            @foreach($items as $item)
-                                @php $count = \App\Support\Admin\Badges::get($item['badge']); @endphp
-                                <a href="{{ route($item['route']) }}" class="adm-link" @if($isActive($item)) aria-current="page" @endif>
-                                    <x-icon name="{{ $item['icon'] }}" />
-                                    <span class="adm-label">{{ $item['label'] }}</span>
-                                    @if($count > 0)<span class="adm-badge">{{ $count }}</span>@endif
-                                </a>
-                            @endforeach
-                        @endforeach
-                    </details>
-                @endif
             </nav>
 
             <div class="adm-side-foot">
@@ -165,6 +144,16 @@
 
                 @if(session('error'))
                     <div class="adm-flash err" role="alert">{{ session('error') }}</div>
+                @endif
+
+                @if($current && count($current['tabs']) > 1)
+                    {{-- Екраните на раздела: стояха по отделно в менюто, сега са табове. --}}
+                    <nav class="adm-tabs" aria-label="{{ $current['label'] }}">
+                        @foreach($current['tabs'] as $tab)
+                            @php $count = \App\Support\Admin\Badges::get($tab['badge']); @endphp
+                            <a href="{{ route($tab['route']) }}" @if($isActive($tab)) aria-current="page" @endif>{{ $tab['label'] }}@if($count > 0)<span class="adm-badge">{{ $count }}</span>@endif</a>
+                        @endforeach
+                    </nav>
                 @endif
 
                 @include('admin.partials.help')

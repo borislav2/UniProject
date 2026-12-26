@@ -1,6 +1,6 @@
 @extends('admin.layout')
 
-@section('title', $kind === 'site-check' ? 'Проверки на сайт' : 'Запитвания')
+@section('title', $kind === 'site-check' ? 'Използване на тула' : 'Запитвания')
 
 @php
     $pill = fn (bool $active) => 'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold border ' . ($active ? 'bg-gray-800 text-white border-gray-800' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50');
@@ -15,16 +15,6 @@
         <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Сървърът е с <code class="rounded bg-yellow-100 px-1">MAIL_MAILER={{ config('mail.default') }}</code>: писмата само се записват в лога. Пуснете на сървъра <code class="rounded bg-yellow-100 px-1">bash deploy/configure-mail.sh</code> (стъпките са в DEPLOY.md, раздел „Имейл“).</p></details>
     </div>
 @endif
-
-<p class="mb-4 text-sm text-gray-600">
-    @if($kind === 'site-check')
-        Хората, които пуснаха безплатната проверка на сайта си. Отгоре на всяка карта е обобщението: какво не е наред на сайта им. Това е поводът да се свържете. Освен автоматичния отчет всяка нова проверка има личен преглед от специалист до два работни дни: срокът е в картата, просроченият е в червено, а бутонът „Изпрати личния преглед“ отваря попълнено писмо.
-    @else
-        Запитвания от формата за контакт и „Получете оферта“ от пакетите. Проверките на сайт са в <a href="{{ route('admin.site-checks.index') }}" class="font-semibold text-blue-600 hover:underline">„Проверки на сайт“</a>, а чатът в <a href="{{ route('admin.chats.index') }}" class="font-semibold text-blue-600 hover:underline">„Чат разговори“</a>.
-    @endif
-</p>
-
-<p class="mb-3 text-sm text-gray-600">Какво казваме по телефона и какво отговаряме на възраженията е в панела „Сценарий“ на всяка карта. <a href="{{ route('admin.scripts') }}" class="font-semibold text-blue-600 hover:underline">Редактирай сценариите и дежурството</a>.</p>
 
 {{-- Етапи: всяко запитване минава Ново → Свързахме се → Оферта → Спечелен / Загубен. --}}
 <nav class="mb-3 flex flex-wrap gap-2 text-sm" aria-label="Етап">
@@ -50,16 +40,12 @@
     @endif
 </div>
 
-<div class="mb-4 flex flex-wrap gap-4 text-xs text-gray-500">
-    <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border-l-4 border-blue-600 bg-blue-50"></span> Ново, още непрочетено</span>
-    <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border-l-4 border-gray-300 bg-white"></span> Прочетено</span>
-</div>
-
-<div class="space-y-4">
+<div class="crm">
+    <div class="crm-head crm-inq" aria-hidden="true"><span>Час</span><span>Кой</span><span>Какво иска</span><span>Етап</span><span>Кой го води</span><span></span></div>
     @forelse($inquiries as $inquiry)
         @include('admin.inquiries._card', ['inquiry' => $inquiry])
     @empty
-        <div class="rounded-lg bg-white p-8 text-center text-gray-500 shadow">
+        <div class="p-8 text-center text-gray-500">
             @if($unreadOnly)
                 Няма непрочетени {{ $kind === 'site-check' ? 'проверки' : 'запитвания' }}.
             @elseif($kind === 'site-check')
@@ -72,4 +58,24 @@
 </div>
 
 <div class="mt-6">{{ $inquiries->links() }}</div>
+<p class="mt-4 text-sm text-gray-600"><a href="{{ route('admin.scripts') }}" class="font-semibold text-blue-600 hover:underline">Сценарии за разговор и дежурство</a></p>
+
+@push('scripts')
+<script>
+    // Отвореното запитване става прочетено, без презареждане.
+    document.querySelectorAll('details[data-read-url]').forEach(function (row) {
+        row.addEventListener('toggle', function () {
+            if (!row.open || !row.dataset.readUrl) return;
+            var url = row.dataset.readUrl;
+            delete row.dataset.readUrl;
+            fetch(url, { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' } })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); row.classList.remove('is-new'); })
+                .catch(function () { row.dataset.readUrl = url; });
+        });
+    });
+    // Връзка от „Днес“ или Telegram към точно едно запитване (#lead-12) го отваря.
+    var target = location.hash.indexOf('#lead-') === 0 && document.getElementById(location.hash.slice(1));
+    if (target) target.open = true;
+</script>
+@endpush
 @endsection

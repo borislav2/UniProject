@@ -65,7 +65,7 @@ class AdminTeamTest extends TestCase
             ->assertSee('Няма sitemap')->assertSee('70')
             ->assertDontSee('Формата');
 
-        $this->actingAs($admin)->get('/admin')->assertSee('Проверки на сайт');
+        $this->actingAs($admin)->get('/admin/inquiries')->assertSee('Използване на тула');
     }
 
     public function test_stage_tabs_and_unread_filter(): void

@@ -65,7 +65,7 @@ class OutreachTest extends TestCase
     public function test_guests_cannot_reach_it_and_it_is_in_the_menu(): void
     {
         $this->get('/admin/outreach')->assertRedirect('/login');
-        $this->actingAs($this->admin())->get('/admin')->assertSee('Потенциални клиенти');
+        $this->actingAs($this->admin())->get('/admin/projects')->assertSee('Потенциални клиенти');
     }
 
     public function test_harvey_csv_is_imported_with_duplicates_and_bad_rows_handled(): void

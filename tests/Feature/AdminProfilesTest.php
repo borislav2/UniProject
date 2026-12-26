@@ -33,60 +33,57 @@ class AdminProfilesTest extends TestCase
         return \App\Models\Category::value('id');
     }
 
-    /** @return array{0: string, 1: string} основното меню и „Всички раздели“ */
-    private function menus(User $user, string $path = '/admin/dnes'): array
+    private function sideMenu(User $user, string $path = '/admin/dnes'): string
     {
         $html = $this->actingAs($user)->get($path)->assertOk()->getContent();
         $nav = substr($html, strpos($html, 'class="adm-nav"'));
-        $nav = substr($nav, 0, strpos($nav, 'adm-side-foot'));
-        $parts = explode('class="adm-more"', $nav, 2);
 
-        return [$parts[0], $parts[1] ?? ''];
+        return substr($nav, 0, strpos($nav, 'adm-side-foot'));
     }
 
-    public function test_each_profile_menu_has_its_sections_and_the_rest_sit_under_all_sections(): void
+    public function test_the_side_menu_is_short_and_the_same_for_every_profile(): void
     {
+        foreach (['all', 'dev', 'sales', 'brand'] as $profile) {
+            $nav = $this->sideMenu($this->person($profile, 'admin', "Човек $profile"));
+            preg_match_all('#<span class="adm-label">([^<]+)</span>#', $nav, $m);
+            $this->assertSame(['Днес', 'Запитвания', 'Проекти', 'Възможности', 'SEO', 'Статистика', 'Отговори на отзиви', 'Блог', 'Текстове по страниците', 'Финанси', 'Настройки'], $m[1], $profile);
+        }
+    }
+
+    public function test_the_other_screens_are_tabs_inside_their_section(): void
+    {
+        $user = $this->person('all');
         $cases = [
-            'dev' => [['Проекти', 'Абонаменти', 'Проверки на сайт', 'Здраве на системата'], ['Запитвания', 'Блог', 'Имейли до клиенти', 'Потенциални клиенти']],
-            'sales' => [['Запитвания', 'Потенциални клиенти', 'Търсене на бизнеси', 'Без сайт, за обаждане', 'Следващо обаждане', 'Чат разговори', 'Статистика', 'SEO'], ['Блог', 'Абонаменти', 'Здраве на системата', 'LinkedIn']],
-            'brand' => [['Блог', 'Категории на блога', 'Имейли до клиенти', 'Абонаменти', 'LinkedIn', 'Отговори на отзиви', 'Текстове по страниците', 'SEO'], ['Запитвания', 'Проекти', 'Потенциални клиенти', 'Статистика']],
+            '/admin/inquiries' => ['Запитвания', 'Имейли до клиенти', 'Чат разговори', 'Използване на тула'],
+            '/admin/projects' => ['Сегашни клиенти', 'Бъдещи клиенти', 'Потенциални клиенти'],
+            '/admin/posts' => ['Статии', 'Календар', 'Категории'],
+            '/admin/finance' => ['Финанси', 'Месечни клиенти', 'Планове и цени', 'Първите 10'],
+            '/admin/zdrave' => ['Здраве на системата', 'Потребители', 'Фирмени данни', 'Категории на проекти', 'Технологии', 'Моят профил'],
         ];
-
-        foreach ($cases as $profile => [$own, $hidden]) {
-            [$main, $more] = $this->menus($this->person($profile, 'admin', "Човек $profile"));
-            $this->assertStringContainsString('Днес', $main);
-            foreach ($own as $label) {
-                $this->assertStringContainsString($label, $main, "$profile: $label should be in the main menu");
-                $this->assertStringNotContainsString($label, $more, "$profile: $label should not be repeated under all sections");
+        foreach ($cases as $url => $labels) {
+            $html = $this->actingAs($user)->get($url)->assertOk()->getContent();
+            $tabs = substr($html, strpos($html, 'class="adm-tabs"'));
+            $tabs = substr($tabs, 0, strpos($tabs, '</nav>'));
+            foreach ($labels as $label) {
+                $this->assertStringContainsString($label, $tabs, "$url: $label");
             }
-            foreach ($hidden as $label) {
-                $this->assertStringNotContainsString($label, $main, "$profile: $label must not be in the main menu");
-                $this->assertStringContainsString($label, $more, "$profile: $label should be under all sections");
-            }
-            $this->assertStringContainsString('Всички раздели', $main . 'class="adm-more"' . $more);
+            $this->assertSame(1, substr_count($tabs, 'aria-current="page"'), $url);
         }
     }
 
-    public function test_master_profile_shows_everything_grouped_without_the_extra_group(): void
+    public function test_admin_only_screens_are_not_offered_to_other_roles(): void
     {
-        [$main, $more] = $this->menus($this->person('all'));
-
-        foreach (['Запитвания', 'Проекти', 'Блог', 'Потребители', 'Здраве на системата', 'LinkedIn', 'Статистика'] as $label) {
-            $this->assertStringContainsString($label, $main);
+        $tabs = fn (bool $admin) => collect(Profiles::menu('all', $admin))->flatten(1)->flatMap(fn ($section) => array_column($section['tabs'], 'route'))->all();
+        foreach (['admin.users.index', 'admin.finance.index', 'admin.plans.index', 'admin.first-ten', 'admin.company.edit'] as $route) {
+            $this->assertNotContains($route, $tabs(false));
+            $this->assertContains($route, $tabs(true));
         }
-        $this->assertSame('', $more);
-        $this->assertStringNotContainsString('Всички раздели', $main);
+        // Плащанията на месечните клиенти остават за целия екип, вътре във „Финанси“.
+        $this->assertContains('admin.clients.index', $tabs(false));
+        $this->actingAs($this->person('all', 'developer'))->get('/admin/abonamenti')->assertOk();
     }
 
-    public function test_user_management_link_needs_the_admin_role_even_when_the_profile_is_all(): void
-    {
-        [$main, $more] = $this->menus($this->person('all', 'developer'));
-        $this->assertStringNotContainsString('Потребители', $main . $more);
-        [$main, $more] = $this->menus($this->person('dev', 'admin', 'Друг'));
-        $this->assertStringContainsString('Потребители', $more);
-    }
-
-    public function test_sections_outside_the_profile_are_hidden_but_not_locked(): void
+    public function test_no_section_is_locked_by_the_profile(): void
     {
         $dev = $this->person('dev', 'developer');
         foreach (['/admin/inquiries', '/admin/posts', '/admin/outreach', '/admin/statistika', '/admin/emails'] as $url) {
@@ -94,9 +91,7 @@ class AdminProfilesTest extends TestCase
         }
         // Правата остават: потребителите са само за роля admin.
         $this->actingAs($dev)->get('/admin/users')->assertForbidden();
-        // Скритият раздел се отваря, а групата „Всички раздели“ го маркира като текущ и е отворена.
-        $html = $this->actingAs($dev)->get('/admin/inquiries')->getContent();
-        $this->assertMatchesRegularExpression('/<details class="adm-more"\s+open/', $html);
+        $this->assertMatchesRegularExpression('#href="[^"]*/admin/inquiries" class="adm-link"\s+aria-current="page"#', $this->sideMenu($dev, '/admin/emails'));
     }
 
     public function test_profile_select_is_only_in_the_user_forms_and_is_saved(): void

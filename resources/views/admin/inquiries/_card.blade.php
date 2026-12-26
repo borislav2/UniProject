@@ -1,27 +1,37 @@
 {{--
-    Една карта в „Запитвания“ / „Проверки на сайт“ ($inquiry, $notifyEmail).
-    Непрочетено: синя лента и син фон с етикет „Ново“; прочетено: бяла карта със сива лента.
+    Един ред в „Запитвания“ / „Използване на тула“ ($inquiry, $notifyEmail): кога, кой, какво иска, етап и кой го води.
+    Отварянето на реда показва всичко и отбелязва запитването като прочетено (скриптът е в index.blade.php).
     Проверка на сайт: най-отгоре е обобщението (оценка и какво не е наред) вместо съобщение.
 --}}
 @php
-    $customer = preg_replace('/^(Запитване( за оферта)? от |Проверка на сайт: )/u', '', $inquiry->name);
+    $customer = $inquiry->customerName();
+    $at = $inquiry->created_at->timezone('Europe/Sofia');
     $isNew = ! $inquiry->read_at;
     $summary = $inquiry->siteCheckSummary();
     $hours = (int) $inquiry->created_at->diffInHours(now());
     $waiting = $hours < 1 ? 'преди малко' : ($hours < 24 ? "преди {$hours} ч" : 'преди ' . intdiv($hours, 24) . ' дни');
 @endphp
-<article class="rounded-lg shadow p-5 border-l-8 {{ $isNew ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-200' : 'border-gray-200 bg-white' }}" @if($isNew) data-unread @endif>
+<details class="crm-row {{ $isNew ? 'is-new' : '' }}" id="lead-{{ $inquiry->id }}" @if($isNew) data-unread data-read-url="{{ route('admin.inquiries.read', $inquiry) }}" @endif>
+    <summary class="crm-line crm-inq">
+        <span class="crm-when"><b>{{ $at->format('H:i') }}</b><small>{{ $at->isToday() ? 'днес' : ($at->isYesterday() ? 'вчера' : $at->format('d.m.Y')) }}</small></span>
+        <span class="crm-who"><b>{{ $customer }}</b><small>{{ $inquiry->client_phone ?: $inquiry->client_email }}</small></span>
+        <span class="crm-what">
+            @if($summary)
+                {{ preg_replace('#^https?://#', '', (string) $summary['domain']) }}<small>{{ ! empty($summary['pending']) ? 'Проверката още тече' : ($summary['failed'] || $summary['score'] === null ? 'Проверката не успя' : 'Оценка ' . $summary['score'] . ' от 100') }}</small>
+            @else
+                {{ $inquiry->service ? \Illuminate\Support\Str::limit($inquiry->serviceLabel(), 70) : 'Запитване' }}<small>{{ \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', (string) $inquiry->description), 90) }}</small>
+            @endif
+        </span>
+        <span>@if($inquiry->stage)<span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $inquiry->stageClass() }}">{{ $inquiry->stageLabel() }}</span>@endif</span>
+        <span class="crm-owner">{{ $inquiry->assignee?->name ?? 'Без човек' }}</span>
+        <x-icon name="chevron-down" />
+    </summary>
+    <div class="crm-body">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
-            <h3 class="flex flex-wrap items-center gap-2 text-lg {{ $isNew ? 'font-extrabold text-gray-900' : 'font-semibold text-gray-800' }}">
-                @if($isNew)<span class="inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white"><span class="h-1.5 w-1.5 rounded-full bg-white"></span> Непрочетено</span>@endif
-                {{ $customer }}
-                @if($inquiry->stage)<span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $inquiry->stageClass() }}">{{ $inquiry->stageLabel() }}</span>@endif
-                @if($inquiry->isOverdue())<span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">Просрочена стъпка</span>@endif
-            </h3>
-            <p class="mt-1 text-sm {{ $isNew && $hours >= 4 ? 'font-semibold text-red-600' : 'text-gray-500' }}">
-                {{ $inquiry->created_at->timezone('Europe/Sofia')->format('d.m.Y H:i') }} · {{ $waiting }}@if($isNew && $hours >= 4) · чака отговор@endif
-                @unless($isNew)<span class="ml-1 text-gray-400">· прочетено</span>@endunless
+            <p class="text-sm {{ $isNew && $hours >= 4 ? 'font-semibold text-red-600' : 'text-gray-600' }}">
+                {{ $at->format('d.m.Y H:i') }} · {{ $waiting }}@if($isNew && $hours >= 4) · чака отговор@endif
+                @if($inquiry->isOverdue())<span class="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">Просрочена стъпка</span>@endif
             </p>
             @include('admin.partials.business-notice', ['matches' => ($matches ?? [])[$inquiry->id] ?? collect()])
         </div>
@@ -188,4 +198,5 @@
             <a href="{{ route('admin.client-emails.index', ['project' => $inquiry->id]) }}" class="adm-btn sm"><x-icon name="paper-plane" class="text-xs" /> Изпрати имейл</a>
         </div>
     </div>
-</article>
+    </div>
+</details>

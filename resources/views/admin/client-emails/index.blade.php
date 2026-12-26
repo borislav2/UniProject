@@ -25,48 +25,25 @@
     @endforeach
 </div>
 
-<h3 class="text-base font-bold text-gray-900 mb-3">Изпратени</h3>
-<div class="overflow-x-auto rounded-lg bg-white shadow">
-    <table class="min-w-full text-sm">
-        <thead class="bg-gray-50 text-left text-gray-600">
-            <tr>
-                <th class="px-4 py-3 font-semibold">Дата</th>
-                <th class="px-4 py-3 font-semibold">До</th>
-                <th class="px-4 py-3 font-semibold">Шаблон</th>
-                <th class="px-4 py-3 font-semibold">Клиент</th>
-                <th class="px-4 py-3 font-semibold">От</th>
-                <th class="px-4 py-3 font-semibold">Статус</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-            @forelse($emails as $email)
-                <tr>
-                    <td class="px-4 py-3 whitespace-nowrap text-gray-600">{{ $email->created_at->format('d.m.Y H:i') }}</td>
-                    <td class="px-4 py-3">{{ $email->to_email }}</td>
-                    <td class="px-4 py-3">{{ $email->templateLabel() }}@if($email->attachment_name)<span class="block text-xs text-gray-500" title="Прикачен PDF">+ {{ $email->attachment_name }}</span>@endif
-                        @if($email->sent_at && isset($templates[$email->template]))<a href="{{ route('admin.client-emails.create', ['template' => $email->template, 'from' => $email->id] + ($email->project_id ? ['project' => $email->project_id] : [])) }}" class="block text-xs text-blue-600 hover:underline">Използвай отново</a>@endif</td>
-                    <td class="px-4 py-3">
-                        @if($email->project)
-                            <a href="{{ route('admin.projects.show', $email->project) }}" class="text-blue-600 hover:underline">{{ str_replace('Запитване от ', '', $email->project->name) }}</a>
-                        @else
-                            {{ $email->data['client_name'] ?? '' }}
-                        @endif
-                    </td>
-                    <td class="px-4 py-3 text-gray-600">{{ $email->user?->name }}</td>
-                    <td class="px-4 py-3">
-                        @if($email->sent_at)
-                            <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Изпратен</span>
-                        @else
-                            <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800" title="{{ $email->error }}">Грешка</span>
-                        @endif
-                        @if($email->offer)<div class="mt-1 flex flex-wrap gap-1">@foreach($email->offer->statusChips() as [$chipText, $chipClass])<span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $chipClass }}">{{ $chipText }}</span>@endforeach</div>@endif
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Още няма изпратени имейли.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+<h3 class="text-base font-bold text-gray-900 mb-3">Изпратени <span class="font-normal text-gray-500">последните 30 дни</span></h3>
+<dl class="crm-stats">
+    @foreach($summary as $label => $value)<div><dd>{{ $value }}</dd><dt>{{ $label }}</dt></div>@endforeach
+</dl>
+<div class="crm">
+    <div class="crm-head crm-mail" aria-hidden="true"><span>Изпратен</span><span>До</span><span>Писмо</span><span>Какво стана</span><span></span></div>
+    @forelse($emails as $email)
+        @php $sentAt = ($email->sent_at ?? $email->created_at)->timezone('Europe/Sofia'); @endphp
+        <div class="crm-line crm-mail">
+            <span class="crm-when"><b>{{ $sentAt->format('H:i') }}</b><small>{{ $sentAt->isToday() ? 'днес' : $sentAt->format('d.m.Y') }}</small></span>
+            <span class="crm-who"><b>@if($email->project)<a href="{{ route('admin.projects.show', $email->project) }}">{{ $email->project->customerName() }}</a>@else{{ ($email->data['client_name'] ?? '') ?: ($email->outreachProspect?->displayName() ?? $email->to_email) }}@endif</b><small>{{ $email->to_email }}</small></span>
+            <span class="crm-what">{{ $email->templateLabel() }}<small>{{ collect([$email->user?->name, $email->attachment_name ? '+ ' . $email->attachment_name : null])->filter()->join(' · ') }}</small></span>
+            <span class="flex flex-wrap gap-1" @if($email->error) title="{{ $email->error }}" @endif>@foreach($email->signals() as [$chipText, $chipClass])<span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $chipClass }}">{{ $chipText }}</span>@endforeach</span>
+            <span>@if($email->sent_at && isset($templates[$email->template]))<a href="{{ route('admin.client-emails.create', ['template' => $email->template, 'from' => $email->id] + ($email->project_id ? ['project' => $email->project_id] : [])) }}" class="text-xs text-blue-600 hover:underline">Използвай отново</a>@endif</span>
+        </div>
+    @empty
+        <p class="p-8 text-center text-gray-500">Още няма изпратени имейли.</p>
+    @endforelse
 </div>
+<p class="mt-3 text-sm text-gray-600">Виждаме кой е отворил офертата или доклада, кой е кликнал и кой е отговорил. Самото отваряне на писмото не се следи.</p>
 <div class="mt-6">{{ $emails->links() }}</div>
 @endsection
