@@ -435,7 +435,8 @@ class StarterBlogPosts
                 // A post can carry its own 'publish_at' (Sofia time, 'Y-m-d H:i'), e.g. the daily posts: three a day at fixed hours.
                 'published_at' => $status !== 'published' ? null
                     : (isset($post['publish_at']) ? Carbon::parse($post['publish_at'], 'Europe/Sofia')->utc() : $dates[$i]),
-            ]);
+                // SEO полета по избор, вече като масив по език. Само зададените: старите миграции внасят статии, преди колоните да ги има.
+            ] + array_intersect_key($post, array_flip(['meta_title', 'meta_description', 'focus_keyword'])));
             $added++;
         }
 
