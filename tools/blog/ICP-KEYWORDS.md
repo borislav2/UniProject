@@ -74,7 +74,7 @@ More buying phrases (not tracked yet)
 - колко струва сайт от агенция и от фрийлансър
 - месечен абонамент или еднократна цена за сайт
 - shopify или woocommerce за малък магазин
-- google ads или фейсбук реклама за малък бизнес
+- google ads или фейсбук реклама за малък бизнес [marketing-byudzhet-2027-za-malak-biznes]
 - seo или платена реклама за нов бизнес
 - имейл маркетинг или социални мрежи
 - сайт или само фейсбук страница
@@ -107,7 +107,7 @@ Google and local search
 Assistants and GEO
 - какво е geo
 - как да се появя в chatgpt [kak-da-se-poyavya-v-chatgpt-kato-malka-firma]
-- видимост в chatgpt за малък бизнес
+- видимост в chatgpt за малък бизнес [seo-prez-2027-kakvo-se-promenya]
 - как асистентите препоръчват фирми
 - какво е llms.txt [kakvo-e-llms-txt-i-tryabva-li-vi]
 
@@ -125,7 +125,7 @@ Ads and email
 - сайтът ми е бавен [sayt-mi-e-baven-kakvo-da-proverite-parvo]
 - сайтът ми не излиза в google
 - никой не ме намира в google [tarsene-na-imeto-na-firmata-v-google-proverka]
-- нямам запитвания от сайта
+- нямам запитвания от сайта [10-idei-kak-da-podobrite-sayta-si-prez-2027]
 - сайтът ми не се вижда добре на телефон
 - конкуренцията е пред мен в google maps [kak-da-se-poyavya-v-google-maps-pred-konkurentsiyata]
 - имам лоши отзиви в google
@@ -134,7 +134,7 @@ Ads and email
 - сайтът ми показва предупреждение за сигурност [sayt-pokazva-preduprezhdenie-za-sigurnost-kakvo-da-napravite]
 - забравих кой хостинг имам [koy-e-sobstvenik-na-domeyna-na-firmata-proverka]
 - домейнът ми изтича
-- старият ми сайт е остарял и няма кой да го поправи
+- старият ми сайт е остарял и няма кой да го поправи [nov-sayt-ili-obnovyavane-na-stariya-prez-2027]
 - плащам за реклама, но няма клиенти [plashtam-za-reklama-no-nyama-klienti-kakvo-da-proverya]
 - рекламата във фейсбук не носи запитвания [reklamata-vav-facebook-ne-nosi-zapitvaniya]
 - онлайн магазинът ми няма продажби [dostavka-i-vrashtane-v-onlayn-magazin-kak-da-gi-opishete]
