@@ -209,7 +209,7 @@ class GServicePagesBriefTest extends TestCase
         foreach (['bg', 'en'] as $lang) {
             $html = $this->page('google', $lang);
             $this->assertDoesNotMatchRegularExpression('/\b[1-5][.,]\d\b/', PlainCopyTest::visibleText($html), $lang);
-            $this->assertDoesNotMatchRegularExpression('/Висок брой|high number/iu', $html, $lang);
+            $this->assertDoesNotMatchRegularExpression('/Висок брой|high number|три до четири седмици|three to four weeks/iu', $html, $lang);
         }
         // Only the first visual is left: the old maps, comparisons and timelines gave way to the Kreo story.
         foreach (['creatium', 'creatium_en'] as $file) {
