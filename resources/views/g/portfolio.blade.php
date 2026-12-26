@@ -74,6 +74,8 @@
         <section class="g-s g-last">
             <div class="g-wrap">
                 <p class="g-after">{{ __('Ако искате вашият да е един от тях, пишете ни.') }} <a class="g-link" href="{{ lroute('contact') }}">{{ __('Свържете се с нас') }}</a></p>
+                {{-- The one industry page without a card in the strip above; the footer no longer lists the industries. --}}
+                @if(app()->getLocale() === 'bg')<p><a class="g-link" href="{{ route('industry', 'malak-biznes') }}">{{ config('creatium.industry_pages.malak-biznes.title') }}</a></p>@endif
             </div>
         </section>
     @else

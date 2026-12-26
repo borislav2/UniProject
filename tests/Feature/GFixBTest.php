@@ -31,9 +31,9 @@ class GFixBTest extends TestCase
     {
         config(['creatium.design' => 'g']);
         $service = $this->get('/uslugi/izrabotka-na-sait')->assertOk()->getContent();
-        $this->assertStringContainsString('/izrabotka-na-sait-za-restorant', $service);
+        $this->assertStringNotContainsString('/izrabotka-na-sait-za-', $service);
         $this->assertStringContainsString('/uslugi/google-profil-i-otzivi', $service);
-        // The lists of industries and other services left the service page (video review, 26.12.2026); the menu and the footer keep the links.
+        // The lists of industries and other services left the service page (video review, 26.12.2026); the menu keeps the services and /proekti the industries.
         $this->assertStringNotContainsString('Другите ни услуги', $service);
 
         $industry = $this->get('/izrabotka-na-sait-za-avtoservis')->assertOk()->getContent();

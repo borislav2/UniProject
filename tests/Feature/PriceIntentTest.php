@@ -139,7 +139,7 @@ class PriceIntentTest extends TestCase
         $this->seedArticles();
         $this->artisan('creatium:apply-article-edits --set=intent --apply')->assertSuccessful();
         config(['creatium.design' => 'g']);
-        $pages = ['/', '/paketi', '/uslugi/izrabotka-na-sait', '/izrabotka-na-sait-za-malak-biznes', '/blog/' . self::PRICE, '/blog/' . self::BUDGET];
+        $pages = ['/', '/paketi', '/uslugi/izrabotka-na-sait', '/izrabotka-na-sait-za-malak-biznes', '/proekti', '/blog/' . self::PRICE, '/blog/' . self::BUDGET];
 
         $titles = $descriptions = $html = [];
         foreach ($pages as $path) {
@@ -158,7 +158,9 @@ class PriceIntentTest extends TestCase
         $links = [
             '/' => ['/paketi', '/uslugi/izrabotka-na-sait'],
             '/paketi' => ['/blog/' . self::PRICE],
-            '/uslugi/izrabotka-na-sait' => ['/paketi', '/izrabotka-na-sait-za-malak-biznes', '/blog/' . self::PRICE],
+            '/uslugi/izrabotka-na-sait' => ['/paketi', '/blog/' . self::PRICE],
+            // The owners removed the industry links from the footer (26.12.2026); the small business page is linked from the projects page.
+            '/proekti' => ['/izrabotka-na-sait-za-malak-biznes'],
             '/izrabotka-na-sait-za-malak-biznes' => ['/paketi', '/uslugi/izrabotka-na-sait', '/blog/' . self::BUDGET],
             '/blog/' . self::PRICE => ['/paketi', '/uslugi/izrabotka-na-sait', '/proekti/pokrivi-burgas', '/proekti/lasepro', '/proverka-na-sait', '/blog/' . self::BUDGET],
             '/blog/' . self::BUDGET => ['/paketi', '/uslugi/izrabotka-na-sait', '/izrabotka-na-sait-za-malak-biznes', '/blog/' . self::PRICE],

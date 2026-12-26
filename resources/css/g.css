@@ -286,18 +286,16 @@ html.js.design-g .g-tog { display: inline-flex; }
 .design-g .g-ft a { color: inherit; text-decoration: none; }
 .design-g .g-ft a:hover { color: var(--g-ink); text-decoration: underline; text-decoration-color: var(--g-line-strong); text-underline-offset: 4px; }
 .design-g .g-ft-top { display: grid; gap: 32px; padding-bottom: 36px; }
-@media (min-width: 800px) { .design-g .g-ft-top { grid-template-columns: 5fr 4fr auto; gap: 48px; } }
+@media (min-width: 800px) { .design-g .g-ft-top { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; } }
 .design-g .g-ft-brand p { margin-top: 8px; }
 .design-g .g-ft-col .g-mono { margin-bottom: 8px; color: var(--g-ink); }
 .design-g .g-ft-col ul { list-style: none; display: grid; gap: 0; }
 .design-g .g-ft-col li a { display: block; padding: 8px 0; }
 .design-g .g-ft-col li svg { width: 18px !important; margin-right: 10px; color: var(--g-accent-text); }
-.design-g .g-ft-social { display: flex; gap: 8px; align-items: start; }
+.design-g .g-ft-social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: start; }
 .design-g .g-ft-social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--g-line-strong); color: var(--g-ink); font-size: 18px; transition: background .2s, color .2s; }
 .design-g .g-ft-social a:hover, .design-g .g-ft-social a:focus-visible { background: var(--g-ink); color: var(--g-on-ink); text-decoration: none; }
-.design-g .g-ft-sites { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: baseline; padding: 12px 0; }
-.design-g .g-ft-sites a, .design-g .g-ft-legal a { display: inline-block; padding: 8px 0; }
-.design-g .g-ft-sites .g-mono { color: var(--g-ink); }
+.design-g .g-ft-legal a { display: inline-block; padding: 8px 0; }
 .design-g .g-ft-legal { display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; padding: 12px 0 24px; align-items: center; }
 .design-g .g-ft-legal div { display: flex; flex-wrap: wrap; gap: 0 24px; }
 
@@ -376,7 +374,7 @@ html.design-g { --g-accent-on-band: #FF5A33; }
 
 @media (max-width: 767px) {
     .design-g .g-ft-col li a { padding: 12px 0; }
-    .design-g .g-ft-sites a, .design-g .g-ft-legal a { padding: 12px 0; }
+    .design-g .g-ft-legal a { padding: 12px 0; }
 }
 @media (max-width: 520px) {
     .design-g .g-hd-in { height: 60px; gap: 8px; }
@@ -511,9 +509,6 @@ html.design-g.dark .g-frame img { outline: 1px solid var(--g-line); outline-offs
 
 /* B14: footer row of industries, label on its own line on phones, links with room to tap */
 @media (max-width: 599px) {
-    .design-g .g-ft-sites { gap: 0 20px; }
-    .design-g .g-ft-sites .g-mono { flex: 0 0 100%; font-size: 11px; padding-bottom: 4px; }
-    .design-g .g-ft-sites a { padding: 11px 0; line-height: 1.4; }
 }
 
 /* B14: chat button at least 16px above the phone bar (the bar is 56px) */
