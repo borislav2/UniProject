@@ -77,7 +77,7 @@ class SiteCheckOfferController extends Controller
         $project->notes()->create([
             'user_id' => null,
             'kind' => 'note',
-            'body' => 'Клиентът поиска оферта „' . $name . '“ от линка в писмото след проверката (' . strtr((string) ($bg['price_line'] ?? ''), [':price' => Offers::money(Offers::price($offer))]) . '). Още не е платил. Обещахме да му пишем до един работен ден.',
+            'body' => 'Клиентът поиска оферта „' . $name . '“ от линка в писмото след проверката (' . strtr((string) ($bg['price_line'] ?? ''), [':price' => Offers::money(Offers::price($offer))]) . '). Още не е платил. Чака да му пишем.',
         ]);
 
         defer(function () use ($project, $offer, $name) {

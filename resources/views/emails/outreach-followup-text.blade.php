@@ -20,11 +20,7 @@
 {!! $plain['booking'] !!}
 @endif
 
-С уважение,
-{!! $sender !!}
-@unless($teamSignature)Creatium Lab
-@endunless
-@if(! empty($contact['phones'][0])){!! $contact['phones'][0] !!} · @endif{!! url('/') !!}
+@include('emails._outreach-signature', ['english' => false, 'plainText' => true])
 
 --
 Пишем ви, защото адресът {!! $prospect->email !!} е публикуван като контакт на {!! $prospect->displayName() !!}.

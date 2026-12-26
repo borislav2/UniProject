@@ -12,7 +12,7 @@
 @include('partials/page-header', [
     'heading' => $done ? __('Благодарим ви') : $name,
     'sub' => $done
-        ? __('Получихме заявката ви за „:offer“. Ще ви пишем в рамките на един работен ден.', ['offer' => $name])
+        ? __('Получихме заявката ви за „:offer“. Ще се свържем с вас, за да започнем.', ['offer' => $name])
         : \App\Support\SiteCheck\Offers::fill((string) ($text['lead'] ?? ''), $offer),
 ])
 <section class="py-16 md:py-24 bg-white dark:bg-ink-950">

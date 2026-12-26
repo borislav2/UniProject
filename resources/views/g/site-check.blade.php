@@ -40,6 +40,7 @@
                 @else
                     <form action="{{ lroute('site-check.submit') }}" method="POST" class="g-f" novalidate>
                         @csrf
+                        @if(! empty($letterNote))<p class="g-hint">{{ $letterNote }}</p>@endif
                         <div class="g-trap" aria-hidden="true">
                             <label for="website">{{ __('Не попълвайте това поле') }}</label>
                             <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
@@ -51,7 +52,7 @@
                         </div>
                         <div class="g-fld">
                             <label for="email">{{ $sc['email_label'] ?? '' }}</label>
-                            <input class="g-in" type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email"@error('email') aria-invalid="true" aria-describedby="err-email"@enderror>
+                            <input class="g-in" type="email" id="email" name="email" value="{{ old('email', $prefillEmail ?? '') }}" required autocomplete="email"@error('email') aria-invalid="true" aria-describedby="err-email"@enderror>
                             @error('email')<p class="g-err" id="err-email">{{ $message }}</p>@enderror
                         </div>
                         <div class="g-fld">

@@ -1,4 +1,4 @@
-{{-- Email service, visuals of the brief. $slot = hero (the letter through the verification shield into the Primary folder), v2 (the automated sequence). $v = g_vis[$slot]. --}}
+{{-- Email service, visuals of the brief. $slot = hero (the letter through the verification shield into the Primary folder). $v = g_vis[$slot]. --}}
 @switch($slot)
     @case('hero')
         <figure class="g-bv g-bv-mail">
@@ -26,8 +26,5 @@
                 </div>
             </div>
         </figure>
-        @break
-    @case('v2')
-        @include('partials.g.svc.timeline', ['label' => $v['label'], 'items' => $v['steps']])
         @break
 @endswitch

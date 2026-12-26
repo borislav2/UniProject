@@ -13,7 +13,7 @@
 @include('partials.g.page-head', [
     'heading' => $heading,
     'sub' => $done
-        ? __('Получихме заявката ви за „:offer“. Ще ви пишем в рамките на един работен ден.', ['offer' => $name])
+        ? __('Получихме заявката ви за „:offer“. Ще се свържем с вас, за да започнем.', ['offer' => $name])
         : __(':domain получи :score от 100. Ето трите най-важни неща за оправяне и какво вече е наред.', ['domain' => $domain, 'score' => $score]),
 ])
 <section class="g-s g-last">

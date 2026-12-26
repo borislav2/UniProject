@@ -1,4 +1,4 @@
-{{-- Google Shopping service, visuals of the brief. $slot = hero (a product card with callouts), v2 (the feed before and after). $v = g_vis[$slot]. --}}
+{{-- Google Shopping service, visuals of the brief. $slot = hero (a product card with callouts). $v = g_vis[$slot]. --}}
 @switch($slot)
     @case('hero')
         @php($callouts = array_values((array) $v['callouts']))
@@ -18,8 +18,5 @@
                 <span class="g-shop-lead" aria-hidden="true"></span><p class="g-shop-note">{{ $callouts[3] ?? '' }}</p>
             </div>
         </figure>
-        @break
-    @case('v2')
-        @include('partials.g.svc.cmp', ['v' => $v])
         @break
 @endswitch

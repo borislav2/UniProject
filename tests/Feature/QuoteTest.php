@@ -66,7 +66,7 @@ class QuoteTest extends TestCase
 
         $this->get('/paketi')
             ->assertSee('Получихме запитването ви.')
-            ->assertSee('Ще ви изпратим оферта до един работен ден на имейла или телефона, които оставихте.')
+            ->assertSee('Ще ви изпратим оферта на имейла или телефона, които оставихте.')
             ->assertDontSee('Стъпка 1 от 2');
     }
 
@@ -115,7 +115,7 @@ class QuoteTest extends TestCase
             ->assertDontSee('Стъпка 1 от 2')
             ->assertSee('По желание, за по-точна оферта')
             ->assertSee('Изпратете запитването')
-            ->assertSee('Без ангажимент. Отговор до 1 работен ден.')
+            ->assertSee('Без ангажимент.')
             ->assertSee('data-sticky-cta', false);
     }
 

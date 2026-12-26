@@ -142,7 +142,7 @@ class SiteCheckUpsellTest extends TestCase
         $lead = $this->lead();
         $url = Offers::url($lead, 'fix');
 
-        $this->post($url)->assertOk()->assertSee('Благодарим ви')->assertSee('в рамките на един работен ден');
+        $this->post($url)->assertOk()->assertSee('Благодарим ви')->assertSee('Ще се свържем с вас, за да започнем.');
 
         $lead = $lead->fresh();
         $this->assertSame('fix', $lead->site_check_offer);
@@ -189,7 +189,7 @@ class SiteCheckUpsellTest extends TestCase
             $html = $this->get($url)->assertOk()->assertSee('We fix your three most important issues')->assertSee('€190, one time')->assertSee('Confirm')->getContent();
             $this->assertStringContainsString('noindex', $html);
             $this->assertStringNotContainsString('class="design-g"', $design === 'g' ? '' : $html);
-            $this->post($url)->assertOk()->assertSee('Thank you')->assertSee('within one working day');
+            $this->post($url)->assertOk()->assertSee('Thank you')->assertSee('We will contact you to get started.');
             $this->assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', PlainCopyTest::visibleText($this->get($url)->getContent()));
 
             $bg = $this->lead(['client_email' => "bg{$design}@firma.bg"]);

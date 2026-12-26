@@ -30,13 +30,13 @@
 @if(($issueCount ?? 0) > 0)
 @include('emails._outreach-check', ['english' => false, 'plainText' => false])
 @else
-<p style="margin:0 0 14px;">{{ $teamSignature ? 'Пишем ви от Creatium Lab.' : 'Казвам се ' . $sender . ' и съм от Creatium Lab.' }} Изработваме и поддържаме сайтове за малки и средни бизнеси в България и се грижим да бъдат намирани в Google, в Google Maps и в AI асистентите.</p>
+<p style="margin:0 0 14px;">{{ \App\Support\Outreach\Signer::intro($sender, 'bg') }} Изработваме и поддържаме сайтове и се грижим да бъдат намирани в Google, в Google Maps и в AI асистентите.</p>
 @foreach(array_merge($parts['intro'], $parts['outro']) as $paragraph)
 <p style="margin:0 0 14px;">{{ $paragraph }}</p>
 @endforeach
 <p style="margin:0 0 14px;">Ако искате да видите техническия доклад за сайта си, безплатната ни проверка го изпраща на имейла ви за около минута. Пробвайте я на <a href="{{ $links['check'] }}" style="{{ $link }}">{{ $links['check_label'] }}</a></p>
 <p style="margin:0 0 14px;">Повече за услугите ни, начина ни на работа и цените ще намерите на <a href="{{ $links['site'] }}" style="{{ $link }}">{{ $host }}</a>.</p>
-<p style="margin:0 0 18px;">{{ 'Ако желаете, ще ви кажа какво конкретно бих направил за ' . $prospect->displayName() . '.' }} Изберете удобен час за разговор ({{ $links['minutes'] }} минути) или просто отговорете на този имейл.</p>
+<p style="margin:0 0 18px;">{{ 'Ако желаете, ще ви кажа какво конкретно може да се подобри при ' . $prospect->displayName() . '.' }} Изберете удобен час за разговор ({{ $links['minutes'] }} минути) или просто отговорете на този имейл.</p>
 </td></tr>
 
 <tr><td style="padding:0 32px 24px;">
@@ -48,9 +48,7 @@
 
 <tr><td style="padding:0 32px;"><div style="border-top:1px solid #D9DBDE;line-height:1px;font-size:0;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 32px 26px;{{ $f }}font-size:14px;line-height:1.6;color:#0C0E12;">
-С уважение,<br>
-<strong style="color:#0C0E12;">{{ $sender }}</strong>@unless($teamSignature)<br><span style="color:#5A6068;">Creatium Lab</span>@endunless<br>
-@if($phone)<a href="tel:{{ $tel }}" style="color:#C4300F;text-decoration:none;">{{ $phone }}</a> &nbsp;·&nbsp; @endif<a href="{{ $links['site'] }}" style="color:#C4300F;text-decoration:none;">{{ $host }}</a>
+@include('emails._outreach-signature', ['english' => false, 'plainText' => false])
 </td></tr>
 
 </table>

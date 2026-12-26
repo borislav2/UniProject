@@ -34,6 +34,31 @@ class LetterVariants
         'Няма телефон за обаждане' => 'tel', 'Снимки без описание' => 'alt',
     ];
 
+    /**
+     * Как се оправя находката: една практична стъпка, която собственикът може да направи сам или да предаде на човека си. Търси се по заглавието,
+     * което стои в писмото (вариантите или FINDING_TEXTS). Null за текст, който не познаваме, защото не измисляме съвет.
+     */
+    public static function fix(string $headline, string $language): ?string
+    {
+        $data = self::data($language);
+        $clean = fn (string $text) => mb_strtolower(rtrim(trim($text), '.'));
+        $headline = $clean($headline);
+        foreach ($data['findings'] as $key => $variants) {
+            foreach ($variants as $variant) {
+                if ($clean($variant[0]) === $headline) {
+                    return $data['fixes'][$key] ?? null;
+                }
+            }
+        }
+        foreach (OutreachProspect::findingHeadlines($language) as $prefix => $title) {
+            if (str_starts_with($headline, $clean(explode(':s', $title)[0]))) {
+                return $data['fixes'][self::keyFromTitle($prefix)] ?? null;
+            }
+        }
+
+        return null;
+    }
+
     /** Реда на конкретност: най-видимото за клиента е първо. Непознатите ключове са последни. */
     private const PRIORITY = [
         'down', 'indexing', 'https', 'ai', 'speed', 'viewport', 'tel', 'title', 'description', 'schema', 'local', 'contact', 'broken_pages',
@@ -264,6 +289,26 @@ class LetterVariants
     }
 
     /** Колко думи брои LetterValidator: името и сайтът на бизнеса са по една дума. */
+    /** Колегиално писмо до българска агенция: какво открихме на сайта ѝ, без да продаваме. Null без находка. @return array{subject: string, observation: string}|null */
+    public static function peerLetter(OutreachProspect $prospect): ?array
+    {
+        $findings = self::findings($prospect);
+        if ($findings === [] || ! SiteReports::domain($prospect)) {
+            return null;
+        }
+        $peer = (array) config('outreach_letters.peer');
+        $lines = [$peer['opening']];
+        foreach ($findings as $finding) {
+            [$title, $detail] = self::sentence($prospect, $finding);
+            $lines[] = '– ' . $title . ' ' . $detail;
+        }
+        $lines[] = $peer['closing'];
+        $vars = self::variables($prospect, 'bg');
+        $subject = self::render($peer['subject'], $vars);
+
+        return ['subject' => mb_strlen($subject) <= 60 ? $subject : $peer['subject_short'], 'observation' => self::render(implode("\n", $lines), $vars)];
+    }
+
     private static function words(string $text, OutreachProspect $prospect): int
     {
         foreach (LetterValidator::namesFor($prospect) as $name) {

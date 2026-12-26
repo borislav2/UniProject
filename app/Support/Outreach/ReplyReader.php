@@ -13,6 +13,7 @@ use App\Support\Admin\LeadDuty;
 use App\Support\Notify\Telegram;
 use App\Support\Outreach\Replies\Inbox;
 use App\Support\Outreach\Replies\InboxFactory;
+use App\Support\Outreach\Replies\ReplyAgent;
 use App\Support\Outreach\Replies\ReplyClassifier;
 use App\Support\Outreach\Replies\ReplyText;
 use App\Support\Outreach\Replies\WebklexInboxFactory;
@@ -29,6 +30,7 @@ use Throwable;
  *  - отписване и „не се интересувам“ слагат адреса в outreach_suppressions (отписването сменя статуса на „Отписан“);
  *  - върнато писмо (bounce) прави адреса невалиден и го праща към обаждане или LinkedIn, и се брои в здравето на кутията;
  *  - автоматичен отговор („отсъствам“) само отлага второто писмо с 7 дни;
+ *  - ако Крео е включен (Replies\ReplyAgent), той отговаря сам и човек се вика само при интерес или когато не може да отговори;
  *  - интерес и въпрос правят запитване (етап „Свързахме се“, следваща стъпка „Отговори днес“, бележка с откъса) и пращат Telegram.
  *
  * Чете се само заглавката и най-много 2000 знака текст на писма, които съвпадат с наш бизнес; цели писма не се пазят, а на бизнеса се записва
@@ -39,7 +41,7 @@ class ReplyReader
 {
     public const LOCK_KEY = 'outreach-replies:tick';
 
-    public function __construct(private ?ReplyClassifier $classifier = null) {}
+    public function __construct(private ?ReplyClassifier $classifier = null, private ?ReplyAgent $agent = null) {}
 
     public static function enabled(): bool
     {
@@ -219,7 +221,7 @@ class ReplyReader
         }
         if ($prospect->reply_message_id !== null && $prospect->reply_message_id === mb_substr($key, 0, 255)) {
             // Ако предишното пускане се е счупило след записа, но преди запитването, го довършваме.
-            if (in_array($prospect->reply_kind, ['interested', 'question'], true) && ! $prospect->project_id) {
+            if (in_array($prospect->reply_kind, ['interested', 'question'], true) && ! $prospect->project_id && ! ReplyAgent::answered($prospect, mb_substr($key, 0, 255))) {
                 $this->makeLead($prospect, $prospect->reply_kind, (string) $prospect->reply_snippet);
             }
             $inbox->markSeen($header['uid']);
@@ -228,6 +230,7 @@ class ReplyReader
         }
 
         $this->apply($prospect, $box, $from, $kind, ReplyText::snippet($text, (int) config('creatium.outreach.replies.snippet_chars')), $key);
+        $this->talk($prospect->refresh(), $header, $from, $text, $kind, mb_substr($key, 0, 255));
         $inbox->markSeen($header['uid']);
 
         return $out('done', $kind, $prospect);
@@ -309,9 +312,25 @@ class ReplyReader
                 $this->markReplied($p);
         }
         $p->save();
+    }
 
-        if (in_array($kind, ['interested', 'question'], true)) {
-            $this->makeLead($p, $kind, $snippet);
+    /**
+     * Крео отговаря сам, ако е включен (ReplyAgent). Човек се вика (запитване и Telegram) при интерес, при знак за продажба и когато Крео не е отговорил
+     * на въпрос; обикновен въпрос, на който е отговорил, остава само в „Отговори“.
+     */
+    private function talk(OutreachProspect $p, array $header, string $from, string $text, string $kind, string $key): void
+    {
+        if (! in_array($kind, ['interested', 'question', 'other'], true)) {
+            return;
+        }
+        $answer = ReplyAgent::enabled() ? ($this->agent ?? app(ReplyAgent::class))->answer($p, $header, $from, $text, $key) : ['sent' => false, 'sale' => false, 'text' => null];
+
+        if ($answer['sale'] && $kind !== 'interested') {
+            $kind = 'interested';
+            $p->forceFill(['reply_kind' => $kind])->save();
+        }
+        if ($kind === 'interested' || ($kind === 'question' && ! $answer['sent'])) {
+            $this->makeLead($p, $kind, (string) $p->reply_snippet, $answer['sent'] ? $answer['text'] : null);
         }
     }
 
@@ -330,7 +349,7 @@ class ReplyReader
         }
     }
 
-    private function makeLead(OutreachProspect $p, string $kind, string $snippet): void
+    private function makeLead(OutreachProspect $p, string $kind, string $snippet, ?string $answered = null): void
     {
         $owner = ($id = Cadence::owner($p)) ? User::find($id) : null;
         $owner ??= LeadDuty::onDuty();
@@ -341,7 +360,7 @@ class ReplyReader
             $values['assigned_to'] = $owner->id;
         }
         if (blank($lead->next_action)) {
-            $values['next_action'] = 'Отговори днес';
+            $values['next_action'] = $answered ? 'Свържи се днес, Крео вече отговори' : 'Отговори днес';
             $values['next_action_at'] = now('Europe/Sofia')->endOfDay()->utc();
         }
         if ($values) {
@@ -349,8 +368,8 @@ class ReplyReader
         }
 
         $label = OutreachProspect::REPLY_KINDS[$kind];
-        ProjectNote::create(['project_id' => $lead->id, 'user_id' => null, 'kind' => 'note', 'body' => "Отговор по имейл ({$label}): „{$snippet}“"]);
+        ProjectNote::create(['project_id' => $lead->id, 'user_id' => null, 'kind' => 'note', 'body' => "Отговор по имейл ({$label}): „{$snippet}“" . ($answered ? "\nКрео отговори: „{$answered}“" : '')]);
 
-        Telegram::send('💬 <b>' . e($p->displayName()) . ' отговори: ' . e(mb_strtolower($label)) . '</b>' . "\n" . e($snippet) . "\n" . route('admin.projects.show', $lead));
+        Telegram::send('💬 <b>' . e($p->displayName()) . ' отговори: ' . e(mb_strtolower($label)) . '</b>' . "\n" . e($snippet) . "\n" . ($answered ? 'Крео вече отговори и каза, че ще се свърже колега.' . "\n" : '') . route('admin.projects.show', $lead));
     }
 }

@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Design G home, „Как работим“ (the Kreo story) and the AI agents team image: the four website steps from the config in both languages, stills with
+ * Design G, „Как работим“ (the Kreo story on the home and on every service page) and the Kreo stills in the heads: the four website steps from the config in both languages, stills with
  * real sizes, an aria-hidden stage, a lazily imported 3D script, no new copy, and nothing at all in the current design.
  */
 class GKreoTest extends TestCase
@@ -154,16 +154,57 @@ class GKreoTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', PlainCopyTest::visibleText($this->section($this->get('/en')->getContent())));
     }
 
-    public function test_the_ai_agents_page_shows_the_team_image_and_the_current_design_has_nothing(): void
+    public function test_every_service_page_tells_its_process_with_its_own_kreo_scenes(): void
+    {
+        $this->g();
+        $scenes = file_get_contents(base_path('resources/js/kreo/scenes.js'));
+        foreach (['website', 'ai_agents', 'shopping', 'software', 'seo', 'google', 'email', 'support'] as $key) {
+            $base = 'svc-' . str_replace('_', '-', $key);
+            if ($key !== 'website') {
+                $this->assertMatchesRegularExpression('/^    ' . $key . ': \[\w+, \w+, \w+, \w+\],$/m', $scenes, "$key has four stations");
+                foreach (range(1, 4) as $n) {
+                    foreach (['720', '480', '720-dark', '480-dark'] as $size) {
+                        $file = public_path("images/kreo/$base-$n-$size.webp");
+                        $this->assertFileExists($file);
+                        $this->assertLessThan(70 * 1024, filesize($file), $file);
+                    }
+                }
+            }
+            foreach (['bg' => 'creatium', 'en' => 'creatium_en'] as $lang => $file) {
+                $html = $this->get(PageController::serviceUrl($key, $lang))->assertOk()->getContent();
+                $block = $this->section($html);
+                $this->assertStringContainsString('id="protses"', $block, "$key $lang");
+                $this->assertSame(1, substr_count($html, 'id="protses"'), "$key $lang");
+                $this->assertSame(4, substr_count($block, 'data-g-step'), "$key $lang");
+                foreach (config("$file.service_pages.$key.g_process") as $step) {
+                    $this->assertStringContainsString('<h3>' . e($step['title']) . '</h3>', $block, "$key $lang");
+                }
+                if ($key === 'website') {
+                    $this->assertStringNotContainsString('data-service=', $block);
+                    $this->assertStringContainsString("kreo-1-$lang-960.webp", $block);
+                } else {
+                    $this->assertStringContainsString('data-service="' . $key . '"', $block);
+                    $this->assertStringContainsString("$base-4-720-dark.webp", $block);
+                }
+                $this->assertSame(0, preg_match('#<img(?![^>]*\swidth="\d+"[^>]*\sheight="\d+")[^>]*>#', $block), 'every still has width and height');
+            }
+        }
+        $view = file_get_contents(resource_path('views/g/service.blade.php'));
+        $this->assertMatchesRegularExpression("#@push\('head'\)\s*@vite\('resources/js/g-kreo\.js'\)#", $view, 'the loader is in the stack the layout prints');
+        $this->assertStringContainsString("@import './g-kreo.css'", file_get_contents(resource_path('css/g-inner.css')));
+        $stage = file_get_contents(base_path('resources/js/kreo/stage.js'));
+        $this->assertStringContainsString("import('./service.js')", $stage);
+        $this->assertStringContainsString("import('./story.js')", $stage);
+    }
+
+    public function test_the_ai_agents_and_software_heads_show_a_dark_kreo_still_and_the_current_design_has_nothing(): void
     {
         $this->g();
         foreach (['bg', 'en'] as $lang) {
-            $html = $this->get(PageController::serviceUrl('ai_agents', $lang))->assertOk()->getContent();
-            $this->assertMatchesRegularExpression('#<figure class="g-svc-fig g-svc-team">\s*<img class="g-kreo-light" src="[^"]*/images/kreo/team-' . $lang . '-1200\.webp\?v=\d+" srcset="[^"]*team-' . $lang . '-600\.webp\?v=\d+ 600w, [^"]*team-' . $lang . '-1200\.webp\?v=\d+ 1200w"[^>]*alt="[^"]+" width="1200" height="720"#', $html);
-            $this->assertStringContainsString('team-' . $lang . '-1200-dark.webp', $html);
-            $this->assertStringNotContainsString('data-g-kreo', $html, 'no WebGL on the AI agents page');
-            // The department names on the plates are the ones of the map on the same page.
-            $this->assertStringContainsString(config(($lang === 'en' ? 'creatium_en' : 'creatium') . '.service_pages.ai_agents.g_vis.v2.modules.0.name'), $html);
+            foreach (['ai_agents' => ["team-$lang", 1200, 600, 720], 'software' => ['svc-software-3', 720, 480, 540]] as $key => [$base, $wide, $narrow, $height]) {
+                $html = $this->get(PageController::serviceUrl($key, $lang))->assertOk()->getContent();
+                $this->assertMatchesRegularExpression('#<figure class="g-bv g-bv-still"><img src="[^"]*/images/kreo/' . $base . '-' . $wide . '-dark\.webp\?v=\d+" srcset="[^"]*' . $base . '-' . $narrow . '-dark\.webp\?v=\d+ ' . $narrow . 'w, [^"]* ' . $wide . 'w"[^>]*alt="[^"]+" width="' . $wide . '" height="' . $height . '" fetchpriority="high"#', $html, "$key $lang");
+            }
         }
 
         config(['creatium.design' => 'current']);

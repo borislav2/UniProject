@@ -5,6 +5,7 @@
  * with the first still as the poster until the 3D code is there. From 1024px the text is on the left and the stage on the right; below that (phones,
  * tablets) the stage is on top, under the sticky header, and the text under it, above the phone bar.
  */
+.design-g .g-kreo-text h2 { font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.12; max-width: 18em; }
 .design-g .g-kreo-steps { list-style: none; margin: var(--g-gap) 0 0; padding: 0; display: grid; gap: 40px 32px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .design-g .g-kreo-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 40px; } }
 .design-g .g-kreo-step { display: grid; gap: 8px; align-content: start; min-width: 0; }

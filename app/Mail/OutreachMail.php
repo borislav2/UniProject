@@ -3,6 +3,8 @@
 namespace App\Mail;
 
 use App\Models\OutreachProspect;
+use App\Support\Outreach\LetterVariants;
+use App\Support\Outreach\Signer;
 use App\Support\Outreach\SiteReports;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -129,7 +131,8 @@ class OutreachMail extends Mailable
     /** Prefer the full audit, then the quick check. Never add overlapping results together. */
     public function issueCount(): int
     {
-        if ($this->prospect->isPartner()) {
+        // The English white label pitch names no findings; the Bulgarian letter to an agency does (LetterVariants::peerLetter).
+        if ($this->prospect->isPartner() && $this->language() === 'en') {
             return 0;
         }
 
@@ -147,14 +150,10 @@ class OutreachMail extends Mailable
     /** The opening of the short letter with an issue count: who we are, then the personal opening line if the draft has one. */
     protected function checkLead(array $parts): array
     {
-        $english = $this->language() === 'en';
-        $sender = (string) ($this->data['sender'] ?? '');
-        $team = str_contains($sender, 'Creatium');
-        $who = $english
-            ? ($team ? 'We are Creatium Lab, a small digital agency.' : 'My name is ' . $sender . ' and I am with Creatium Lab, a small digital agency.') . ' We build and look after websites for small businesses.'
-            : ($team ? 'Пишем ви от Creatium Lab.' : 'Казвам се ' . $sender . ' и съм от Creatium Lab.') . ' Изработваме и поддържаме сайтове за малки и средни бизнеси.';
+        // The count follows right after, so a closing „Ето какво видяхме.“ of the opening would announce it twice.
+        $opening = preg_replace('/\s+(?:Ето|Here (?:is|are))\b[^.]*\.$/u', '', (string) ($parts['intro'][0] ?? ''));
 
-        return array_values(array_filter([$who, $parts['intro'][0] ?? null]));
+        return array_values(array_filter([Signer::intro((string) ($this->data['sender'] ?? ''), $this->language()), $opening]));
     }
 
     public function content(): Content
@@ -178,6 +177,7 @@ class OutreachMail extends Mailable
             'issueCount' => $count,
             'checkLead' => $count ? $this->checkLead($parts) : [],
             'checkHighlight' => $count ? ($parts['items'][0] ?? null) : null,
+            'checkFix' => $count && $parts['items'] ? LetterVariants::fix($parts['items'][0]['title'], $this->language()) : null,
         ]);
     }
 }

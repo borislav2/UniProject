@@ -29,6 +29,17 @@
 @section('content')
 @include('partials.g.page-head', ['heading' => $about['g_intro_title'] ?? __('Дигитална агенция за бизнеси'), 'sub' => $intro[0] ?? null, 'more' => array_slice($intro, 1), 'visualKey' => 'about'])
 
+@if($mission = array_values(array_filter((array) ($about['g_mission'] ?? []), 'filled')))
+<section class="g-s" id="misiya">
+    <div class="g-wrap">
+        <div class="g-sh"><h2 class="g-h">{{ $about['g_mission_title'] ?? '' }}</h2></div>
+        <div class="g-prose">
+            @foreach($mission as $paragraph)<p>{{ $paragraph }}</p>@endforeach
+        </div>
+    </div>
+</section>
+@endif
+
 @if($founders)
 <section class="g-s" id="ekip">
     <div class="g-wrap">

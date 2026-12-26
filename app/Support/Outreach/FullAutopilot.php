@@ -27,7 +27,7 @@ use Throwable;
  */
 class FullAutopilot
 {
-    public const DEFAULTS = ['enabled' => false, 'claude_letters' => false, 'min_score' => null, 'allow_risky' => false, 'allow_partners' => false, 'weekends' => false];
+    public const DEFAULTS = ['enabled' => false, 'claude_letters' => false, 'min_score' => null, 'allow_risky' => false, 'allow_partners' => false, 'weekends' => false, 'kreo_replies' => false];
 
     // ---------------------------------------------------------------- настройки и състояние
 
@@ -37,7 +37,7 @@ class FullAutopilot
         return (bool) config('creatium.outreach.full_autopilot.enabled');
     }
 
-    /** @return array{enabled: bool, claude_letters: bool, min_score: int, allow_risky: bool, allow_partners: bool, weekends: bool} */
+    /** @return array{enabled: bool, claude_letters: bool, min_score: int, allow_risky: bool, allow_partners: bool, weekends: bool, kreo_replies: bool} */
     public static function settings(): array
     {
         $saved = (array) OutreachSetting::get('full_autopilot', []);
@@ -50,6 +50,7 @@ class FullAutopilot
             'allow_risky' => (bool) ($saved['allow_risky'] ?? false),
             'allow_partners' => (bool) ($saved['allow_partners'] ?? false),
             'weekends' => (bool) ($saved['weekends'] ?? false),
+            'kreo_replies' => (bool) ($saved['kreo_replies'] ?? false),
         ];
     }
 
@@ -79,6 +80,12 @@ class FullAutopilot
         return self::switchedOn() && self::settings()['enabled'] && ! self::stopped() && ! Autopilot::settings()['paused'];
     }
 
+    /** Крео отговаря сам на отговорите (Replies\ReplyAgent): не зависи от „Пълен автопилот“ за първите писма, но спира със същия ключ, спиране и пауза. */
+    public static function repliesActive(): bool
+    {
+        return self::switchedOn() && self::settings()['kreo_replies'] && ! self::stopped() && ! Autopilot::settings()['paused'];
+    }
+
     /**
      * Може ли изходящата поща да вика платения API на Claude (писма и класифициране на отговорите): само с ключ ANTHROPIC_API_KEY И с изрично
      * включена настройка „Писма от Claude“ (по подразбиране изключена). Иначе писмата са от шаблони (LetterVariants), а отговорите се
@@ -106,7 +113,7 @@ class FullAutopilot
         $was = self::stopped();
         OutreachSetting::put('full_autopilot_state', ['stopped_at' => now()->toIso8601String(), 'reason' => mb_substr($reason, 0, 300), 'manual' => $manual, 'resumed_at' => null] + self::state());
         if ($manual) {
-            self::saveSettings(['enabled' => false]);
+            self::saveSettings(['enabled' => false, 'kreo_replies' => false]);
         }
 
         // Чакащите автоматично одобрени писма не излизат: връщат се в „За одобрение“.

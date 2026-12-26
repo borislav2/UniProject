@@ -100,7 +100,6 @@ return [
         ['q' => 'Can we make changes to the content ourselves?', 'a' => 'Yes. Websites come with an easy-to-use admin panel. On top of that, your subscription includes our regular support. So when you need to change prices, offers or texts, we can quickly do it for you.', 'group' => 'After launch'],
         ['q' => 'What happens if the site goes down?', 'a' => 'We monitor the site around the clock. If it goes down, we get an alert and act at once, and daily backups let us restore it quickly.', 'group' => 'After launch'],
         ['q' => 'Will I know how many enquiries come from the site?', 'a' => 'Yes. We track every enquiry and call, so you see how many customers come from the site and from which channel.', 'group' => 'After launch'],
-        ['q' => 'How fast do you reply?', 'a' => 'We reply to every enquiry within one working day at the latest.', 'group' => 'After launch'],
     ],
 
     'about' => [
@@ -110,6 +109,12 @@ return [
         'g_intro' => [
             'We help companies in Bulgaria and abroad get found and chosen online. We build the website, the brand, the ads and the automations so that they work together.',
             'We grew up with technology and we work fast. You talk to us directly, get a clear plan and know every month what has been done.',
+        ],
+        'g_mission_title' => 'Why we started',
+        'g_mission' => [
+            'We were walking around Levski, a small Bulgarian town, and saw that the smaller businesses there did not even have a Google profile. The people behind them work every day, yet nobody outside the town knows they exist.',
+            'So we chose to work with small and medium businesses, in Bulgaria and abroad. We want good work to be seen, whether the company is in a capital city or in a small town.',
+            'We also help people who are just starting, students and new businesses. At the beginning you are often alone, with nobody to ask. It is very different when someone beside you can show you the way. Ask us.',
         ],
         'g_method_title' => 'How we work',
         'g_method' => [
@@ -132,7 +137,7 @@ return [
             'The website is ready, the ads are running, and the phone stays silent.',
             'We saw it again and again. A business pays one person for the website and another for ads. Each does their part, but nobody answers the simple question of whether customers are coming.',
             'So we work as one team. Borislav builds the website and the technical side, Vladimir makes sure people find you and contact you. We answer for the whole path, from the first visit to the first enquiry, and after.',
-            'The price is written in the offer, and you get a reply within one working day. We are with you all the way to results.',
+            'The price is written in the offer and you know it before we start. We are with you all the way to launch.',
         ],
     ],
 
@@ -216,7 +221,7 @@ return [
         ],
         'system_trust' => [
             ['icon' => 'tag', 'text' => 'A fixed price, written in the quote'],
-            ['icon' => 'reply', 'text' => 'A reply within one working day'],
+            ['icon' => 'reply', 'text' => 'You talk to us directly, with no middlemen'],
         ],
         'title' => 'Where are you losing customers?',
         'scenarios' => [
@@ -272,7 +277,7 @@ return [
 
     'home_contact' => [
         'title' => 'Ready for a digital system that works for your sales?',
-        'text' => 'Tell us about your business goals. We will get back to you within one working day.',
+        'text' => 'Tell us about your business and what you want to achieve.',
     ],
 
     'home_trust' => [
@@ -308,7 +313,7 @@ return [
         'agency_accent' => ['under one roof'],
         'agency_facts' => [
             ['title' => 'Fixed price', 'text' => 'Written into the offer'],
-            ['title' => 'A reply within one working day', 'text' => 'To every enquiry'],
+            ['title' => 'Direct contact', 'text' => 'You talk to the people who do the work'],
             ['title' => 'A monthly report', 'text' => 'A clear account of what was done'],
         ],
         'proof' => [
@@ -457,7 +462,7 @@ return [
         'principle_items' => [
             ['title' => 'Customer first, decoration second', 'text' => 'Every page leads to one action. That is a call, an inquiry or a purchase. The design serves that.'],
             ['title' => 'We measure, we don\'t guess', 'text' => 'Every website starts with Google Analytics and Search Console. You see where inquiries come from.'],
-            ['title' => 'We are with you all the way to launch', 'text' => 'We stay with you after launch. We watch the website, reply within one working day and send you a report every month.'],
+            ['title' => 'We are with you all the way to launch', 'text' => 'We stay with you after launch. We watch the website and send you a report every month.'],
             ['title' => 'Everything is in your name', 'text' => 'The domain, profiles and access are yours from day one. If you ever leave, you take everything.'],
         ],
         'demos_eyebrow' => 'Industries',
@@ -594,25 +599,11 @@ return [
             ],
             'g_faq' => [
                 ['q' => 'What is the difference between a chatbot and an AI agent?', 'a' => 'A chatbot only holds a conversation. An AI agent has access to your programs and does real work, for example it books an appointment or fills in a request.'],
+                ['q' => 'Where should we start?', 'a' => 'With one task that repeats every day and takes the most time, such as answering enquiries or booking appointments. Once it runs well, we add the next one.'],
+                ['q' => 'What does the agent do when it is not sure?', 'a' => 'It hands the case to a person on your team. Important decisions always reach a person, and we agree on which ones during the training.'],
                 ['q' => 'Is our data safe?', 'a' => 'Yes. The agent works with strict access rights in a separate environment and your information is not used to train public models.'],
             ],
-            'g_vis' => [
-                'hero' => [
-                    'label' => 'A chatbot versus an AI agent',
-                    'bot' => ['name' => 'Standard chatbot', 'steps' => ['Customer question', 'A ready text answer']],
-                    'agent' => ['name' => 'Autonomous AI agent', 'steps' => ['Customer enquiry', 'Stock check in the database', 'Booking a slot in the calendar', 'A record in the CRM', 'Sending an email confirmation']],
-                ],
-                'v2' => [
-                    'label' => 'A map of where the AI agent works in the company',
-                    'core' => 'The AI core of the company',
-                    'modules' => [
-                        ['name' => 'Sales', 'note' => 'Qualification and meetings'],
-                        ['name' => 'Support', 'note' => 'Detailed answers 24/7'],
-                        ['name' => 'Accounting', 'note' => 'Invoice processing'],
-                        ['name' => 'Internal team', 'note' => 'Quick access to company handbooks'],
-                    ],
-                ],
-            ],
+            'g_vis' => ['hero' => ['label' => 'Three robots working as a team']],
         ],
         'shopping' => [
             'blog_category' => 'onlayn-targoviya',
@@ -666,7 +657,9 @@ return [
                 ['title' => 'Measuring', 'text' => 'You see how much revenue every euro brings in.'],
             ],
             'g_faq' => [
+                ['q' => 'When does Google Shopping come to Bulgaria?', 'a' => 'Google announced Shopping for 15 European markets in March 2026, Bulgaria among them. It is expected here in the first half of 2027, but there is no official date yet. That is why we prepare shops now, so they are ready on launch day.'],
                 ['q' => 'How many products do we need to start?', 'a' => 'You can start with twenty or thirty products, as long as the prices are correct and competitive.'],
+                ['q' => 'What if our shop is not on WooCommerce or Shopify?', 'a' => 'We work with other systems too. Google reads a list of your products, and one can be made from any shop. We review yours first and tell you the easiest way.'],
                 ['q' => 'Our campaigns only spend money. What do we do?', 'a' => 'We review the account and the product data, find where the budget leaks and set up the campaigns again.'],
             ],
             'g_vis' => [
@@ -677,11 +670,6 @@ return [
                     'price' => '€89',
                     'shipping' => 'Free shipping',
                     'callouts' => ['Studio photo', 'Clear price', 'Star rating', 'Shipping label'],
-                ],
-                'v2' => [
-                    'label' => 'A product feed before and after optimisation',
-                    'before' => ['tag' => 'Before optimisation', 'name' => 'Unoptimised title', 'quote' => 'Men\'s shoes model 402', 'items' => []],
-                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised title', 'quote' => 'Men\'s leather hiking boots waterproof size 43', 'items' => ['GTIN added', 'Category added'], 'result' => 'A clearer product for Google and for the buyer'],
                 ],
             ],
         ],
@@ -729,21 +717,12 @@ return [
                 ['title' => 'Launch and training', 'text' => 'We transfer your data, launch the system and train the team.'],
             ],
             'g_faq' => [
+                ['q' => 'How much does it cost and how long does it take?', 'a' => 'It depends on what the system has to do, so there is no ready price. After a call and a short description of your needs you get an offer with a price and a timeline.'],
+                ['q' => 'Will it work with the programs we already use?', 'a' => 'Yes, when they allow a connection with other systems. We check this at the start and tell you honestly what is possible.'],
                 ['q' => 'Who owns the software?', 'a' => 'You do. When the project ends you receive the full rights, all the code and the technical documentation.'],
                 ['q' => 'Can the system grow with us?', 'a' => 'Yes. We build it from separate modules and add new features when you need them.'],
             ],
-            'g_vis' => [
-                'hero' => [
-                    'label' => 'A single business ecosystem with a central core and four modules',
-                    'core' => 'Your custom system',
-                    'modules' => [['name' => 'Online shop and website'], ['name' => 'Warehouse and stock'], ['name' => 'Accounting and invoices'], ['name' => 'Courier systems']],
-                ],
-                'v2' => [
-                    'label' => 'Operational efficiency before and after automation',
-                    'before' => ['tag' => 'Before automation', 'name' => 'A chaotic flow', 'fig' => 'chaos', 'items' => ['Manual data transfer between 4 programs', 'A high risk of errors']],
-                    'after' => ['tag' => 'After automation', 'name' => 'A single flow', 'fig' => 'flow', 'big' => 'Less', 'sub' => 'manual administrative work', 'items' => ['A clean, single flow']],
-                ],
-            ],
+            'g_vis' => ['hero' => ['label' => 'Kreo builds a system from separate modules']],
         ],
         'website' => [
             'blog_category' => 'sajtove',
@@ -789,22 +768,15 @@ return [
             ],
             'g_faq' => [
                 ['q' => 'How long does the whole process take?', 'a' => 'Usually between one and two weeks, once we agree on the structure and the materials for your business.'],
-                ['q' => 'What if we have no ready texts and photos?', 'a' => 'We will write the texts for you after one conversation about your business.'],
+                ['q' => 'What if we have no texts and photos ready?', 'a' => 'We write the texts after one conversation about your business. If you have no photos either, we help you choose them.'],
                 ['q' => 'What if we do not like the result?', 'a' => 'You see a working demo first. The website goes live only once you approve it.'],
+                ['q' => 'Can we change texts and photos ourselves?', 'a' => 'Yes. Prices, photos and texts are changed from a simple panel. If you have no time, changes are included in the monthly care.'],
             ],
             'g_vis' => [
                 'hero' => [
                     'label' => 'A website on a phone and on a desktop',
                     'badges' => ['Fast loading', 'One tap to call', 'Mobile first architecture'],
                 ],
-                'v2' => [
-                    'label' => 'What the visitor feels',
-                    'bars' => [
-                        ['name' => 'Creatium Lab standard', 'time' => 'Fast loading', 'share' => 27, 'result' => 'The content appears without waiting', 'good' => true],
-                        ['name' => 'Mass template website', 'time' => 'Slow loading', 'share' => 100, 'result' => 'The visitor waits before seeing the page', 'good' => false],
-                    ],
-                ],
-                'v3' => ['label' => 'Timeline of the build'],
             ],
         ],
         'seo' => [
@@ -852,11 +824,10 @@ return [
                 ['title' => 'Authority from outside', 'text' => 'We earn mentions and links from websites that people trust.'],
             ],
             'g_faq' => [
-                ['q' => 'When will we see results?', 'a' => 'The first movement usually shows between the second and the third month. More enquiries from search come later, most often after the fourth.'],
-                ['q' => 'How do you measure success?', 'a' => 'We track rankings, mentions in AI answers, visits from search and the real enquiries and calls.'],
-                ['q' => 'What is GEO?', 'a' => 'GEO stands for Generative Engine Optimization, which means setting up your site and profiles so AI assistants understand and cite you. While SEO aims for a place in the Google list, GEO aims to make you part of the answer itself in ChatGPT, Gemini or Perplexity. The two work together, because AI search relies on the same clear pages, structured data and trust in the business.'],
-                ['q' => 'How do I become visible in ChatGPT?', 'a' => 'Your site needs to say clearly who you are, what you do and where you work, and have structured data, reviews and profiles that support each other. We set these up and check every month how AI assistants describe your business. Nobody can guarantee a specific mention, so we show what changed and what is visible.'],
                 ['q' => 'What does SEO and AI visibility include?', 'a' => 'It includes a technical check of the site, local SEO for Google Maps, structured data, content for the searches of your customers and setup for AI assistants. Every month you get a report with rankings, enquiries and how AI assistants describe your business. The work is part of the monthly package, with no separate start fee.'],
+                ['q' => 'What is GEO?', 'a' => 'GEO stands for Generative Engine Optimization. It means setting up your site and profiles so that AI assistants understand and cite you. SEO wins you a place in the Google list, while GEO makes you part of the answer itself in ChatGPT, Gemini or Perplexity. The two work together.'],
+                ['q' => 'How do I become visible in ChatGPT?', 'a' => 'Your site needs to say clearly who you are, what you do and where you work, and have structured data, reviews and profiles that support each other. We set these up and check every month how AI assistants describe your business. Nobody can guarantee a specific mention, so we show what changed and what is visible.'],
+                ['q' => 'When will we see results?', 'a' => 'The first movement usually shows between the second and the third month. More enquiries from search come later, most often after the fourth. No honest specialist guarantees first place, so every month we show you what was done and what changed.'],
             ],
             'g_vis' => [
                 'hero' => [
@@ -867,24 +838,6 @@ return [
                     'brand' => 'Your brand',
                     'link' => 'yourwebsite.com',
                     'cited' => 'Cited source',
-                ],
-                'v2' => [
-                    'label' => 'A framework for AI visibility',
-                    'pillars' => [
-                        ['icon' => 'magnifying-glass', 'title' => 'Relevance', 'text' => 'Direct answers to questions'],
-                        ['icon' => 'shield-halved', 'title' => 'Authority', 'text' => 'Mentions and backlinks'],
-                        ['icon' => 'code', 'title' => 'Structure', 'text' => 'Schema markup and clean code'],
-                        ['icon' => 'users', 'title' => 'Presence', 'text' => 'Discussions in the industry'],
-                    ],
-                ],
-                'v3' => [
-                    'label' => 'Paid ads and SEO with GEO over 12 months',
-                    'ads' => 'Paid ads',
-                    'ads_note' => 'Traffic stops the second you stop the budget',
-                    'seo' => 'SEO and GEO',
-                    'seo_note' => 'Steady growth of organic traffic and a low cost per enquiry over time',
-                    'from' => 'Month 1',
-                    'to' => 'Month 12',
                 ],
             ],
         ],
@@ -941,8 +894,10 @@ return [
                 ['title' => 'A living profile', 'text' => 'We publish news and reply to every review.'],
             ],
             'g_faq' => [
-                ['q' => 'What do we do about an unfair or fake review?', 'a' => 'If it breaks the rules of Google, we file a request for removal. If it does not, we write a calm reply that shows how you treat your customers.'],
                 ['q' => 'How soon is there a difference?', 'a' => 'More profile views and calls are usually felt within the first three to four weeks.'],
+                ['q' => 'What do we do about an unfair or fake review?', 'a' => 'If it breaks the rules of Google, we file a request for removal. If it does not, we write a calm reply that shows how you treat your customers.'],
+                ['q' => 'Will you reply to reviews on our behalf?', 'a' => 'Yes, in the tone of your business. First we agree on what we can and cannot promise.'],
+                ['q' => 'Can you buy reviews for us?', 'a' => 'No. Fake reviews break the rules of Google and can harm you. We help you collect real reviews from happy customers.'],
             ],
             'g_vis' => [
                 'hero' => [
@@ -955,11 +910,6 @@ return [
                     'call' => 'Call',
                     'route' => 'Directions',
                     'rank' => '1',
-                ],
-                'v2' => [
-                    'label' => 'A profile before and after optimisation',
-                    'before' => ['tag' => 'Before optimisation', 'name' => 'Incomplete profile', 'big' => 'Rare', 'sub' => 'reviews', 'fig' => 'stars-low', 'items' => ['No photos', 'No replies']],
-                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised profile', 'big' => 'Regular', 'sub' => 'reviews with replies', 'fig' => 'stars-high', 'items' => ['Described services', 'Regular posts', 'A high number of direct calls']],
                 ],
             ],
         ],
@@ -1005,7 +955,9 @@ return [
                 ['title' => 'Measuring', 'text' => 'We follow the clicks and the replies and improve the next email.'],
             ],
             'g_faq' => [
+                ['q' => 'We have no contact list. Is that a problem?', 'a' => 'No. We choose companies by industry, size and city and check every address before we write.'],
                 ['q' => 'Is there a risk for our main company email?', 'a' => 'The risk is small, because we write from a separate, specially prepared subdomain and keep strict daily limits.'],
+                ['q' => 'Will we annoy people?', 'a' => 'We write rarely, briefly and to the point. Every email has an unsubscribe link, and whoever unsubscribes gets no more emails.'],
                 ['q' => 'How do we know the campaign works?', 'a' => 'We count the real replies from interested companies and the conversations that started, not just the emails sent.'],
             ],
             'g_vis' => [
@@ -1016,15 +968,6 @@ return [
                     'checks' => ['SPF', 'DKIM', 'DMARC'],
                     'inbox' => 'Inbox',
                     'folders' => [['name' => 'Primary', 'on' => true], ['name' => 'Spam', 'on' => false]],
-                ],
-                'v2' => [
-                    'label' => 'An automated email sequence',
-                    'steps' => [
-                        ['day' => 'Day 1', 'text' => 'First email'],
-                        ['day' => 'Day 4', 'text' => 'Short reminder'],
-                        ['day' => 'Day 9', 'text' => 'Last question'],
-                        ['day' => 'Result', 'text' => 'Reply and meeting', 'result' => true],
-                    ],
                 ],
             ],
         ],
@@ -1071,6 +1014,8 @@ return [
             ],
             'g_faq' => [
                 ['q' => 'Do you take over a website built by another company?', 'a' => 'Yes. We start with a technical review, fix the errors and move the site to us while it keeps working.'],
+                ['q' => 'What happens if the website goes down?', 'a' => 'We watch it around the clock and start work as soon as monitoring alerts us. We keep a copy from every day that we can restore it from.'],
+                ['q' => 'What does the monthly price include?', 'a' => 'Monitoring, backups, updates and regular content changes. The exact scope is described in the package.'],
                 ['q' => 'How do we ask for a change?', 'a' => 'Whichever way suits you, by email or in a shared chat with our team. There are no complicated ticket systems.'],
             ],
             'g_vis' => [
@@ -1081,15 +1026,6 @@ return [
                         ['value' => 'Today', 'name' => 'Last backup', 'note' => ''],
                         ['value' => 'Active', 'name' => 'SSL protection', 'note' => ''],
                         ['value' => 'Normal', 'name' => 'Server speed', 'note' => ''],
-                    ],
-                ],
-                'v2' => [
-                    'label' => 'The circle of daily care',
-                    'steps' => [
-                        ['title' => 'Round the clock monitoring', 'text' => 'We watch that the site is up'],
-                        ['title' => 'Automatic daily backup', 'text' => 'On an external server'],
-                        ['title' => 'Security updates', 'text' => ''],
-                        ['title' => 'Fast response', 'text' => 'To requests for changes'],
                     ],
                 ],
             ],
@@ -1368,7 +1304,7 @@ return [
             ['icon' => 'eye', 'text' => 'Approval before launch. You see the website and approve it before it goes live'],
             ['icon' => 'file-contract', 'text' => 'Monthly subscription. You pay only the monthly fee of the package you choose'],
             ['icon' => 'lock', 'text' => 'The domain, profiles and access are in your name'],
-            ['icon' => 'envelope-open-text', 'text' => 'A reply within 1 working day'],
+            ['icon' => 'envelope-open-text', 'text' => 'You talk to us directly'],
             ['icon' => 'tag', 'text' => 'A fixed price in the quote'],
         ],
         'items' => [
@@ -1489,7 +1425,7 @@ return [
         'steps_title' => 'How we start',
         'steps' => [
             ['title' => 'Enquiry', 'text' => 'You fill in the short form below or call us.'],
-            ['title' => 'Call', 'text' => 'We reply within 1 working day and learn what you need.'],
+            ['title' => 'Call', 'text' => 'We have a call and learn what you need.'],
             ['title' => 'Quote and demo', 'text' => 'You get a quote with a fixed price and see a demo of the website.'],
             ['title' => 'Start after you agree', 'text' => 'When you agree, we start work. The standard time is 1 to 2 weeks, and the website goes live only after you approve it.'],
         ],
@@ -1514,7 +1450,7 @@ return [
         'faq_groups' => ['Prices and payment'],
         'faq_questions' => ['How long does a project take?', 'Will I see the site before it goes live?', 'Do you guarantee first place in Google?'],
         'call_title' => 'Prefer to talk?',
-        'call_text' => 'Call or write to us. We reply within 1 working day.',
+        'call_text' => 'Call or write to us.',
         'button' => 'Get a quote',
     ],
 
@@ -1675,8 +1611,8 @@ return [
         'question_send' => 'Send the question',
         'question_error' => 'Please write your question.',
         'done_title' => 'Thank you',
-        'accepted_text' => 'We have noted that you accept the offer. We will contact you within one working day.',
-        'asked_text' => 'We received your question. We answer within one working day.',
+        'accepted_text' => 'We have noted that you accept the offer. We will contact you to get started.',
+        'asked_text' => 'We received your question and we will answer it.',
         'expired_title' => 'This offer link has expired',
         'expired_text' => 'This link works for 60 days. Contact us and we will prepare an up to date offer.',
         'contact_button' => 'Contact us',

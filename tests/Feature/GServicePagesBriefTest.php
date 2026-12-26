@@ -51,6 +51,8 @@ class GServicePagesBriefTest extends TestCase
                 foreach ($cfg['g_faq'] as $qa) {
                     $this->assertStringContainsString(e($qa['q']), $html, $label);
                 }
+                $this->assertGreaterThanOrEqual(3, count($cfg['g_faq']), $label);
+                $this->assertLessThanOrEqual(4, count($cfg['g_faq']), "$label at most four questions");
                 $this->assertStringContainsString('data-g-plat', $html, "$label marquee");
                 $this->assertStringContainsString(' g-bv', $html, "$label visual");
 
@@ -98,7 +100,11 @@ class GServicePagesBriefTest extends TestCase
                 $this->assertStringContainsString('href="#zapitvane"', $html, "$key $lang");
                 $this->assertMatchesRegularExpression('/id="svf-site"[^>]* required/', $html);
                 $this->assertMatchesRegularExpression('/id="svf-email"[^>]* required/', $html);
-                $this->assertDoesNotMatchRegularExpression('/id="svf-(name|phone)"[^>]* required/', $html);
+                $this->assertDoesNotMatchRegularExpression('/id="svf-phone"[^>]* required/', $html);
+                // Email, then the business, then the phone. No name (owners, 27.12.2026).
+                preg_match_all('/id="svf-(email|site|phone|name)"/', $html, $fields);
+                $this->assertSame(['email', 'site', 'phone'], $fields[1], "$key $lang");
+                $this->assertDoesNotMatchRegularExpression('/работен ден|working day/u', PlainCopyTest::visibleText($html), "$key $lang promises no reply time");
                 // Video review, 26.12.2026: no package box, industries, local examples or other services on the page.
                 foreach (['g-pkgcard', 'id="local-examples"', 'Другите ни услуги', 'Сайт за вашия бранш'] as $gone) {
                     $this->assertStringNotContainsString($gone, $html, "$key $lang $gone");
@@ -199,11 +205,21 @@ class GServicePagesBriefTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression($pattern, PlainCopyTest::visibleText($this->page($key, $lang)), "$key $lang page");
             }
         }
-        // The before and after of the Google profile promises no rating.
+        // Only the first visual is left: the old maps, comparisons and timelines gave way to the Kreo story.
         foreach (['creatium', 'creatium_en'] as $file) {
-            foreach (['before', 'after'] as $side) {
-                $this->assertDoesNotMatchRegularExpression('/\d/', config("$file.service_pages.google.g_vis.v2.$side.big"));
+            foreach (self::KEYS as $key) {
+                $this->assertSame(['hero'], array_keys(config("$file.service_pages.$key.g_vis")), "$file $key");
             }
         }
+    }
+
+    public function test_the_page_never_shows_more_than_four_questions(): void
+    {
+        $this->g();
+        $qa = array_map(fn ($n) => ['q' => "Въпрос номер $n", 'a' => 'Отговор'], range(1, 6));
+        config(['creatium.service_pages.website.g_faq' => $qa]);
+        $html = $this->page('website', 'bg');
+        $this->assertStringContainsString('Въпрос номер 4', $html);
+        $this->assertStringNotContainsString('Въпрос номер 5', $html);
     }
 }

@@ -187,10 +187,9 @@ class SiteKnowledge
         $out[] = 'Location: ' . __($contact['city']) . ', ' . __('България') . '; we work with businesses across Bulgaria.';
         $out[] = 'Book a call with us (' . config('creatium.booking.minutes') . ' minutes, pick a day and time on weekdays) at ' . lroute('contact') . '#konsultatsiya';
         $out[] = 'Contact form: ' . lroute('contact');
-        $out[] = 'Get a quote for a package (short form, the team replies within one working day): ' . lroute('packages') . '#oferta';
+        $out[] = 'Get a quote for a package (short form): ' . lroute('packages') . '#oferta';
         $out[] = 'Calculator of how much a better digital presence could improve visits and enquiries (on the Services page): ' . lroute('services') . '#kalkulator';
         $out[] = 'Free website check (report by email in about a minute): ' . lroute('site-check');
-        $out[] = 'We reply to inquiries within one working day.';
 
         return trim(implode("\n", array_filter($out, fn ($line) => $line !== null && $line !== '')));
     }
