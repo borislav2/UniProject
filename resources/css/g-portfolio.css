@@ -90,5 +90,5 @@
 /* Home (design G): the heading block above the bands and the link row below them; the section itself has no padding so the bands run edge to edge. */
 .design-g .g-pbh { padding-block: var(--g-pad) 0; }
 .design-g .g-pbh .g-sh { margin-bottom: clamp(28px, 4vw, 56px); }
-.design-g .g-pbm { padding-block: 0 var(--g-pad); }
-.design-g .g-pbm .g-more { margin-top: clamp(28px, 4vw, 56px); }
+.design-g .g-pbm { padding-block: 0 clamp(20px, 3vw, 40px); }
+.design-g .g-pbm .g-more { margin-top: clamp(24px, 3vw, 36px); }

@@ -1,4 +1,6 @@
 {
+    "Разкажете ни за вашия бизнес": "Tell us about your business",
+    "Стигат ни името на фирмата и имейл. Отговаряме до един работен ден.": "Your company name and an email are enough. We reply within one working day.",
     "(по желание)": "(optional)",
     "08X XXX XXXX": "+359 8X XXX XXXX",
     "Creatium Lab, начало": "Creatium Lab, home",
@@ -51,6 +53,7 @@
     "Пакети и цени": "Packages and pricing",
     "Пикселите на рекламните платформи показват колко запитвания идват от рекламите ни.": "Ad platform pixels show how many inquiries come from our ads.",
     "Пишете ни": "Write to us",
+    "Искате да поговорим?": "Would you like to talk?",
     "По-нови": "Newer",
     "По-стари": "Older",
     "Подходящо за": "Who it is for",
@@ -939,7 +942,6 @@
     "Отчет за месеца": "Report of the month",
     "Пращаме го всеки месец": "We send it every month",
     "Реален проект": "Real project",
-    "Реални проекти": "Real projects",
     "Идеи за вашия бранш": "Ideas for your industry",
     "Началната страница на :host": "The home page of :host",
     "Мобилната версия на :host": "The mobile version of :host",
@@ -948,7 +950,6 @@
     "Предишни": "Previous",
     "Следващи": "Next",
     "Сайтове по браншове": "Websites by industry",
-    "Снимки на живия сайт. Текстовете и снимките в него са на клиента.": "Screenshots of the live site. The texts and pictures in it belong to the client.",
     "Проверката на сайта ви": "The check of your website",
     "Кратка автоматична проверка на сайта ви и трите най-важни неща за оправяне.": "A short automatic check of your website and the three most important things to fix.",
     ":domain получи :score от 100. Ето трите най-важни неща за оправяне и какво вече е наред.": ":domain scored :score out of 100. Here are the three most important things to fix and what is already fine.",
@@ -986,5 +987,13 @@
     "Основни услуги": "Main services",
     "Как го направихме": "How we built it",
     "Колко струва изработката на уеб сайт и от какво зависи цената": "What a website costs and what the price depends on",
-    "Как да планирате бюджет за сайт на малък бизнес": "How to plan a website budget for a small business"
+    "Как да планирате бюджет за сайт на малък бизнес": "How to plan a website budget for a small business",
+    "Проект": "Project",
+    "Нашите проекти": "Our projects",
+    "Снимки на живия сайт": "Screenshots of the live site",
+    "Вашето име": "Your name",
+    "Изберете пакет": "Choose a package",
+    "Изберете услуги": "Choose services",
+    "Моля, въведете името на бизнеса или уебсайта си.": "Please enter the name of your business or your website.",
+    "Creatium Lab в :network": "Creatium Lab on :network"
 }

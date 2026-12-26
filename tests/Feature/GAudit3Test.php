@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 use App\Models\ContentBlock;
 use App\Models\Project;
 use App\Support\GAudit3_2026;
+use App\Support\VideoReview2026;
 use App\Support\GPanel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -29,25 +30,24 @@ class GAudit3Test extends TestCase
             $this->assertMatchesRegularExpression('~<h2 class="g-pk-name"><b>' . mb_convert_case($tag, MB_CASE_TITLE, 'UTF-8') . '</b>' . $name . '</h2>~u', $html);
         }
         $this->assertStringNotContainsString('Дигитален старт', $html);
-        $this->assertStringContainsString('<b class="g-ptag g-mono">CORE</b> Изграждане <small>(от €200/месец)</small>', $html);
-        $this->assertStringContainsString('<b class="g-ptag g-mono">ENTERPRISE</b> Партньорство <small>(от €600', $html);
+        $this->assertStringContainsString('<span>Core Изграждане <small>от €200/месец</small>', $html);
+        $this->assertStringContainsString('<span>Enterprise Партньорство <small>от €600', $html);
 
         config(['creatium.design' => 'current']);
         $this->get('/paketi')->assertOk()->assertSee('Core Изграждане')->assertDontSee('g-tier');
     }
 
-    public function test_packages_subtitle_sits_under_the_heading_on_home(): void
+    public function test_the_switch_sits_beside_the_packages_heading_on_home(): void
     {
         $this->g();
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('~<h2 class="g-h">План за всеки етап от вашия бизнес</h2>\s*<p class="g-sh-text g-under">От стартиращата идея~u', $html);
-        $this->assertStringNotContainsString('g-sh g-sh-split">' . "\n" . '            <h2 class="g-h">План', $html);
+        $this->assertMatchesRegularExpression('~<h2 class="g-h">План за всеки етап от вашия бизнес</h2>\s*<div class="g-pk-tg">~u', $html);
     }
 
     public function test_goal_text_is_the_owners_text_without_the_typo(): void
     {
         $this->g();
-        $this->get('/')->assertSee('Работим като агенция, която вниква в детайла, говори ясно и остава до вас.')->assertDontSee('влиза вниква');
+        $this->get('/')->assertSee('Ние сме агенция, която вниква в детайла, говори ясно и остава до вас.')->assertDontSee('влиза вниква');
         $this->assertStringEndsNotWith('пускането на сайта.', config('creatium.home_trust.g_goal_text'));
     }
 
@@ -114,19 +114,20 @@ class GAudit3Test extends TestCase
         Mail::assertSent(\App\Mail\NewLeadMail::class);
 
         // No package: the directions are the service. Nothing chosen: the generic label.
-        $this->post('/kontakti', ['form' => 'g', 'name' => 'А', 'email' => 'a@b.bg', 'g_directions' => ['ads'], 'consent' => '1'])->assertSessionHasNoErrors();
+        $this->post('/kontakti', ['form' => 'g', 'business_site' => 'Фирма А', 'email' => 'a@b.bg', 'g_directions' => ['ads'], 'consent' => '1'])->assertSessionHasNoErrors();
         $this->assertSame('Реклама в Google и Meta', Project::latest('id')->first()->service);
-        $this->post('/kontakti', ['form' => 'g', 'name' => 'Б', 'email' => 'b@b.bg', 'consent' => '1'])->assertSessionHasNoErrors();
+        $this->post('/kontakti', ['form' => 'g', 'business_site' => 'Фирма Б', 'email' => 'b@b.bg', 'consent' => '1'])->assertSessionHasNoErrors();
         $this->assertSame('Запитване от сайта', Project::latest('id')->first()->service);
+        $this->assertSame('Запитване от Фирма Б', Project::latest('id')->first()->name, 'without a name the lead is called after the business');
     }
 
     public function test_the_g_form_validation_and_the_old_form_still_needs_a_phone(): void
     {
         $this->g();
         $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
-        $ok = ['form' => 'g', 'name' => 'А', 'email' => 'a@b.bg', 'consent' => '1'];
+        $ok = ['form' => 'g', 'business_site' => 'Фирма А', 'email' => 'a@b.bg', 'consent' => '1'];
         $this->post('/kontakti', array_diff_key($ok, ['email' => 1]))->assertSessionHasErrors('email');
-        $this->post('/kontakti', array_diff_key($ok, ['name' => 1]))->assertSessionHasErrors('name');
+        $this->post('/kontakti', array_diff_key($ok, ['business_site' => 1]))->assertSessionHasErrors('business_site');
         $this->post('/kontakti', array_diff_key($ok, ['consent' => 1]))->assertSessionHasErrors('consent');
         $this->post('/kontakti', $ok + ['g_plans' => ['9']])->assertSessionHasErrors('g_plans.0');
         $this->post('/kontakti', $ok + ['g_directions' => ['x']])->assertSessionHasErrors('g_directions.0');
@@ -273,10 +274,9 @@ class GAudit3Test extends TestCase
         $this->g();
         $services = $this->get('/uslugi')->assertOk()->getContent();
         $this->assertStringContainsString('data-g-service="software"', $services);
-        $this->assertStringContainsString('Цена по оферта', $services);
         $page = $this->get('/uslugi/razrabotka-na-softuer')->assertOk()->getContent();
         $this->assertStringContainsString('application/ld+json', $page);
-        $this->assertStringContainsString('Цена по оферта', $page);
+        $this->assertStringContainsString('name="g_directions[]" value="software"', $page);
         $this->assertStringContainsString('razrabotka-na-softuer', $this->get('/uslugi/izrabotka-na-sait')->getContent());
     }
 
@@ -284,10 +284,11 @@ class GAudit3Test extends TestCase
     {
         $this->g();
         $this->get('/uslugi')->assertOk()
-            ->assertSee('Спрете да купувате дигитални услуги. Време е да изградите дигитален актив.')
-            ->assertSee('Затова обединяваме 7 ключови процеса в един общ механизъм, който движи бизнеса ви напред.');
+            ->assertSee('AI агенти, реклама, софтуер и сайтове, които работят заедно')
+            ->assertDontSee('Спрете да купувате дигитални услуги')
+            ->assertSee('Изберете с какво да започнем');
         ContentBlock::create(['key' => 'services_page', 'locale' => 'bg', 'value' => ['title' => 'Старо', 'intro' => 'Старо въведение', 'cta_title' => 'Х', 'cta_button' => 'Ъ']]);
-        $this->get('/uslugi')->assertOk()->assertSee('Спрете да купувате дигитални услуги.')->assertSee('data-g-panel', false);
+        $this->get('/uslugi')->assertOk()->assertSee('AI агенти, реклама, софтуер и сайтове, които работят заедно')->assertSee('data-g-panel', false);
         $this->get('/en/services')->assertOk()->assertSee('Check how your system works right now');
     }
 
@@ -323,15 +324,14 @@ class GAudit3Test extends TestCase
         $this->assertStringContainsString("addEventListener('focus'", file_get_contents(resource_path('js/g-bar.js')));
     }
 
-    public function test_about_has_the_owners_intro_standards_and_team_texts_with_a_fallback(): void
+    public function test_about_has_the_intro_and_the_team_texts_with_a_fallback_and_no_standards(): void
     {
         $this->g();
         $html = $this->get('/za-nas')->assertOk()->getContent();
-        $this->assertStringContainsString('Създадохме Creatium Lab с мисията да подпомагаме компании в България и чужбина', $html);
-        $this->assertStringContainsString('на всеки етап от развитието на бизнеса ви.', $html);
-        $this->assertStringContainsString('Защо го правим по този начин', $html);
-        foreach (['Не губим време в излишни приказки', 'Играем по новите правила на интернет', 'Гледаме на вашия бизнес като на свой собствен', 'Всичко, което изградим, остава за вас'] as $title) {
-            $this->assertStringContainsString('<h3>' . $title . '</h3>', $html);
+        $this->assertStringContainsString('Помагаме на фирми в България и в чужбина да ги намират и избират онлайн.', $html);
+        // The method and the standards left the page after the video review (26.12.2026); the texts stay in the config.
+        foreach (['Защо го правим по този начин', 'Не губим време в излишни приказки', 'Как работим'] as $gone) {
+            $this->assertStringNotContainsString($gone, $html);
         }
         $this->assertStringNotContainsString('Нашите стандарти', $html);
         foreach (['Full-Stack Developer и системна архитектура', 'Head of Growth и дигитален маркетинг', 'Бранд стратегия, съдържание и имейл маркетинг', 'Привличам точните клиенти от Google, Meta и AI търсачките', 'Изграждам разпознаваемия облик и гласа на бранда', '<li>Оптимизация на продажби и рекламни бюджети</li>', '<li>Бизнес комуникация и социални мрежи</li>'] as $text) {
@@ -364,7 +364,7 @@ class GAudit3Test extends TestCase
             $this->assertNotEmpty($c['services_page']['g_title'], $file);
             $this->assertCount(7, $c['services_page']['g_panel']['switches'], $file);
             $this->assertCount(6, $c['contact_budgets_g'], $file);
-            $this->assertCount(6, $c['contact_directions_g'], $file);
+            $this->assertCount(8, $c['contact_directions_g'], $file);
             $this->assertCount(4, $c['about']['g_standards'], $file);
             $this->assertCount(2, $c['about']['g_intro'], $file);
             foreach ($c['team'] as $member) {
@@ -432,7 +432,9 @@ class GAudit3Test extends TestCase
         $changed = GAudit3_2026::apply();
         $this->assertEqualsCanonicalizing(['home_trust/bg', 'plans/bg', 'about/bg', 'team/bg'], $changed);
 
-        $this->assertSame(config('creatium.home_trust.g_goal_text'), ContentBlock::where('key', 'home_trust')->where('locale', 'bg')->first()->value['g_goal_text']);
+        // The texts of this round that the video review (26.12.2026) changed again: VideoReview2026 takes them from here to today's default.
+        $later = VideoReview2026::OLD;
+        $this->assertSame($later['bg']['home_trust']['g_goal_text'], ContentBlock::where('key', 'home_trust')->where('locale', 'bg')->first()->value['g_goal_text']);
         $this->assertSame('Мой заглавие', ContentBlock::where('key', 'home_trust')->where('locale', 'bg')->first()->value['g_goal_title']);
         $this->assertSame('My own English text.', ContentBlock::where('key', 'home_trust')->where('locale', 'en')->first()->value['g_goal_text']);
         $this->assertSame($oldGoal, ContentBlock::where('key', 'home_trust:backup-2026-11-16')->where('locale', 'bg')->first()->value['g_goal_text']);
@@ -445,7 +447,7 @@ class GAudit3Test extends TestCase
         $this->assertSame(1200, $items[2]['monthly']);
 
         $about = ContentBlock::where('key', 'about')->first()->value;
-        $this->assertSame(config('creatium.about.g_intro'), $about['g_intro']);
+        $this->assertSame($later['bg']['about']['g_intro'], $about['g_intro']);
         $this->assertSame('Защо го правим по този начин', $about['g_standards_title']);
         $this->assertSame([['title' => 'Фиксирана цена', 'text' => 'Редактирано от админа.']], $about['g_standards'], 'an edited list stays');
 
@@ -461,18 +463,18 @@ class GAudit3Test extends TestCase
         $this->assertSame([], GAudit3_2026::apply());
         $this->assertArrayNotHasKey('g_role', ContentBlock::where('key', 'team:backup-2026-11-16')->first()->value[0]);
 
-        // Every new text is the current config default.
+        // Every new text is the current config default, or the one the video review replaced.
         foreach (GAudit3_2026::CHANGES as $key => $paths) {
             foreach ($paths as $path => $map) {
                 foreach ($map as $new) {
-                    $this->assertTrue(in_array($new, [data_get(config('creatium.' . $key), $path), data_get(config('creatium_en.' . $key), $path)], true), "$key.$path");
+                    $this->assertTrue(in_array($new, [data_get(config('creatium.' . $key), $path), data_get(config('creatium_en.' . $key), $path), $later['bg'][$key][$path] ?? null, $later['en'][$key][$path] ?? null], true), "$key.$path");
                 }
             }
         }
         foreach (GAudit3_2026::LISTS as $key => $paths) {
             foreach ($paths as $path => $pairs) {
                 foreach ($pairs as [, $new]) {
-                    $this->assertTrue($new === data_get(config('creatium.' . $key), $path) || $new === data_get(config('creatium_en.' . $key), $path), "$key.$path");
+                    $this->assertTrue($new === data_get(config('creatium.' . $key), $path) || $new === data_get(config('creatium_en.' . $key), $path) || in_array($new, [$later['bg'][$key][$path] ?? null, $later['en'][$key][$path] ?? null], true), "$key.$path");
                 }
             }
         }

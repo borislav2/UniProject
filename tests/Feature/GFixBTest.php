@@ -33,7 +33,8 @@ class GFixBTest extends TestCase
         $service = $this->get('/uslugi/izrabotka-na-sait')->assertOk()->getContent();
         $this->assertStringContainsString('/izrabotka-na-sait-za-restorant', $service);
         $this->assertStringContainsString('/uslugi/google-profil-i-otzivi', $service);
-        $this->assertGreaterThanOrEqual(8, substr_count($service, 'g-ar"'));
+        // The lists of industries and other services left the service page (video review, 26.12.2026); the menu and the footer keep the links.
+        $this->assertStringNotContainsString('Другите ни услуги', $service);
 
         $industry = $this->get('/izrabotka-na-sait-za-avtoservis')->assertOk()->getContent();
         $this->assertStringContainsString('/izrabotka-na-sait-za-restorant', $industry);

@@ -102,7 +102,7 @@ class ClientSubscriptionTest extends TestCase
         $this->actingAs($admin)->get('/admin/abonamenti')->assertOk()
             ->assertSee('550 €')->assertSee('Ресторант Лозата')->assertSee('Салон Лавандула')->assertDontSee('Без абонамент')
             ->assertSee('Закъснява 5 дни')->assertSee('Плаща след 10 дни')->assertSee('Платено за октомври');
-        $this->actingAs($admin)->get('/admin/projects')->assertSeeInOrder(['Абонаменти', '1']);
+        $this->actingAs($admin)->get('/admin/projects')->assertSeeInOrder(['Финанси', '1']);
 
         $this->actingAs($admin)->post("/admin/abonamenti/{$client->id}/paid", ['period' => '2026-10'])->assertSessionHas('success');
         $this->assertSame('paid', $client->fresh()->paymentState()['state']);

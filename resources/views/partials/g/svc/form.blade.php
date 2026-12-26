@@ -1,10 +1,11 @@
 {{--
-    The short form on the right of the website service page (brief of the owners, 18.11.2026). It posts to the contact route with form=g (the same validation, honeypot, consent,
-    Turnstile and lead as the main G form) and a hidden direction; the optional short description is written into the lead description. $page = the service page.
+    The short form of every service page in design G (video review, 26.12.2026): business name or website and email are required, name and phone are optional.
+    It posts to the contact route with form=g (the same validation, honeypot, consent, Turnstile and lead as the main G form) and a hidden direction of the service.
+    $page = the service page.
 --}}
 @php
-    $f = (array) ($page['g_form'] ?? []);
     $direction = $page['g_direction'] ?? 'website';
+    $subText = \App\Support\Subscription\PlanCatalog::active() ? (array) site('subscription') : null;
 @endphp
 <div id="zapitvane" class="g-fbox g-svf">
     @if(session('success'))
@@ -23,33 +24,37 @@
                 <label for="svf-website">{{ __('Не попълвайте това поле') }}</label>
                 <input type="text" id="svf-website" name="website" tabindex="-1" autocomplete="off">
             </div>
-            <div class="g-fld">
-                <label for="svf-name">{{ $f['name'] ?? __('Име и фамилия') }} <b aria-hidden="true">*</b></label>
-                <input class="g-in" type="text" id="svf-name" name="name" value="{{ old('name') }}" required maxlength="255" autocomplete="name"@error('name') aria-invalid="true" aria-describedby="svf-err-name"@enderror>
-                @error('name')<p class="g-err" id="svf-err-name">{{ $message }}</p>@enderror
-            </div>
-            <div class="g-fld">
-                <label for="svf-email">{{ $f['email'] ?? __('Имейл') }} <b aria-hidden="true">*</b></label>
-                <input class="g-in" type="email" id="svf-email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email"@error('email') aria-invalid="true" aria-describedby="svf-err-email"@enderror>
-                @error('email')<p class="g-err" id="svf-err-email">{{ $message }}</p>@enderror
-            </div>
+            @if(session('lead_error'))<p class="g-err" role="alert">{{ session('lead_error') }}</p>@endif
             <div class="g-svf-row">
                 <div class="g-fld">
-                    <label for="svf-phone">{{ $f['phone'] ?? __('Телефон') }}</label>
+                    <label for="svf-site">{{ __('Име на бизнеса или уебсайт') }} <b aria-hidden="true">*</b></label>
+                    <input class="g-in" type="text" id="svf-site" name="business_site" value="{{ old('business_site') }}" required maxlength="255" autocomplete="organization"@error('business_site') aria-invalid="true" aria-describedby="svf-err-site"@enderror>
+                    @error('business_site')<p class="g-err" id="svf-err-site">{{ $message }}</p>@enderror
+                </div>
+                <div class="g-fld">
+                    <label for="svf-email">{{ __('Имейл') }} <b aria-hidden="true">*</b></label>
+                    <input class="g-in" type="email" id="svf-email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email"@error('email') aria-invalid="true" aria-describedby="svf-err-email"@enderror>
+                    @error('email')<p class="g-err" id="svf-err-email">{{ $message }}</p>@enderror
+                </div>
+                <div class="g-fld">
+                    <label for="svf-name">{{ __('Вашето име') }}</label>
+                    <input class="g-in" type="text" id="svf-name" name="name" value="{{ old('name') }}" maxlength="255" autocomplete="name"@error('name') aria-invalid="true" aria-describedby="svf-err-name"@enderror>
+                    @error('name')<p class="g-err" id="svf-err-name">{{ $message }}</p>@enderror
+                </div>
+                <div class="g-fld">
+                    <label for="svf-phone">{{ __('Телефон') }}</label>
                     <input class="g-in" type="tel" id="svf-phone" name="phone" value="{{ old('phone') }}" autocomplete="tel" inputmode="tel"@error('phone') aria-invalid="true" aria-describedby="svf-err-phone"@enderror>
                     @error('phone')<p class="g-err" id="svf-err-phone">{{ $message }}</p>@enderror
                 </div>
+            </div>
+            @if($subText)
+                {{-- The subscription model asks every G form for one line about the business. --}}
                 <div class="g-fld">
-                    <label for="svf-site">{{ $f['site'] ?? __('Име на бизнеса или уебсайт') }}</label>
-                    <input class="g-in" type="text" id="svf-site" name="business_site" value="{{ old('business_site') }}" maxlength="255" autocomplete="url"@error('business_site') aria-invalid="true" aria-describedby="svf-err-site"@enderror>
-                    @error('business_site')<p class="g-err" id="svf-err-site">{{ $message }}</p>@enderror
+                    <label for="svf-about">{{ $subText['form_about'] ?? '' }} <b aria-hidden="true">*</b></label>
+                    <input class="g-in" type="text" id="svf-about" name="business_about" value="{{ old('business_about') }}" required maxlength="200"@error('business_about') aria-invalid="true" aria-describedby="svf-err-about"@enderror>
+                    @error('business_about')<p class="g-err" id="svf-err-about">{{ $message }}</p>@enderror
                 </div>
-            </div>
-            <div class="g-fld">
-                <label for="svf-message">{{ $f['message'] ?? '' }}</label>
-                <textarea class="g-in" id="svf-message" name="message" rows="3" maxlength="2000"@error('message') aria-invalid="true" aria-describedby="svf-err-message"@enderror>{{ old('message') }}</textarea>
-                @error('message')<p class="g-err" id="svf-err-message">{{ $message }}</p>@enderror
-            </div>
+            @endif
             <div class="g-fld">
                 <label class="g-chk">
                     <input type="checkbox" name="consent" value="1" required {{ old('consent') ? 'checked' : '' }}@error('consent') aria-invalid="true" aria-describedby="svf-err-consent"@enderror>
@@ -58,7 +63,7 @@
                 @error('consent')<p class="g-err" id="svf-err-consent">{{ $message }}</p>@enderror
             </div>
             @include('partials.turnstile')
-            <button type="submit" class="g-btn g-big">{{ $page['g_button'] }}<i></i></button>
+            <button type="submit" class="g-btn g-big">{{ $page['g_button'] ?? __('Изпратете запитване') }}<i></i></button>
         </form>
         @include('partials.g.form-feedback', ['box' => '#zapitvane'])
     @endif

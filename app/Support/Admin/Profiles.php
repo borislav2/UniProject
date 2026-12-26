@@ -5,8 +5,8 @@ namespace App\Support\Admin;
 /**
  * Профилите в админа: един източник за менюто, „Днес“ и долното меню на телефона.
  *
- * Профилът решава само какво е в основното меню и какво показва „Днес“. Нищо не е заключено: разделите извън профила
- * са в сгънатата група „Всички раздели“ и в търсенето (Ctrl+K), а правата си остават както са (потребителите са само за роля admin).
+ * Менюто е едно и кратко за всички (SECTIONS), екраните са табове вътре в раздела. Профилът решава само какво показва „Днес“,
+ * „+ Ново“ и долното меню на телефона. Правата остават по роля (потребители и финанси са само за роля admin).
  *
  * Елемент от менюто: ['route', 'match' => [маски за routeIs], 'icon', 'label', 'badge' => ключ от Badges или null].
  */
@@ -45,18 +45,15 @@ class Profiles
             'dashboard' => $item('admin.dashboard', 'admin.dashboard', 'tachometer-alt', 'Табло'),
             'inquiries' => $item('admin.inquiries.index', 'admin.inquiries.*', 'envelope', 'Запитвания', 'inquiries'),
             'site-checks' => $item('admin.site-checks.index', 'admin.site-checks.*', 'globe', 'Проверки на сайт', 'site_checks'),
-            'projects' => $item('admin.projects.index', 'admin.projects.*', 'project-diagram', 'Проекти'),
+            'projects' => $item('admin.projects.index', ['admin.projects.index', 'admin.projects.create', 'admin.projects.show', 'admin.projects.edit', 'admin.projects.brief'], 'project-diagram', 'Проекти'),
             'clients' => $item('admin.clients.index', 'admin.clients.*', 'users', 'Абонаменти', 'late_payments'),
             'client-emails' => $item('admin.client-emails.index', 'admin.client-emails.*', 'paper-plane', 'Имейли до клиенти'),
             'chats' => $item('admin.chats.index', 'admin.chats.*', 'quote-left', 'Чат разговори'),
-            'outreach' => $item('admin.outreach.index', ['admin.outreach.index', 'admin.outreach.compose', 'admin.outreach.import*', 'admin.outreach.check', 'admin.outreach.follow-up*', 'admin.outreach.send*', 'admin.outreach.lead'], 'magnifying-glass', 'Потенциални клиенти'),
-            'outreach-queue' => $item('admin.outreach.queue', 'admin.outreach.queue*', 'check-circle', 'За одобрение', 'queue'),
-            'outreach-autopilot' => $item('admin.outreach.autopilot', 'admin.outreach.autopilot*', 'robot', 'Автопилот'),
-            'outreach-search' => $item('admin.outreach.search.index', 'admin.outreach.search.*', 'search', 'Търсене на бизнеси'),
-            'outreach-calls' => $item('admin.outreach.calls.index', ['admin.outreach.calls.index', 'admin.outreach.calls.import', 'admin.outreach.calls.update', 'admin.outreach.calls.lead'], 'phone', 'Без сайт, за обаждане'),
+            // Търсене, одобрение, писма, обаждания, LinkedIn, съобщения и автопилот са табовете на самия раздел (admin/outreach/_tabs).
+            'outreach' => $item('admin.outreach.index', ['admin.outreach.*', 'admin.linkedin.*', 'admin.messages.*', 'admin.scripts*'], 'magnifying-glass', 'Потенциални клиенти', 'queue'),
+            'future' => $item('admin.projects.future', 'admin.projects.future', 'handshake', 'Бъдещи клиенти'),
             'calls-next' => $item('admin.outreach.calls.next', ['admin.outreach.calls.next', 'admin.outreach.calls.back', 'admin.outreach.calls.skip'], 'phone-volume', 'Следващо обаждане', 'callbacks'),
             'opportunities' => $item('admin.opportunities.index', 'admin.opportunities.*', 'file-contract', 'Възможности', 'opportunities'),
-            'linkedin' => $item('admin.linkedin.index', 'admin.linkedin.*', 'linkedin', 'LinkedIn', 'linkedin_due'),
             'stats' => $item('admin.stats', 'admin.stats', 'chart-line', 'Статистика'),
             'reviews' => $item('admin.reviews.index', 'admin.reviews.*', 'reply', 'Отговори на отзиви'),
             'posts' => $item('admin.posts.index', ['admin.posts.index', 'admin.posts.create', 'admin.posts.store', 'admin.posts.edit', 'admin.posts.update', 'admin.posts.destroy', 'admin.posts.facebook', 'admin.posts.linkedin'], 'newspaper', 'Блог'),
@@ -76,39 +73,25 @@ class Profiles
         ];
     }
 
-    /** Меню на профила all (и редът на „Всички раздели“): групи, както са били в админа. */
-    private static function full(): array
-    {
-        return [
-            '' => ['today', 'dashboard'],
-            'Клиенти' => ['inquiries', 'site-checks', 'projects', 'clients', 'client-emails', 'chats'],
-            'Продажби' => ['outreach', 'outreach-queue', 'outreach-search', 'outreach-autopilot', 'outreach-calls', 'calls-next', 'linkedin', 'opportunities', 'seo', 'stats', 'reviews'],
-            'Сайт' => ['posts', 'post-calendar', 'post-categories', 'content'],
-            'Настройки' => ['categories', 'technologies', 'users', 'finance', 'first-ten', 'plans', 'company', 'health', 'profile'],
-        ];
-    }
+    /**
+     * Разделите в менюто (26.12.2026, видеото на собствениците: „много информация, да се махне от лявата страна“). Всеки раздел е един ред
+     * в менюто, а екраните му са табове най-горе на страницата. Ключ => [група, икона, етикет, екрани [ключ от catalog() => етикет на таба]].
+     */
+    private const SECTIONS = [
+        'today' => ['', 'calendar', 'Днес', ['today' => 'Днес']],
+        'inquiries' => ['Клиенти', 'envelope', 'Запитвания', ['inquiries' => 'Запитвания', 'client-emails' => 'Имейли до клиенти', 'chats' => 'Чат разговори', 'site-checks' => 'Използване на тула']],
+        'projects' => ['Клиенти', 'project-diagram', 'Проекти', ['projects' => 'Сегашни клиенти', 'future' => 'Бъдещи клиенти', 'outreach' => 'Потенциални клиенти']],
+        'opportunities' => ['Продажби', 'file-contract', 'Възможности', ['opportunities' => 'Възможности']],
+        'seo' => ['Продажби', 'magnifying-glass', 'SEO', ['seo' => 'SEO']],
+        'stats' => ['Продажби', 'chart-line', 'Статистика', ['stats' => 'Статистика', 'dashboard' => 'Табло']],
+        'reviews' => ['Продажби', 'reply', 'Отговори на отзиви', ['reviews' => 'Отговори на отзиви']],
+        'posts' => ['Сайт', 'newspaper', 'Блог', ['posts' => 'Статии', 'post-calendar' => 'Календар', 'post-categories' => 'Категории']],
+        'content' => ['Сайт', 'pen-to-square', 'Текстове по страниците', ['content' => 'Текстове по страниците']],
+        'finance' => ['Управление', 'chart-line', 'Финанси', ['finance' => 'Финанси', 'clients' => 'Месечни клиенти', 'plans' => 'Планове и цени', 'first-ten' => 'Първите 10']],
+        'settings' => ['Управление', 'cogs', 'Настройки', ['health' => 'Здраве на системата', 'users' => 'Потребители', 'company' => 'Фирмени данни', 'categories' => 'Категории на проекти', 'technologies' => 'Технологии', 'profile' => 'Моят профил']],
+    ];
 
-    private static function own(): array
-    {
-        return [
-            'dev' => [
-                '' => ['today'],
-                'Проекти' => ['projects', 'clients', 'site-checks'],
-                'Система' => ['health'],
-            ],
-            'sales' => [
-                '' => ['today'],
-                'Продажби' => ['inquiries', 'opportunities', 'outreach', 'outreach-queue', 'outreach-search', 'outreach-calls', 'calls-next', 'chats', 'seo'],
-                'Анализ' => ['stats', 'dashboard'],
-            ],
-            'brand' => [
-                '' => ['today'],
-                'Съдържание' => ['posts', 'post-calendar', 'post-categories', 'content'],
-                'Комуникация' => ['client-emails', 'clients', 'linkedin', 'reviews'],
-                'Анализ' => ['seo'],
-            ],
-        ];
-    }
+    private const ADMIN_ONLY = ['users', 'finance', 'first-ten', 'plans', 'company'];
 
     public static function normalize(?string $key): string
     {
@@ -137,29 +120,32 @@ class Profiles
     }
 
     /**
-     * Основното меню: групи → елементи. Потребителите се виждат само за роля admin ($canManageUsers).
+     * Менюто: групи → раздели. Еднакво е за всички профили (профилът решава само „Днес“, „+ Ново“ и долното меню на телефона).
+     * Всеки раздел води към първия екран, който човекът може да отвори, и носи табовете си в 'tabs'. Екраните от ADMIN_ONLY са само за роля admin.
      *
      * @return array<string, list<array>>
      */
-    public static function menu(?string $key, bool $canManageUsers = false): array
+    public static function menu(?string $key = null, bool $canManageUsers = false): array
     {
-        $key = self::normalize($key);
-        $structure = $key === 'all' ? self::full() : self::own()[$key];
-
-        return self::build($structure, $canManageUsers);
-    }
-
-    /** „Всички раздели“: всичко от менюто на all, което го няма в основното меню на профила (празно за all). */
-    public static function others(?string $key, bool $canManageUsers = false): array
-    {
-        $key = self::normalize($key);
-        if ($key === 'all') {
-            return [];
+        $catalog = self::catalog();
+        $menu = [];
+        foreach (self::SECTIONS as [$group, $icon, $label, $screens]) {
+            $tabs = [];
+            foreach ($screens as $screen => $tabLabel) {
+                if ($canManageUsers || ! in_array($screen, self::ADMIN_ONLY, true)) {
+                    $tabs[] = ['label' => $tabLabel] + $catalog[$screen];
+                }
+            }
+            if ($tabs) {
+                $menu[$group][] = [
+                    'route' => $tabs[0]['route'], 'icon' => $icon, 'label' => $label, 'tabs' => $tabs,
+                    'match' => array_values(array_unique(array_merge(...array_column($tabs, 'match')))),
+                    'badges' => array_values(array_unique(array_filter(array_merge(array_column($tabs, 'badge'), $label === 'Проекти' ? ['callbacks', 'linkedin_due'] : [])))),
+                ];
+            }
         }
-        $shown = collect(self::own()[$key])->flatten()->all();
-        $structure = collect(self::full())->map(fn ($keys) => array_values(array_diff($keys, $shown)))->filter()->all();
 
-        return self::build($structure, $canManageUsers);
+        return $menu;
     }
 
     /** Долното меню на телефона: четири бързи връзки (петата е „Меню“). */
@@ -211,21 +197,5 @@ class Profiles
             'brand' => ['' => $brand],
             default => ['Продажби' => $sales, 'Клиенти и сайтове' => array_values(array_diff($dev, ['dev-leads'])), 'Бранд и съдържание' => $brand],
         };
-    }
-
-    private static function build(array $structure, bool $canManageUsers): array
-    {
-        $catalog = self::catalog();
-        $menu = [];
-        foreach ($structure as $group => $keys) {
-            foreach ($keys as $k) {
-                if (in_array($k, ['users', 'finance', 'first-ten', 'plans', 'company'], true) && ! $canManageUsers) {
-                    continue;
-                }
-                $menu[$group][] = $catalog[$k];
-            }
-        }
-
-        return $menu;
     }
 }

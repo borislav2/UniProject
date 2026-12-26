@@ -282,27 +282,10 @@ class OpportunitiesAdminTest extends TestCase
 
     // ---- Профили, Днес, брояч, търсене, статистика, здраве ----
 
-    public function test_profile_menus_put_opportunities_under_sales_and_all_and_under_all_sections_for_the_rest(): void
+    public function test_opportunities_are_in_the_menu_of_every_profile_and_in_today_only_for_sales(): void
     {
-        $menus = function (User $user) {
-            $html = $this->actingAs($user)->get('/admin/dnes')->assertOk()->getContent();
-            $nav = substr($html, strpos($html, 'class="adm-nav"'));
-            $nav = substr($nav, 0, strpos($nav, 'adm-side-foot'));
-            $parts = explode('class="adm-more"', $nav, 2);
-
-            return [$parts[0], $parts[1] ?? ''];
-        };
-
-        [$main, $more] = $menus($this->person('sales'));
-        $this->assertStringContainsString('Възможности', $main);
-        $this->assertStringNotContainsString('Възможности', $more);
-        [$main, $more] = $menus($this->person('all', 'Админ'));
-        $this->assertStringContainsString('Възможности', $main);
-        $this->assertSame('', $more);
-        foreach (['brand', 'dev'] as $profile) {
-            [$main, $more] = $menus($this->person($profile, "Човек $profile"));
-            $this->assertStringNotContainsString('Възможности', $main, $profile);
-            $this->assertStringContainsString('Възможности', $more, $profile);
+        foreach (['sales', 'all', 'brand', 'dev'] as $profile) {
+            $this->assertContains('Възможности', array_column(Profiles::menu($profile)['Продажби'], 'label'));
         }
         $this->assertContains('sales-opportunities', Profiles::todaySections('sales')['']);
         $this->assertContains('sales-deadlines', Profiles::todaySections('sales')['']);

@@ -21,7 +21,7 @@ class HomeSeoPhase1Test extends TestCase
             $this->assertStringContainsString('content="Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви."', $html);
             $this->assertSame(1, substr_count($html, '<h1'));
             preg_match('/<h1[^>]*>(.*?)<\/h1>/su', $html, $h1);
-            $this->assertStringStartsWith("Изработваме сайтове, които помагат на бизнеса ви да печели клиенти.", trim(preg_replace('/\s+/u', ' ', strip_tags($h1[1]))));
+            $this->assertStringStartsWith("Изработваме дигитални услуги, които помагат на бизнеса ви да печели клиенти.", trim(preg_replace('/\s+/u', ' ', strip_tags($h1[1]))));
         }
         config(['creatium.design' => 'g']);
         $html = $this->get('/')->getContent();
@@ -32,7 +32,7 @@ class HomeSeoPhase1Test extends TestCase
         $this->assertStringContainsString('class="g-btn g-ghost" href="'.url('/proverka-na-sait').'"', $html);
 
         $en = $this->get('/en')->assertOk()->getContent();
-        $this->assertStringContainsString('We build websites that help your business win', $en);
+        $this->assertStringContainsString('We create digital services that help your business win', $en);
         $this->assertStringContainsString('<title>Website Design and Marketing | Creatium Lab</title>', $en);
     }
 
@@ -44,7 +44,7 @@ class HomeSeoPhase1Test extends TestCase
         $this->assertEqualsCanonicalizing(['home_hero/bg', 'seo:home/bg'], HomeHero2026::apply());
 
         $hero = ContentBlock::where(['key' => 'home_hero', 'locale' => 'bg'])->first()->value;
-        $this->assertSame('Изработваме сайтове, които помагат на бизнеса ви да печели клиенти.', $hero['title']);
+        $this->assertSame('Изработваме дигитални услуги, които помагат на бизнеса ви да печели клиенти.', $hero['title']);
         $this->assertSame('Ръчно написан текст.', $hero['highlight']);
         $this->assertSame(['клиенти'], $hero['accent']);
         $seo = ContentBlock::where(['key' => 'seo:home', 'locale' => 'bg'])->first()->value;

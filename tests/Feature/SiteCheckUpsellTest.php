@@ -263,7 +263,7 @@ class SiteCheckUpsellTest extends TestCase
             $this->assertStringContainsString('с едно кликване', $bg);
 
             $en = $this->get('/en/website-check')->assertOk()->getContent();
-            foreach (['After the check', 'We fix your three most important issues', '€190, one time', 'Done within 7 days', 'Website monitoring', '€29 a month', 'up to three short emails', 'unsubscribe with one click'] as $needle) {
+            foreach (['After the check', 'We fix your three most important issues', '€190, one time', 'Ready within 7 days', 'Website monitoring', '€29 a month', 'up to three short emails', 'unsubscribe with one click'] as $needle) {
                 $this->assertStringContainsStringIgnoringCase($needle, $en, "$design en $needle");
             }
             $this->assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', PlainCopyTest::visibleText($en), "$design english page");

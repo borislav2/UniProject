@@ -8,19 +8,17 @@
     $shots = \App\Support\ProjectShots::for($project);
     $desktop = $shots['desktop'];
     $mobile = $shots['mobile'];
-    $industryLink = g_industry_link();
     $label = $host !== '' ? $host : $project->name;
 @endphp
 <article class="g-pb {{ $n % 2 === 1 ? 'g-pb-dk' : 'g-pb-lt' }}{{ $n % 2 === 0 ? ' g-pb-flip' : '' }}" id="projekt-{{ $project->id }}" data-g-band data-n="{{ sprintf('%02d', $n) }}">
     <div class="g-wrap g-pb-g">
         <div class="g-pb-t">
-            <span class="g-mono g-pb-k">{{ sprintf('%02d', $n) }} / {{ __('Реален проект') }}</span>
+            <span class="g-mono g-pb-k">{{ sprintf('%02d', $n) }} / {{ __('Проект') }}</span>
             <{{ $level }} class="g-pb-name">{{ $project->name }}</{{ $level }}>
             <p class="g-pb-text">{{ ($text ?? null) ?: $project->description }}</p>
             <div class="g-pb-links">
                 @if($project->website_url)<a class="g-link" href="{{ $project->website_url }}" target="_blank" rel="noopener">{{ __('Посетете сайта') }} {{ $host }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
                 @if($caseUrl = \App\Support\CaseStudies::urlForProject($project))<a class="g-link" href="{{ $caseUrl }}">{{ ($caseLabel ?? null) ?: __('Как го направихме') }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
-                <a class="g-link g-sub" href="{{ $industryLink['href'] }}">{{ $industryLink['label'] }}</a>
             </div>
         </div>
         <div>
@@ -48,7 +46,7 @@
                 @endif
                 <button type="button" class="g-pb-tog" data-g-toggle hidden aria-pressed="false" data-pause="{{ __('Пауза') }}" data-resume="{{ __('Продължи') }}">{{ __('Пауза') }}</button>
             </div>
-            <p class="g-pb-cap">{{ __('Снимки на живия сайт. Текстовете и снимките в него са на клиента.') }}</p>
+            <p class="g-pb-cap">{{ __('Снимки на живия сайт') }}</p>
         </div>
     </div>
 </article>

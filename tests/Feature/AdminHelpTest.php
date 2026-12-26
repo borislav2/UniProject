@@ -29,11 +29,9 @@ class AdminHelpTest extends TestCase
     {
         $routes = [];
         foreach (Profiles::keys() as $key) {
-            foreach ([Profiles::menu($key, true), Profiles::others($key, true)] as $menu) {
-                foreach ($menu as $items) {
-                    foreach ($items as $item) {
-                        $routes[] = $item['route'];
-                    }
+            foreach (Profiles::menu($key, true) as $group) {
+                foreach ($group['items'] ?? $group as $item) {
+                    array_push($routes, ...array_column($item['tabs'], 'route'));
                 }
             }
             foreach (Profiles::phoneNav($key) as $item) {
@@ -49,7 +47,7 @@ class AdminHelpTest extends TestCase
         $user = $this->admin();
         $routes = $this->menuRoutes();
         $this->assertContains('admin.today', $routes);
-        $this->assertContains('admin.outreach.autopilot', $routes);
+        $this->assertContains('admin.projects.future', $routes);
 
         foreach ($routes as $route) {
             $help = Help::forRoute($route);
@@ -109,7 +107,9 @@ class AdminHelpTest extends TestCase
         $items = collect(Help::sections())->flatten(1);
         foreach (Profiles::menu('all', true) as $menuItems) {
             foreach ($menuItems as $item) {
-                $this->assertTrue($items->contains(fn ($i) => $i['route'] === $item['route']), $item['route']);
+                foreach (array_merge(array_column($item['tabs'], 'route'), ['admin.outreach.autopilot']) as $route) {
+                    $this->assertTrue($items->contains(fn ($i) => $i['route'] === $route), $route);
+                }
             }
         }
         foreach ($items as $item) {

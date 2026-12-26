@@ -37,7 +37,7 @@ class GUxTest extends TestCase
         return array_map('trim', $m[1]);
     }
 
-    public function test_plan_cards_are_a_swipeable_row_on_a_phone_and_keep_the_switch(): void
+    public function test_plan_cards_and_the_switch_are_on_the_home_and_the_packages_page(): void
     {
         $this->g();
         foreach (['/', '/paketi'] as $path) {
@@ -47,9 +47,7 @@ class GUxTest extends TestCase
             $this->assertStringContainsString('data-b="y"', $html, $path);
         }
 
-        $css = file_get_contents(resource_path('css/g.css'));
-        $this->assertMatchesRegularExpression('/@media \(max-width: 759px\)\s*\{[^}]*\.g-plans \{[^}]*scroll-snap-type: x mandatory/s', $css);
-        $this->assertStringContainsString('scroll-snap-align: center', $css);
+        $css = file_get_contents(resource_path('css/g-pk.css'));
         // The reading order is the markup order: no CSS order or reversed flex.
         $this->assertStringNotContainsString('row-reverse', $css);
     }
@@ -148,7 +146,7 @@ class GUxTest extends TestCase
 
         $this->assertStringContainsString('class="g-closer"', $html);
         $closer = substr($html, strpos($html, 'class="g-closer"'));
-        $this->assertStringContainsString(lroute('contact') . '#konsultatsiya', $closer);
+        $this->assertStringContainsString(e(lroute('contact')) . '#kontakt"', $closer);
         $this->assertStringContainsString('href="' . lroute('site-check') . '"', substr($closer, 0, strpos($closer, '</section>')));
         // After the article, before the footer.
         $this->assertGreaterThan(strpos($html, 'class="g-prose g-article"'), strpos($html, 'class="g-closer"'));

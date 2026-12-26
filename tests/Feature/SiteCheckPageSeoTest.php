@@ -18,6 +18,8 @@ class SiteCheckPageSeoTest extends TestCase
             foreach (['/proverka-na-sait' => ['Безплатна SEO проверка на сайт онлайн', 'Какво проверяваме в сайта ви', 'Какво не прави проверката', 'Какво означава оценката'], '/en/website-check' => ['Free SEO Website Check Online', 'What we check on your website', 'What the check does not do', 'What the score means']] as $path => $texts) {
                 $html = $this->get($path)->assertOk()->getContent();
                 $this->assertSame(1, substr_count($html, '<h1'), "$design $path");
+                // Design G keeps the score and the limits as questions in its FAQ.
+                $texts = $design === 'g' ? [$texts[0], $texts[1], str_starts_with($path, '/en') ? 'What does the check not do?' : 'Какво не прави проверката?', str_starts_with($path, '/en') ? 'What does the score from 0 to 100 mean?' : 'Какво означава оценката от 0 до 100?'] : $texts;
                 foreach ($texts as $text) {
                     $this->assertStringContainsString($text, $html, "$design $path $text");
                 }

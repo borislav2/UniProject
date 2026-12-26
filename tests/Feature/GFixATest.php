@@ -35,12 +35,12 @@ class GFixATest extends TestCase
         $this->g();
         $html = $this->from('/kontakti')->followingRedirects()->post('/kontakti', ['form' => 'g'])->assertOk()->getContent();
 
-        foreach (['name', 'email', 'consent'] as $field) {
+        foreach (['business_site', 'email', 'consent'] as $field) {
             $this->assertMatchesRegularExpression('~<input[^>]*name="' . $field . '"[^>]*aria-invalid="true"[^>]*aria-describedby="err-' . $field . '"~', $html, $field);
             $this->assertMatchesRegularExpression('~<p class="g-err" id="err-' . $field . '">[^<]+</p>~u', $html, $field);
         }
         // A field without an error stays clean.
-        $this->assertDoesNotMatchRegularExpression('~<input[^>]*name="business_site"[^>]*aria-invalid~', $html);
+        $this->assertDoesNotMatchRegularExpression('~<input[^>]*name="name"[^>]*aria-invalid~', $html);
         // The live region repeats exactly the existing messages (no new text) and the script moves the focus to the first invalid field.
         $this->assertMatchesRegularExpression('~<div class="g-sr" role="alert" data-g-errors>\s*<ul>(\s*<li>[^<]+</li>)+\s*</ul>~u', $html);
         $this->assertSame(3, preg_match_all('~<li>[^<]+</li>~u', substr($html, strpos($html, 'data-g-errors'), 900)));
@@ -57,11 +57,11 @@ class GFixATest extends TestCase
     {
         $this->g();
         $slot = \App\Support\Booking::days()[0]['slots'][0]['value'];
-        $html = $this->from('/kontakti')->followingRedirects()->post('/kontakti', ['form' => 'g', 'name' => 'А', 'email' => 'a@b.bg', 'consent' => '1', 'consultation' => $slot])->assertOk()->getContent();
+        $html = $this->from('/kontakti')->followingRedirects()->post('/kontakti', ['form' => 'g', 'business_site' => 'А', 'email' => 'a@b.bg', 'consent' => '1', 'consultation' => $slot])->assertOk()->getContent();
         $this->assertMatchesRegularExpression('~<input[^>]*name="phone"[^>]*aria-invalid="true"[^>]*aria-describedby="err-phone"~', $html);
         $this->assertStringContainsString('data-booking-details open', $html);
 
-        $html = $this->from('/kontakti')->followingRedirects()->post('/kontakti', ['form' => 'g', 'name' => 'А', 'email' => 'a@b.bg', 'consent' => '1', 'phone' => '0888123456', 'consultation' => '2020-01-01 10:00'])->assertOk()->getContent();
+        $html = $this->from('/kontakti')->followingRedirects()->post('/kontakti', ['form' => 'g', 'business_site' => 'А', 'email' => 'a@b.bg', 'consent' => '1', 'phone' => '0888123456', 'consultation' => '2020-01-01 10:00'])->assertOk()->getContent();
         $this->assertMatchesRegularExpression('~<fieldset id="konsultatsiya"[^>]*data-g-invalid tabindex="-1" aria-describedby="err-consultation"~', $html);
         $this->assertMatchesRegularExpression('~<p class="g-err" id="err-consultation">~', $html);
     }

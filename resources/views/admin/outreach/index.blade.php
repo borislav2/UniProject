@@ -15,7 +15,9 @@
     </div>
 @endunless
 
-<div class="grid gap-6 lg:grid-cols-3 mb-8">
+<details class="mb-6 rounded-lg bg-white shadow">
+<summary class="cursor-pointer px-5 py-3 text-sm font-semibold text-gray-800">Днес остават {{ $remaining }} от {{ \App\Support\Outreach\Outreach::dailyLimit() }} писма. Внасяне от файл и правила</summary>
+<div class="grid gap-6 lg:grid-cols-3 border-t border-gray-100 p-3">
     <div class="lg:col-span-2 rounded-lg bg-white p-5 shadow">
         <h3 class="font-bold text-gray-900">Внасяне от файл</h3>
         <p class="mt-1 text-sm text-gray-600">По желание: CSV със списък (например от <code class="rounded bg-gray-100 px-1">harvey export</code>). Новите бизнеси идват от „Търсене“.</p>
@@ -41,6 +43,7 @@
         @if($configured)<p>Изпраща се от <strong>{{ \App\Support\Outreach\Outreach::senderText() }}</strong>.</p>@endif
     </div>
 </div>
+</details>
 
 <nav class="mb-4 flex flex-wrap gap-2 text-sm">
     <a href="{{ route('admin.outreach.index', array_filter(['country' => $country, 'sort' => $sort === 'date' ? 'date' : null])) }}" class="rounded-full px-3 py-1 {{ $status || $clicked || $followup || $reply ? 'bg-white text-gray-700 shadow' : 'bg-brand-950 text-white' }}">Всички ({{ $counts->sum() }})</a>
@@ -105,33 +108,22 @@
     @error('ids')<span class="text-red-600">{{ $message }}</span>@enderror
 </form>
 
-<div class="overflow-x-auto rounded-lg bg-white shadow">
-    <table class="min-w-full text-sm">
-        <thead class="bg-gray-50 text-left text-gray-600">
-            <tr>
-                <th class="px-4 py-3"><input type="checkbox" aria-label="Избери всички" onclick="document.querySelectorAll('[data-bulk]').forEach(c => c.checked = this.checked)"></th>
-                <th class="px-4 py-3 font-semibold">Бизнес</th>
-                <th class="px-4 py-3 font-semibold">Имейл</th>
-                <th class="px-4 py-3 font-semibold">Какво забелязахме на сайта</th>
-                <th class="px-4 py-3 font-semibold"><a href="{{ route('admin.outreach.index', array_filter(['status' => $status, 'country' => $country, 'sort' => 'score'])) }}" class="hover:underline" title="Подреди по оценка">Оценка ↓</a></th>
-                <th class="px-4 py-3 font-semibold">Статус</th>
-                <th class="px-4 py-3"></th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-            @forelse($prospects as $prospect)
-                <tr class="align-top">
-                    <td class="px-4 py-3">@if($prospect->canBeEmailed())<input type="checkbox" name="ids[]" value="{{ $prospect->id }}" form="bulk-send" data-bulk aria-label="Избери {{ $prospect->displayName() }}">@endif</td>
-                    <td class="px-4 py-3">
-                        <span class="font-semibold text-gray-900">{{ $prospect->displayName() }}</span>
-                        <span class="block text-xs text-gray-500">{{ collect([\App\Models\OutreachCall::INDUSTRIES[mb_strtolower((string) $prospect->industry)] ?? $prospect->industry, $prospect->city, ($prospect->country ?: 'bg') !== 'bg' ? $prospect->marketLabel() : null])->filter()->join(' · ') }}</span>
-                        @if($prospect->status === 'new' && ! \App\Support\Outreach\Markets::emailAllowed($prospect))<span class="mt-0.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800" title="{{ \App\Support\Outreach\Markets::emailReason($prospect) }}">Без имейл: обаждане или LinkedIn</span>@endif
-                        @if($prospect->website)<a href="{{ $prospect->website }}" target="_blank" rel="noopener" class="block text-xs text-blue-600 hover:underline">{{ parse_url($prospect->website, PHP_URL_HOST) ?: $prospect->website }}</a>@endif
-                        @if($prospect->phone)<x-phone :number="$prospect->phone" :market="$prospect->country" class="mt-1 text-xs" />@endif
-                        @include('admin.partials.business-notice', ['matches' => $matches[$prospect->id] ?? collect()])
-                    </td>
-                    <td class="px-4 py-3">{{ $prospect->email }}<span class="block text-xs {{ in_array($prospect->email_status, \App\Models\OutreachProspect::SENDABLE_EMAIL_STATUSES, true) ? 'text-green-700' : 'text-red-600' }}">{{ \App\Models\OutreachProspect::EMAIL_STATUSES[$prospect->email_status] ?? ($prospect->email_status ?: 'непроверен') }}</span>@if($prospect->check_note)<span class="block text-xs text-gray-500">{{ $prospect->check_note }}</span>@endif</td>
-                    <td class="px-4 py-3 max-w-md text-gray-600">
+<div class="crm">
+    <div class="crm-head crm-pros"><span><input type="checkbox" aria-label="Избери всички" onclick="document.querySelectorAll('[data-bulk]').forEach(c => c.checked = this.checked)"></span><span>Бизнес</span><span>Имейл</span><span>Статус</span><span><a href="{{ route('admin.outreach.index', array_filter(['status' => $status, 'country' => $country, 'sort' => 'score'])) }}" class="hover:underline" title="Подреди по оценка">Оценка ↓</a></span><span></span></div>
+    @forelse($prospects as $prospect)
+        <details class="crm-row">
+            <summary class="crm-line crm-pros">
+                <span>@if($prospect->canBeEmailed())<input type="checkbox" name="ids[]" value="{{ $prospect->id }}" form="bulk-send" data-bulk aria-label="Избери {{ $prospect->displayName() }}">@endif</span>
+                <span class="crm-who"><b>{{ $prospect->displayName() }}</b><small>{{ collect([\App\Models\OutreachCall::INDUSTRIES[mb_strtolower((string) $prospect->industry)] ?? $prospect->industry, $prospect->city, ($prospect->country ?: 'bg') !== 'bg' ? $prospect->marketLabel() : null])->filter()->join(' · ') }}</small></span>
+                <span class="crm-what">{{ $prospect->email }}</span>
+                <span>@if($prospect->reply_kind)<span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ in_array($prospect->reply_kind, ['interested', 'question'], true) ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' }}">{{ \App\Models\OutreachProspect::REPLY_KINDS[$prospect->reply_kind] ?? $prospect->reply_kind }}</span>@elseif($prospect->clicked_at)<span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">Кликна</span>@else{{ \App\Models\OutreachProspect::STATUSES[$prospect->status] ?? $prospect->status }}@endif</span>
+                <span>{{ $prospect->score }}</span>
+                <x-icon name="chevron-down" />
+            </summary>
+            <div class="crm-body grid gap-6 text-sm lg:grid-cols-3">
+                <div class="lg:col-span-2">
+                    <p class="mb-1 font-semibold text-gray-900">Какво забелязахме на сайта</p>
+                    <div class="text-gray-700">
                         @if($prospect->findings)
                             <ul class="space-y-0.5">@foreach($prospect->findings as $finding)<li>– {{ $finding['title'] }}</li>@endforeach</ul>
                         @elseif($prospect->site_checked_at && $prospect->findings === [])
@@ -139,11 +131,18 @@
                         @else
                             {{ \Illuminate\Support\Str::limit($prospect->personalization, 160) }}
                         @endif
-                    </td>
-                    <td class="px-4 py-3">@include('admin.outreach._score', ['prospect' => $prospect])</td>
-                    <td class="px-4 py-3">{{ \App\Models\OutreachProspect::STATUSES[$prospect->status] ?? $prospect->status }}@if($prospect->sent_at)<span class="block text-xs text-gray-500">{{ $prospect->sent_at->format('d.m.Y') }}</span>@endif @if($prospect->followup_sent_at)<span class="block text-xs text-gray-500">Напомнено {{ $prospect->followup_sent_at->format('d.m.Y') }}</span>@endif
-                        @if($prospect->clicked_at)<span class="mt-1 block rounded bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-800" title="Първи клик: {{ $prospect->clicked_at->timezone('Europe/Sofia')->format('d.m.Y H:i') }}">Кликна: {{ \App\Models\OutreachProspect::CLICK_LINKS[$prospect->last_click_link] ?? $prospect->last_click_link }} · {{ $prospect->last_clicked_at->timezone('Europe/Sofia')->format('d.m H:i') }}@if($prospect->click_count > 1) ({{ $prospect->click_count }}×)@endif</span>@endif @if($prospect->reply_kind)<span class="mt-1 block rounded px-1.5 py-0.5 text-xs {{ in_array($prospect->reply_kind, ['interested', 'question'], true) ? 'bg-green-50 font-semibold text-green-800' : 'bg-gray-100 text-gray-700' }}" title="Последно писмо от тях: {{ $prospect->replied_at?->timezone('Europe/Sofia')->format('d.m.Y H:i') }}">{{ \App\Models\OutreachProspect::REPLY_KINDS[$prospect->reply_kind] ?? $prospect->reply_kind }}@if($prospect->reply_snippet): {{ $prospect->reply_snippet }}@endif</span>@endif</td>
-                    <td class="px-4 py-3 whitespace-nowrap text-right">
+                    </div>
+                    @include('admin.partials.business-notice', ['matches' => $matches[$prospect->id] ?? collect()])
+                    <p class="mt-3 text-gray-700">{{ \App\Models\OutreachProspect::STATUSES[$prospect->status] ?? $prospect->status }}@if($prospect->sent_at) {{ $prospect->sent_at->format('d.m.Y') }}@endif @if($prospect->followup_sent_at) · Напомнено {{ $prospect->followup_sent_at->format('d.m.Y') }}@endif</p>
+                        @if($prospect->clicked_at)<span class="mt-1 inline-block rounded bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-800" title="Първи клик: {{ $prospect->clicked_at->timezone('Europe/Sofia')->format('d.m.Y H:i') }}">Кликна: {{ \App\Models\OutreachProspect::CLICK_LINKS[$prospect->last_click_link] ?? $prospect->last_click_link }} · {{ $prospect->last_clicked_at->timezone('Europe/Sofia')->format('d.m H:i') }}@if($prospect->click_count > 1) ({{ $prospect->click_count }}×)@endif</span>@endif @if($prospect->reply_kind)<span class="mt-1 inline-block rounded px-1.5 py-0.5 text-xs {{ in_array($prospect->reply_kind, ['interested', 'question'], true) ? 'bg-green-50 font-semibold text-green-800' : 'bg-gray-100 text-gray-700' }}" title="Последно писмо от тях: {{ $prospect->replied_at?->timezone('Europe/Sofia')->format('d.m.Y H:i') }}">{{ \App\Models\OutreachProspect::REPLY_KINDS[$prospect->reply_kind] ?? $prospect->reply_kind }}@if($prospect->reply_snippet): {{ $prospect->reply_snippet }}@endif</span>@endif
+                </div>
+                <div>
+                    <div class="mb-2">{{ $prospect->email }}<span class="block text-xs {{ in_array($prospect->email_status, \App\Models\OutreachProspect::SENDABLE_EMAIL_STATUSES, true) ? 'text-green-700' : 'text-red-600' }}">{{ \App\Models\OutreachProspect::EMAIL_STATUSES[$prospect->email_status] ?? ($prospect->email_status ?: 'непроверен') }}</span>@if($prospect->check_note)<span class="block text-xs text-gray-500">{{ $prospect->check_note }}</span>@endif</div>
+                    @if($prospect->website)<a href="{{ $prospect->website }}" target="_blank" rel="noopener" class="block text-blue-600 hover:underline">{{ parse_url($prospect->website, PHP_URL_HOST) ?: $prospect->website }}</a>@endif
+                    @if($prospect->phone)<x-phone :number="$prospect->phone" :market="$prospect->country" class="mt-1 text-xs" />@endif
+                    @if($prospect->status === 'new' && ! \App\Support\Outreach\Markets::emailAllowed($prospect))<span class="mt-1 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800" title="{{ \App\Support\Outreach\Markets::emailReason($prospect) }}">Без имейл: обаждане или LinkedIn</span>@endif
+                    <div class="mt-2">@include('admin.outreach._score', ['prospect' => $prospect])</div>
+                    <div class="mt-3">
                         @if(in_array($prospect->id, $followupIds, true))
                             <form action="{{ route('admin.outreach.follow-up', $prospect) }}" method="POST" class="mb-1" onsubmit="return confirm('Да изпратим ли кратко напомняне до {{ $prospect->displayName() }}?')">@csrf<button class="rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-600">Напомни</button></form>
                         @endif
@@ -161,13 +160,13 @@
                                 <option value="new">Върни като нов</option>
                             </select>
                         </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">Още няма бизнеси с имейл. Пуснете търсене в „Търсене“.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+                    </div>
+                </div>
+            </div>
+        </details>
+    @empty
+        <p class="p-8 text-center text-gray-500">Още няма бизнеси с имейл. Пуснете търсене в „Търсене“.</p>
+    @endforelse
 </div>
 <div class="mt-4">{{ $prospects->links() }}</div>
 

@@ -17,7 +17,9 @@ class FaqResponder
         foreach (\App\Support\Faq::all() as $item) {
             $pairs[] = [$item['q'], $item['a']];
         }
-        foreach (site('service_pages') ?? [] as $page) {
+        // On an equal match the first question wins, so the website comes before the rest and the services priced by offer (software, AI agents) come last, whatever the order on /uslugi.
+        $pages = collect((array) site('service_pages'))->sortBy(fn ($page, $key) => $key === 'website' ? 0 : (empty($page['g_only']) ? 1 : 2));
+        foreach ($pages as $page) {
             foreach ($page['faq'] ?? [] as [$q, $a]) {
                 $pairs[] = [$q, $a];
             }

@@ -669,13 +669,13 @@ class SeoToolsTest extends TestCase
         [$main] = $this->nav($this->person('all', 'Админ'));
         $this->assertStringContainsString('href="' . $seo . '"', $main);
 
-        // Бранд: SEO е в основното меню (под „Анализ“), заедно с Абонаменти.
+        // Бранд: SEO е в основното меню както при всички.
         [$main, $more] = $this->nav($this->person('brand', 'Мария'));
         $this->assertStringContainsString('href="' . $seo . '"', $main);
         $this->assertStringNotContainsString('href="' . $seo . '"', $more);
 
-        [$main, $more] = $this->nav($this->person('dev', 'Борислав'));
-        $this->assertStringNotContainsString('href="' . $seo . '"', $main);
+        [$main] = $this->nav($this->person('dev', 'Борислав'));
+        $this->assertStringContainsString('href="' . $seo . '"', $main);
 
         // Продажби: SEO стои в групата Продажби
         $groups = Profiles::menu('sales');

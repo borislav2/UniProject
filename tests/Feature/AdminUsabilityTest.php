@@ -113,7 +113,7 @@ class AdminUsabilityTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/projects')->assertOk()
             ->assertSee('Клиенти')->assertSee('Продажби')->assertSee('Настройки')
-            ->assertSee('Категории на проекти')->assertSee('Потребители')->assertSee('Към сайта')
+            ->assertSee('Потенциални клиенти')->assertSee('Управление')->assertSee('Към сайта')
             ->assertDontSee('>Projects<', false);
     }
 }

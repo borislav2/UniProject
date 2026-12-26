@@ -23,7 +23,7 @@ html.design-g {
     --g-surface: #F7F8F9;
     --g-field: #FFFFFF;
     --g-ink: #0C0E12;
-    --g-mute: #4A5058;
+    --g-mute: #353A42;
     --g-line: rgba(12, 14, 18, .14);
     --g-line-strong: rgba(12, 14, 18, .5);
     --g-field-line: rgba(12, 14, 18, .32);
@@ -34,7 +34,7 @@ html.design-g {
     --g-on-ink: #ECEEF0;
     --g-band: #0C0E12;
     --g-band-fg: #ECEEF0;
-    --g-band-mute: #9AA0A9;
+    --g-band-mute: #BFC4CC;
     --g-band-line: rgba(236, 238, 240, .18);
     --g-canvas-ink: 12, 14, 18;
     --g-canvas-accent: 232, 67, 27;
@@ -53,7 +53,7 @@ html.design-g.dark {
     --g-surface: #12141A;
     --g-field: #0B0C0F;
     --g-ink: #ECEEF0;
-    --g-mute: #9096A0;
+    --g-mute: #B6BBC4;
     --g-line: rgba(236, 238, 240, .16);
     --g-line-strong: rgba(236, 238, 240, .55);
     --g-field-line: rgba(236, 238, 240, .34);
@@ -63,7 +63,7 @@ html.design-g.dark {
     --g-accent-btn-fg: #0B0C0F;
     --g-on-ink: #0B0C0F;
     --g-band: #15171D;
-    --g-band-mute: #9096A0;
+    --g-band-mute: #BFC4CC;
     --g-band-line: rgba(236, 238, 240, .16);
     --g-canvas-ink: 236, 238, 240;
     --g-canvas-accent: 255, 90, 51;
@@ -169,8 +169,11 @@ html.chat-open .g-preview { display: none; }
 .design-g .g-svc-home { padding-block: 0 !important; }
 .design-g .g-parts { display: grid; grid-template-columns: 1fr; column-gap: 64px; border-top: 1px solid var(--g-line); border-bottom: 1px solid var(--g-line); }
 @media (min-width: 800px) { .design-g .g-parts { grid-template-columns: 1fr 1fr; } }
-.design-g .g-parts a { display: grid; gap: 8px; align-content: start; padding: 20px 0 20px; color: var(--g-mute); text-decoration: none; }
+.design-g .g-parts a { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; padding: 20px 0; color: var(--g-mute); text-decoration: none; }
 .design-g .g-parts a b { font: 400 clamp(1.2rem, 1.7vw, 1.45rem)/1.25 var(--g-head); letter-spacing: -.02em; color: var(--g-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 6px; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
+.design-g .g-part-i { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--g-line-strong); color: var(--g-accent-text); font-size: 18px; transition: background .2s, color .2s; }
+.design-g .g-parts a:hover .g-part-i, .design-g .g-parts a:focus-visible .g-part-i { background: var(--g-ink); border-color: var(--g-ink); color: var(--g-on-ink); }
+.design-g .g-part-t { display: grid; gap: 8px; align-content: start; }
 .design-g .g-parts small { font-size: 15.5px; line-height: 1.55; max-width: 34em; }
 
 /* Sections */
@@ -234,51 +237,13 @@ html.chat-open .g-preview { display: none; }
 .design-g section.g-s#paketi { padding-top: calc(var(--g-pad) * .6); }
 .design-g section.g-s#proekti .g-more { margin-top: calc(var(--g-gap) * .6); }
 
-/* Packages: three equal cards, a Месечно / Годишно switch, groups of „Какво включва“ that open on demand. The recommended one is marked by a tinted surface and a label, not by colour or a coloured rule. */
+/* The Месечно / Годишно switch (the plan cards are in g-pk.css) */
 .design-g .g-tog { display: none; border: 1px solid var(--g-line-strong); padding: 3px; gap: 3px; }
 html.js.design-g .g-tog { display: inline-flex; }
 .design-g .g-tog button { border: 0; background: transparent; color: var(--g-ink); font: 500 15px var(--g-body); min-height: 40px; padding: 0 24px; cursor: pointer; border-radius: 0; transition: background .2s, color .2s; }
 .design-g .g-tog button:hover { background: color-mix(in srgb, var(--g-ink) 8%, transparent); }
 .design-g .g-tog button[aria-pressed="true"] { background: var(--g-ink); color: var(--g-on-ink); }
 .design-g .g-tognote { color: var(--g-mute); font-size: 15px; margin-top: 12px; }
-.design-g .g-plans { display: grid; gap: 0; border: 1px solid var(--g-line-strong); margin-top: 24px; }
-@media (min-width: 900px) { .design-g .g-plans { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(6, auto); } }
-.design-g .g-plan { padding: clamp(24px, 2.6vw, 40px); display: flex; flex-direction: column; gap: 16px; border-bottom: 1px solid var(--g-line-strong); background: var(--g-bg); min-width: 0; position: relative; }
-.design-g .g-plan:last-child { border-bottom: 0; }
-@media (min-width: 900px) {
-    .design-g .g-plan { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 16px; align-content: start; border-bottom: 0; border-right: 1px solid var(--g-line-strong); }
-    .design-g .g-plan:last-child { border-right: 0; }
-}
-.design-g .g-plan.g-rec { background: var(--g-surface); }
-.design-g .g-plan .g-top { display: flex; align-items: center; min-height: 24px; }
-.design-g .g-tag { display: inline-block; border: 1px solid var(--g-ink); padding: 3px 8px; color: var(--g-ink); }
-.design-g .g-plan-name { display: grid; gap: 8px; align-content: start; }
-.design-g .g-tier { color: var(--g-mute); letter-spacing: .14em; }
-.design-g .g-plan h3, .design-g .g-plan h2 { font: 400 1.55rem/1.15 var(--g-head); letter-spacing: -.025em; }
-.design-g .g-pricebox { display: grid; align-content: start; gap: 6px; }
-.design-g .g-price { font: 300 clamp(2.3rem, 3.2vw, 3.1rem)/1.05 var(--g-head); letter-spacing: -.04em; white-space: nowrap; }
-.design-g .g-price .g-from { font: 400 1rem var(--g-body); letter-spacing: 0; color: var(--g-mute); margin-right: 2px; }
-.design-g .g-price .g-per { font: 400 .9rem var(--g-body); letter-spacing: 0; color: var(--g-mute); margin-left: 4px; }
-.design-g .g-free { display: none; font-size: 14.5px; color: var(--g-ink); font-weight: 500; }
-.design-g [data-g-billing="y"] .g-free[data-bv="y"] { display: block; }
-.design-g .g-aud { font-size: 15.5px; line-height: 1.55; color: var(--g-mute); }
-.design-g .g-plan > .g-btn { width: 100%; align-self: start; }
-.design-g .g-plan:not(.g-rec) > .g-btn { background: transparent; color: var(--g-ink); border-color: var(--g-line-strong); }
-.design-g .g-plan:not(.g-rec) > .g-btn:hover { background: var(--g-ink); color: var(--g-on-ink); border-color: var(--g-ink); }
-.design-g .g-incl { display: grid; align-content: start; padding-top: 8px; }
-.design-g .g-incl-h { font-size: 14px; color: var(--g-mute); margin-bottom: 2px; }
-.design-g .g-grp { border-bottom: 1px solid var(--g-line); }
-.design-g .g-grp:last-child { border-bottom: 0; }
-.design-g .g-grp summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; cursor: pointer; list-style: none; font: 500 15.5px/1.35 var(--g-body); }
-.design-g .g-grp summary::-webkit-details-marker { display: none; }
-.design-g .g-grp summary i { flex: none; width: 12px; height: 12px; position: relative; }
-.design-g .g-grp summary i::before, .design-g .g-grp summary i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: currentColor; transition: transform .25s; }
-.design-g .g-grp summary i::after { transform: rotate(90deg); }
-.design-g .g-grp[open] summary i::after { transform: rotate(0); }
-.design-g .g-grp ul { list-style: none; display: grid; gap: 12px; padding: 2px 0 16px; }
-.design-g .g-grp li { display: grid; gap: 3px; font-size: 15px; line-height: 1.5; }
-.design-g .g-grp li b { font-weight: 500; }
-.design-g .g-grp li span { color: var(--g-mute); }
 /* Monthly / yearly: both are in the page, the attribute on the section picks one (without JavaScript, monthly). */
 .design-g [data-bv="y"] { display: none; }
 .design-g [data-g-billing="y"] [data-bv="y"] { display: inline; }
@@ -295,7 +260,7 @@ html.js.design-g .g-tog { display: inline-flex; }
 .design-g .g-proof cite { display: block; margin-top: 12px; font: 400 15px var(--g-body); font-style: normal; color: var(--g-mute); }
 .design-g .g-proof cite b { color: var(--g-ink); font-weight: 500; }
 
-/* Our goal: the one dark band of the home page. A sentence, a text beside it and the three promises as one row of plain statements. */
+/* Our goal: the one dark band of the home page. A sentence and a text beside it. */
 .design-g .g-band { background: var(--g-band); color: var(--g-band-fg); padding-block: var(--g-pad); }
 .design-g .g-band .g-mono { color: var(--g-band-mute); }
 .design-g .g-goal-k { margin-bottom: 20px; }
@@ -303,10 +268,6 @@ html.js.design-g .g-tog { display: inline-flex; }
 @media (min-width: 900px) { .design-g .g-goal { grid-template-columns: 7fr 5fr; column-gap: clamp(40px, 6vw, 96px); align-items: end; } }
 .design-g .g-goal h2 { font-size: clamp(1.9rem, 3.6vw, 3.1rem); max-width: 20em; }
 .design-g .g-goal-text { color: var(--g-band-mute); font-size: 17px; line-height: 1.6; max-width: 32em; padding-bottom: 6px; }
-.design-g .g-pr { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-top: var(--g-gap); }
-.design-g .g-pr p { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; font-size: 15.5px; }
-.design-g .g-pr b { font-weight: 500; }
-.design-g .g-pr span { color: var(--g-band-mute); }
 
 /* Contact: the form on the left, the text with the phone and the email on the right; on phones the text comes first. */
 .design-g .g-ct { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
@@ -325,11 +286,15 @@ html.js.design-g .g-tog { display: inline-flex; }
 .design-g .g-ft a { color: inherit; text-decoration: none; }
 .design-g .g-ft a:hover { color: var(--g-ink); text-decoration: underline; text-decoration-color: var(--g-line-strong); text-underline-offset: 4px; }
 .design-g .g-ft-top { display: grid; gap: 32px; padding-bottom: 36px; }
-@media (min-width: 800px) { .design-g .g-ft-top { grid-template-columns: 5fr 3fr 4fr; gap: 48px; } }
+@media (min-width: 800px) { .design-g .g-ft-top { grid-template-columns: 5fr 4fr auto; gap: 48px; } }
 .design-g .g-ft-brand p { margin-top: 8px; }
 .design-g .g-ft-col .g-mono { margin-bottom: 8px; color: var(--g-ink); }
 .design-g .g-ft-col ul { list-style: none; display: grid; gap: 0; }
 .design-g .g-ft-col li a { display: block; padding: 8px 0; }
+.design-g .g-ft-col li svg { width: 18px !important; margin-right: 10px; color: var(--g-accent-text); }
+.design-g .g-ft-social { display: flex; gap: 8px; align-items: start; }
+.design-g .g-ft-social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--g-line-strong); color: var(--g-ink); font-size: 18px; transition: background .2s, color .2s; }
+.design-g .g-ft-social a:hover, .design-g .g-ft-social a:focus-visible { background: var(--g-ink); color: var(--g-on-ink); text-decoration: none; }
 .design-g .g-ft-sites { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: baseline; padding: 12px 0; }
 .design-g .g-ft-sites a, .design-g .g-ft-legal a { display: inline-block; padding: 8px 0; }
 .design-g .g-ft-sites .g-mono { color: var(--g-ink); }
@@ -340,10 +305,10 @@ html.js.design-g .g-tog { display: inline-flex; }
    the underline and arrow of the six services on hover, the underline of links, the arrow of outlined buttons, the unit of a price and the state of an active switch (g-pages.css).
    Text in the accent keeps 4.5:1 (--g-accent-text on paper and surface; --g-accent-on-band on the dark band). Body text and headings stay ink. */
 html.design-g { --g-accent-on-band: #FF5A33; }
-.design-g .g-tier, .design-g .g-tag { color: var(--g-accent-text); }
 .design-g .g-band .g-goal-k { color: var(--g-accent-on-band); }
 .design-g .g-parts a:hover b, .design-g .g-parts a:focus-visible b { text-decoration-color: var(--g-accent); text-decoration-thickness: 2px; }
-.design-g .g-parts a b::after { content: "\2192"; display: inline-block; margin-left: 10px; color: var(--g-accent-text); opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .25s; }
+.design-g .g-parts a b::after { content: "\2192"; position: absolute; margin-left: 10px; color: var(--g-accent-text); opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .25s; }
+@media (hover: none), (max-width: 799px) { .design-g .g-parts a b::after { display: none; } }
 .design-g .g-parts a:hover b::after, .design-g .g-parts a:focus-visible b::after { opacity: 1; transform: none; }
 .design-g .g-btn.g-ghost i { color: var(--g-accent-text); }
 .design-g .g-btn.g-ghost:hover i { color: currentColor; }
@@ -446,12 +411,12 @@ html.design-g { --g-accent-on-band: #FF5A33; }
 .design-g .g-err { margin-top: 6px; font-size: 14px; color: #B42318; }
 html.design-g.dark .g-err { color: #FF8A7A; }
 .design-g .g-chk { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--g-mute); cursor: pointer; }
-.design-g .g-chk input, .design-g .g-chip-opt input { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 1px 0 0; border: 1px solid var(--g-line-strong); border-radius: 0; background: var(--g-field); display: inline-grid; place-content: center; cursor: pointer; transition: background .15s, border-color .15s; }
-.design-g .g-chip-opt input { margin: 0; }
-.design-g .g-chk input::after, .design-g .g-chip-opt input::after { content: ""; width: 10px; height: 6px; border-left: 2px solid var(--g-on-ink); border-bottom: 2px solid var(--g-on-ink); transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .15s; }
-.design-g .g-chk input:checked, .design-g .g-chip-opt input:checked { background: var(--g-ink); border-color: var(--g-ink); }
-.design-g .g-chk input:checked::after, .design-g .g-chip-opt input:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
-.design-g .g-chk input:focus-visible, .design-g .g-chip-opt input:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
+.design-g .g-chk input, .design-g .g-chip-opt input, .design-g .g-pick-opt input { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 1px 0 0; border: 1px solid var(--g-line-strong); border-radius: 0; background: var(--g-field); display: inline-grid; place-content: center; cursor: pointer; transition: background .15s, border-color .15s; }
+.design-g .g-chip-opt input, .design-g .g-pick-opt input { margin: 0; }
+.design-g .g-chk input::after, .design-g .g-chip-opt input::after, .design-g .g-pick-opt input::after { content: ""; width: 10px; height: 6px; border-left: 2px solid var(--g-on-ink); border-bottom: 2px solid var(--g-on-ink); transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .15s; }
+.design-g .g-chk input:checked, .design-g .g-chip-opt input:checked, .design-g .g-pick-opt input:checked { background: var(--g-ink); border-color: var(--g-ink); }
+.design-g .g-chk input:checked::after, .design-g .g-chip-opt input:checked::after, .design-g .g-pick-opt input:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+.design-g .g-chk input:focus-visible, .design-g .g-chip-opt input:focus-visible, .design-g .g-pick-opt input:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
 .design-g .g-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .design-g .g-chip-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid var(--g-field-line); background: var(--g-field); padding: 0 12px; font-size: 15px; color: var(--g-ink); cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
 .design-g .g-chip-opt:hover { border-color: var(--g-ink); }
@@ -531,18 +496,6 @@ html.design-g.dark .g-fbox { box-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 32px 
 .design-g .g-in:hover, .design-g .g-chip-opt:hover, .design-g .g-slots span:hover { border-color: var(--g-ink); }
 html.design-g.dark .g-frame img { outline: 1px solid var(--g-line); outline-offset: -1px; }
 
-/* B8: the recommended package is dark (ink band, light text, a lighter signal colour); the other buttons look clickable */
-.design-g .g-plan.g-rec {
-    --g-bg: var(--g-band); --g-ink: var(--g-band-fg); --g-mute: var(--g-band-mute); --g-on-ink: var(--g-band);
-    --g-line: rgba(236, 238, 240, .2); --g-line-strong: rgba(236, 238, 240, .5);
-    --g-accent-text: #FF6A45;
-    background: var(--g-band); color: var(--g-band-fg);
-}
-html.design-g.dark .g-plan.g-rec { box-shadow: inset 0 0 0 1px var(--g-line-strong); }
-.design-g .g-plan:not(.g-rec) > .g-btn { border-color: var(--g-ink); box-shadow: 0 1px 2px rgba(12, 14, 18, .14); }
-html.design-g.dark .g-plan:not(.g-rec) > .g-btn { box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
-.design-g .g-plan:not(.g-rec) > .g-btn:hover { box-shadow: 0 2px 6px rgba(12, 14, 18, .2); }
-
 /* B10: project cards, links block at the bottom of every card, the first one stronger with an arrow, the second quieter */
 .design-g .g-work .g-case-links { margin-top: auto; padding-top: 12px; flex-direction: column; align-items: flex-start; gap: 0; }
 .design-g .g-link .g-ar { margin-left: 8px; font-size: 13px; transition: transform .2s; }
@@ -582,10 +535,16 @@ html.design-g.dark .g-in[aria-invalid="true"] { border-color: #FF8A7A; }
 .design-g .g-skip:focus { top: max(8px, env(safe-area-inset-top, 0px)); }
 .design-g main:focus { outline: none; }
 
-/* Package cards on a phone: a swipeable row (scroll snap, no script needed). The next card peeks; g-bar.js starts on the recommended one.
-   Reading and tab order stay the cards' own order. The row bleeds to the screen edges so the page itself never scrolls sideways. */
-@media (max-width: 759px) {
-    .design-g .g-plans { display: flex; gap: 12px; border: 0; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 4px max(16px, env(safe-area-inset-left, 0px)) 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-    .design-g .g-plan, .design-g .g-plan:last-child { flex: 0 0 84%; border: 1px solid var(--g-line-strong); scroll-snap-align: center; scroll-snap-stop: always; }
-    .design-g .g-plans :focus-visible { outline-offset: -3px; }
-}
+/* Two dropdowns with checkboxes in the contact form: a <details> that looks like the other fields, the list opens over the next row. */
+.design-g .g-opts { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.design-g .g-pick { position: relative; min-width: 0; }
+.design-g .g-pick > summary { display: flex; align-items: center; list-style: none; cursor: pointer; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 19px) 55%, calc(100% - 14px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.design-g .g-pick > summary::-webkit-details-marker { display: none; }
+.design-g .g-pick > summary:focus-visible { border-color: var(--g-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 30%, transparent); }
+.design-g .g-pick[open] > summary { border-color: var(--g-ink); }
+.design-g .g-pick > summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.design-g .g-pick-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% - 1px); max-height: 340px; overflow-y: auto; background: var(--g-field); border: 1px solid var(--g-ink); box-shadow: 0 24px 40px -24px rgba(12, 14, 18, .5); }
+.design-g .g-pick-opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 48px; padding: 10px 12px; font-size: 15px; line-height: 1.35; cursor: pointer; }
+.design-g .g-pick-opt + .g-pick-opt { border-top: 1px solid var(--g-line); }
+.design-g .g-pick-opt:hover { background: var(--g-surface); }
+.design-g .g-pick-opt small { display: block; color: var(--g-mute); font-size: 14px; }

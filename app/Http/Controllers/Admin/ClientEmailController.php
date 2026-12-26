@@ -23,7 +23,8 @@ class ClientEmailController extends Controller
         return view('admin.client-emails.index', [
             'templates' => ClientEmails::all(),
             'project' => $this->project($request),
-            'emails' => ClientEmail::with(['project', 'user', 'offer'])->latest()->paginate(20),
+            'emails' => ClientEmail::with(['project', 'user', 'offer', 'outreachProspect'])->latest()->paginate(20),
+            'summary' => ClientEmail::summary(),
         ]);
     }
 

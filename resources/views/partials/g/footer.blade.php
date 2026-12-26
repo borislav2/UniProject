@@ -1,4 +1,4 @@
-{{-- Footer of the redesign (concept G): who we are in one line, how to reach us, the pages and the legal links. --}}
+{{-- Footer of the redesign (concept G): who we are in one line, how to reach us (with icons), the social profiles, the industry pages and the legal links. The pages are in the header. --}}
 <footer class="g-ft">
     <div class="g-wrap">
         <div class="g-ft-top">
@@ -9,23 +9,23 @@
             <div class="g-ft-col">
                 <p class="g-mono">{{ __('Контакти') }}</p>
                 <ul>
-                    <li><a href="mailto:{{ config('creatium.contact.email') }}">{{ config('creatium.contact.email') }}</a></li>
+                    <li><a href="mailto:{{ config('creatium.contact.email') }}"><x-icon name="envelope" />{{ config('creatium.contact.email') }}</a></li>
                     @foreach(g_phones() as $phone)
-                        <li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">{{ $phone }}</a></li>
-                    @endforeach
-                    @if(config('creatium.contact.facebook'))
-                        <li><a href="{{ config('creatium.contact.facebook') }}" target="_blank" rel="noopener">{{ __('Последвайте ни във Facebook') }}</a></li>
-                    @endif
-                </ul>
-            </div>
-            <div class="g-ft-col">
-                <p class="g-mono">{{ __('Навигация') }}</p>
-                <ul>
-                    @foreach(array_merge([[__('Услуги'), lroute('services')], [__('Пакети'), lroute('packages')], [__('Проекти'), lroute('portfolio')]], $aboutLinks, [[__('Безплатна проверка на сайт'), lroute('site-check')]]) as [$label, $href])
-                        <li><a href="{{ $href }}">{{ $label }}</a></li>
+                        <li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}"><x-icon name="phone" />{{ $phone }}</a></li>
                     @endforeach
                 </ul>
             </div>
+            @php
+                // Only the profiles that exist: a network without an address in config is left out.
+                $social = array_filter(['Facebook' => config('creatium.contact.facebook'), 'LinkedIn' => config('creatium.contact.linkedin'), 'Instagram' => config('creatium.contact.instagram')]);
+            @endphp
+            @if($social)
+                <div class="g-ft-social">
+                    @foreach($social as $network => $url)
+                        <a href="{{ $url }}" target="_blank" rel="noopener">@if($network === 'Instagram')<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.200 6.800h.1"/></svg>@else<x-icon :name="strtolower($network)" />@endif<span class="g-sr">{{ __('Creatium Lab в :network', ['network' => $network]) }}</span></a>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         @if($locale === 'bg')

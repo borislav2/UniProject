@@ -88,7 +88,10 @@ class Seo21ContentTest extends TestCase
 
     public function test_the_google_profile_service_page_shows_local_examples_with_contextual_links_once(): void
     {
-        foreach (['current', 'g'] as $design) {
+        // Design G does not show the examples since the video review of 26.12.2026.
+        config(['creatium.design' => 'g']);
+        $this->assertStringNotContainsString('id="local-examples"', $this->get('/uslugi/google-profil-i-otzivi')->assertOk()->getContent());
+        foreach (['current'] as $design) {
             config(['creatium.design' => $design]);
             $html = $this->get('/uslugi/google-profil-i-otzivi')->assertOk()->getContent();
             $this->assertStringContainsString('Как изглежда това при различни местни бизнеси', $html);

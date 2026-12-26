@@ -498,7 +498,7 @@ class SeoAuditTest extends TestCase
     {
         $this->design('g');
         Mail::fake();
-        $this->followingRedirects()->post('/kontakti', ['form' => 'g', 'name' => 'Иван', 'email' => 'i@example.com', 'consent' => '1'])
+        $this->followingRedirects()->post('/kontakti', ['form' => 'g', 'business_site' => 'Фирма', 'name' => 'Иван', 'email' => 'i@example.com', 'consent' => '1'])
             ->assertOk()
             ->assertSee("dataLayer.push({event: 'generate_lead'", false);
         $this->assertSame(1, Project::count());

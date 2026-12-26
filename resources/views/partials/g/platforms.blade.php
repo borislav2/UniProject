@@ -1,5 +1,5 @@
 {{--
-    „Работим с водещите платформи“ (18.11.2026): an endless strip of platform names (creatium.platforms, plain wordmarks, no logos) on the G service pages and /uslugi.
+    „Работим с водещите платформи“ (18.11.2026): an endless strip of platform names (creatium.platforms, each with its one colour sign from App\Support\BrandIcons) on the G service pages and /uslugi.
     The list is written twice for the loop, the second copy is aria-hidden. It pauses on hover, on focus and with the button; under reduced motion it does not move and the list wraps.
 --}}
 @php($platforms = array_values(array_filter((array) config('creatium.platforms'))))
@@ -11,8 +11,8 @@
     </div>
     <div class="g-plat-view">
         <ul class="g-plat-track">
-            @foreach($platforms as $platform)<li>{{ $platform }}</li>@endforeach
-            @foreach($platforms as $platform)<li aria-hidden="true">{{ $platform }}</li>@endforeach
+            @foreach($platforms as $platform)<li>{!! \App\Support\BrandIcons::svg($platform) !!}<span>{{ $platform }}</span></li>@endforeach
+            @foreach($platforms as $platform)<li aria-hidden="true">{!! \App\Support\BrandIcons::svg($platform) !!}<span>{{ $platform }}</span></li>@endforeach
         </ul>
     </div>
 </section>

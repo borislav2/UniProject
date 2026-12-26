@@ -1,6 +1,6 @@
 /*
  * Design G, /paketi (packages redesign, 30.11.2026): hero with contour lines, the Месечно / Годишно switch, three plan cards (the middle one dark),
- * comparison table, guarantee band, the questions and the closing call. Imported by g-inner.css; behaviour in resources/js/g-pk.js.
+ * comparison table, guarantee band, the questions and the closing call. Imported by g-inner.css and, for the cards on the home page, g-lean.css; behaviour in resources/js/g-pk.js.
  * Without JavaScript everything is plain: monthly figures with the yearly figure in the text, the steps listed, the table with three columns.
  */
 .design-g .g-kick { display: inline-flex; align-items: center; gap: 10px; color: var(--g-mute); }
@@ -86,6 +86,11 @@ html.js.design-g .g-tog.g-pk-seg { position: relative; display: inline-grid; gri
     .design-g .g-pk-card:hover { transform: translateY(-8px); box-shadow: 0 30px 50px -26px rgba(12, 14, 18, .45); }
     .design-g .g-pk-card.is-ft:hover { transform: translateY(-20px); }
 }
+
+/* The home page: the switch sits beside the heading, the cards follow close below. */
+.design-g .g-pk-home-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 40px; margin-bottom: clamp(24px, 3vw, 40px); }
+.design-g .g-pk-home-h .g-h { font-size: clamp(1.9rem, 3.6vw, 3.1rem); max-width: 14em; }
+.design-g .g-pk-home .g-pk-note { margin-top: 20px; }
 
 /* Comparison */
 .design-g .g-pk-cmp { background: var(--g-surface); border-block: 1px solid var(--g-line); }

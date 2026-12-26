@@ -124,7 +124,7 @@ class GeoTest extends TestCase
                     $this->assertStringContainsString($name, $body, "$design $path team");
                 }
                 $this->assertStringContainsString(site('contact.email') ?? config('creatium.contact.email'), $body);
-                foreach (array_slice((array) site('service_pages'), 0, 3) as $service) {
+                foreach (collect((array) site('service_pages'))->reject(fn ($s) => ! empty($s['g_only']))->take(3) as $service) {
                     $this->assertStringContainsString($service['title'], $body);
                     $this->assertStringContainsString($service['lead'], $body);
                     $this->assertStringContainsString($service['includes'][0], $body);
@@ -517,7 +517,7 @@ class GeoTest extends TestCase
                 $expected = collect((array) site('service_pages'))->reject(fn ($s) => ! empty($s['g_only']) && $design !== 'g')->count();
                 $this->assertCount($expected, $catalog['itemListElement']);
                 $first = $catalog['itemListElement'][0]['itemOffered'];
-                $this->assertSame(site('service_pages')['website']['title'], $first['name']);
+                $this->assertSame(collect((array) site('service_pages'))->first(fn ($s) => empty($s['g_only']) || $design === 'g')['title'], $first['name']);
                 $this->assertStringStartsWith($locale === 'en' ? 'http://localhost/en/services/' : 'http://localhost/uslugi/', $first['url']);
 
                 // Nothing invented: no founding date, ratings or reviews.

@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-{{-- /za-nas in design G, in the voice of an agency: who we are, the team first (names and roles, the company line), then method and standards. --}}
+{{-- /za-nas in design G, in the voice of an agency: who we are, then the team (names, roles and what each does) and the company line. --}}
 @section('title', __('За нас и екипа зад вашия сайт и маркетинг'))
 @section('meta_description', __('Creatium Lab прави сайтове и маркетинг за бизнеси в България, от първата страница до клиентите, които я намират в Google.'))
 @section('g_lean', 'inner')
@@ -16,8 +16,6 @@
     if (! $intro) {
         $intro = array_values(array_filter((array) ($about['paragraphs'] ?? []), 'filled'));
     }
-    $method = array_values(array_filter((array) ($about['g_method'] ?? []), fn ($m) => filled($m['title'] ?? null)));
-    $standards = array_values(array_filter((array) ($about['g_standards'] ?? []), fn ($m) => filled($m['title'] ?? null)));
     $founders = array_values(array_filter((array) $team, fn ($m) => filled($m['name'] ?? null) || filled($m['role'] ?? null)));
     $legal = config('creatium.legal');
     $legalLine = collect([
@@ -37,7 +35,7 @@
         <div class="g-sh">
             <h2 class="g-h">{{ $about['g_founders_title'] ?? __('Екипът') }}</h2>
             @if(filled($teamLine = \App\Support\Geo\TeamFacts::line($about)))
-                <p class="g-sh-text" data-team-line>{{ $teamLine }}</p>
+                <p class="g-team-line" data-team-line>{{ $teamLine }}</p>
             @endif
         </div>
         {{-- Team cards (fifth round): photo or initials, name, role, a short description, the longer text, skills and LinkedIn. Horizontal cards, one per row, any number of members. --}}
@@ -83,33 +81,5 @@
 </section>
 @endif
 
-@if($method)
-<section class="g-s">
-    <div class="g-wrap">
-        <div class="g-sh">
-            <h2 class="g-h">{{ $about['g_method_title'] ?? __('Как работим') }}</h2>
-        </div>
-        <ol class="g-cards g-cards-4">
-            @foreach($method as $step)
-                <li><span class="g-n g-mono">{{ $pad($loop->iteration) }}</span><h3>{{ $step['title'] }}</h3><p>{{ $step['text'] ?? '' }}</p></li>
-            @endforeach
-        </ol>
-    </div>
-</section>
-@endif
-
-@if($standards)
-<section class="g-s g-last">
-    <div class="g-wrap">
-        <div class="g-sh">
-            <h2 class="g-h">{{ $about['g_standards_title'] ?? __('Защо го правим по този начин') }}</h2>
-        </div>
-        <ul class="g-cards g-cards-2">
-            @foreach($standards as $item)<li><h3>{{ $item['title'] }}</h3><p>{{ $item['text'] ?? '' }}</p></li>@endforeach
-        </ul>
-    </div>
-</section>
-@endif
-
-@include('partials.g.closer', ['kicker' => __('Имате въпроси?'), 'text' => __('Запазете час за разговор'), 'label' => __('Запазете час'), 'href' => lroute('contact') . '#konsultatsiya', 'link' => ['label' => __('Към въпросите'), 'href' => lroute('faq')], 'note' => $legalLine])
+@include('partials.g.closer', ['text' => __('Искате да поговорим?'), 'label' => __('Пишете ни'), 'href' => lroute('contact') . '#kontakt', 'link' => ['label' => __('Към въпросите'), 'href' => lroute('faq')], 'note' => $legalLine])
 @endsection

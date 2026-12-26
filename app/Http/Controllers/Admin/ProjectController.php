@@ -35,6 +35,26 @@ class ProjectController extends Controller
         return view('admin.projects.index', ['projects' => $projects, 'filter' => $filter, 'filters' => $this->filterCounts()]);
     }
 
+    /** „Бъдещи клиенти“: отворените запитвания от всички източници, по етап и по най-близката следваща стъпка. */
+    public function future(Request $request)
+    {
+        $stage = in_array($request->query('stage'), Project::OPEN_STAGES, true) ? $request->query('stage') : null;
+        $counts = Project::openLeads()->selectRaw('stage, COUNT(*) as total')->groupBy('stage')->pluck('total', 'stage');
+
+        return view('admin.projects.future', [
+            'stage' => $stage,
+            'counts' => $counts,
+            'leads' => Project::openLeads()
+                ->when($stage, fn ($q) => $q->where('stage', $stage))
+                ->with('assignee')
+                ->orderByRaw('CASE WHEN next_action_at IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('next_action_at')
+                ->latest()
+                ->paginate(20)
+                ->withQueryString(),
+        ]);
+    }
+
     private function filtered($query, ?string $filter)
     {
         return match ($filter) {

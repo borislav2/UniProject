@@ -294,6 +294,48 @@ span.rounded-full[class*="bg-blue-5"], span.rounded-full[class*="bg-blue-6"] { b
 .adm-msg-row .adm-msg-text { flex: 1 1 100%; margin: 0; color: var(--mute, #6b6659); font-size: 12px; }
 .adm-msg-row a { padding: 2px 8px; border: 1px solid currentColor; border-radius: 2px; font-weight: 600; font-size: 12px; text-decoration: none; }
 
+/* ==== CRM списък (Запитвания, Използване на тула, Бъдещи клиенти): един ред е едно запитване, отваря се на място ==== */
+.crm { background: #fff; border: 1px solid var(--line); }
+.crm-inq { grid-template-columns: 88px minmax(0, 1.1fr) minmax(0, 1.8fr) 130px 130px 16px; }
+.crm-future { grid-template-columns: minmax(0, 1.4fr) 130px minmax(0, 1.6fr) 90px 130px; }
+.crm-mail { grid-template-columns: 88px minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.4fr) 120px; }
+.crm-pros { grid-template-columns: 20px minmax(0, 1.4fr) minmax(0, 1.3fr) 130px 64px 16px; }
+.crm-stats { display: flex; flex-wrap: wrap; gap: 8px 36px; margin-bottom: 16px; }
+.crm-stats dd { font: 600 26px/1.1 var(--display, var(--body)); color: var(--ink); }
+.crm-stats dt { color: var(--mute); font-size: 13.5px; }
+.crm-head { display: grid; gap: 16px; padding: 10px 18px; color: var(--mute); font-size: 12.5px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.crm-line { display: grid; gap: 16px; align-items: center; padding: 13px 18px; font-size: 14.5px; color: var(--ink); text-decoration: none; list-style: none; cursor: pointer; }
+.crm-line::-webkit-details-marker { display: none; }
+.crm-line:hover { background: #F7F6F2; }
+.crm > * + .crm-row, .crm > * + a.crm-line, .crm > * + div.crm-line { border-top: 1px solid var(--line-soft); }
+.crm-line small { display: block; margin-top: 2px; color: var(--mute); font-size: 13px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crm-line b { font-weight: 500; }
+.crm-who, .crm-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.crm-what.is-late { color: #B92E14; }
+.crm-owner { color: var(--mute); font-size: 13.5px; }
+.crm-row.is-new > summary { background: #EEF3FB; box-shadow: inset 4px 0 0 #2F5FA8; }
+.crm-row.is-new > summary b { font-weight: 700; }
+.crm-row > summary svg { width: 12px; transition: transform .15s; }
+.crm-row[open] > summary { border-bottom: 1px solid var(--line-soft); }
+.crm-row[open] > summary svg { transform: rotate(180deg); }
+.crm-body { padding: 18px; }
+@media (max-width: 899px) {
+    .crm-head { display: none; }
+    .crm-line { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 12px; }
+    .crm-inq .crm-what { grid-column: 2 / -1; }
+    .crm-inq .crm-owner, .crm-inq > span:nth-child(4) { grid-row: 3; }
+    .crm-inq > span:nth-child(4) { grid-column: 2; }
+    .crm-inq .crm-owner { grid-column: 3; }
+    .crm-inq > svg { grid-column: 3; grid-row: 1; justify-self: end; }
+    .crm-mail.crm-line { grid-template-columns: 64px minmax(0, 1fr); }
+    .crm-mail > span:nth-child(n+3) { grid-column: 2; }
+    .crm-pros.crm-line { grid-template-columns: 20px minmax(0, 1fr) auto 16px; }
+    .crm-pros > span:nth-child(3) { display: none; }
+    .crm-pros > span:nth-child(5) { display: none; }
+    .crm-future.crm-line { grid-template-columns: minmax(0, 1fr) auto; }
+    .crm-future .crm-what { grid-column: 1 / -1; }
+}
+
 /* ==== Pagination (Laravel's tailwind view) ==== */
 nav[role=navigation] a, nav[role=navigation] span[aria-current] span, nav[role=navigation] span[aria-disabled] span { border-radius: 2px !important; font-size: 13.5px; }
 nav[role=navigation] span[aria-current=page] span { background: var(--ink) !important; color: #fff !important; border-color: var(--ink) !important; }
@@ -346,14 +388,11 @@ body.adm-open { overflow: hidden; }
 .adm-link[aria-current=page] svg { color: var(--accent); }
 .adm-link .adm-label { flex: 1; min-width: 0; }
 .adm-badge { min-width: 22px; padding: 1px 7px; text-align: center; font: 600 11.5px/1.6 var(--mono); background: var(--accent); color: #0C0E12; border-radius: 3px; }
-.adm-more { margin: 10px 0 0; border-top: 1px solid var(--side-line); }
-.adm-more > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--side-mute); }
-.adm-more > summary::-webkit-details-marker { display: none; }
-.adm-more > summary:hover { color: #fff; }
-.adm-more > summary svg { transition: transform .2s; }
-.adm-more[open] > summary svg { transform: rotate(180deg); }
-.adm-more .adm-group { padding-top: 10px; }
-.adm-more .adm-link { font-size: 14px; padding: 7px 20px; }
+/* Табовете на раздела най-горе на страницата (Profiles::SECTIONS). */
+.adm-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+.adm-tabs a { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 9px 16px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 14.5px; font-weight: 500; text-decoration: none; }
+.adm-tabs a:hover { border-color: var(--ink); }
+.adm-tabs a[aria-current=page] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .adm-side-foot { border-top: 1px solid var(--side-line); padding: 6px 0; }
 
 .adm-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 60px; background: #ECEEF0; border-bottom: 1px solid var(--line); }
@@ -828,3 +867,9 @@ h1, h2, h3, h4, .font-display, .td-kpi b, .adm-avatar, .adm-who b, .td-block h3 
 .td-now li span { display: block; font-size: 13px; color: var(--mute); }
 .td-now li.t1 span { color: #B92E14; font-weight: 500; }
 .td-now-quiet { margin: 0; padding: 12px 16px; font-size: 14px; color: var(--mute); }
+
+/* Native progress bars (Финанси, Първите 10): an empty bar must look empty */
+progress { appearance: none; border: 0; height: 8px; background: var(--color-gray-200, #D3D6DB); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--color-gray-200, #D3D6DB); }
+progress::-webkit-progress-value { background: #0C0E12; }
+progress::-moz-progress-bar { background: #0C0E12; }

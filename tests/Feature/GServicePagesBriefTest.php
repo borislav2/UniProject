@@ -76,8 +76,9 @@ class GServicePagesBriefTest extends TestCase
         $this->assertStringContainsString('Работим с водещите платформи', $html);
         $this->assertSame(1, substr_count($html, 'data-g-plat>'));
         foreach (config('creatium.platforms') as $name) {
-            $this->assertSame(1, substr_count($html, '<li>' . e($name) . '</li>'), $name);
-            $this->assertSame(1, substr_count($html, '<li aria-hidden="true">' . e($name) . '</li>'), $name);
+            $this->assertNotNull(\App\Support\BrandIcons::path($name), "no sign for $name");
+            $this->assertSame(1, substr_count($html, '<li>' . \App\Support\BrandIcons::svg($name) . '<span>' . e($name) . '</span></li>'), $name);
+            $this->assertSame(1, substr_count($html, '<li aria-hidden="true">' . \App\Support\BrandIcons::svg($name) . '<span>' . e($name) . '</span></li>'), $name);
         }
         $this->assertStringContainsString('We work with the leading platforms', $this->get('/en/services')->getContent());
         $css = file_get_contents(resource_path('css/g-svc.css'));
@@ -85,14 +86,24 @@ class GServicePagesBriefTest extends TestCase
         $this->assertStringContainsString('animation-play-state: paused', $css);
     }
 
-    public function test_the_website_form_creates_a_lead_with_the_message(): void
+    public function test_the_short_form_is_on_every_service_page_and_creates_a_lead(): void
     {
         $this->g();
         Mail::fake();
-        $html = $this->page('website', 'bg');
-        $this->assertStringContainsString('name="g_directions[]" value="website"', $html);
-        foreach (['Име и фамилия', 'Служебен имейл', 'Телефон', 'Текущ сайт (ако имате)', 'Кратко описание на проекта'] as $label) {
-            $this->assertStringContainsString($label, $html);
+        foreach (self::KEYS as $key) {
+            foreach (['bg', 'en'] as $lang) {
+                $html = $this->page($key, $lang);
+                $this->assertStringContainsString('name="g_directions[]" value="' . config("creatium.service_pages.$key.g_direction") . '"', $html, "$key $lang");
+                $this->assertSame(1, substr_count($html, 'id="zapitvane"'), "$key $lang");
+                $this->assertStringContainsString('href="#zapitvane"', $html, "$key $lang");
+                $this->assertMatchesRegularExpression('/id="svf-site"[^>]* required/', $html);
+                $this->assertMatchesRegularExpression('/id="svf-email"[^>]* required/', $html);
+                $this->assertDoesNotMatchRegularExpression('/id="svf-(name|phone)"[^>]* required/', $html);
+                // Video review, 26.12.2026: no package box, industries, local examples or other services on the page.
+                foreach (['g-pkgcard', 'id="local-examples"', 'Другите ни услуги', 'Сайт за вашия бранш'] as $gone) {
+                    $this->assertStringNotContainsString($gone, $html, "$key $lang $gone");
+                }
+            }
         }
 
         $this->post('/kontakti', [
@@ -109,12 +120,12 @@ class GServicePagesBriefTest extends TestCase
 
         // The honeypot, the consent and the required fields still work.
         $count = Project::count();
-        $this->post('/kontakti', ['form' => 'g', 'name' => 'Х', 'email' => 'x@y.bg', 'consent' => '1', 'website' => 'spam'])->assertSessionHasNoErrors();
+        $this->post('/kontakti', ['form' => 'g', 'business_site' => 'Х', 'email' => 'x@y.bg', 'consent' => '1', 'website' => 'spam'])->assertSessionHasNoErrors();
         $this->assertSame($count, Project::count());
-        $this->post('/kontakti', ['form' => 'g', 'name' => 'Х', 'email' => 'x@y.bg', 'message' => 'a'])->assertSessionHasErrors('consent');
-        // The main G form has no message box and is unchanged without one.
-        $this->post('/kontakti', ['form' => 'g', 'name' => 'Ц', 'email' => 'c@y.bg', 'consent' => '1'])->assertSessionHasNoErrors();
-        $this->assertSame('Без съобщение. Запитване от сайта.', Project::latest('id')->first()->description);
+        $this->post('/kontakti', ['form' => 'g', 'business_site' => 'Х', 'email' => 'x@y.bg', 'message' => 'a'])->assertSessionHasErrors('consent');
+        // The short form sends no message.
+        $this->post('/kontakti', ['form' => 'g', 'business_site' => 'Ц', 'email' => 'c@y.bg', 'consent' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame('Бизнес или сайт Ц', Project::latest('id')->first()->description);
     }
 
     public function test_ai_agents_is_g_only_like_software(): void
@@ -143,13 +154,12 @@ class GServicePagesBriefTest extends TestCase
         $html = $this->page('ai_agents', 'bg');
         $this->assertStringNotContainsString('noindex', $html);
         $this->assertMatchesRegularExpression('#<link[^>]+hreflang="en"[^>]+/en/services/ai-agents#', $html);
-        $this->assertStringContainsString('Цена по оферта', $html);
         $this->assertStringContainsString('<loc>http://localhost/uslugi/ai-agenti</loc>', $this->get('/sitemap.xml')->getContent());
         $this->assertStringContainsString('ai-agenti', $this->get('/llms.txt')->getContent());
         $this->assertStringContainsString('data-g-service="ai_agents"', $this->get('/uslugi')->getContent());
         $this->assertStringContainsString(PageController::serviceUrl('ai_agents'), $this->get('/')->getContent());
         // The form direction of the page is the software one.
-        $this->assertStringContainsString('napravleniya=software', $html);
+        $this->assertStringContainsString('name="g_directions[]" value="software"', $html);
     }
 
     public function test_the_current_design_service_pages_are_unchanged(): void
