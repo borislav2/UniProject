@@ -59,9 +59,7 @@ class Seo55UrlsTest extends TestCase
         $sitemap = $this->get('/sitemap.xml')->getContent();
         foreach (['current', 'g'] as $design) {
             config(['creatium.design' => $design]);
-            // Design G links the industries from the footer of every page (video review, 26.12.2026), the old design from the service page itself.
-            $services = $this->get('/uslugi/izrabotka-na-sait')->getContent();
-            $services = $design === 'g' ? $services : $this->body($services);
+            $services = $this->body($this->get('/uslugi/izrabotka-na-sait')->getContent());
             $projects = $this->body($this->get('/proekti')->getContent());
 
             foreach (array_keys(config('creatium.industry_pages')) as $slug) {
@@ -75,8 +73,11 @@ class Seo55UrlsTest extends TestCase
                 $this->assertNull($response->headers->get('X-Robots-Tag'), "$slug X-Robots-Tag");
                 $this->assertStringNotContainsString('<link rel="alternate" hreflang=', $html, "$slug is Bulgarian only, no hreflang link");
                 $this->assertSame(1, substr_count($html, '<h1'), "$slug one h1");
-                $this->assertStringContainsString('href="'.$url.'"', $services, "$design $slug linked from the website service page");
-                if (isset(config('creatium.industry_pages')[$slug]['demo'])) {
+                // The owners removed the industry links from the service page and the footer of design G (26.12.2026): /proekti links all of them there.
+                if ($design === 'current') {
+                    $this->assertStringContainsString('href="'.$url.'"', $services, "$design $slug linked from the website service page");
+                }
+                if ($design === 'g' || isset(config('creatium.industry_pages')[$slug]['demo'])) {
                     $this->assertStringContainsString('href="'.$url.'"', $projects, "$design $slug linked in context from /proekti");
                 }
             }
