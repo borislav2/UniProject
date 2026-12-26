@@ -100,7 +100,6 @@ return [
         ['q' => 'Can we make changes to the content ourselves?', 'a' => 'Yes. Websites come with an easy-to-use admin panel. On top of that, your subscription includes our regular support. So when you need to change prices, offers or texts, we can quickly do it for you.', 'group' => 'After launch'],
         ['q' => 'What happens if the site goes down?', 'a' => 'We monitor the site around the clock. If it goes down, we get an alert and act at once, and daily backups let us restore it quickly.', 'group' => 'After launch'],
         ['q' => 'Will I know how many enquiries come from the site?', 'a' => 'Yes. We track every enquiry and call, so you see how many customers come from the site and from which channel.', 'group' => 'After launch'],
-        ['q' => 'How fast do you reply?', 'a' => 'We reply to every enquiry within one working day at the latest.', 'group' => 'After launch'],
     ],
 
     'about' => [
@@ -132,7 +131,7 @@ return [
             'The website is ready, the ads are running, and the phone stays silent.',
             'We saw it again and again. A business pays one person for the website and another for ads. Each does their part, but nobody answers the simple question of whether customers are coming.',
             'So we work as one team. Borislav builds the website and the technical side, Vladimir makes sure people find you and contact you. We answer for the whole path, from the first visit to the first enquiry, and after.',
-            'The price is written in the offer, and you get a reply within one working day. We are with you all the way to results.',
+            'The price is written in the offer and you know it before we start. We are with you all the way to launch.',
         ],
     ],
 
@@ -216,7 +215,7 @@ return [
         ],
         'system_trust' => [
             ['icon' => 'tag', 'text' => 'A fixed price, written in the quote'],
-            ['icon' => 'reply', 'text' => 'A reply within one working day'],
+            ['icon' => 'reply', 'text' => 'You talk to us directly, with no middlemen'],
         ],
         'title' => 'Where are you losing customers?',
         'scenarios' => [
@@ -272,7 +271,7 @@ return [
 
     'home_contact' => [
         'title' => 'Ready for a digital system that works for your sales?',
-        'text' => 'Tell us about your business goals. We will get back to you within one working day.',
+        'text' => 'Tell us about your business and what you want to achieve.',
     ],
 
     'home_trust' => [
@@ -308,7 +307,7 @@ return [
         'agency_accent' => ['under one roof'],
         'agency_facts' => [
             ['title' => 'Fixed price', 'text' => 'Written into the offer'],
-            ['title' => 'A reply within one working day', 'text' => 'To every enquiry'],
+            ['title' => 'Direct contact', 'text' => 'You talk to the people who do the work'],
             ['title' => 'A monthly report', 'text' => 'A clear account of what was done'],
         ],
         'proof' => [
@@ -457,7 +456,7 @@ return [
         'principle_items' => [
             ['title' => 'Customer first, decoration second', 'text' => 'Every page leads to one action. That is a call, an inquiry or a purchase. The design serves that.'],
             ['title' => 'We measure, we don\'t guess', 'text' => 'Every website starts with Google Analytics and Search Console. You see where inquiries come from.'],
-            ['title' => 'We are with you all the way to launch', 'text' => 'We stay with you after launch. We watch the website, reply within one working day and send you a report every month.'],
+            ['title' => 'We are with you all the way to launch', 'text' => 'We stay with you after launch. We watch the website and send you a report every month.'],
             ['title' => 'Everything is in your name', 'text' => 'The domain, profiles and access are yours from day one. If you ever leave, you take everything.'],
         ],
         'demos_eyebrow' => 'Industries',
@@ -602,16 +601,6 @@ return [
                     'bot' => ['name' => 'Standard chatbot', 'steps' => ['Customer question', 'A ready text answer']],
                     'agent' => ['name' => 'Autonomous AI agent', 'steps' => ['Customer enquiry', 'Stock check in the database', 'Booking a slot in the calendar', 'A record in the CRM', 'Sending an email confirmation']],
                 ],
-                'v2' => [
-                    'label' => 'A map of where the AI agent works in the company',
-                    'core' => 'The AI core of the company',
-                    'modules' => [
-                        ['name' => 'Sales', 'note' => 'Qualification and meetings'],
-                        ['name' => 'Support', 'note' => 'Detailed answers 24/7'],
-                        ['name' => 'Accounting', 'note' => 'Invoice processing'],
-                        ['name' => 'Internal team', 'note' => 'Quick access to company handbooks'],
-                    ],
-                ],
             ],
         ],
         'shopping' => [
@@ -678,11 +667,6 @@ return [
                     'shipping' => 'Free shipping',
                     'callouts' => ['Studio photo', 'Clear price', 'Star rating', 'Shipping label'],
                 ],
-                'v2' => [
-                    'label' => 'A product feed before and after optimisation',
-                    'before' => ['tag' => 'Before optimisation', 'name' => 'Unoptimised title', 'quote' => 'Men\'s shoes model 402', 'items' => []],
-                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised title', 'quote' => 'Men\'s leather hiking boots waterproof size 43', 'items' => ['GTIN added', 'Category added'], 'result' => 'A clearer product for Google and for the buyer'],
-                ],
             ],
         ],
         'software' => [
@@ -738,11 +722,6 @@ return [
                     'core' => 'Your custom system',
                     'modules' => [['name' => 'Online shop and website'], ['name' => 'Warehouse and stock'], ['name' => 'Accounting and invoices'], ['name' => 'Courier systems']],
                 ],
-                'v2' => [
-                    'label' => 'Operational efficiency before and after automation',
-                    'before' => ['tag' => 'Before automation', 'name' => 'A chaotic flow', 'fig' => 'chaos', 'items' => ['Manual data transfer between 4 programs', 'A high risk of errors']],
-                    'after' => ['tag' => 'After automation', 'name' => 'A single flow', 'fig' => 'flow', 'big' => 'Less', 'sub' => 'manual administrative work', 'items' => ['A clean, single flow']],
-                ],
             ],
         ],
         'website' => [
@@ -797,14 +776,6 @@ return [
                     'label' => 'A website on a phone and on a desktop',
                     'badges' => ['Fast loading', 'One tap to call', 'Mobile first architecture'],
                 ],
-                'v2' => [
-                    'label' => 'What the visitor feels',
-                    'bars' => [
-                        ['name' => 'Creatium Lab standard', 'time' => 'Fast loading', 'share' => 27, 'result' => 'The content appears without waiting', 'good' => true],
-                        ['name' => 'Mass template website', 'time' => 'Slow loading', 'share' => 100, 'result' => 'The visitor waits before seeing the page', 'good' => false],
-                    ],
-                ],
-                'v3' => ['label' => 'Timeline of the build'],
             ],
         ],
         'seo' => [
@@ -867,24 +838,6 @@ return [
                     'brand' => 'Your brand',
                     'link' => 'yourwebsite.com',
                     'cited' => 'Cited source',
-                ],
-                'v2' => [
-                    'label' => 'A framework for AI visibility',
-                    'pillars' => [
-                        ['icon' => 'magnifying-glass', 'title' => 'Relevance', 'text' => 'Direct answers to questions'],
-                        ['icon' => 'shield-halved', 'title' => 'Authority', 'text' => 'Mentions and backlinks'],
-                        ['icon' => 'code', 'title' => 'Structure', 'text' => 'Schema markup and clean code'],
-                        ['icon' => 'users', 'title' => 'Presence', 'text' => 'Discussions in the industry'],
-                    ],
-                ],
-                'v3' => [
-                    'label' => 'Paid ads and SEO with GEO over 12 months',
-                    'ads' => 'Paid ads',
-                    'ads_note' => 'Traffic stops the second you stop the budget',
-                    'seo' => 'SEO and GEO',
-                    'seo_note' => 'Steady growth of organic traffic and a low cost per enquiry over time',
-                    'from' => 'Month 1',
-                    'to' => 'Month 12',
                 ],
             ],
         ],
@@ -956,11 +909,6 @@ return [
                     'route' => 'Directions',
                     'rank' => '1',
                 ],
-                'v2' => [
-                    'label' => 'A profile before and after optimisation',
-                    'before' => ['tag' => 'Before optimisation', 'name' => 'Incomplete profile', 'big' => 'Rare', 'sub' => 'reviews', 'fig' => 'stars-low', 'items' => ['No photos', 'No replies']],
-                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised profile', 'big' => 'Regular', 'sub' => 'reviews with replies', 'fig' => 'stars-high', 'items' => ['Described services', 'Regular posts', 'A high number of direct calls']],
-                ],
             ],
         ],
         'email' => [
@@ -1017,15 +965,6 @@ return [
                     'inbox' => 'Inbox',
                     'folders' => [['name' => 'Primary', 'on' => true], ['name' => 'Spam', 'on' => false]],
                 ],
-                'v2' => [
-                    'label' => 'An automated email sequence',
-                    'steps' => [
-                        ['day' => 'Day 1', 'text' => 'First email'],
-                        ['day' => 'Day 4', 'text' => 'Short reminder'],
-                        ['day' => 'Day 9', 'text' => 'Last question'],
-                        ['day' => 'Result', 'text' => 'Reply and meeting', 'result' => true],
-                    ],
-                ],
             ],
         ],
         'support' => [
@@ -1081,15 +1020,6 @@ return [
                         ['value' => 'Today', 'name' => 'Last backup', 'note' => ''],
                         ['value' => 'Active', 'name' => 'SSL protection', 'note' => ''],
                         ['value' => 'Normal', 'name' => 'Server speed', 'note' => ''],
-                    ],
-                ],
-                'v2' => [
-                    'label' => 'The circle of daily care',
-                    'steps' => [
-                        ['title' => 'Round the clock monitoring', 'text' => 'We watch that the site is up'],
-                        ['title' => 'Automatic daily backup', 'text' => 'On an external server'],
-                        ['title' => 'Security updates', 'text' => ''],
-                        ['title' => 'Fast response', 'text' => 'To requests for changes'],
                     ],
                 ],
             ],
@@ -1368,7 +1298,7 @@ return [
             ['icon' => 'eye', 'text' => 'Approval before launch. You see the website and approve it before it goes live'],
             ['icon' => 'file-contract', 'text' => 'Monthly subscription. You pay only the monthly fee of the package you choose'],
             ['icon' => 'lock', 'text' => 'The domain, profiles and access are in your name'],
-            ['icon' => 'envelope-open-text', 'text' => 'A reply within 1 working day'],
+            ['icon' => 'envelope-open-text', 'text' => 'You talk to us directly'],
             ['icon' => 'tag', 'text' => 'A fixed price in the quote'],
         ],
         'items' => [
@@ -1489,7 +1419,7 @@ return [
         'steps_title' => 'How we start',
         'steps' => [
             ['title' => 'Enquiry', 'text' => 'You fill in the short form below or call us.'],
-            ['title' => 'Call', 'text' => 'We reply within 1 working day and learn what you need.'],
+            ['title' => 'Call', 'text' => 'We have a call and learn what you need.'],
             ['title' => 'Quote and demo', 'text' => 'You get a quote with a fixed price and see a demo of the website.'],
             ['title' => 'Start after you agree', 'text' => 'When you agree, we start work. The standard time is 1 to 2 weeks, and the website goes live only after you approve it.'],
         ],
@@ -1514,7 +1444,7 @@ return [
         'faq_groups' => ['Prices and payment'],
         'faq_questions' => ['How long does a project take?', 'Will I see the site before it goes live?', 'Do you guarantee first place in Google?'],
         'call_title' => 'Prefer to talk?',
-        'call_text' => 'Call or write to us. We reply within 1 working day.',
+        'call_text' => 'Call or write to us.',
         'button' => 'Get a quote',
     ],
 
@@ -1675,8 +1605,8 @@ return [
         'question_send' => 'Send the question',
         'question_error' => 'Please write your question.',
         'done_title' => 'Thank you',
-        'accepted_text' => 'We have noted that you accept the offer. We will contact you within one working day.',
-        'asked_text' => 'We received your question. We answer within one working day.',
+        'accepted_text' => 'We have noted that you accept the offer. We will contact you to get started.',
+        'asked_text' => 'We received your question and we will answer it.',
         'expired_title' => 'This offer link has expired',
         'expired_text' => 'This link works for 60 days. Contact us and we will prepare an up to date offer.',
         'contact_button' => 'Contact us',

@@ -27,7 +27,7 @@
         <div class="text-center py-6" role="status">
             <span class="mx-auto w-14 h-14 rounded-full bg-brand-50 text-brand-700 inline-flex items-center justify-center dark:bg-white/10 dark:text-brand-300"><x-icon name="check" class="text-xl" /></span>
             <h2 class="mt-5 text-2xl md:text-3xl font-extrabold tracking-tight text-brand-950 dark:text-white">{{ __('Получихме запитването ви.') }}</h2>
-            <p class="mt-4 text-lg leading-relaxed text-gray-600 dark:text-gray-300">{{ __('Ще ви изпратим оферта до един работен ден на имейла или телефона, които оставихте.') }}</p>
+            <p class="mt-4 text-lg leading-relaxed text-gray-600 dark:text-gray-300">{{ __('Ще ви изпратим оферта на имейла или телефона, които оставихте.') }}</p>
         </div>
     @else
         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-brand-950 dark:text-white">{{ __('Получете оферта') }}</h2>
@@ -101,7 +101,7 @@
             <button type="submit" class="btn-shine w-full inline-flex items-center justify-center gap-2 bg-brand-950 text-white py-3.5 px-6 rounded-xl font-semibold uppercase tracking-wide hover:bg-brand-800 transition-colors dark:bg-white dark:text-brand-950 dark:hover:bg-brand-100">
                 {{ __('Изпратете запитването') }} <x-icon name="arrow-right" class="text-sm" />
             </button>
-            <p class="text-center text-sm text-gray-600 dark:text-gray-300">{{ __('Без ангажимент. Отговор до 1 работен ден.') }}</p>
+            <p class="text-center text-sm text-gray-600 dark:text-gray-300">{{ __('Без ангажимент.') }}</p>
         </form>
     @endif
 </div>

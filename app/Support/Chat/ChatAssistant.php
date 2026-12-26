@@ -40,13 +40,13 @@ Getting in touch:
 - They can also book a call themselves or check their website for free; give the links from <site_info> when that fits better. Call it a call („разговор“, „запазете час за разговор“), never a „безплатна консултация“.
 - Write plain sentences without dashes (–, —) or colons; use a comma or a full stop instead.
 - Call save_contact once you have a name and a phone or email and the visitor has agreed to be contacted (giving their number for that purpose counts as agreement). Put a one-sentence summary of what they need, in Bulgarian, in "need". Use an empty string for anything they didn't give.
-- After save_contact succeeds, confirm in one sentence that the team will get back to them within one working day. If they give their details again later, call it again with the corrected details.
+- After save_contact succeeds, confirm in one sentence that the team will get back to them. If they give their details again later, call it again with the corrected details.
 PROMPT;
 
     /** Инструментът за запитване; strict, затова всички полета са задължителни (празен низ = не е дадено). */
     public const TOOLS = [[
         'name' => 'save_contact',
-        'description' => 'Saves the visitor\'s contact details as an inquiry for the Creatium Lab team, who will call or email them within one working day. Use only after the visitor has given a name and a phone number or email and agreed to be contacted.',
+        'description' => 'Saves the visitor\'s contact details as an inquiry for the Creatium Lab team, who will call or email them. Use only after the visitor has given a name and a phone number or email and agreed to be contacted.',
         'strict' => true,
         'inputSchema' => [
             'type' => 'object',
@@ -117,7 +117,7 @@ PROMPT;
         // Без AI: най-близкият чест въпрос, а телефон или имейл в съобщението се записват като запитване.
         $contact = FaqResponder::contactIn($text);
         if ($contact && ! ChatLeads::save($chat, $contact + ['need' => 'Остави данните си в чата: „' . mb_substr($text, 0, 300) . '“'], $attribution)) {
-            return ['reply' => __('Благодарим! Записахме данните ви и ще се свържем с вас до един работен ден.'), 'source' => 'faq'];
+            return ['reply' => __('Благодарим! Записахме данните ви и ще се свържем с вас.'), 'source' => 'faq'];
         }
 
         return ['reply' => FaqResponder::answer($text), 'source' => 'faq'];
@@ -160,7 +160,7 @@ PROMPT;
                 $error = $block['name'] === 'save_contact'
                     ? ChatLeads::save($chat, (array) ($block['input'] ?? []), $attribution)
                     : 'Unknown tool.';
-                $results[] = ['type' => 'tool_result', 'toolUseID' => $block['id'], 'content' => $error ?? 'Saved. The team will get back to the visitor within one working day.'] + ($error ? ['isError' => true] : []);
+                $results[] = ['type' => 'tool_result', 'toolUseID' => $block['id'], 'content' => $error ?? 'Saved. The team will get back to the visitor.'] + ($error ? ['isError' => true] : []);
             }
             $messages[] = ['role' => 'user', 'content' => $results];
         }
@@ -236,7 +236,7 @@ PROMPT;
                 $args = $call['function']['arguments'] ?? [];
                 $args = is_string($args) ? (json_decode($args, true) ?: []) : (array) $args;
                 $error = $name === 'save_contact' ? ChatLeads::save($chat, $args, $attribution) : 'Unknown tool.';
-                $messages[] = ['role' => 'tool', 'tool_call_id' => $call['id'] ?? '', 'name' => $name, 'content' => $error ?? 'Saved. The team will get back to the visitor within one working day.'];
+                $messages[] = ['role' => 'tool', 'tool_call_id' => $call['id'] ?? '', 'name' => $name, 'content' => $error ?? 'Saved. The team will get back to the visitor.'];
             }
         }
 

@@ -554,14 +554,14 @@ class DesignGTest extends TestCase
 
         $this->withSession(['success' => 'Благодарим ви! Ще се свържем с вас.'])->get('/kontakti')->assertOk()
             ->assertSee('class="g-thanks"', false)->assertSee('Благодарим!')->assertSee('Благодарим ви! Ще се свържем с вас.')
-            ->assertSee('Отговаряме до един работен ден')->assertDontSee('name="phone"', false);
+            ->assertSee('Свързваме се с вас')->assertDontSee('name="phone"', false);
     }
 
     public function test_g_quote_form_and_site_check_show_a_thank_you_state(): void
     {
         config(['creatium.design' => 'g']);
 
-        $this->withSession(['success' => 'Получихме запитването ви. Ще ви отговорим до един работен ден.'])->get('/paketi')->assertOk()->assertSee('Получихме запитването ви.')->assertSee('class="g-thanks"', false);
+        $this->withSession(['success' => 'Получихме запитването ви. Ще се свържем с вас.'])->get('/paketi')->assertOk()->assertSee('Получихме запитването ви.')->assertSee('class="g-thanks"', false);
         $this->withSession(['site_check_sent' => 'a@b.bg'])->get('/proverka-na-sait')->assertOk()->assertSee('Проверката започна')->assertSee('class="g-thanks"', false);
     }
 
