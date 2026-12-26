@@ -199,11 +199,13 @@ class GServicePagesBriefTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression($pattern, PlainCopyTest::visibleText($this->page($key, $lang)), "$key $lang page");
             }
         }
-        // The before and after of the Google profile promises no rating.
-        foreach (['creatium', 'creatium_en'] as $file) {
-            foreach (['before', 'after'] as $side) {
-                $this->assertDoesNotMatchRegularExpression('/\d/', config("$file.service_pages.google.g_vis.v2.$side.big"));
-            }
+        // The Google profile shows no rating, no better stars after and no promised number of calls.
+        foreach (['creatium' => 'bg', 'creatium_en' => 'en'] as $file => $lang) {
+            $this->assertDoesNotMatchRegularExpression('/\d/', json_encode(config("$file.service_pages.google.g_vis.v2"), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+            $html = $this->page('google', $lang);
+            $this->assertDoesNotMatchRegularExpression('/\b[1-5][.,]\d\b/', PlainCopyTest::visibleText($html), $lang);
+            $this->assertSame(1, substr_count($html, 'class="g-stars'), $lang);
+            $this->assertDoesNotMatchRegularExpression('/Висок брой|high number/iu', $html, $lang);
         }
     }
 }

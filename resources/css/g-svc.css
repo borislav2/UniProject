@@ -48,7 +48,6 @@ html.design-g.dark .g-bv, .design-g .g-ph-dark .g-bv { --sv-card: #1A1D25; --sv-
 .design-g .g-bv .g-stars { display: inline-flex; gap: 2px; margin: 0; vertical-align: middle; }
 .design-g .g-bv .g-stars i { width: 13px; height: 13px; background: var(--sv-m); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .design-g .g-bv .g-stars.is-hi i { background: var(--g-accent); }
-.design-g .g-bv .g-stars i.is-off { background: var(--sv-t); }
 
 /* The head of a service page: the visual (or the form) on the right */
 .design-g .g-ph-vis-html { min-width: 0; }
@@ -172,7 +171,6 @@ html.design-g.dark .g-bv, .design-g .g-ph-dark .g-bv { --sv-card: #1A1D25; --sv-
 .design-g .g-pack .is-top .g-rank { background: var(--g-accent); color: #fff; }
 .design-g .g-pack-main b { display: block; font: 400 1.2rem/1.2 var(--g-head); letter-spacing: -.015em; }
 .design-g .g-pack-main p { margin: 4px 0 0; font-size: 14px; color: var(--g-mute); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.design-g .g-pack-rate strong { color: var(--g-ink); font-weight: 600; font-size: 15px; }
 .design-g .g-pack-open { color: var(--bv-ok) !important; font-weight: 500; }
 .design-g .g-pack-open i { width: 8px; height: 8px; border-radius: 50%; background: var(--bv-ok); }
 .design-g .g-thumbs { display: inline-flex; gap: 3px; }

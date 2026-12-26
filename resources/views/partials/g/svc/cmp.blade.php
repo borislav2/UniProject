@@ -1,5 +1,5 @@
 {{--
-    Before and after (Google profile, product feed, automation). $v = ['label', 'before' => card, 'after' => card], a card = tag, name, big?, sub?, quote?, fig? (stars-low, stars-high, chaos, flow), items[], result?.
+    Before and after (Google profile, product feed, automation). $v = ['label', 'before' => card, 'after' => card], a card = tag, name, big?, sub?, quote?, fig? (chaos, flow), items[], result?.
     Real text; the small figures are decorative.
 --}}
 @php
@@ -17,12 +17,6 @@
                     <p class="g-cmp-big"><b>{{ $card['big'] }}</b> <span>{{ $card['sub'] ?? '' }}</span></p>
                 @endif
                 @switch($card['fig'] ?? '')
-                    @case('stars-low')
-                        <p class="g-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="is-off"></i></p>
-                        @break
-                    @case('stars-high')
-                        <p class="g-stars is-hi" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
-                        @break
                     @case('chaos')
                         <svg class="g-cmp-fig" viewBox="0 0 220 64" aria-hidden="true" focusable="false"><path class="f-l" d="M30 14L110 50M30 50L110 14M110 14L190 50M110 50L190 14M30 14L190 14M30 50L190 50M30 14L30 50M190 14L190 50"/><rect class="f-n" x="20" y="6" width="20" height="16"/><rect class="f-n" x="20" y="42" width="20" height="16"/><rect class="f-n" x="180" y="6" width="20" height="16"/><rect class="f-n" x="180" y="42" width="20" height="16"/></svg>
                         @break

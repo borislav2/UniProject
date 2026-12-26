@@ -11,7 +11,7 @@
                     <span class="g-rank g-mono">{{ $v['rank'] }}</span>
                     <div class="g-pack-main">
                         <b>{{ $v['name'] }}</b>
-                        <p class="g-pack-rate"><strong>{{ $v['rating'] }}</strong> <span class="g-stars is-hi" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> <span class="g-sr">{{ $v['stars'] }}</span></p>
+                        <p class="g-pack-rate"><span class="g-stars is-hi" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> {{ $v['reviews'] }}</p>
                         <p class="g-pack-open"><i aria-hidden="true"></i>{{ $v['open'] }}</p>
                         <p class="g-pack-photos"><span class="g-thumbs" aria-hidden="true"><i></i><i></i><i></i></span>{{ $v['photos'] }}</p>
                         <div class="g-pack-btns"><span>{{ $v['call'] }}</span><span>{{ $v['route'] }}</span></div>

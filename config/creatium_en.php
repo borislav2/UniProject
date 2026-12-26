@@ -948,8 +948,7 @@ return [
                 'hero' => [
                     'label' => 'The top 3 results in Google Maps with your business in first place',
                     'name' => 'Your business',
-                    'rating' => '4.9',
-                    'stars' => 'stars',
+                    'reviews' => 'reviews',
                     'open' => 'Open now',
                     'photos' => 'Fresh photos',
                     'call' => 'Call',
@@ -958,8 +957,8 @@ return [
                 ],
                 'v2' => [
                     'label' => 'A profile before and after optimisation',
-                    'before' => ['tag' => 'Before optimisation', 'name' => 'Incomplete profile', 'big' => 'Rare', 'sub' => 'reviews', 'fig' => 'stars-low', 'items' => ['No photos', 'No replies']],
-                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised profile', 'big' => 'Regular', 'sub' => 'reviews with replies', 'fig' => 'stars-high', 'items' => ['Described services', 'Regular posts', 'A high number of direct calls']],
+                    'before' => ['tag' => 'Before optimisation', 'name' => 'Incomplete profile', 'big' => 'Rare', 'sub' => 'reviews', 'items' => ['No photos', 'No replies']],
+                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised profile', 'big' => 'Regular', 'sub' => 'reviews with replies', 'items' => ['Described services', 'Regular posts', 'A direct call button']],
                 ],
             ],
         ],
