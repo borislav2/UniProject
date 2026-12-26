@@ -23,6 +23,7 @@ class OutreachFollowUpMail extends OutreachMail
             'issueCount' => $this->issueCount(),
             'checkLead' => [$first],
             'checkHighlight' => null,
+            'checkLast' => true,
             'data' => $this->data,
             'reportUrl' => $this->reportUrl(),
             'links' => $this->links(),

@@ -34,6 +34,31 @@ class LetterVariants
         'Няма телефон за обаждане' => 'tel', 'Снимки без описание' => 'alt',
     ];
 
+    /**
+     * Как се оправя находката: една практична стъпка, която собственикът може да направи сам или да предаде на човека си. Търси се по заглавието,
+     * което стои в писмото (вариантите или FINDING_TEXTS). Null за текст, който не познаваме, защото не измисляме съвет.
+     */
+    public static function fix(string $headline, string $language): ?string
+    {
+        $data = self::data($language);
+        $clean = fn (string $text) => mb_strtolower(rtrim(trim($text), '.'));
+        $headline = $clean($headline);
+        foreach ($data['findings'] as $key => $variants) {
+            foreach ($variants as $variant) {
+                if ($clean($variant[0]) === $headline) {
+                    return $data['fixes'][$key] ?? null;
+                }
+            }
+        }
+        foreach (OutreachProspect::findingHeadlines($language) as $prefix => $title) {
+            if (str_starts_with($headline, $clean(explode(':s', $title)[0]))) {
+                return $data['fixes'][self::keyFromTitle($prefix)] ?? null;
+            }
+        }
+
+        return null;
+    }
+
     /** Реда на конкретност: най-видимото за клиента е първо. Непознатите ключове са последни. */
     private const PRIORITY = [
         'down', 'indexing', 'https', 'ai', 'speed', 'viewport', 'tel', 'title', 'description', 'schema', 'local', 'contact', 'broken_pages',

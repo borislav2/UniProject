@@ -102,4 +102,47 @@ class OutreachClickTest extends TestCase
         $this->get('/poveritelnost')->assertOk()->assertSee('дали сте кликнали по линк в нашето писмо')->assertSee('Не следим дали отваряте писмото.');
         $this->get('/en/privacy')->assertOk()->assertSee('whether you clicked a link in our email');
     }
+
+    public function test_the_check_link_opens_the_form_with_the_site_and_the_email_filled_in(): void
+    {
+        $prospect = $this->prospect(['findings' => [['title' => 'Липсва описание'], ['title' => 'Бавно зареждане']]]);
+        foreach (['g', 'current'] as $design) {
+            config(['creatium.design' => $design]);
+            $this->flushSession();
+            $location = $this->get($this->link($prospect, 'check'))->headers->get('Location');
+            $this->assertStringNotContainsString('lozata', $location, 'no personal data in the address');
+
+            $html = $this->get('/proverka-na-sait')->assertOk()
+                ->assertSee('При първия преглед на lozata.bg открихме 2 проблема.')->getContent();
+            $this->assertMatchesRegularExpression('/name="domain" value="lozata\.bg"/', $html);
+            $this->assertMatchesRegularExpression('/name="email" value="info@lozata\.bg"/', $html);
+            $this->assertDoesNotMatchRegularExpression('/name="consent"[^>]*checked/', $html, 'the person gives the consent');
+        }
+
+        $this->get('/en/website-check')->assertSee('Our first look at lozata.bg found 2 issues.');
+        $this->flushSession();
+        $this->get('/proverka-na-sait')->assertDontSee('info@lozata.bg')->assertDontSee('При първия преглед');
+    }
+
+    public function test_a_check_from_the_letter_is_linked_to_the_business_and_stops_the_reminders(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        \Illuminate\Support\Facades\Http::fake();
+        $this->withoutDefer();
+        $this->mock(\App\Support\SiteCheck\SendSiteCheckReport::class)->shouldReceive('__invoke');
+        $prospect = $this->prospect(['sent_at' => now()->subDays(10)]);
+        $this->assertTrue($prospect->canFollowUp());
+
+        // Another site and another email: the business is not touched.
+        $this->get($this->link($prospect, 'check'));
+        $this->post('/proverka-na-sait', ['domain' => 'example.com', 'email' => 'x@example.com', 'consent' => '1'])->assertSessionHasNoErrors();
+        $this->assertNull($prospect->fresh()->project_id);
+
+        $this->get($this->link($prospect, 'check'));
+        $this->post('/proverka-na-sait', ['domain' => 'lozata.bg', 'email' => 'info@lozata.bg', 'consent' => '1'])->assertSessionHasNoErrors();
+        $prospect->refresh();
+        $this->assertSame(\App\Models\Project::latest('id')->value('id'), $prospect->project_id);
+        $this->assertFalse($prospect->canFollowUp());
+        $this->assertDatabaseHas('project_notes', ['project_id' => $prospect->project_id, 'body' => 'Дойде от нашето писмо до Ресторант Лозата.']);
+    }
 }

@@ -20,11 +20,7 @@ If this is relevant for you, pick a time for a short call ({{ $links['minutes'] 
 {!! $plain['booking'] !!}
 @endif
 
-Kind regards,
-{!! $sender !!}
-@unless($teamSignature)Creatium Lab
-@endunless
-@if(! empty($contact['phones'][0])){!! $contact['phones'][0] !!} · @endif{!! url('/') !!}
+@include('emails._outreach-signature', ['english' => true, 'plainText' => true])
 
 --
 We are writing because {!! $prospect->email !!} is published as a contact for {!! $prospect->displayName() !!}.
