@@ -46,7 +46,7 @@ class LocalizationTest extends TestCase
 
         $this->from('/en/contact')->post('/en/contact', [
             'name' => 'John Smith', 'phone' => '+44 20 7946 0958', 'email' => 'john@example.com', 'service' => 'support', 'consent' => '1',
-        ])->assertRedirect('/en/contact')->assertSessionHas('success', 'We have received your inquiry. We will call you within one business day.');
+        ])->assertRedirect('/en/contact')->assertSessionHas('success', 'We have received your enquiry. We will call you.');
 
         $lead = Project::where('source', 'website')->firstOrFail();
         $this->assertSame('Техническа поддръжка, аналитика и дигитално развитие', $lead->service);

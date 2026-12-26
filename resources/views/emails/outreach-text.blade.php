@@ -7,26 +7,22 @@
 @if(($issueCount ?? 0) > 0)
 @include('emails._outreach-check', ['english' => false, 'plainText' => true])
 @else
-{!! $teamSignature ? 'Пишем ви от Creatium Lab.' : 'Казвам се ' . $sender . ' и съм от Creatium Lab.' !!} Изработваме и поддържаме сайтове за малки и средни бизнеси в България и се грижим да бъдат намирани в Google, в Google Maps и в AI асистентите.
+{!! \App\Support\Outreach\Signer::intro($sender, 'bg') !!} Изработваме и поддържаме сайтове и се грижим да бъдат намирани в Google, в Google Maps и в AI асистентите.
 
 @foreach(array_merge($parts['intro'], $parts['outro']) as $paragraph)
 {!! $paragraph !!}
 
 @endforeach
 Ако искате да видите техническия доклад за сайта си, безплатната ни проверка го изпраща на имейла ви за около минута. Пробвайте я на
-{!! $plain['check'] !!}
+{!! $links['check'] !!}
 
 Повече за услугите ни, начина ни на работа и цените ще намерите на {!! $plain['site'] !!}
 
-{!! 'Ако желаете, ще ви кажа какво конкретно бих направил за ' . $prospect->displayName() . '.' !!} Изберете удобен час за разговор ({{ $links['minutes'] }} минути) или просто отговорете на този имейл. Часовете са на
+{!! 'Ако желаете, ще ви кажа какво конкретно може да се подобри при ' . $prospect->displayName() . '.' !!} Изберете удобен час за разговор ({{ $links['minutes'] }} минути) или просто отговорете на този имейл. Часовете са на
 {!! $plain['booking'] !!}
 @endif
 
-С уважение,
-{!! $sender !!}
-@unless($teamSignature)Creatium Lab
-@endunless
-@if(! empty($contact['phones'][0])){!! $contact['phones'][0] !!} · @endif{!! url('/') !!}
+@include('emails._outreach-signature', ['english' => false, 'plainText' => true])
 
 --
 Пишем ви, защото адресът {!! $prospect->email !!} е публикуван като контакт на {!! $prospect->displayName() !!}.

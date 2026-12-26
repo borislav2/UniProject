@@ -1,7 +1,5 @@
-// The live side of „Как работим“: puts the three.js story on a canvas in the stage and drives it from the scroll position.
+// The live side of the Kreo stories (home, service pages): puts the three.js story on a canvas in the stage and drives it from the scroll position.
 // Imported dynamically by g-kreo.js (it pulls in three.js). Renders only while the stage is on screen and the tab is visible.
-import { createStory } from './story.js';
-
 export async function mount({ section, stageEl, getT, onLost, lite = false }) {
     const root = document.documentElement;
     // The board shows the short step names (config short, e.g. „Стратегия“) so they are readable from afar; the full title is the fallback.
@@ -21,10 +19,13 @@ export async function mount({ section, stageEl, getT, onLost, lite = false }) {
     const size = () => { const r = stageEl.getBoundingClientRect(); return [Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height))]; };
     const [w, h] = size();
 
+    const service = section.dataset.service || '';
     let story;
     try {
-        story = createStory({
-            canvas, width: w, height: h, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), planTitles: titles,
+        // Every page loads only its own scenes: the website story (home, website service) or the stations of the other services.
+        const create = service ? (await import('./service.js')).createService : (await import('./story.js')).createStory;
+        story = create({
+            canvas, service, width: w, height: h, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), planTitles: titles,
             siteImage: section.dataset.site || '', dark: root.classList.contains('dark'), lite,
         });
         await story.ready;

@@ -23,12 +23,22 @@ class Drafts
             return true;
         }
 
-        // Агенция партньор: английско писмо за бял етикет вместо наблюдение за сайта (само за пазарите с английско писмо).
+        // Агенция партньор: английско писмо за бял етикет вместо наблюдение за сайта (пазарите с английско писмо).
         if ($prospect->isPartner()) {
-            if ($prospect->mailLanguage() !== 'en') {
+            if ($prospect->mailLanguage() === 'en') {
+                $prospect->forceFill(['draft_at' => now(), 'draft_subject' => PartnerPitch::subject($prospect), 'draft_observation' => PartnerPitch::body($prospect)])->save();
+
+                return true;
+            }
+            // Българска агенция: колегиално писмо с това, което открихме на сайта ѝ. Без находка няма повод да пишем.
+            if ($withReport) {
+                SiteReports::generate($prospect);
+            }
+            $letter = LetterVariants::peerLetter($prospect);
+            if (! $letter) {
                 return false;
             }
-            $prospect->forceFill(['draft_at' => now(), 'draft_subject' => PartnerPitch::subject($prospect), 'draft_observation' => PartnerPitch::body($prospect)])->save();
+            $prospect->forceFill(['draft_at' => now(), 'draft_subject' => $letter['subject'], 'draft_observation' => $letter['observation'], 'draft_source' => 'template', 'auto_checked_at' => null, 'auto_rejected' => null])->save();
 
             return true;
         }

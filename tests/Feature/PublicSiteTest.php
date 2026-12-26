@@ -231,7 +231,7 @@ class PublicSiteTest extends TestCase
             ->assertSee('"@type":"FAQPage"', false)
             ->assertSeeInOrder(['Цени и плащане', 'Как се определя цената на проекта?', 'Включени ли са хостингът и домейнът?',
                 'Изработка и срокове', 'Ще видя ли сайта, преди да бъде пуснат?', 'Google, реклама и AI', 'Гарантирате ли първо място в Google?',
-                'След пускането', 'Колко бързо отговаряте?'])
+                'След пускането', 'Ще знам ли колко запитвания идват от сайта?'])
             ->assertSee('href="#ceni-i-plashtane"', false);
         $this->get('/en/faq')->assertOk()->assertSee('Frequently asked questions')->assertSee('How is the project budget set?')->assertSee('Prices and payment');
         $this->get('/za-nas')->assertSee('href="' . url('/vaprosi') . '"', false)->assertDontSee('Как се определя цената на проекта');

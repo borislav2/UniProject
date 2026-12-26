@@ -246,6 +246,13 @@ class OutreachProspect extends Model
 
         return $where . ' по 14 технически показателя, които влияят на това дали клиентите ви намират и дали остават на сайта. Ето най-важното, което установихме.' . "\n" . implode("\n", $lines);
     }
+
+    /** @return array<string, string> началото на заглавието от SiteChecker => заглавието, което пишем в писмото */
+    public static function findingHeadlines(string $language): array
+    {
+        return array_map(fn ($text) => $text[0], $language === 'en' ? self::FINDING_TEXTS_EN : self::FINDING_TEXTS);
+    }
+
     /** Същите проблеми на английски за писмата до Великобритания, Ирландия и Нидерландия. Ключът е същият като в FINDING_TEXTS. */
     private const FINDING_TEXTS_EN = [
         'Сайтът не се отваря' => ['The website did not open when we checked', 'Anyone looking for you at that moment sees an error instead of your page.'],

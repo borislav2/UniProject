@@ -1,9 +1,2 @@
-{{-- Software service, visuals of the brief. $slot = hero (one core with four modules), v2 (before and after automation). $v = g_vis[$slot]. --}}
-@switch($slot)
-    @case('hero')
-        @include('partials.g.svc.hub', ['v' => $v])
-        @break
-    @case('v2')
-        @include('partials.g.svc.cmp', ['v' => $v])
-        @break
-@endswitch
+{{-- Software service, the first visual: the scene „Разработка на части“ of the story. $v = g_vis.hero. --}}
+@include('partials.g.svc.still', ['base' => 'svc-software-3', 'wide' => 720, 'narrow' => 480, 'height' => 540, 'label' => $v['label']])

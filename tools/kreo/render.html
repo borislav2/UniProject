@@ -18,6 +18,7 @@ canvas { display: block; }
 // Renders one still of the Kreo scenes (the same modules the site uses). Driven by tools/kreo/render.mjs through window.shot().
 import { createStory } from '/resources/js/kreo/story.js';
 import { createTeam } from '/resources/js/kreo/team.js';
+import { createService } from '/resources/js/kreo/service.js';
 
 const q = new URLSearchParams(location.search);
 const kind = q.get('kind') || 'story';
@@ -38,6 +39,9 @@ let api;
 if (kind === 'team') {
     api = createTeam({ canvas, width: w, height: h, pixelRatio: 1, dark, labels: data.labels || [] });
     window.draw = () => { api.update(); api.render(); };
+} else if (kind === 'service') {
+    api = createService({ canvas, width: w, height: h, pixelRatio: 1, dark, service: q.get('service') });
+    window.draw = (t, time = 0, live = false) => { api.update(t, time, 0, 0, live); api.render(); };
 } else {
     api = createStory({ canvas, width: w, height: h, pixelRatio: 1, dark, planTitles: data.titles || [], siteImage: data.site || '' });
     await api.ready;

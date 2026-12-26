@@ -39,7 +39,7 @@ PROMPT;
         }
 
         // Платеният API само при изрично включено „Писма от Claude“ и ключ; иначе думите решават (без разход).
-        if (\App\Support\Outreach\FullAutopilot::usesClaude()) {
+        if (\App\Support\Outreach\FullAutopilot::usesClaude() || ReplyAgent::enabled()) {
             try {
                 $kind = $this->parse($this->askClaude(self::SYSTEM, "Subject: {$header['subject']}\n\n<email>\n" . mb_substr($text, 0, 1500) . "\n</email>"));
                 if ($kind !== null) {

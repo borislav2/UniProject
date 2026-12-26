@@ -1,5 +1,5 @@
 {{--
-    The short form of every service page in design G (video review, 26.12.2026): business name or website and email are required, name and phone are optional.
+    The short form of every service page in design G (owners, 27.12.2026): email, business name or website, phone, one under another. Email and business are required.
     It posts to the contact route with form=g (the same validation, honeypot, consent, Turnstile and lead as the main G form) and a hidden direction of the service.
     $page = the service page.
 --}}
@@ -25,27 +25,20 @@
                 <input type="text" id="svf-website" name="website" tabindex="-1" autocomplete="off">
             </div>
             @if(session('lead_error'))<p class="g-err" role="alert">{{ session('lead_error') }}</p>@endif
-            <div class="g-svf-row">
-                <div class="g-fld">
-                    <label for="svf-site">{{ __('Име на бизнеса или уебсайт') }} <b aria-hidden="true">*</b></label>
-                    <input class="g-in" type="text" id="svf-site" name="business_site" value="{{ old('business_site') }}" required maxlength="255" autocomplete="organization"@error('business_site') aria-invalid="true" aria-describedby="svf-err-site"@enderror>
-                    @error('business_site')<p class="g-err" id="svf-err-site">{{ $message }}</p>@enderror
-                </div>
-                <div class="g-fld">
-                    <label for="svf-email">{{ __('Имейл') }} <b aria-hidden="true">*</b></label>
-                    <input class="g-in" type="email" id="svf-email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email"@error('email') aria-invalid="true" aria-describedby="svf-err-email"@enderror>
-                    @error('email')<p class="g-err" id="svf-err-email">{{ $message }}</p>@enderror
-                </div>
-                <div class="g-fld">
-                    <label for="svf-name">{{ __('Вашето име') }}</label>
-                    <input class="g-in" type="text" id="svf-name" name="name" value="{{ old('name') }}" maxlength="255" autocomplete="name"@error('name') aria-invalid="true" aria-describedby="svf-err-name"@enderror>
-                    @error('name')<p class="g-err" id="svf-err-name">{{ $message }}</p>@enderror
-                </div>
-                <div class="g-fld">
-                    <label for="svf-phone">{{ __('Телефон') }}</label>
-                    <input class="g-in" type="tel" id="svf-phone" name="phone" value="{{ old('phone') }}" autocomplete="tel" inputmode="tel"@error('phone') aria-invalid="true" aria-describedby="svf-err-phone"@enderror>
-                    @error('phone')<p class="g-err" id="svf-err-phone">{{ $message }}</p>@enderror
-                </div>
+            <div class="g-fld">
+                <label for="svf-email">{{ __('Имейл') }} <b aria-hidden="true">*</b></label>
+                <input class="g-in" type="email" id="svf-email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email"@error('email') aria-invalid="true" aria-describedby="svf-err-email"@enderror>
+                @error('email')<p class="g-err" id="svf-err-email">{{ $message }}</p>@enderror
+            </div>
+            <div class="g-fld">
+                <label for="svf-site">{{ __('Име на бизнеса или уебсайт') }} <b aria-hidden="true">*</b></label>
+                <input class="g-in" type="text" id="svf-site" name="business_site" value="{{ old('business_site') }}" required maxlength="255" autocomplete="organization"@error('business_site') aria-invalid="true" aria-describedby="svf-err-site"@enderror>
+                @error('business_site')<p class="g-err" id="svf-err-site">{{ $message }}</p>@enderror
+            </div>
+            <div class="g-fld">
+                <label for="svf-phone">{{ __('Телефон') }}</label>
+                <input class="g-in" type="tel" id="svf-phone" name="phone" value="{{ old('phone') }}" autocomplete="tel" inputmode="tel"@error('phone') aria-invalid="true" aria-describedby="svf-err-phone"@enderror>
+                @error('phone')<p class="g-err" id="svf-err-phone">{{ $message }}</p>@enderror
             </div>
             @if($subText)
                 {{-- The subscription model asks every G form for one line about the business. --}}

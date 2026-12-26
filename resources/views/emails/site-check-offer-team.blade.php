@@ -4,5 +4,5 @@
 Имейл {{ $project->client_email }}
 Цена {{ \App\Support\SiteCheck\Offers::money(\App\Support\SiteCheck\Offers::price($offer)) }}{{ $offer === 'monitor' ? ' на месец' : ', еднократно' }}
 
-Още нищо не е платено. Обещахме да му пишем до един работен ден. Запитването е тук
+Още нищо не е платено. Пишете му възможно най-скоро. Запитването е тук
 {{ route('admin.projects.show', $project) }}

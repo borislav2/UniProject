@@ -95,7 +95,7 @@ class OutreachReportController extends Controller
         $lead->notes()->create([
             'user_id' => null,
             'kind' => 'note',
-            'body' => 'Бизнесът поиска оферта „' . $name . '“ от личния доклад за сайта си (' . strtr((string) ($bg['price_line'] ?? ''), [':price' => Offers::money(Offers::price(self::OFFER))]) . '). Още не е платил. Обещахме да му пишем до един работен ден.',
+            'body' => 'Бизнесът поиска оферта „' . $name . '“ от личния доклад за сайта си (' . strtr((string) ($bg['price_line'] ?? ''), [':price' => Offers::money(Offers::price(self::OFFER))]) . '). Още не е платил. Чака да му пишем.',
         ]);
         $prospect->forceFill(['report_offer' => self::OFFER, 'report_offer_at' => now()])->save();
 

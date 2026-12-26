@@ -32,6 +32,11 @@ class OutreachClickController extends Controller
             ])->save();
         }
 
+        // Линкът за безплатната проверка отваря формата с попълнен сайт и имейл. Имейлът стои в сесията, никога в адреса.
+        if ($link === 'check') {
+            $request->session()->put(SiteCheckController::FROM_LETTER, $prospect->id);
+        }
+
         return redirect()->away($targets[$link]);
     }
 

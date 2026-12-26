@@ -362,7 +362,7 @@ class OutreachReportCadenceTest extends TestCase
         $p = $this->withReport(['company' => 'Лозата', 'phone' => '0888 123 456']);
         $url = SiteReports::url($p);
 
-        $this->post($url)->assertOk()->assertSee('Благодарим ви')->assertSee('в рамките на един работен ден');
+        $this->post($url)->assertOk()->assertSee('Благодарим ви')->assertSee('Ще се свържем с вас, за да започнем.');
 
         $p = $p->fresh();
         $this->assertSame('fix', $p->report_offer);

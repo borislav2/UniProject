@@ -1,4 +1,4 @@
-{{-- Google profile service, visuals of the brief. $slot = hero (the local pack of Google Maps on a phone), v2 (before and after). $v = g_vis[$slot]. --}}
+{{-- Google profile service, visuals of the brief. $slot = hero (the local pack of Google Maps on a phone). $v = g_vis[$slot]. --}}
 @switch($slot)
     @case('hero')
         <figure class="g-bv g-bv-map">
@@ -21,8 +21,5 @@
                 <li class="is-ghost" aria-hidden="true"><span class="g-rank g-mono">3</span><div class="g-pack-main"><span class="g-ghost-l w1"></span><span class="g-ghost-l w2"></span></div></li>
             </ol>
         </figure>
-        @break
-    @case('v2')
-        @include('partials.g.svc.cmp', ['v' => $v])
         @break
 @endswitch
