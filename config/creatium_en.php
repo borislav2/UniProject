@@ -894,7 +894,7 @@ return [
                 ['title' => 'A living profile', 'text' => 'We publish news and reply to every review.'],
             ],
             'g_faq' => [
-                ['q' => 'How soon is there a difference?', 'a' => 'More profile views and calls are usually felt within the first three to four weeks.'],
+                ['q' => 'How soon is there a difference?', 'a' => 'It depends on your business, your city and the competition nearby, so we do not promise a date. We fix the mistakes in the profile at the start, then follow the views and calls and show you what changes.'],
                 ['q' => 'What do we do about an unfair or fake review?', 'a' => 'If it breaks the rules of Google, we file a request for removal. If it does not, we write a calm reply that shows how you treat your customers.'],
                 ['q' => 'Will you reply to reviews on our behalf?', 'a' => 'Yes, in the tone of your business. First we agree on what we can and cannot promise.'],
                 ['q' => 'Can you buy reviews for us?', 'a' => 'No. Fake reviews break the rules of Google and can harm you. We help you collect real reviews from happy customers.'],
@@ -903,8 +903,7 @@ return [
                 'hero' => [
                     'label' => 'The top 3 results in Google Maps with your business in first place',
                     'name' => 'Your business',
-                    'rating' => '4.9',
-                    'stars' => 'stars',
+                    'reviews' => 'reviews',
                     'open' => 'Open now',
                     'photos' => 'Fresh photos',
                     'call' => 'Call',

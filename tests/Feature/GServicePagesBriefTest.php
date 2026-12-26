@@ -205,6 +205,12 @@ class GServicePagesBriefTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression($pattern, PlainCopyTest::visibleText($this->page($key, $lang)), "$key $lang page");
             }
         }
+        // The sample Google Maps card shows no rating and the page promises no number of calls.
+        foreach (['bg', 'en'] as $lang) {
+            $html = $this->page('google', $lang);
+            $this->assertDoesNotMatchRegularExpression('/\b[1-5][.,]\d\b/', PlainCopyTest::visibleText($html), $lang);
+            $this->assertDoesNotMatchRegularExpression('/Висок брой|high number|три до четири седмици|three to four weeks/iu', $html, $lang);
+        }
         // Only the first visual is left: the old maps, comparisons and timelines gave way to the Kreo story.
         foreach (['creatium', 'creatium_en'] as $file) {
             foreach (self::KEYS as $key) {
