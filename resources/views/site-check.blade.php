@@ -52,6 +52,7 @@
                     <h2 class="text-xl font-bold text-brand-950 dark:text-white">{{ __('Получете отчета на имейла си') }}</h2>
                     <form action="{{ lroute('site-check.submit') }}" method="POST" class="mt-6 space-y-4" novalidate>
                         @csrf
+                        @if(! empty($letterNote))<p class="text-sm text-gray-600 leading-relaxed dark:text-gray-300">{{ $letterNote }}</p>@endif
                         <div class="absolute -left-[9999px]" aria-hidden="true">
                             <label for="website">{{ __('Не попълвайте това поле') }}</label>
                             <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
@@ -64,7 +65,7 @@
                         </div>
                         <div>
                             <label for="email" class="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-200">{{ __('Имейл за отчета') }}</label>
-                            <input type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email"
+                            <input type="email" id="email" name="email" value="{{ old('email', $prefillEmail ?? '') }}" required autocomplete="email"
                                    class="w-full px-4 py-3 border border-gray-200 bg-gray-50/60 rounded-xl focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-400 transition dark:bg-white/5 dark:border-white/15 dark:text-white dark:focus:bg-white/10 dark:focus:ring-brand-500/30">
                             @error('email')<p class="text-red-600 text-sm mt-1 dark:text-red-400">{{ $message }}</p>@enderror
                         </div>

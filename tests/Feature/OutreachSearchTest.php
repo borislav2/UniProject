@@ -134,10 +134,10 @@ class OutreachSearchTest extends TestCase
             $count = count($prospect->findings);
             $this->assertMatchesRegularExpression($count === 1 ? '/Открих(ме)? един проблем/u' : '/Открих(ме)? ' . $count . ' проблема на сайта ви\. Ето един от тях\./u', $html);
             $this->assertStringContainsString('Казвам се', $html);
-            // Линковете минават през проследяването на кликове; текстовата версия е с чистите адреси.
+            // Линковете минават през проследяването на кликове, и в текстовата версия (линкът за проверката попълва формата).
             $this->assertStringContainsString("/o/{$prospect->id}/check?signature=", $html);
             $this->assertStringNotContainsString("/o/{$prospect->id}/booking?signature=", $html);
-            $this->assertStringContainsString(OutreachMail::targets()['check'], $mail->textView ? view($mail->textView, $mail->buildViewData())->render() : '');
+            $this->assertStringContainsString("/o/{$prospect->id}/check?signature=", $mail->textView ? view($mail->textView, $mail->buildViewData())->render() : '');
             $this->assertStringContainsString('Проверете сайта си безплатно', $html);
             $this->assertStringContainsString('публикуван като контакт на Ресторант Лозата', $html);
 

@@ -31,7 +31,7 @@
 @if(($issueCount ?? 0) > 0)
 @include('emails._outreach-check', ['english' => true, 'plainText' => false])
 @else
-<p style="margin:0 0 14px;">{{ $teamSignature ? 'We are Creatium Lab, a small digital agency.' : 'My name is ' . $sender . ' and I am with Creatium Lab, a small digital agency.' }} We build and look after websites for small businesses, and we help them get found on Google, on Google Maps and in AI assistants.</p>
+<p style="margin:0 0 14px;">{{ \App\Support\Outreach\Signer::intro($sender, 'en') }} We build and look after websites and help them get found on Google, on Google Maps and in AI assistants.</p>
 @foreach(array_merge($parts['intro'], $parts['outro']) as $paragraph)
 <p style="margin:0 0 14px;">{{ $paragraph }}</p>
 @endforeach
@@ -49,9 +49,7 @@
 
 <tr><td style="padding:0 32px;"><div style="border-top:1px solid #D9DBDE;line-height:1px;font-size:0;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 32px 26px;{{ $f }}font-size:14px;line-height:1.6;color:#0C0E12;">
-Kind regards,<br>
-<strong style="color:#0C0E12;">{{ $sender }}</strong>@unless($teamSignature)<br><span style="color:#5A6068;">Creatium Lab</span>@endunless<br>
-@if($phone)<a href="tel:{{ $tel }}" style="color:#C4300F;text-decoration:none;">{{ $phone }}</a> &nbsp;·&nbsp; @endif<a href="{{ $links['site'] }}" style="color:#C4300F;text-decoration:none;">{{ $host }}</a>
+@include('emails._outreach-signature', ['english' => true, 'plainText' => false])
 </td></tr>
 
 </table>

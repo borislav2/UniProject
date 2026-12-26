@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OutreachMail;
 use App\Models\Category;
+use App\Models\OutreachProspect;
 use App\Models\Project;
+use App\Models\ProjectNote;
 use App\Support\LeadAttribution;
 use App\Support\SiteCheck\ReviewDue;
 use App\Support\SiteCheck\SendSiteCheckReport;
@@ -18,10 +21,54 @@ class SiteCheckController extends Controller
 {
     public const SERVICE = 'Проверка на сайт';
 
+    /** Ключ в сесията: бизнесът, който е дошъл от линка „безплатна проверка“ в нашето писмо (OutreachClickController). */
+    public const FROM_LETTER = 'site_check_prospect';
+
     public function show()
     {
         // ?site=domain.bg (линкът от третото писмо след отчета) попълва адреса; показва се само коректно нормализиран домейн.
-        return gview('site-check', ['prefill' => SiteChecker::normalizeDomain(request()->query('site')) ?? '']);
+        $prospect = $this->fromLetter(request());
+
+        return gview('site-check', [
+            'prefill' => SiteChecker::normalizeDomain(request()->query('site')) ?? SiteChecker::normalizeDomain($prospect?->website) ?? '',
+            'prefillEmail' => (string) $prospect?->email,
+            'letterNote' => $prospect ? $this->letterNote($prospect) : null,
+        ]);
+    }
+
+    private function fromLetter(Request $request): ?OutreachProspect
+    {
+        $id = $request->session()->get(self::FROM_LETTER);
+
+        return $id ? OutreachProspect::find($id) : null;
+    }
+
+    /** Същият брой проблеми, който пише в писмото, и какво остава да направи човекът. */
+    private function letterNote(OutreachProspect $prospect): string
+    {
+        $domain = SiteChecker::normalizeDomain($prospect->website);
+        $count = $domain ? (new OutreachMail($prospect, [], ''))->issueCount() : 0;
+
+        return match (true) {
+            $count === 1 => __('При първия преглед на :domain открихме един проблем. Сайтът и имейлът ви вече са попълнени. Потвърдете и ще получите пълния отчет.', ['domain' => $domain]),
+            $count > 1 => __('При първия преглед на :domain открихме :count проблема. Сайтът и имейлът ви вече са попълнени. Потвърдете и ще получите пълния отчет.', ['domain' => $domain, 'count' => $count]),
+            default => __('Данните ви вече са попълнени. Проверете ги, потвърдете и ще получите отчета.'),
+        };
+    }
+
+    /** Проверката е отговор на писмото: свързваме бизнеса със запитването, за да спрат напомнянията до него. */
+    private function linkProspect(Request $request, Project $lead, string $domain, string $email): void
+    {
+        $prospect = $this->fromLetter($request);
+        $request->session()->forget(self::FROM_LETTER);
+        if (! $prospect || (mb_strtolower($prospect->email) !== $email && SiteChecker::normalizeDomain($prospect->website) !== $domain)) {
+            return;
+        }
+
+        ProjectNote::create(['project_id' => $lead->id, 'user_id' => null, 'kind' => 'note', 'body' => 'Дойде от нашето писмо до ' . $prospect->displayName() . '.']);
+        if (! $prospect->project_id) {
+            $prospect->forceFill(['project_id' => $lead->id])->save();
+        }
     }
 
     public function submit(Request $request)
@@ -93,6 +140,8 @@ class SiteCheckController extends Controller
             'utm_content' => $attribution['utm_content'] ?? null,
             'referrer' => $attribution['referrer'] ?? null,
         ]);
+
+        $this->linkProspect($request, $lead, $domain, $email);
 
         $locale = app()->getLocale();
         defer(fn () => app(SendSiteCheckReport::class)($lead, $domain, $email, $locale));

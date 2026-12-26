@@ -247,7 +247,7 @@ class OutreachMarketsTest extends TestCase
         $this->assertSame('List-Unsubscribe=One-Click', $headers['List-Unsubscribe-Post']);
 
         $text = view('emails.outreach-en-text', $mail->content()->with)->render();
-        $this->assertStringContainsString(route('en.site-check') . '?utm_source=outreach', $text);
+        $this->assertStringContainsString('/o/' . $prospect->id . '/check?signature=', $text);
         $this->assertStringNotContainsString(route('en.contact') . '?utm_source=outreach&utm_medium=email&utm_campaign=first-email#konsultatsiya', $text);
         $this->assertStringContainsString('privacy policy at ' . route('en.privacy'), $text);
 

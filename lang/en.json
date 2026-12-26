@@ -995,5 +995,8 @@
     "Изберете пакет": "Choose a package",
     "Изберете услуги": "Choose services",
     "Моля, въведете името на бизнеса или уебсайта си.": "Please enter the name of your business or your website.",
-    "Creatium Lab в :network": "Creatium Lab on :network"
+    "Creatium Lab в :network": "Creatium Lab on :network",
+    "При първия преглед на :domain открихме един проблем. Сайтът и имейлът ви вече са попълнени. Потвърдете и ще получите пълния отчет.": "Our first look at :domain found one issue. Your website and email are already filled in. Confirm and you will get the full report.",
+    "При първия преглед на :domain открихме :count проблема. Сайтът и имейлът ви вече са попълнени. Потвърдете и ще получите пълния отчет.": "Our first look at :domain found :count issues. Your website and email are already filled in. Confirm and you will get the full report.",
+    "Данните ви вече са попълнени. Проверете ги, потвърдете и ще получите отчета.": "Your details are already filled in. Check them, confirm and you will get the report."
 }
