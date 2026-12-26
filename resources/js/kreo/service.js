@@ -81,7 +81,15 @@ export function createService({ canvas, width, height, pixelRatio = 1.5, service
     scene.add(kreo);
     const { head, eyes, arms, shadow } = kreo.userData;
 
+    // Ink props (racks, frames, blocks, helpers) would melt into the dark page: there they are a lighter slate.
+    const inks = [];
+    stations.forEach((s) => s.group.traverse((o) => (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+        const hex = m && !m.map && m.color ? m.color.getHexString() : '';
+        if (['0c0e12', '15171d', '3a3f49'].includes(hex)) inks.push([m, '#' + hex]);
+    })));
+
     function setTheme(isDark) {
+        inks.forEach(([m, hex]) => m.color.set(isDark ? '#414856' : hex));
         pools.forEach((p) => { p.material.color.set(isDark ? '#1B1F27' : '#F7F8F9'); p.material.opacity = isDark ? 0.95 : 0.9; });
         catcher.material.opacity = isDark ? 0.5 : 0.16;
         key.intensity = isDark ? 2.2 : 2.6;

@@ -15,10 +15,15 @@
     $vis = (array) ($page['g_vis'] ?? []);
     $problems = (array) ($page['g_problems'] ?? []);
     $faq = ! empty($page['g_faq']) ? $page['g_faq'] : array_map(fn ($qa) => ['q' => $qa[0], 'a' => $qa[1]], $page['faq']);
+    $faq = array_slice($faq, 0, 4); // at most four questions (owners, 27.12.2026)
     // The button leads to the short form further down the same page.
     $heroVisual = empty($vis['hero']) ? null : view('partials.g.svc.' . $key, ['slot' => 'hero', 'v' => $vis['hero'], 'page' => $page])->render();
     $actions = '<a class="g-btn" href="#zapitvane">' . e($page['g_button'] ?? __('Изпратете запитване')) . '<i></i></a>';
 @endphp
+
+@push('head')
+@vite('resources/js/g-kreo.js')
+@endpush
 
 @section('content')
 @include('partials.g.page-head', array_filter([
@@ -48,8 +53,7 @@
 </section>
 @endif
 
-@include('partials.g.kreo-story', ['key' => $key])
-@pushOnce('scripts')@vite('resources/js/g-kreo.js')@endPushOnce
+@include('partials.g.kreo-story', ['key' => $key, 'id' => 'protses'])
 
 <section class="g-s g-tight g-svc-sec g-svc-ask">
     <div class="g-wrap g-svc-ask-in">

@@ -6,7 +6,7 @@
 import { Group } from 'three';
 import { makeRobot } from './robot.js';
 import {
-    GREY, HOT, INK, PALE, at, ball, block, bubble, cable, clamp, drum, envelope, gear, led, lens, lerp, loop, phone, pin, pop, screen, shield, slab, smooth, star, stay, tick,
+    GREY, HOT, INK, PALE, SLATE, at, block, bubble, cable, clamp, drum, envelope, gear, led, lens, lerp, loop, phone, pin, pop, screen, shield, slab, smooth, star, stay, tick,
 } from './kit.js';
 
 // Kreo to the right of the props, pointing at them, and the mirrored pose.
@@ -143,7 +143,7 @@ const aiLaunch = {
         const desk = add(g, at(block(1.5, 0.07, 0.7), 0.75, 0.62, 0.15))[0];
         [-0.68, 0.68].forEach((x) => add(g, at(block(0.07, 0.6, 0.6), 0.75 + x, 0.3, 0.15)));
         const agent = add(g, helper('orange', 0.75, -0.4, 0, 1))[0];
-        add(g, at(slab(0.62, 0.38, (p, a, b) => { p.box(INK, 0, 0, a, b, 0); p.box(HOT, a * 0.38, b * 0.36, a * 0.24, b * 0.28, 8); }, { edge: INK }), 0.75, 0.85, 0.3)).forEach((o) => { o.rotation.x = -0.15; });
+        add(g, at(slab(0.62, 0.38, (p, a, b) => { p.box(SLATE, 0, 0, a, b, 0); p.box(HOT, a * 0.38, b * 0.36, a * 0.24, b * 0.28, 8); }, { edge: SLATE }), 0.75, 0.85, 0.3)).forEach((o) => { o.rotation.x = -0.15; });
         const asks = [0, 1, 2].map((i) => add(g, bubble(0.58, 0.32, (p, a, b) => p.text([a * 0.68, a * 0.44], a * 0.14, b * 0.28, b * 0.26, GREY, 10), '#ffffff'))[0]);
         const done = [0, 1, 2].map((i) => add(g, bubble(0.36, 0.3, (p, a, b) => p.tick(a / 2, b / 2, 44, '#ffffff'), HOT, true))[0]);
         const glass = add(g, at(lens(0.2), -0.72, 1.15, 0.75))[0];
@@ -390,7 +390,7 @@ const seoContent = {
             x.font = `600 ${b * 0.72}px Onest, sans-serif`;
             x.textAlign = 'center';
             x.fillText('?', a / 2, b * 0.76);
-        }, i === 1 ? HOT : INK))[0]);
+        }, i === 1 ? HOT : SLATE))[0]);
         const pages = [0, 1, 2].map((i) => add(g, slab(0.72, 0.98, (p, a, b) => {
             p.box(i === 1 ? HOT : INK, a * 0.1, b * 0.08, a * 0.62, 16, 4);
             p.box(PALE, a * 0.1, b * 0.2, a * 0.8, b * 0.24, 6);
@@ -680,20 +680,21 @@ const careReview = {
 };
 
 const careMove = {
-    kreo: [0, 0.55, 0.9], l: [-1.35, 0.05], r: [-1.35, 0.05], head: [-0.35], cam: { w: 4.6, x: 0, y: 1.12, h: 2.9 },
+    ...LEFT, kreo: [-1.62, 0.45, 0.85], cam: { w: 4.7, x: 0, y: 1.1, h: 2.8 },
     build(g) {
-        const old = add(g, at(rack(2, '#A9AFB9'), -1.6, 0, -0.1, 0.2))[0];
-        const fresh = add(g, at(rack(5), 1.55, 0, -0.1, -0.2))[0];
-        const way = add(g, at(block(2.1, 0.05, 0.46, '#ffffff', 0.02), 0, 0.5, -0.25))[0];
-        [-0.85, 0.85].forEach((x) => add(g, at(drum(0.03, 0.03, 0.48, '#3A3F49'), x, 0.24, -0.25)));
-        const sites = [0, 1, 2].map((i) => add(g, siteCard(0.5, i === 1))[0]);
+        const old = add(g, at(rack(2, '#A9AFB9'), -0.42, 0, -0.15, 0.2))[0];
+        const fresh = add(g, at(rack(5), 1.52, 0, -0.15, -0.2))[0];
+        const sites = [0, 1, 2].map((i) => add(g, siteCard(0.56, i === 1))[0]);
+        const ok = add(g, tick(0.3))[0];
 
         return (k, time) => {
             old.userData.live(time * 0.4);
             fresh.userData.live(time);
             size(fresh, pop(k));
-            size(way, 1);
-            sites.forEach((o, i) => { const s = loop(time, 5.4, i / 3); o.position.set(lerp(-1.25, 1.25, s), 0.78 + Math.sin(s * Math.PI) * 1.35, -0.2); o.rotation.y = lerp(0.3, -0.3, s); size(o, stay(s) * k); });
+            // The pages leave the old machine and land in the new one, one after another.
+            sites.forEach((o, i) => { const s = loop(time, 5.4, i / 3); o.position.set(lerp(-0.42, 1.5, s), lerp(0.95, 1.75, s) + Math.sin(s * Math.PI) * 0.5, 0.1); o.rotation.y = lerp(0.3, -0.2, s); size(o, stay(s) * k); });
+            ok.position.set(2.12, 1.72 + Math.sin(time * 1.4) * 0.02, 0.2);
+            size(ok, pop(k));
         };
     },
 };

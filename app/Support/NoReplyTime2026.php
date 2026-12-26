@@ -61,6 +61,10 @@ class NoReplyTime2026
             $changed++;
         }
 
+        if ($changed) {
+            app(Content::class)->flush();
+        }
+
         return $changed;
     }
 

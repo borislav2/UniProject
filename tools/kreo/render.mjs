@@ -2,7 +2,8 @@
 //
 //   node tools/kreo/render.mjs                         writes public/images/kreo/*.webp (light, and -dark for the dark theme)
 //   node tools/kreo/render.mjs --preview <dir>         also writes PNG previews on the light and dark page colours
-//   node tools/kreo/render.mjs --only story|team       renders one group
+//   node tools/kreo/render.mjs --only story|team|service   renders one group
+//   node tools/kreo/render.mjs --only service --service seo   one service
 //
 // Needs: npm install (three), php (the step titles are read through artisan tinker), Playwright with Chromium.
 import { createServer } from 'node:http';
@@ -21,7 +22,11 @@ const MAX_BYTES = 66 * 1024;
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-// Text of the whiteboard and the name plates comes from the config, so the images always say what the site says.
+// The name plates of the three robots on the AI agents page.
+const TEAM = { bg: ['Продажби', 'Поддръжка', 'Вътрешен екип'], en: ['Sales', 'Support', 'Internal team'] };
+const SERVICES = ['ai_agents', 'shopping', 'software', 'seo', 'google', 'email', 'support'];
+
+// Text of the whiteboard comes from the config, so the images always say what the site says.
 const php = `
 $s = fn ($lang) => config($lang === 'en' ? 'creatium_en.service_pages' : 'creatium.service_pages');
 $out = [];
@@ -29,7 +34,6 @@ foreach (['bg', 'en'] as $lang) {
     $p = $s($lang);
     $out[$lang] = [
         'titles' => array_map(fn ($s) => $s['short'] ?? $s['title'], $p['website']['g_process']),
-        'labels' => array_slice(array_column($p['ai_agents']['g_vis']['v2']['modules'], 'name'), 0, 2) + [2 => $p['ai_agents']['g_vis']['v2']['modules'][3]['name']],
     ];
 }
 echo json_encode($out, JSON_UNESCAPED_UNICODE);`;
@@ -85,7 +89,7 @@ async function preview(params, w, h, t, name) {
 const site = '/public/images/demos/restorant.webp';
 const sizes = [[960, 720], [480, 360]];
 
-if (only !== 'team') {
+if (!only || only === 'story') {
     for (let scene = 0; scene < 4; scene++) {
         // The first scene has the plan written on the board, so it exists once per language; the others carry no text.
         for (const lang of scene === 0 ? ['bg', 'en'] : [null]) {
@@ -102,9 +106,9 @@ if (only !== 'team') {
     }
 }
 
-if (only !== 'story') {
+if (!only || only === 'team') {
     for (const lang of ['bg', 'en']) {
-        const data = JSON.stringify({ labels: texts[lang].labels });
+        const data = JSON.stringify({ labels: TEAM[lang] });
         for (const dark of [0, 1]) {
             for (const [w, h] of [[1200, 720], [600, 360]]) {
                 const page = await open({ kind: 'team', data, dark }, w, h);
@@ -113,6 +117,20 @@ if (only !== 'story') {
             }
         }
         await preview({ kind: 'team', data }, 1200, 720, 0, `team-${lang}`);
+    }
+}
+
+// The stations of the service pages: no words in them, so one set for both languages.
+if (!only || only === 'service') {
+    for (const service of SERVICES.filter((key) => !opt('--service') || key === opt('--service'))) {
+        for (const dark of [0, 1]) {
+            for (const [w, h] of [[720, 540], [480, 360]]) {
+                const page = await open({ kind: 'service', service, dark }, w, h);
+                for (let scene = 0; scene < 4; scene++) save(`svc-${service.replace('_', '-')}-${scene + 1}-${w}${dark ? '-dark' : ''}.webp`, await exportWebp(page, scene));
+                await page.close();
+            }
+        }
+        for (let scene = 0; scene < 4; scene++) await preview({ kind: 'service', service }, 720, 540, scene, `svc-${service}-${scene + 1}`);
     }
 }
 

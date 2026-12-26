@@ -10,6 +10,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { gloss } from './robot.js';
 
 export const INK = '#0C0E12';
+export const SLATE = '#2E333E'; // painted dark cards: seen on the light and on the dark page
 export const HOT = '#E8431B';
 export const GREY = '#DDE0E5';
 export const PALE = '#F1F3F5';
@@ -31,7 +32,7 @@ export const stay = (k) => smooth(k / 0.15) * (1 - smooth((k - 0.85) / 0.15));
 const shade = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
 
 /** A canvas texture; draw(p, w, h) gets a small painter that works in pixels of w by h. */
-export function paint(w, h, draw, scale = 2) {
+function paint(w, h, draw, scale = 2) {
     const c = document.createElement('canvas');
     c.width = w * scale;
     c.height = h * scale;
@@ -93,7 +94,7 @@ export function screen(w, h, draw, { y = 1.25, px = 260 } = {}) {
 
 export const block = (w, h, d, color = '#ffffff', r = 0.03, rough = 0.32) => shade(new Mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, Math.min(w, h, d) / 2.1)), gloss(color, rough)));
 export const drum = (r1, r2, h, color = '#ffffff', rough = 0.3) => shade(new Mesh(new CylinderGeometry(r1, r2, h, 44), gloss(color, rough)));
-export const ball = (r, color = HOT, rough = 0.2) => shade(new Mesh(new SphereGeometry(r, 28, 20), gloss(color, rough)));
+const ball = (r, color = HOT, rough = 0.2) => shade(new Mesh(new SphereGeometry(r, 28, 20), gloss(color, rough)));
 export const led = (r, color = '#FF5A33') => new Mesh(new SphereGeometry(r, 14, 10), new MeshBasicMaterial({ color, toneMapped: false }));
 
 function cut(shape, depth, color, rough = 0.25) {

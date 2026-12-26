@@ -518,7 +518,7 @@ class DesignGTest extends TestCase
             ->assertSee('id="g-contact-form"', false)->assertSee('id="contact-form"', false)->assertSee('id="konsultatsiya"', false)
             ->assertSee('Обсъдете проекта си с нас')
             ->assertSee('Разкажете ни накратко за бизнеса си. Ще прегледаме текущото ви присъствие и ще ви предложим конкретни стъпки за растеж.')
-            ->assertSee('Отговаряме в рамките на един работен ден.')
+            ->assertDontSee('работен ден')
             ->assertSee('Ако имате сайт, ще го прегледаме предварително, за да сме максимално полезни в разговора.')
             ->assertSee('Оставете номер, ако предпочитате да ви се обадим или да се свържем с вас по Viber или WhatsApp.')
             ->assertSee('Основни данни')->assertSee('Избор на посока или пакет')->assertSee('Кой вариант е най-близо до нуждите ви?')
