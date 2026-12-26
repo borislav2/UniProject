@@ -3,6 +3,7 @@
     $replyBoxes = \App\Support\Outreach\ReplyReader::overview();
     $replyOn = (bool) config('creatium.outreach.replies.enabled');
     $recentReplies = \App\Models\OutreachProspect::whereNotNull('reply_kind')->orderByDesc('replied_at')->limit(8)->get();
+    $kreoReplies = \App\Models\ClientEmail::where('template', \App\Support\Outreach\Replies\ReplyAgent::TEMPLATE)->whereNotNull('sent_at')->whereIn('outreach_prospect_id', $recentReplies->pluck('id'))->orderBy('id')->get()->groupBy('outreach_prospect_id');
 @endphp
 <section class="mb-6 rounded-lg bg-white p-5 shadow" aria-labelledby="replies-title">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -34,6 +35,14 @@
                     <strong class="text-gray-900">{{ $r->displayName() }}</strong>
                     <span class="text-xs text-gray-500">{{ $r->replied_at?->timezone('Europe/Sofia')->format('d.m H:i') }}</span>
                     @if($r->reply_snippet)<span class="block text-gray-600">{{ $r->reply_snippet }}</span>@endif
+                    @if($thread = $kreoReplies->get($r->id))
+                        <details class="mt-1"><summary class="cursor-pointer text-xs font-semibold text-gray-700">Крео отговори {{ $thread->count() === 1 ? 'веднъж' : $thread->count() . ' пъти' }}, вижте разговора</summary>
+                            @foreach($thread as $mail)
+                                <p class="mt-2 text-gray-600">{{ $mail->data['question'] ?? '' }}</p>
+                                <p class="mt-1 whitespace-pre-line border-l-2 border-gray-300 pl-3 text-gray-800">{{ $mail->data['text'] ?? '' }}</p>
+                            @endforeach
+                        </details>
+                    @endif
                 </li>
             @endforeach
         </ul>

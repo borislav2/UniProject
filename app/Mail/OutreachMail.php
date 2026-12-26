@@ -131,7 +131,8 @@ class OutreachMail extends Mailable
     /** Prefer the full audit, then the quick check. Never add overlapping results together. */
     public function issueCount(): int
     {
-        if ($this->prospect->isPartner()) {
+        // The English white label pitch names no findings; the Bulgarian letter to an agency does (LetterVariants::peerLetter).
+        if ($this->prospect->isPartner() && $this->language() === 'en') {
             return 0;
         }
 

@@ -21,6 +21,8 @@ class OutreachFullAutopilotController extends Controller
             'allow_risky' => $request->boolean('allow_risky'),
             'allow_partners' => $request->boolean('allow_partners'),
             'weekends' => $request->boolean('weekends'),
+            // Платено и праща писма: само с аварийния ключ и ANTHROPIC_API_KEY.
+            'kreo_replies' => FullAutopilot::switchedOn() && \App\Support\Reviews\ReviewReplyWriter::usesClaude() && $request->boolean('kreo_replies'),
         ]);
 
         return redirect()->route('admin.outreach.autopilot')->with('success', 'Настройките на пълния автопилот са запазени.');

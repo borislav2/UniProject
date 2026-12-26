@@ -289,6 +289,26 @@ class LetterVariants
     }
 
     /** Колко думи брои LetterValidator: името и сайтът на бизнеса са по една дума. */
+    /** Колегиално писмо до българска агенция: какво открихме на сайта ѝ, без да продаваме. Null без находка. @return array{subject: string, observation: string}|null */
+    public static function peerLetter(OutreachProspect $prospect): ?array
+    {
+        $findings = self::findings($prospect);
+        if ($findings === [] || ! SiteReports::domain($prospect)) {
+            return null;
+        }
+        $peer = (array) config('outreach_letters.peer');
+        $lines = [$peer['opening']];
+        foreach ($findings as $finding) {
+            [$title, $detail] = self::sentence($prospect, $finding);
+            $lines[] = '– ' . $title . ' ' . $detail;
+        }
+        $lines[] = $peer['closing'];
+        $vars = self::variables($prospect, 'bg');
+        $subject = self::render($peer['subject'], $vars);
+
+        return ['subject' => mb_strlen($subject) <= 60 ? $subject : $peer['subject_short'], 'observation' => self::render(implode("\n", $lines), $vars)];
+    }
+
     private static function words(string $text, OutreachProspect $prospect): int
     {
         foreach (LetterValidator::namesFor($prospect) as $name) {
