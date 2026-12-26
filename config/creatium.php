@@ -175,6 +175,33 @@ return [
         'linkedin_daily_invites' => (int) env('OUTREACH_LINKEDIN_DAILY_INVITES', 15),
 
         // Оценка на потенциалните клиенти 0 до 100 (App\Support\Outreach\LeadScore). Всяка тежест е в точки.
+        // Търговски приоритет на обаждане (21.12.2026): прозрачно число до 100 само от потвърдени сигнали. Не е вероятност за покупка.
+        // Тежестите са хипотеза, която се сменя тук. Ръчните сигнали (социална мрежа, отзиви, реклама, разширяване) носят точки
+        // само с посочен източник и дата. Бранш с по-висока стойност: думи, които се търсят във вида на бизнеса и в категорията от картата.
+        'commercial' => [
+            'weights' => [
+                'no_website' => 15,
+                'reviews_20' => 10,
+                'reviews_50' => 5,
+                'rating' => 5,
+                'high_value' => 15,
+                'social_active' => 10,
+                'recent_reviews' => 10,
+                'paid_ads' => 15,
+                'expansion' => 15,
+            ],
+            'reviews_min' => 20,
+            'reviews_more' => 50,
+            'rating_above' => 4.3,
+            'high_value_industries' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+                'OUTREACH_HIGH_VALUE_INDUSTRIES',
+                'dentist,зъболекар,lawyer,адвокат,builder,строител,roofer,roofing,покрив,hotel,хотел,къща за гости,guest house,interior,интериор,дограма,window,мебел,furniture,landscap,озеленяване,gardener,wedding,сватб,детейлинг,detailing,physiotherapy,физиотерап,veterinary,ветеринар'
+            ))))),
+            // По-малко от толкова бизнеса в група: процентите се показват като малка извадка (екран „Резултати“).
+            'small_sample' => 20,
+            'min_rate_sample' => 5,
+        ],
+
         'scoring' => [
             // Нужда от нас: точки за всяка находка на проверката на сайта (най-много три се пазят), с таван.
             'need_fail' => 18,

@@ -126,6 +126,12 @@ class SalesScripts
         return (string) ($cards[0]['monthly'] ?? '');
     }
 
+    /** Лично начало на разговор по бранш, от шаблони без външен AI (виж ScriptOpeners). @return array<string, mixed> */
+    public static function opener(OutreachCall $call, ?User $user = null): array
+    {
+        return ScriptOpeners::for($call, $user);
+    }
+
     /** Връзката към сайта за бранша на бизнеса (/demo/{slug}), иначе към проектите. */
     public static function demoLink(?OutreachCall $call): string
     {

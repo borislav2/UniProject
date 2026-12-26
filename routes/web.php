@@ -210,8 +210,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('outreach-autopilot/pulen/spri', [\App\Http\Controllers\Admin\OutreachFullAutopilotController::class, 'stop'])->middleware('throttle:10,1')->name('outreach.autosend.stop');
     Route::post('outreach-autopilot/pulen/vkluchi', [\App\Http\Controllers\Admin\OutreachFullAutopilotController::class, 'resume'])->middleware('throttle:10,1')->name('outreach.autosend.resume');
     Route::get('outreach-calls', [OutreachCallController::class, 'index'])->name('outreach.calls.index');
+    Route::get('outreach-results', [\App\Http\Controllers\Admin\OutreachResultsController::class, 'index'])->name('outreach.results');
     Route::post('outreach-calls/import', [OutreachCallController::class, 'import'])->name('outreach.calls.import');
     Route::patch('outreach-calls/{call}', [OutreachCallController::class, 'update'])->name('outreach.calls.update');
+    Route::post('outreach-calls/{call}/signal', [OutreachCallController::class, 'signal'])->middleware('throttle:60,1')->name('outreach.calls.signal');
     Route::get('outreach-calls/next', [OutreachCallController::class, 'next'])->name('outreach.calls.next');
     Route::get('outreach-calls/back', [OutreachCallController::class, 'back'])->name('outreach.calls.back');
     Route::post('outreach-calls/{call}/skip', [OutreachCallController::class, 'skip'])->name('outreach.calls.skip');

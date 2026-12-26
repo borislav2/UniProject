@@ -59,6 +59,7 @@
                     @endif
                 @endforeach
             </div>
+            @include('admin.outreach._call-brief', ['brief' => $brief, 'call' => $call])
             @include('admin.partials.message-box', ['messages' => $messages, 'open' => $call->status === 'new'])
             @if($call->note)<p class="mt-4 rounded bg-gray-50 p-3 text-sm text-gray-700"><strong>Бележка:</strong> {{ $call->note }}</p>@endif
             <div class="mt-4 text-center">@if($call->project_id)<a href="{{ route('admin.projects.show', $call->project_id) }}" class="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100">Запитване →</a>@else<form action="{{ route('admin.outreach.calls.lead', $call) }}" method="POST" class="inline">@csrf<button class="rounded-lg border border-blue-300 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50" title="Прояви интерес: направи запитване с етапи и следваща стъпка">Има интерес → направи запитване</button></form>@endif</div>
@@ -69,18 +70,37 @@
                 @csrf @method('PATCH')
                 <input type="hidden" name="next" value="1">
                 @foreach($query as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
+                @php
+                    $quick = ['no_answer', 'interested', 'not_interested', 'won'];
+                    $selected = old('outcome', $revisit ? ($call->last_outcome ?: (\App\Support\Outreach\CallOutcomes::FROM_STATUS[$call->status] ?? null)) : null);
+                    $more = collect($outcomeGroups)->map(fn ($items) => array_diff_key($items, array_flip($quick)))->filter();
+                @endphp
                 <fieldset>
                     <legend class="mb-2 text-sm font-semibold text-gray-700">Резултат</legend>
-                    <div class="grid grid-cols-2 gap-2">
-                        @foreach(['no_answer' => 'Не вдигна', 'interested' => 'Интерес', 'not_interested' => 'Без интерес', 'client' => 'Клиент'] as $key => $label)
+                    <div class="grid grid-cols-2 gap-2" data-quick-outcomes>
+                        @foreach($quick as $key)
                             <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                                <input type="radio" name="status" value="{{ $key }}" required @checked(old('status', $revisit ? $call->status : null) === $key)> <kbd class="hidden md:inline rounded border border-gray-300 px-1 text-[10px] text-gray-500">{{ $loop->iteration }}</kbd> {{ $label }}
+                                <input type="radio" name="outcome" value="{{ $key }}" required @checked($selected === $key)> <kbd class="hidden md:inline rounded border border-gray-300 px-1 text-[10px] text-gray-500">{{ $loop->iteration }}</kbd> {{ \App\Support\Outreach\CallOutcomes::label($key) }}
                             </label>
                         @endforeach
                     </div>
+                    <details class="mt-2" @if($selected && ! in_array($selected, $quick, true)) open @endif data-more-outcomes>
+                        <summary class="cursor-pointer text-sm font-semibold text-gray-700">Други резултати, възражения и етапи</summary>
+                        @foreach($more as $kind => $items)
+                            <p class="mb-1 mt-3 text-xs font-bold uppercase tracking-wider text-gray-500">{{ \App\Support\Outreach\CallOutcomes::groupLabel($kind) }}</p>
+                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                @foreach($items as $key => $label)
+                                    <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 {{ $key === 'do_not_contact' ? 'sm:col-span-2 text-red-800' : '' }}">
+                                        <input type="radio" name="outcome" value="{{ $key }}" @checked($selected === $key)> {{ $label }}
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endforeach
+                        <p class="mt-2 text-xs text-gray-500">„Не звънете повече“ спира и писмата и LinkedIn за този бизнес. Нищо не се изпраща и не се набира автоматично.</p>
+                    </details>
                 </fieldset>
                 <div>
-                    <label for="callback_on" class="mb-1 block text-sm font-semibold text-gray-700">Обади се отново на <span class="font-normal text-gray-400">(по желание)</span></label>
+                    <label for="callback_on" class="mb-1 block text-sm font-semibold text-gray-700">Следващо действие на <span class="font-normal text-gray-400">(по желание)</span></label>
                     <input type="date" id="callback_on" name="callback_on" min="{{ now('Europe/Sofia')->addDay()->toDateString() }}" value="{{ old('callback_on', $revisit ? $call->callback_on?->toDateString() : null) }}" class="rounded border border-gray-300 px-2 py-1.5 text-sm">
                     <div class="mt-2 flex flex-wrap gap-2 text-xs">
                         {{-- Бързите дати падат само в работни дни: събота и неделя се местят на понеделник. --}}
@@ -93,7 +113,7 @@
                 </div>
                 <div>
                     <label for="note" class="mb-1 block text-sm font-semibold text-gray-700">Бележка</label>
-                    <textarea id="note" name="note" rows="2" maxlength="1000" class="w-full rounded border border-gray-300 px-2 py-1.5 text-sm" placeholder="С кого говорихме, имейл за прегледа, кога да звъннем…">{{ old('note', $call->note) }}</textarea>
+                    <textarea id="note" name="note" rows="2" maxlength="1000" class="w-full rounded border border-gray-300 px-2 py-1.5 text-sm" placeholder="С кого говорихме, какво поиска, кога да звъннем…">{{ old('note', $call->note) }}</textarea>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <button class="rounded-lg bg-brand-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Запази и следващ</button>
@@ -116,7 +136,7 @@
             if (e.ctrlKey || e.metaKey || e.altKey || tag === 'textarea' || (tag === 'input' && ! ['radio', 'checkbox'].includes(e.target.type)) || tag === 'select') return;
             var form = document.querySelector('[data-call-form]');
             if (!form) return;
-            var radios = form.querySelectorAll('input[name=status]');
+            var radios = form.querySelectorAll('input[name=outcome]');
             if (/^[1-4]$/.test(e.key) && radios[e.key - 1]) { radios[e.key - 1].checked = true; radios[e.key - 1].dispatchEvent(new Event('change', {bubbles: true})); e.preventDefault(); }
             else if (e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); }
             else if (e.key.toLowerCase() === 's') { document.querySelector('[data-skip-form]')?.requestSubmit(); }

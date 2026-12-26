@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\OutreachCall;
 use App\Support\Admin\BusinessMatch;
+use App\Support\Outreach\CallBrief;
+use App\Support\Outreach\CallOutcomes;
+use App\Support\Outreach\CommercialScore;
 use App\Support\Outreach\MessageTemplates;
 use App\Support\Outreach\Markets;
 use App\Support\Outreach\Outreach;
@@ -94,7 +97,9 @@ class OutreachCallController extends Controller
             'today' => OutreachCall::todayStats(),
             'filters' => $filters,
             'query' => $this->filterQuery($filters),
-            'matches' => $call ? BusinessMatch::for($call) : collect(),
+            'matches' => $matches = $call ? BusinessMatch::for($call) : collect(),
+            'brief' => $call ? CallBrief::for($call, $matches, $request->user()) : null,
+            'outcomeGroups' => CallOutcomes::groups(),
             'messages' => $call ? MessageTemplates::forCall($call, $request->user()) : [],
             'canGoBack' => $session->get('outreach_calls_history', []) !== [],
             // Отворен с „Назад“: показваме записания резултат, за да се поправи.
@@ -153,28 +158,26 @@ class OutreachCallController extends Controller
     public function update(Request $request, OutreachCall $call)
     {
         $validated = $request->validate([
-            'status' => ['required', Rule::in(array_keys(OutreachCall::STATUSES))],
+            'outcome' => ['nullable', 'required_without:status', Rule::in(array_keys(CallOutcomes::OUTCOMES))],
+            // Старият начин (само статус) работи както преди: статусите се превеждат към резултат.
+            'status' => ['nullable', 'required_without:outcome', Rule::in(array_keys(OutreachCall::STATUSES))],
             'note' => 'nullable|string|max:1000',
             'callback_on' => 'nullable|date',
         ]);
 
-        // Дата днес или по-рано значи, че обаждането е направено: махаме я, за да не остане в опашката.
-        $callback = filled($validated['callback_on'] ?? null) ? Carbon::parse($validated['callback_on'])->toDateString() : null;
-        $call->fill([
-            'status' => $validated['status'],
-            'note' => $validated['note'] ?? null,
-            'callback_on' => $callback && $callback > OutreachCall::today() ? $callback : null,
-        ]);
         // Един бизнес се брои за едно обаждане на ден: поправка на резултата (напр. през „Назад“) не е ново обаждане.
         $calledToday = $call->called_at && $call->called_at->timezone('Europe/Sofia')->toDateString() === OutreachCall::today();
-        if ($validated['status'] !== 'new' && ! $calledToday) {
-            $call->called_at = now();
-            $call->called_by = $request->user()->id;
-            $call->attempts = min(255, $call->attempts + 1);
-        }
-        $call->save();
+        $outcome = $validated['outcome'] ?? (($validated['status'] ?? null) !== 'new' ? CallOutcomes::FROM_STATUS[$validated['status']] ?? null : null);
 
-        $message = $call->name . ': ' . OutreachCall::STATUSES[$call->status] . ($call->callback_on ? ', ново обаждане на ' . $call->callback_on->format('d.m.Y') : '') . '.';
+        if ($outcome) {
+            CallOutcomes::record($call, $outcome, $request->user(), $validated['note'] ?? null, $validated['callback_on'] ?? null, $calledToday);
+        } else {
+            // Връщане на „За обаждане“ от списъка: както преди, без нов опит в историята.
+            $callback = filled($validated['callback_on'] ?? null) ? Carbon::parse($validated['callback_on'])->toDateString() : null;
+            $call->fill(['status' => 'new', 'note' => $validated['note'] ?? null, 'callback_on' => $callback && $callback > OutreachCall::today() ? $callback : null])->save();
+        }
+
+        $message = $call->name . ': ' . ($outcome ? CallOutcomes::label($outcome) : OutreachCall::STATUSES[$call->status]) . ($call->callback_on ? ', ново обаждане на ' . $call->callback_on->format('d.m.Y') : '') . '.';
         if ($request->boolean('next')) {
             $this->remember($request, $call);
 
@@ -182,6 +185,25 @@ class OutreachCallController extends Controller
         }
 
         return back()->with('success', $message);
+    }
+
+    /** Ръчно потвърждаване на сигнал за търговски приоритет (социална мрежа, отзиви, реклама, разширяване): само с източник и дата. */
+    public function signal(Request $request, OutreachCall $call)
+    {
+        $data = $request->validate([
+            'signal' => ['required', Rule::in(CommercialScore::MANUAL)],
+            'verified' => 'required|boolean',
+            'source' => 'nullable|string|max:255|required_if:verified,1',
+            'date' => 'nullable|date_format:Y-m-d|before_or_equal:today|required_if:verified,1',
+        ], [
+            'source.required_if' => 'Посочете откъде е потвърдено.',
+            'date.required_if' => 'Посочете датата на потвърждението.',
+            'date.before_or_equal' => 'Датата не може да е в бъдещето.',
+        ]);
+
+        CommercialScore::confirm($call, $data['signal'], (bool) $data['verified'], $data['source'] ?? null, $data['date'] ?? null, $request->user()->id);
+
+        return back()->with('success', 'Търговският приоритет е обновен: ' . $call->commercial_score . ' от 100.');
     }
 
     /** @return array{status: ?string, country: ?string, city: ?string, industry: ?string, phone: bool, mobile: ?string, due: bool, no_site: bool} */

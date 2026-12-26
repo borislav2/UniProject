@@ -214,6 +214,10 @@ class MessageTemplates
     /** Обаждане: първият мобилен номер и бизнесът като име. @return array{type: string, id: int, phone: string, templates: list<array>}|array{} */
     public static function forCall(OutreachCall $call, ?User $user): array
     {
+        // Който е поискал да не му звъним (или номерът е грешен), не получава и съобщение.
+        if (in_array($call->status, ['do_not_contact', 'wrong_number'], true) || $call->do_not_contact_at) {
+            return [];
+        }
         $phone = collect($call->phones())->first(fn ($p) => $p['href'] && self::canMessage($p['label'], $call->country))['label'] ?? null;
         $lang = self::language($call->language ?: Markets::language($call->country));
         $templates = $phone ? self::build($lang, ['business' => $call->name, 'industry' => $call->industry, 'first_contact' => $call->status === 'new'], $phone, $call->country, $user) : [];

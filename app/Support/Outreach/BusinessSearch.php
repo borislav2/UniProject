@@ -186,7 +186,7 @@ class BusinessSearch
                 'phone' => self::first($t['phone'] ?? $t['contact:phone'] ?? $t['contact:mobile'] ?? null, 100),
                 'email' => self::first($t['email'] ?? $t['contact:email'] ?? null, 255),
                 'city' => self::first($t['addr:city'] ?? null, 255) ?: $city,
-            ];
+            ] + BusinessEnrichment::fromOsmTags($t);
         }
 
         return $businesses;
@@ -239,7 +239,7 @@ class BusinessSearch
                     'phone' => self::first($place['phoneNumber'] ?? null, 100),
                     'email' => null,
                     'city' => $city,
-                ];
+                ] + BusinessEnrichment::fromPlace($place);
             }
             if (count($places) < 10) {
                 break;
