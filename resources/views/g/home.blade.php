@@ -10,6 +10,8 @@
 @include('partials.home-ld')
 @if(\App\Support\Subscription\PlanCatalog::active())
 @vite(['resources/css/g-sub.css'])
+@else
+@vite('resources/js/g-pk.js')
 @endif
 @vite(['resources/js/g-scroll.js', 'resources/js/g-3d.js'])
 <link rel="preload" href="{{ rescue(fn () => \Illuminate\Support\Facades\Vite::asset('resources/fonts/g/geologica-wordmark.woff2'), '', false) }}" as="font" type="font/woff2" crossorigin>
@@ -32,9 +34,11 @@
     $parts = collect((array) ($trust['g_parts'] ?? []))->filter(fn ($p) => filled($p['title'] ?? null))->map(fn ($p) => [
         'label' => $p['title'],
         'text' => $p['text'] ?? '',
+        'icon' => $servicePages[$p['service'] ?? '']['icon'] ?? 'crown',
         'href' => filled($p['service'] ?? null) && isset($servicePages[$p['service']]) ? \App\Http\Controllers\PageController::serviceUrl($p['service']) : lroute('services'),
     ])->values();
-    $heroLead = filled($hero['g_highlight'] ?? null) ? $hero['g_highlight'] : ($hero['highlight'] ?? null);
+    // Empty by default (the owners, 26.12.2026): the headline goes straight to the buttons. The line shows only when it is filled in the admin.
+    $heroLead = $hero['g_highlight'] ?? null;
 
     // Proof: only what really exists. A Google rating needs a review count, testimonials a quote, results a value and a text.
     $rating = (float) ($reviews['rating'] ?? 0);
@@ -84,9 +88,9 @@
                                 <a class="g-btn g-ghost" href="{{ lroute('site-check') }}">{{ __('Проверете сайта си') }}<i></i></a>
                             </div>
                             <nav class="g-sc-links" aria-label="{{ __('Още от нас') }}">
-                                <a href="{{ lroute('portfolio') }}">{{ __('Реални проекти') }}</a>
-                                <a href="{{ lroute('packages') }}">{{ __('Цени и пакети') }}</a>
-                                <a href="{{ lroute('services') }}">{{ __('Основни услуги') }}</a>
+                                <a href="{{ lroute('portfolio') }}"><x-icon name="display" />{{ __('Проекти') }}</a>
+                                <a href="{{ lroute('packages') }}"><x-icon name="tags" />{{ __('Цени и пакети') }}</a>
+                                <a href="{{ lroute('services') }}"><x-icon name="rocket" />{{ __('Основни услуги') }}</a>
                             </nav>
                             @endif
                         </div>
@@ -212,7 +216,7 @@ $industryLink = g_industry_link($demo);
 {{-- How we work: the four steps of the website service told with Kreo (a sticky 3D story on a wide screen, a list with stills elsewhere) --}}
 @include('partials.g.kreo-story')
 
-{{-- Packages: three equal cards, monthly or yearly, with the groups of what is included --}}
+{{-- Packages: the same cards as on /paketi (partials/g/pk-plans) with the monthly / yearly switch beside the heading --}}
 @if($subOn)
 <section class="g-s" id="paketi">
     <div class="g-wrap">
@@ -221,13 +225,21 @@ $industryLink = g_industry_link($demo);
     </div>
 </section>
 @else
-<section class="g-s" id="paketi">
+@php
+    $homeSwitch = ! empty($billing['enabled']) && collect(\App\Support\GPlans::cards($plans, $billing))->contains(fn ($card) => $card['yearly'] !== null);
+@endphp
+<section class="g-s g-pk-home" id="paketi" data-g-billing="m" data-g-billing-root>
     <div class="g-wrap">
-        <div class="g-sh">
+        <div class="g-pk-home-h">
             <h2 class="g-h">{{ $plans['g_title'] ?? __('План за всеки етап от вашия бизнес') }}</h2>
-            @if(filled($plans['g_subtitle'] ?? null))<p class="g-sh-text g-under">{{ $plans['g_subtitle'] }}</p>@endif
+            @if($homeSwitch)
+                <div class="g-pk-tg">
+                    <div class="g-tog g-pk-seg" role="group" aria-label="{{ __('Плащане') }}"><span class="g-pk-th" aria-hidden="true"></span><button type="button" data-b="m" aria-pressed="true">{{ __('Месечно') }}</button><button type="button" data-b="y" aria-pressed="false">{{ __('Годишно') }}</button></div>
+                    @if(filled($plans['g_yearly_note'] ?? null))<span class="g-mono g-pk-free">{{ $plans['g_yearly_note'] }}</span>@endif
+                </div>
+            @endif
         </div>
-        @include('partials.g.plan-cards', ['gTilt' => true])
+        @include('partials.g.pk-plans', ['planTag' => 'h3'])
     </div>
 </section>
 @endif
@@ -265,7 +277,7 @@ $industryLink = g_industry_link($demo);
 </section>
 @endif
 
-{{-- Our goal (fifth round, 13.11.2026, instead of "The agency"): one sentence, a short text and the three promises --}}
+{{-- Our goal (fifth round, 13.11.2026, instead of "The agency"): one sentence and a short text --}}
 <section class="g-band" id="tsel">
     <div class="g-wrap">
         <canvas class="g-globe" data-g-globe aria-hidden="true"></canvas>
@@ -274,13 +286,6 @@ $industryLink = g_industry_link($demo);
             <h2 class="g-h">{!! $accent($trust['g_goal_title'] ?? $trust['agency_title'] ?? '', $trust['g_goal_accent'] ?? $trust['agency_accent'] ?? []) !!}</h2>
             @if(filled($trust['g_goal_text'] ?? null))<p class="g-goal-text">{{ $trust['g_goal_text'] }}</p>@endif
         </div>
-        @if(! empty($trust['agency_facts']))
-            <div class="g-pr">
-                @foreach($trust['agency_facts'] as $fact)
-                    <p><b>{{ $fact['title'] }}</b><span>{{ $fact['text'] ?? '' }}</span></p>
-                @endforeach
-            </div>
-        @endif
     </div>
 </section>
 

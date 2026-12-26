@@ -99,7 +99,8 @@ class BlogCalendarTest extends TestCase
         $this->actingAs($user)->get('/admin/blog/kalendar?m=' . $this->sofiaDay(1)->format('Y-m'))->assertOk()
             ->assertSee('cal-c0', false)->assertSee('Сайтове');
         $this->actingAs($user)->get('/admin/posts')->assertOk()->assertSee('/admin/blog/kalendar', false);
-        $this->actingAs($user)->get('/admin/dnes')->assertOk()->assertSee('Календар на блога');
+        // The menu has one item „Блог“ (owners, 26.12.2026); the calendar is a tab on it.
+        $this->actingAs($user)->get('/admin/dnes')->assertOk()->assertSee(route('admin.posts.index'), false)->assertDontSee('Календар на блога');
     }
 
     public function test_dragging_a_scheduled_post_changes_only_published_at_and_keeps_time_and_updated_at(): void

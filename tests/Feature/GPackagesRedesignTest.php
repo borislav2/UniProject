@@ -34,11 +34,13 @@ class GPackagesRedesignTest extends TestCase
         $this->assertStringContainsString('Работен капацитет на месец', $html);
         $this->assertStringContainsString('data-pk-count="60"', $html);
         $this->assertStringContainsString('Гаранция за връщане на парите', $html);
+        $this->assertStringNotContainsString('g-pk-gr-note', $html);
+        $this->assertStringContainsString('Често задавани въпроси</h2>', $html);
         $this->assertStringContainsString('data-pk-steps', $html);
         $this->assertSame(5, substr_count($html, 'class="g-n g-mono"'));
         $this->assertStringContainsString('class="g-pk-q"', $html);
         $this->assertStringContainsString('FAQPage', $html);
-        $this->assertStringContainsString('Предпочитате разговор?', $html);
+        $this->assertStringNotContainsString('Предпочитате разговор?', $html);
         $this->assertStringContainsString('id="oferta"', $html);
         $this->assertStringContainsString('id="kontakt"', $html);
     }

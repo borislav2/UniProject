@@ -1,5 +1,5 @@
 {{-- /proverka-na-sait, what the check really does (SEO фаза 1): the areas, what the score means, the limits, what happens with the data and a link to the own data study.
-     All texts are config site_check_page (BG and EN). Shared by both designs; nothing renders when the keys are missing. --}}
+     All texts are config site_check_page (BG and EN). Shared by both designs; design G shows only the areas, because the score, the limits and the data are questions in its FAQ (26.12.2026). --}}
 @php
     $sc = (array) site('site_check_page');
     $g = \App\Support\Design::is('g');
@@ -12,26 +12,17 @@
 @if($checks)
 @if($g)
 <section class="g-s">
-    <div class="g-wrap g-narrow">
-        <h2 class="g-h g-rows-h">{{ $sc['checks_title'] }}</h2>
-        <p class="g-lead">{{ $intro }}</p>
+    <div class="g-wrap g-sys">
+        <div class="g-sh">
+            <h2 class="g-h">{{ $sc['checks_title'] }}</h2>
+            <p class="g-lead">{{ $intro }}</p>
+            @if($study)<p class="g-cs-sub"><a class="g-link" href="{{ lroute('website-study') }}">{{ $sc['study_text'] }}<x-icon name="arrow-right" class="g-ar" /></a></p>@endif
+        </div>
         <ol class="g-rows g-rows-tight g-numbered">
             @foreach($checks as [$title, $text])
                 <li><span class="g-n g-mono" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span><h3>{{ $title }}</h3><p>{{ $text }}</p></li>
             @endforeach
         </ol>
-        @if(filled($sc['report_note'] ?? null))<p class="g-mute g-cs-sub">{{ $sc['report_note'] }}</p>@endif
-    </div>
-</section>
-<section class="g-s g-tight">
-    <div class="g-wrap g-narrow">
-        <h2 class="g-h g-rows-h">{{ $sc['score_title'] }}</h2>
-        <div class="g-prose">@foreach($scoreText as $paragraph)<p>{{ $paragraph }}</p>@endforeach</div>
-        <h2 class="g-h g-rows-h g-cs-sub">{{ $sc['limits_title'] }}</h2>
-        <ul class="g-prose g-bullets">@foreach($limits as $item)<li>{{ $item }}</li>@endforeach</ul>
-        <h2 class="g-h g-rows-h g-cs-sub">{{ $sc['data_title'] }}</h2>
-        <div class="g-prose"><p>{{ $sc['data_text'] }} <a class="g-link" href="{{ lroute('privacy') }}">{{ __('Политика за поверителност') }}</a>.</p>
-        @if($study)<p><a class="g-link" href="{{ lroute('website-study') }}">{{ $sc['study_text'] }}<x-icon name="arrow-right" class="g-ar" /></a></p>@endif</div>
     </div>
 </section>
 @else

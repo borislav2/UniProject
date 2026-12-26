@@ -11,12 +11,6 @@
 
 <section class="g-s g-last">
     <div class="g-wrap">
-        @unless($category)
-            <div class="g-prose g-blog-intro">
-                <p>{{ __('Пишем какво носи клиенти на един бизнес. Как да ви намират в Google и в ChatGPT, какво трябва да има сайтът, кога рекламите в Google и Meta се изплащат и как имейлите връщат клиенти. Има и бележки от eCommerce Summit и Digital Community Day и какво ще промени Google Shopping, когато стигне до България.') }}</p>
-                <p>{{ __('Текстовете са за собственици на салони, ресторанти, сервизи, строителни фирми и магазини, без жаргон. Повечето статии завършват с нещо, което можете да направите още тази седмица.') }}</p>
-            </div>
-        @endunless
         @if(! empty($hub))
             @include('partials.blog-hub')
             <h2 class="g-h g-sub-h g-hub-all">{{ __('Всички статии') }}</h2>

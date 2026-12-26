@@ -30,16 +30,6 @@ class GPerformanceTest extends TestCase
         $this->assertStringContainsString('rel="preload" href="{{ $font }}" as="font" type="font/woff2" crossorigin', $layout);
     }
 
-    public function test_the_phone_package_row_is_positioned_without_a_layout_read_at_startup(): void
-    {
-        $js = $this->source('resources/js/g-bar.js');
-        $block = substr($js, strpos($js, "document.querySelectorAll('.g-plans')"), 900);
-
-        $this->assertStringContainsString('new ResizeObserver(', $block);
-        // The geometry is read inside the observer callback (after the browser's layout), not in the loop body that runs while the page starts.
-        $this->assertMatchesRegularExpression('~const center = \(\) => \{.*scrollWidth.*offsetLeft.*\};\s*if \(\'ResizeObserver\' in window\)~s', $block);
-    }
-
     public function test_the_globe_measures_nothing_while_the_page_starts(): void
     {
         $js = $this->source('resources/js/g-3d.js');

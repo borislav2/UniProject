@@ -10,14 +10,15 @@ class GAudit4Test extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_about_shows_the_team_before_method_and_standards(): void
+    public function test_about_goes_from_the_intro_to_the_team_without_method_and_standards(): void
     {
         config(['creatium.design' => 'g']);
         $html = $this->get('/za-nas')->assertOk()->getContent();
         $team = strpos($html, 'id="ekip"');
         $this->assertNotFalse($team);
-        $this->assertLessThan(strpos($html, 'Как работим'), $team);
-        $this->assertLessThan(strpos($html, 'Защо го правим по този начин'), strpos($html, 'Как работим'));
+        $this->assertLessThan($team, strpos($html, 'Помагаме на фирми в България'));
+        $this->assertStringNotContainsString('Как работим', $html);
+        $this->assertStringNotContainsString('Защо го правим по този начин', $html);
     }
 
     public function test_every_project_card_has_an_industry_link_on_home_and_portfolio(): void

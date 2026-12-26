@@ -49,6 +49,7 @@ class GNoOldDesignTest extends TestCase
 
     public function test_the_hero_subtitle_is_a_real_class_with_a_strong_colour_and_enough_contrast(): void
     {
+        config(['creatium.home_hero.g_highlight' => 'Ред под заглавието.']);
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('/<p class="g-sc-lead">[^<]+<\/p>/u', $html);
 

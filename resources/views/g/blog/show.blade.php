@@ -11,7 +11,7 @@
 @section('content')
 <article>
     <header class="g-ph g-post-head">
-        <div class="g-wrap g-narrow">
+        <div class="g-wrap g-reading">
             <h1 class="g-h">{{ $post->tr('title') }}</h1>
             <p class="g-post-meta g-mono">
                 @include('partials.post-byline')
@@ -34,7 +34,7 @@
     </header>
 
     <div class="g-s g-last">
-        <div class="g-wrap g-narrow">
+        <div class="g-wrap g-reading">
             @if($post->cover_image)
                 <div class="g-frame g-cover"><img src="{{ asset(g_cover($post)) }}" alt="{{ $post->tr('title') }}" width="1200" height="675" fetchpriority="high"></div>
             @endif
@@ -66,7 +66,7 @@
 
 @include('partials.post-links', ['posts' => $related, 'title' => __('Свързани статии')])
 
-{{-- The next step after reading: a call (the closer of /za-nas) and the free site check; existing strings only. --}}
-@include('partials.g.closer', ['kicker' => __('Имате въпроси?'), 'text' => __('Запазете час за разговор'), 'label' => __('Запазете час'), 'href' => lroute('contact') . '#konsultatsiya', 'link' => ['label' => __('Безплатна проверка на сайт'), 'href' => lroute('site-check')]])
+{{-- The next step after reading: a message (the closer of /za-nas) and the free site check; existing strings only. --}}
+@include('partials.g.closer', ['text' => __('Искате да поговорим?'), 'label' => __('Пишете ни'), 'href' => lroute('contact') . '#kontakt', 'link' => ['label' => __('Безплатна проверка на сайт'), 'href' => lroute('site-check')]])
 
 @endsection

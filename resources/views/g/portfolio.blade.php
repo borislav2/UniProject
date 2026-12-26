@@ -22,7 +22,7 @@
 
 @section('content')
 @if($hasProjects)
-    @include('partials.g.page-head', ['heading' => $trust['g_portfolio_title'] ?? __('Реални проекти'), 'sub' => $trust['g_portfolio_lead'] ?? null])
+    @include('partials.g.page-head', ['heading' => $trust['g_portfolio_title'] ?? __('Нашите проекти'), 'sub' => $trust['g_portfolio_lead'] ?? null])
 @else
     @include('partials.g.page-head', ['heading' => __('Разгледайте работата ни')])
 @endif

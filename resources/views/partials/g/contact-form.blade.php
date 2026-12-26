@@ -60,13 +60,8 @@
                 <{{ $stepTag ?? 'h3' }} class="g-fstep-h" id="gf-step-1"><span class="g-mono">1.</span> {{ __('Основни данни') }}</{{ $stepTag ?? 'h3' }}>
                 <div class="g-fgrid">
                     <div class="g-fld">
-                        <label for="name">{{ __('Име и фамилия') }} <b aria-hidden="true">*</b></label>
-                        <input class="g-in" type="text" id="name" name="name" value="{{ old('name') }}" required maxlength="255" autocomplete="name"@error('name') aria-invalid="true" aria-describedby="err-name"@enderror>
-                        @error('name')<p class="g-err" id="err-name">{{ $message }}</p>@enderror
-                    </div>
-                    <div class="g-fld">
-                        <label for="business_site">{{ __('Име на бизнеса или уебсайт') }}</label>
-                        <input class="g-in" type="text" id="business_site" name="business_site" value="{{ old('business_site') }}" maxlength="255" autocomplete="organization"@error('business_site') aria-invalid="true" aria-describedby="err-business_site"@enderror>
+                        <label for="business_site">{{ __('Име на бизнеса или уебсайт') }}@unless($subPlans) <b aria-hidden="true">*</b>@endunless</label>
+                        <input class="g-in" type="text" id="business_site" name="business_site" value="{{ old('business_site') }}" {{ $subPlans ? '' : 'required' }} maxlength="255" autocomplete="organization"@error('business_site') aria-invalid="true" aria-describedby="err-business_site"@enderror>
                         <p class="g-hint">{{ __('Ако имате сайт, ще го прегледаме предварително, за да сме максимално полезни в разговора.') }}</p>
                         @error('business_site')<p class="g-err" id="err-business_site">{{ $message }}</p>@enderror
                     </div>
@@ -75,6 +70,11 @@
                         <input class="g-in" type="email" id="email" name="email" value="{{ old('email') }}" {{ $subPlans ? '' : 'required' }} maxlength="255" autocomplete="email" placeholder="{{ __('ime@firma.bg') }}"@error('email') aria-invalid="true" aria-describedby="err-email"@enderror>
                         @if($subPlans)<p class="g-hint">{{ $subText['form_contact'] }}</p>@endif
                         @error('email')<p class="g-err" id="err-email">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="g-fld">
+                        <label for="name">{{ __('Вашето име') }}</label>
+                        <input class="g-in" type="text" id="name" name="name" value="{{ old('name') }}" maxlength="255" autocomplete="name"@error('name') aria-invalid="true" aria-describedby="err-name"@enderror>
+                        @error('name')<p class="g-err" id="err-name">{{ $message }}</p>@enderror
                     </div>
                     <div class="g-fld">
                         <label for="phone">{{ __('Телефон') }}</label>
@@ -120,28 +120,38 @@
                     @if($legacyCard)<input type="hidden" name="legacy_package" value="{{ $legacyIndex }}">@endif
                 @endif
 
-                @if($gPlans)
-                    <fieldset class="g-fld g-opts"@error('g_plans.*') data-g-invalid tabindex="-1" aria-describedby="err-g_plans"@enderror>
-                        <legend>{{ __('Готови пакети') }}</legend>
-                        <div class="g-chips">
-                            @foreach($gPlans as $card)
-                                <label class="g-chip-opt"><input type="checkbox" name="g_plans[]" value="{{ $card['index'] }}" @checked(in_array((string) $card['index'], $oldPlans, true))><span>@if($card['tag'] !== '')<b class="g-ptag g-mono">{{ $card['tag'] }}</b> @endif{{ $card['name'] }}@if(\App\Support\GPlans::priceLine($card) !== '') <small>({{ \App\Support\GPlans::priceLine($card) }})</small>@endif</span></label>
-                            @endforeach
-                        </div>
-                        @error('g_plans.*')<p class="g-err" id="err-g_plans">{{ $message }}</p>@enderror
-                    </fieldset>
-                @endif
-
-                @if($directions)
-                    <fieldset class="g-fld g-opts"@error('g_directions.*') data-g-invalid tabindex="-1" aria-describedby="err-g_directions"@enderror>
-                        <legend>{{ __('Или конкретни направления') }}</legend>
-                        <div class="g-chips">
-                            @foreach($directions as $key => $direction)
-                                <label class="g-chip-opt"><input type="checkbox" name="g_directions[]" value="{{ $key }}" @checked(in_array($key, $oldDirections, true))><span>{{ $direction }}</span></label>
-                            @endforeach
-                        </div>
-                        @error('g_directions.*')<p class="g-err" id="err-g_directions">{{ $message }}</p>@enderror
-                    </fieldset>
+                {{-- Two bordered dropdowns with checkboxes (<details>, so they open without JavaScript); the script below writes the choice in the summary. --}}
+                @if($gPlans || $directions)
+                    <div class="g-fgrid">
+                        @if($gPlans)
+                            <fieldset class="g-fld g-opts"@error('g_plans.*') data-g-invalid tabindex="-1" aria-describedby="err-g_plans"@enderror>
+                                <legend>{{ __('Готови пакети') }}</legend>
+                                <details class="g-pick" data-g-pick data-empty="{{ __('Изберете пакет') }}">
+                                    <summary class="g-in"><span data-g-pick-label>{{ __('Изберете пакет') }}</span></summary>
+                                    <div class="g-pick-list">
+                                        @foreach($gPlans as $card)
+                                            <label class="g-pick-opt"><input type="checkbox" name="g_plans[]" value="{{ $card['index'] }}" @checked(in_array((string) $card['index'], $oldPlans, true)) data-label="{{ \App\Support\GPlans::label($card) }}"><span>{{ \App\Support\GPlans::label($card) }}@if(\App\Support\GPlans::priceLine($card) !== '') <small>{{ \App\Support\GPlans::priceLine($card) }}</small>@endif</span></label>
+                                        @endforeach
+                                    </div>
+                                </details>
+                                @error('g_plans.*')<p class="g-err" id="err-g_plans">{{ $message }}</p>@enderror
+                            </fieldset>
+                        @endif
+                        @if($directions)
+                            <fieldset class="g-fld g-opts"@error('g_directions.*') data-g-invalid tabindex="-1" aria-describedby="err-g_directions"@enderror>
+                                <legend>{{ __('Или конкретни направления') }}</legend>
+                                <details class="g-pick" data-g-pick data-empty="{{ __('Изберете услуги') }}">
+                                    <summary class="g-in"><span data-g-pick-label>{{ __('Изберете услуги') }}</span></summary>
+                                    <div class="g-pick-list">
+                                        @foreach($directions as $key => $direction)
+                                            <label class="g-pick-opt"><input type="checkbox" name="g_directions[]" value="{{ $key }}" @checked(in_array($key, $oldDirections, true)) data-label="{{ $direction }}"><span>{{ $direction }}</span></label>
+                                        @endforeach
+                                    </div>
+                                </details>
+                                @error('g_directions.*')<p class="g-err" id="err-g_directions">{{ $message }}</p>@enderror
+                            </fieldset>
+                        @endif
+                    </div>
                 @endif
 
                 @if($budgets)
@@ -182,12 +192,29 @@
         if (!form) return;
         var details = form.querySelector('[data-booking-details]');
 
+        // The two dropdowns: the summary shows what is ticked, a click outside or Esc closes them, one is open at a time.
+        var picks = Array.prototype.slice.call(form.querySelectorAll('[data-g-pick]'));
+        function syncPicks() {
+            picks.forEach(function (pick) {
+                var on = Array.prototype.map.call(pick.querySelectorAll('input:checked'), function (input) { return input.dataset.label; });
+                pick.querySelector('[data-g-pick-label]').textContent = on.length ? on.join(', ') : pick.dataset.empty;
+            });
+        }
+        picks.forEach(function (pick) {
+            pick.addEventListener('change', syncPicks);
+            pick.addEventListener('toggle', function () { if (pick.open) picks.forEach(function (other) { if (other !== pick) other.open = false; }); });
+            pick.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pick.open) { pick.open = false; pick.querySelector('summary').focus(); } });
+            pick.addEventListener('focusout', function (e) { if (e.relatedTarget && !pick.contains(e.relatedTarget)) pick.open = false; });
+        });
+        document.addEventListener('click', function (e) { picks.forEach(function (pick) { if (!pick.contains(e.target)) pick.open = false; }); });
+        syncPicks();
+
         // #konsultatsiya opens the booking; #service-<key> ticks that direction. The form is shown from its top.
         function fromHash() {
-            var m = location.hash.match(/^#service-([a-z-]+)$/);
+            var m = location.hash.match(/^#service-([a-z_-]+)$/);
             if (m) {
                 var c = form.querySelector('input[name="g_directions[]"][value="' + m[1] + '"]');
-                if (c) c.checked = true;
+                if (c) { c.checked = true; syncPicks(); }
                 box.scrollIntoView({ block: 'start' });
                 return;
             }

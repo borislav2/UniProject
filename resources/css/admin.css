@@ -867,3 +867,9 @@ h1, h2, h3, h4, .font-display, .td-kpi b, .adm-avatar, .adm-who b, .td-block h3 
 .td-now li span { display: block; font-size: 13px; color: var(--mute); }
 .td-now li.t1 span { color: #B92E14; font-weight: 500; }
 .td-now-quiet { margin: 0; padding: 12px 16px; font-size: 14px; color: var(--mute); }
+
+/* Native progress bars (Финанси, Първите 10): an empty bar must look empty */
+progress { appearance: none; border: 0; height: 8px; background: var(--color-gray-200, #D3D6DB); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--color-gray-200, #D3D6DB); }
+progress::-webkit-progress-value { background: #0C0E12; }
+progress::-moz-progress-bar { background: #0C0E12; }

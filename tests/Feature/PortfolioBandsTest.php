@@ -232,7 +232,7 @@ class PortfolioBandsTest extends TestCase
         $html = $this->get('/en')->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($html, 'data-g-band'));
-        $this->assertStringContainsString('Real websites of our clients', $html);
-        $this->assertStringContainsString('Real project', $html);
+        $this->assertStringContainsString('Websites of our clients', $html);
+        $this->assertStringContainsString('/ Project', $html);
     }
 }

@@ -54,7 +54,7 @@ class PackageNamesTest extends TestCase
         $this->get('/en/packages')->assertOk()->assertSee('Core Build')->assertSee('Pro Accelerate')->assertSee('Enterprise Partnership');
 
         config(['creatium.design' => 'g']);
-        $this->get('/paketi')->assertOk()->assertSee('CORE', false)->assertSee('Изграждане', false)->assertSee('Партньорство', false);
+        $this->get('/paketi')->assertOk()->assertSee('Core Изграждане')->assertSee('Изграждане', false)->assertSee('Партньорство', false);
     }
 
     public function test_offer_emails_and_templates_use_the_new_names(): void

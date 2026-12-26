@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 {{-- /paketi in design G (packages redesign, 30.11.2026): hero with contour lines and the Месечно / Годишно switch, three plans (the middle one dark), the comparison,
-     the guarantee band, the five steps, the questions, the closing call and the one contact form (#oferta). --}}
+     the guarantee band, the five short steps, the questions and the one contact form (#oferta). --}}
 @section('title', __('Пакети и цени за уебсайт и маркетинг'))
 @section('meta_description', __('Изграждане от €200, Ускорение от €400 и Партньорство от €600 на месец. Ясна структура за изграждане, поддръжка и устойчив растеж.'))
 @section('g_lean', 'inner')
@@ -34,7 +34,6 @@
         $titleHtml = str_replace(e($word), '<em>' . e($word) . '</em>', $titleHtml);
     }
     $tick = '<svg width="18" height="18" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11.5l5 5L19 5.5"/></svg>';
-    $phone = collect(g_phones())->first();
 @endphp
 
 @section('content')
@@ -130,7 +129,7 @@
 @endif
 
 @if($gSteps->isNotEmpty())
-<section class="g-s" id="stapki">
+<section class="g-s g-tight" id="stapki">
     <div class="g-wrap">
         <div class="g-sh">
             <span class="g-mono g-kick" data-pk-rv>{{ __('Как започваме') }}</span>
@@ -146,7 +145,7 @@
 @endif
 
 @if(! empty($faq))
-<section class="g-s g-pk-faq" id="vaprosi">
+<section class="g-s g-tight g-pk-faq" id="vaprosi">
     <div class="g-wrap g-pk-faq-g">
         <div class="g-sh">
             <span class="g-mono g-kick">{{ __('Въпроси') }}</span>
@@ -165,22 +164,6 @@
     </div>
 </section>
 @endif
-
-@include('partials.read-more', ['blogCategory' => ((array) site('blog_read_more'))['packages'] ?? null])
-
-<section class="g-pk-cta" id="razgovor">
-    <canvas class="g-pk-cv" data-pk-topo="band" aria-hidden="true"></canvas>
-    <div class="g-wrap g-pk-cta-in">
-        <span class="g-mono g-kick">{{ __('Контакт') }}</span>
-        <h2 class="g-h">{{ $plans['call_title'] ?? __('Предпочитате разговор?') }}</h2>
-        @if(filled($plans['call_text'] ?? null))<p>{{ $plans['call_text'] }}</p>@endif
-        <div class="g-pk-cta-row">
-            <a class="g-btn g-pk-on-dark" href="{{ g_offer_url() }}">{{ __('Изпратете запитване') }} <i aria-hidden="true"></i></a>
-            <a class="g-btn g-ghost g-pk-on-dark" href="{{ lroute('site-check') }}">{{ __('Проверете сайта си') }}</a>
-            @if($phone)<a class="g-pk-tel" href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">{{ $phone }}</a>@endif
-        </div>
-    </div>
-</section>
 
 @include('partials.g.contact-section', ['anchor' => 'oferta'])
 @endsection

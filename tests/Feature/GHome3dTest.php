@@ -56,11 +56,12 @@ class GHome3dTest extends TestCase
         $this->assertStringContainsString('width="960" height="600"', $projects);
     }
 
-    public function test_g_home_packages_are_tilted_and_the_globe_is_in_the_goal_band(): void
+    public function test_g_home_uses_the_package_cards_of_the_packages_page_and_the_globe_is_in_the_goal_band(): void
     {
         $html = $this->home();
         $packages = $this->section($html, 'id="paketi"');
-        $this->assertStringContainsString('class="g-plans" data-g-tilt', $packages);
+        $this->assertStringContainsString('<div class="g-pk-grid">', $packages);
+        $this->assertStringContainsString('data-b="y"', $packages);
 
         $goal = $this->section($html, 'id="tsel"');
         $this->assertSame(1, substr_count($goal, '<canvas class="g-globe" data-g-globe aria-hidden="true"></canvas>'));

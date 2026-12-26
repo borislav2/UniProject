@@ -95,7 +95,7 @@ class HomeController extends Controller
     }
 
     /**
-     * The one contact form of design G: name and email are required, everything else is optional (phone only when a call is booked).
+     * The one contact form of design G: the business name or website and the email are required, everything else is optional (phone only when a call is booked).
      * Packages, directions and the budget are written in Bulgarian in the lead description for the admin and the team email.
      */
     private function submitGContact(Request $request)
@@ -104,8 +104,8 @@ class HomeController extends Controller
         $subscription = \App\Support\Subscription\PlanCatalog::active();
         $subText = $subscription ? (array) site('subscription') : [];
         $validated = $request->validate(array_merge([
-            'name' => 'required|string|max:255',
-            'business_site' => 'nullable|string|max:255',
+            'name' => 'nullable|string|max:255',
+            'business_site' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => ['nullable', 'required_with:consultation', 'string', 'max:25', 'regex:/^[0-9+()\-\s]{6,25}$/'],
             'g_plans' => 'nullable|array',
@@ -124,12 +124,13 @@ class HomeController extends Controller
             \App\Support\Turnstile::FIELD => \App\Support\Turnstile::rules(),
         ], $subscription ? [
             'email' => 'nullable|required_without:phone|email|max:255',
+            'business_site' => 'nullable|string|max:255',
             'business_about' => 'required|string|max:200',
             'plan_slug' => ['nullable', 'string', Rule::in([...\App\Support\Subscription\PlanCatalog::plans()->pluck('slug')->all(), 'unsure'])],
             'billing_cycle' => 'nullable|in:monthly,yearly',
             'legacy_package' => ['nullable', Rule::in(['0', '1', '2'])],
         ] : []), \App\Support\Turnstile::messages() + [
-            'name.required' => __('Моля, въведете вашето име.'),
+            'business_site.required' => __('Моля, въведете името на бизнеса или уебсайта си.'),
             'phone.required_with' => __('Моля, въведете телефон, на който да ви се обадим в избрания час.'),
             'phone.regex' => __('Моля, въведете валиден телефонен номер.'),
             'email.required' => __('Моля, въведете имейл.'),
@@ -155,6 +156,8 @@ class HomeController extends Controller
         // A chosen package makes it an offer request like the quote form did, else the service is the chosen directions.
         $service = $chosenPlans ? 'Оферта за ' . implode(', ', $chosenPlans) : ($directions ? implode(', ', $directions) : 'Запитване от сайта');
         $business = trim((string) ($validated['business_site'] ?? ''));
+        // Without a name the lead is called after the business.
+        $validated['name'] = filled($validated['name'] ?? null) ? $validated['name'] : ($business !== '' ? $business : mb_substr((string) ($validated['business_about'] ?? ''), 0, 255));
         $lines = array_filter([
             $chosenPlans ? 'Интересува се от пакет ' . implode(', ', $chosenPlans) . '.' : '',
             $directions ? 'Интересува се от ' . implode(', ', $directions) . '.' : '',

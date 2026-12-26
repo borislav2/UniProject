@@ -127,7 +127,11 @@ class InternalLinksTest extends TestCase
 
         foreach (['current', 'g'] as $design) {
             $this->design($design);
-            foreach (['/uslugi/izrabotka-na-sait', '/izrabotka-na-sait-za-restorant', '/paketi'] as $path) {
+            // The packages page in design G ends with the questions and the form (video review, 26.12.2026): no „Прочетете още“ there.
+            if ($design === 'g') {
+                $this->assertStringNotContainsString('Прочетете още', $this->get('/paketi')->assertOk()->getContent());
+            }
+            foreach (['/uslugi/izrabotka-na-sait', '/izrabotka-na-sait-za-restorant', ...($design === 'g' ? [] : ['/paketi'])] as $path) {
                 $html = $this->get($path)->assertOk()->getContent();
                 $this->assertStringContainsString('Прочетете още', $html, "$design $path");
                 $this->assertStringContainsString('/blog/sayt-1', $html);
@@ -137,7 +141,8 @@ class InternalLinksTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression('~<a[^>]*nofollow~', $html);
             }
             $check = $this->get('/proverka-na-sait')->assertOk()->getContent();
-            $this->assertStringContainsString('/blog/proverka-1', $check);
+            // The check page in design G is short on purpose (video review, 26.12.2026) and has no articles.
+            $design === 'g' ? $this->assertStringNotContainsString('Прочетете още', $check) : $this->assertStringContainsString('/blog/proverka-1', $check);
             $this->assertStringNotContainsString('/blog/sayt-1', $check);
 
             // A service whose category has no posts shows nothing.
@@ -156,6 +161,11 @@ class InternalLinksTest extends TestCase
         $known = array_keys(config('creatium.blog_hubs'));
         foreach (['creatium', 'creatium_en'] as $file) {
             foreach (config("$file.service_pages") as $key => $page) {
+                // Software and AI agents have no blog category of their own, so their pages show no articles.
+                if (in_array($key, ['software', 'ai_agents'], true)) {
+                    $this->assertArrayNotHasKey('blog_category', $page, "$file service $key");
+                    continue;
+                }
                 $this->assertContains($page['blog_category'] ?? null, $known, "$file service $key");
             }
         }

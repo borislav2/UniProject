@@ -191,10 +191,10 @@ class CmsTest extends TestCase
         $this->put('/admin/content/home_hero', ['locale' => 'bg', 'content' => ['title' => 'Нов заглавен текст.'] + $hero])->assertRedirect()->assertSessionHasNoErrors();
 
         $this->get('/')->assertSee('Нов заглавен текст.')->assertSee($hero['highlight']);
-        $this->get('/en')->assertSeeText('We build websites that help your business win customers.');
+        $this->get('/en')->assertSeeText('We create digital services that help your business win customers.');
 
         $this->delete('/admin/content/home_hero', ['locale' => 'bg']);
-        $this->get('/')->assertSeeText('Изработваме сайтове, които помагат на бизнеса ви да печели клиенти.');
+        $this->get('/')->assertSeeText('Изработваме дигитални услуги, които помагат на бизнеса ви да печели клиенти.');
     }
 
     public function test_team_profiles_can_be_edited_in_the_admin(): void

@@ -218,7 +218,7 @@ class AdminSimplifyTest extends TestCase
         $this->assertStringContainsString('по подразбиране', $html);
         $this->assertStringContainsString('Виж на сайта', $html);
 
-        $html = $this->get('/admin/content/home_hero')->assertOk()->assertSee('Втора линия под заглавието')->getContent();
+        $html = $this->get('/admin/content/home_hero')->assertOk()->assertSee('Текст под заглавието (по желание, празно = не се показва)')->getContent();
         $this->assertStringNotContainsString('>g_highlight<', $html);
 
         $this->get('/admin/content/home_trust')->assertOk()->assertSee('Стар дизайн (резервен)');

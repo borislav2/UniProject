@@ -117,8 +117,8 @@ class SiteCheckReviewTest extends TestCase
             'Повече запитвания', 'По-добро класиране в Google', 'По-бърз и модерен сайт',
             'Проверете сайта ми',
             'Скорост на зареждане', 'Мобилна използваемост', 'Техническо SEO', 'Видимост в AI търсачките',
-            'Защо този преглед е различен от автоматичните онлайн инструменти',
-            'Поглед през очите на вашия реален клиент', 'Диагностика на техническите спирачки', 'Тест за видимост в новите AI търсачки', 'Конкретен план с приоритети',
+            'Какво ще научите за сайта си',
+            'Как ви вижда клиентът', 'Какво спира сайта ви', 'Четат ли ви AI асистентите', 'Какво да оправите първо',
             'Мобилно преживяване', 'тест на палеца', 'Core Web Vitals', 'Google и Bing индексация', 'AI цитиране', 'ChatGPT и Gemini проверка',
             'Често задавани въпроси', 'Защо правите този анализ безплатно?', 'Колко време отнема изготвянето на анализа?',
             'до два работни дни',
@@ -128,7 +128,8 @@ class SiteCheckReviewTest extends TestCase
         foreach (['name="domain"', 'name="email"', 'name="goal"', 'name="consent"', 'name="website"'] as $field) {
             $this->assertStringContainsString($field, $html, $field);
         }
-        $this->assertSame(3, substr_count($html, 'name="goal"'));
+        $this->assertSame(1, substr_count($html, 'name="goal"'));
+        $this->assertStringContainsString('<select class="g-in" id="goal"', $html);
         $this->assertSame(1, preg_match_all('#<h1[\s>]#', $html));
         $this->assertSame(1, preg_match_all('#<div id="site-check-form"#', $html));
         $this->assertStringContainsString('g-ph-dark', $html);
@@ -153,7 +154,7 @@ class SiteCheckReviewTest extends TestCase
             'Free SEO Website Check and Technical Audit', 'Your website address', 'Business email', 'What is your main goal right now',
             'More enquiries', 'Better ranking in Google', 'A faster, more modern website', 'Check my website',
             'Loading speed', 'Mobile usability', 'Technical SEO', 'Visibility in AI search',
-            'Why this review is different from automatic online tools', 'Mobile experience', 'AI citation', 'Frequently asked questions',
+            'What you will learn about your website', 'Mobile experience', 'AI citation', 'Frequently asked questions',
             'within two working days',
         ] as $text) {
             $this->assertStringContainsString($text, $html, $text);
@@ -185,7 +186,7 @@ class SiteCheckReviewTest extends TestCase
         $this->assertStringContainsString('aria-invalid="true" aria-describedby="err-domain"', $html);
         $this->assertStringContainsString('aria-describedby="err-email"', $html);
         $this->assertStringContainsString('aria-describedby="err-consent"', $html);
-        $this->assertStringContainsString('data-g-invalid', $html);
+        $this->assertStringContainsString('aria-describedby="err-goal"', $html);
         $this->assertStringContainsString('data-g-errors', $html);
         $this->assertStringContainsString('Моля, изберете една от целите в списъка.', $html);
     }

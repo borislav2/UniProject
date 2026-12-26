@@ -27,6 +27,13 @@
                         <p class="g-mono">{{ __('Изпратено') }}</p>
                         <h2 class="g-h">{{ $sc['thanks_title'] ?? '' }}</h2>
                         <p>{{ strtr($sc['thanks_text'] ?? '', [':domain' => session('site_check_domain', ''), ':email' => session('site_check_sent')]) }}</p>
+                        {{-- The report is prepared after the response and comes by email, so the bar only shows that work is going on and never says that it is done. --}}
+                        <div class="g-run">
+                            <p class="g-run-h"><i aria-hidden="true"></i>{{ $sc['running_title'] ?? '' }}</p>
+                            <div class="g-run-bar" aria-hidden="true"><span></span></div>
+                            <ul class="g-run-steps">@foreach((array) ($sc['running_steps'] ?? []) as $step)<li>{{ $step }}</li>@endforeach</ul>
+                            <p class="g-run-note">{{ $sc['running_note'] ?? '' }}</p>
+                        </div>
                         <a class="g-btn g-ghost" href="{{ lroute('site-check') }}">{{ __('Проверете друг сайт') }}</a>
                     </div>
                     <script>(function () { var t = document.querySelector('#site-check-form [data-g-thanks]'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } })();</script>
@@ -47,15 +54,14 @@
                             <input class="g-in" type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email"@error('email') aria-invalid="true" aria-describedby="err-email"@enderror>
                             @error('email')<p class="g-err" id="err-email">{{ $message }}</p>@enderror
                         </div>
-                        <fieldset class="g-fld g-opts"@error('goal') data-g-invalid tabindex="-1" aria-describedby="err-goal"@enderror>
-                            <legend>{{ $sc['goal_label'] ?? '' }}</legend>
-                            <div class="g-chips g-chips-goal">
-                                @foreach($goals as $key => $label)
-                                    <label class="g-chip-opt"><input type="radio" name="goal" value="{{ $key }}" @checked((string) old('goal') === (string) $key)><span>{{ $label }}</span></label>
-                                @endforeach
-                            </div>
+                        <div class="g-fld">
+                            <label for="goal">{{ $sc['goal_label'] ?? '' }}</label>
+                            <select class="g-in" id="goal" name="goal"@error('goal') aria-invalid="true" aria-describedby="err-goal"@enderror>
+                                <option value="">{{ $sc['goal_placeholder'] ?? '' }}</option>
+                                @foreach($goals as $key => $label)<option value="{{ $key }}" @selected((string) old('goal') === (string) $key)>{{ $label }}</option>@endforeach
+                            </select>
                             @error('goal')<p class="g-err" id="err-goal">{{ $message }}</p>@enderror
-                        </fieldset>
+                        </div>
                         <div class="g-fld">
                             <label class="g-chk">
                                 <input type="checkbox" name="consent" value="1" {{ old('consent') ? 'checked' : '' }}@error('consent') aria-invalid="true" aria-describedby="err-consent"@enderror>
@@ -109,8 +115,6 @@
         </ol>
     </div>
 </section>
-
-@include('partials.read-more', ['blogCategory' => ((array) site('blog_read_more'))['site-check'] ?? null])
 
 <section class="g-s g-last">
     <div class="g-wrap g-sys">

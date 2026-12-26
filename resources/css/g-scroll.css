@@ -37,6 +37,8 @@
 .design-g .g-sc-btns .g-btn { height: 54px; padding: 0 28px; }
 .design-g .g-sc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 22px; font-size: 15px; }
 .design-g .g-sc-links a { color: rgba(255, 255, 255, .78); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, .3); padding: 6px 2px; }
+.design-g .g-sc-links a { display: inline-flex; align-items: center; gap: 8px; }
+.design-g .g-sc-links a svg { font-size: 14px; color: #FF7A5C; }
 .design-g .g-sc-links a:hover, .design-g .g-sc-links a:focus-visible { color: #fff; text-decoration-color: #FF5A33; }
 .design-g .g-sc-dark .g-sc-btns .g-btn:not(.g-ghost) { background: #C4300F; border-color: #C4300F; color: #fff; }
 .design-g .g-sc-dark .g-sc-btns .g-btn:not(.g-ghost):hover { background: #FF5A33; border-color: #FF5A33; color: #0B0C0F; }

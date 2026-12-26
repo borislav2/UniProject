@@ -345,3 +345,78 @@ html.design-g.dark .g-cmp-result, html.design-g.dark .g-ai-cite em, .design-g .g
 /* The AI agents team picture sits in the middle of the page, no empty column beside it (owners: no empty space). */
 .design-g .g-svc-fig.g-svc-team { margin-left: auto; margin-right: auto; max-width: 760px; }
 .design-g .g-svc-fig.g-svc-team img { margin: 0 auto; }
+
+/* ===== Video review, 26.12.2026 ===== */
+/* The strip of platforms: every name with its one colour sign */
+.design-g .g-plat-track li svg { width: 1.25em; height: 1.25em; margin-right: 12px; fill: currentColor; flex: none; }
+.design-g .g-plat-track li::after { display: none; }
+.design-g .g-plat-track li { margin-right: 52px; }
+@media (max-width: 560px) { .design-g .g-plat-track li { margin-right: 32px; } .design-g .g-plat-track li svg { margin-right: 9px; } }
+
+/* The first screen: every visual gets the same box, in the middle of the right column */
+@media (min-width: 960px) {
+    .design-g .g-ph-vis-html { display: grid; min-height: 440px; align-items: center; }
+    .design-g .g-ph-vis-html > .g-bv { width: 100%; max-width: 560px; margin-left: auto; margin-right: 0; }
+}
+@media (max-width: 959px) { .design-g .g-ph-vis-html > .g-bv { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; } }
+
+/* The second visual sits in the middle of the page with one width everywhere */
+.design-g .g-svc-sec > .g-wrap > .g-bv, .design-g .g-svc-sec > .g-wrap > .g-bv.g-bv-hub, .design-g .g-svc-fig-wide > .g-bv { max-width: 1040px; margin-left: auto; margin-right: auto; }
+.design-g .g-svc-sec > .g-wrap > .g-bv > .g-bv-cap, .design-g .g-svc-fig-wide > .g-bv > .g-bv-cap { justify-content: center; text-align: center; margin-bottom: 28px; }
+.design-g .g-svc-sec > .g-wrap > .g-bv.g-bv-hub { max-width: 760px; }
+
+/* Timeline: the square, the day and the words share one centre line */
+@media (min-width: 760px) {
+    .design-g .g-bv-tl { gap: 0; }
+    .design-g .g-bv-tl li { padding: 40px 12px 0; text-align: center; }
+    .design-g .g-bv-tl i { left: 50%; top: 0; margin-left: -8px; width: 16px; height: 16px; }
+    .design-g .g-bv-tl li::before { left: calc(50% + 8px); right: calc(-50% + 8px); top: 8px; }
+    .design-g .g-bv-tl span { margin: 0 auto; }
+}
+
+/* Support: the circle and its list as one group in the middle */
+@media (min-width: 720px) { .design-g .g-cycle { grid-template-columns: 260px minmax(0, 420px); justify-content: center; } }
+.design-g .g-cycle { justify-items: center; }
+.design-g .g-cycle li { align-content: center; min-height: 74px; }
+.design-g .g-cycle li::before { align-self: center; }
+.design-g .g-cycle li b:only-child { grid-row: 1 / span 2; align-self: center; }
+
+/* The short form at the end of every service page */
+.design-g .g-svc-ask-in { display: grid; gap: 28px; }
+.design-g .g-svc-ask .g-svf { scroll-margin-top: 96px; }
+@media (min-width: 960px) { .design-g .g-svc-ask-in { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(40px, 5vw, 80px); align-items: start; } }
+
+/* /proverka-na-sait: the check is running (an endless bar, it never fills up) */
+.design-g .g-run { width: 100%; padding-top: 18px; border-top: 1px solid var(--g-line); }
+.design-g .g-run-h { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.design-g .g-run-h i { width: 10px; height: 10px; background: var(--g-accent); flex: none; }
+.design-g .g-run-bar { position: relative; height: 6px; margin-top: 14px; overflow: hidden; background: color-mix(in srgb, var(--g-ink) 14%, transparent); }
+.design-g .g-run-bar span { position: absolute; inset: 0 auto 0 0; width: 34%; background: var(--g-accent); }
+.design-g .g-run-steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; font-size: 15px; color: var(--g-mute); }
+.design-g .g-run-note { margin-top: 14px; font-size: 14px; color: var(--g-mute); }
+@media (prefers-reduced-motion: no-preference) {
+    .design-g .g-run-bar span { animation: g-run 2.2s ease-in-out infinite; }
+    .design-g .g-run-h i { animation: g-run-dot 1.6s ease-in-out infinite; }
+    .design-g .g-run-steps li { animation: g-run-step 12.5s linear infinite both; }
+    .design-g .g-run-steps li:nth-child(2) { animation-delay: 2.5s; }
+    .design-g .g-run-steps li:nth-child(3) { animation-delay: 5s; }
+    .design-g .g-run-steps li:nth-child(4) { animation-delay: 7.5s; }
+    .design-g .g-run-steps li:nth-child(5) { animation-delay: 10s; }
+}
+@keyframes g-run { 0% { transform: translateX(-100%); } 100% { transform: translateX(294%); } }
+@keyframes g-run-dot { 50% { opacity: .3; } }
+@keyframes g-run-step { 0%, 24%, 100% { color: var(--g-mute); } 4%, 20% { color: var(--g-ink); } }
+
+/* One height for the first visual of every service, the inside fills the box */
+@media (min-width: 960px) {
+    .design-g .g-ph-vis-html > .g-bv { min-height: 360px; display: grid; }
+    .design-g .g-ph-vis-html > .g-bv-ai, .design-g .g-ph-vis-html > .g-bv-shop, .design-g .g-ph-vis-html > .g-bv-map, .design-g .g-ph-vis-html > .g-bv-web { align-content: center; }
+    .design-g .g-ph-vis-html > .g-bv-dash { grid-template-rows: auto 1fr; }
+    .design-g .g-ph-vis-html > .g-bv-hub { max-width: 560px; }
+    .design-g .g-ph-vis-html .g-hub { aspect-ratio: 14 / 9; }
+    .design-g .g-ph-vis-html .g-map { height: 128px; }
+    .design-g .g-ph-vis-html .g-pack > li.is-ghost:last-child { display: none; }
+    .design-g .g-ph-vis-html .g-mail > .g-mail-box { align-content: center !important; }
+    .design-g .g-ph-vis-html > .g-bv-dash .g-dash-tile { display: grid; align-content: center; }
+}
+@media (max-width: 560px) { .design-g .g-hub-mod { padding: 8px; } .design-g .g-hub-mod b { font-size: .8rem; letter-spacing: -.02em; } }
