@@ -185,4 +185,25 @@ class GServicePagesBriefTest extends TestCase
             }
         }
     }
+
+    /** The visuals never show a measured result we have no source for (percentages, seconds, scores, "N times more"). */
+    public function test_the_visuals_show_no_unsourced_figures(): void
+    {
+        $this->g();
+        $pattern = '/\d\s*%|\d\s*(?:секунд|seconds?\b)|\d\s*(?:от|out of)\s*100|\d\s*(?:пъти|times)/iu';
+        foreach (self::KEYS as $key) {
+            foreach (['creatium' => 'bg', 'creatium_en' => 'en'] as $file => $lang) {
+                $vis = config("$file.service_pages.$key.g_vis");
+                $this->assertNotEmpty($vis, "$key $lang");
+                $this->assertDoesNotMatchRegularExpression($pattern, json_encode($vis, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "$key $lang");
+                $this->assertDoesNotMatchRegularExpression($pattern, PlainCopyTest::visibleText($this->page($key, $lang)), "$key $lang page");
+            }
+        }
+        // The before and after of the Google profile promises no rating.
+        foreach (['creatium', 'creatium_en'] as $file) {
+            foreach (['before', 'after'] as $side) {
+                $this->assertDoesNotMatchRegularExpression('/\d/', config("$file.service_pages.google.g_vis.v2.$side.big"));
+            }
+        }
+    }
 }
