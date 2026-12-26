@@ -681,7 +681,7 @@ return [
                 'v2' => [
                     'label' => 'A product feed before and after optimisation',
                     'before' => ['tag' => 'Before optimisation', 'name' => 'Unoptimised title', 'quote' => 'Men\'s shoes model 402', 'items' => []],
-                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised title', 'quote' => 'Men\'s leather hiking boots waterproof size 43', 'items' => ['GTIN added', 'Category added'], 'result' => 'Up to 3 times more impressions'],
+                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised title', 'quote' => 'Men\'s leather hiking boots waterproof size 43', 'items' => ['GTIN added', 'Category added'], 'result' => 'A clearer product for Google and for the buyer'],
                 ],
             ],
         ],
@@ -741,7 +741,7 @@ return [
                 'v2' => [
                     'label' => 'Operational efficiency before and after automation',
                     'before' => ['tag' => 'Before automation', 'name' => 'A chaotic flow', 'fig' => 'chaos', 'items' => ['Manual data transfer between 4 programs', 'A high risk of errors']],
-                    'after' => ['tag' => 'After automation', 'name' => 'A single flow', 'fig' => 'flow', 'big' => '80%', 'sub' => 'administrative time saved', 'items' => ['A clean, single flow']],
+                    'after' => ['tag' => 'After automation', 'name' => 'A single flow', 'fig' => 'flow', 'big' => 'Less', 'sub' => 'manual administrative work', 'items' => ['A clean, single flow']],
                 ],
             ],
         ],
@@ -795,13 +795,13 @@ return [
             'g_vis' => [
                 'hero' => [
                     'label' => 'A website on a phone and on a desktop',
-                    'badges' => ['Speed 99 out of 100', 'One tap to call', 'Mobile first architecture'],
+                    'badges' => ['Fast loading', 'One tap to call', 'Mobile first architecture'],
                 ],
                 'v2' => [
-                    'label' => 'Speed and lost customers',
+                    'label' => 'What the visitor feels',
                     'bars' => [
-                        ['name' => 'Creatium Lab standard', 'time' => '1.2 seconds load time', 'share' => 27, 'result' => '92% of visitors stay', 'good' => true],
-                        ['name' => 'Mass template website', 'time' => '4.5 seconds load time', 'share' => 100, 'result' => '53% left before it opened', 'good' => false],
+                        ['name' => 'Creatium Lab standard', 'time' => 'Fast loading', 'share' => 27, 'result' => 'The content appears without waiting', 'good' => true],
+                        ['name' => 'Mass template website', 'time' => 'Slow loading', 'share' => 100, 'result' => 'The visitor waits before seeing the page', 'good' => false],
                     ],
                 ],
                 'v3' => ['label' => 'Timeline of the build'],
@@ -958,8 +958,8 @@ return [
                 ],
                 'v2' => [
                     'label' => 'A profile before and after optimisation',
-                    'before' => ['tag' => 'Before optimisation', 'name' => 'Incomplete profile', 'big' => '3.8', 'sub' => 'stars', 'fig' => 'stars-low', 'items' => ['No photos', 'No replies']],
-                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised profile', 'big' => '4.9', 'sub' => 'stars', 'fig' => 'stars-high', 'items' => ['Described services', 'Regular posts', 'A high number of direct calls']],
+                    'before' => ['tag' => 'Before optimisation', 'name' => 'Incomplete profile', 'big' => 'Rare', 'sub' => 'reviews', 'fig' => 'stars-low', 'items' => ['No photos', 'No replies']],
+                    'after' => ['tag' => 'After optimisation', 'name' => 'Optimised profile', 'big' => 'Regular', 'sub' => 'reviews with replies', 'fig' => 'stars-high', 'items' => ['Described services', 'Regular posts', 'A high number of direct calls']],
                 ],
             ],
         ],
@@ -1077,16 +1077,16 @@ return [
                 'hero' => [
                     'label' => 'A security dashboard for your website',
                     'tiles' => [
-                        ['value' => '99.99%', 'name' => 'Uptime', 'note' => 'Continuous operation'],
-                        ['value' => '2 hours ago', 'name' => 'Last backup', 'note' => ''],
+                        ['value' => 'Online', 'name' => 'Status', 'note' => 'Being monitored'],
+                        ['value' => 'Today', 'name' => 'Last backup', 'note' => ''],
                         ['value' => 'Active', 'name' => 'SSL protection', 'note' => ''],
-                        ['value' => '0.4 seconds', 'name' => 'Server speed', 'note' => ''],
+                        ['value' => 'Normal', 'name' => 'Server speed', 'note' => ''],
                     ],
                 ],
                 'v2' => [
                     'label' => 'The circle of daily care',
                     'steps' => [
-                        ['title' => 'Round the clock monitoring', 'text' => 'Every 5 minutes'],
+                        ['title' => 'Round the clock monitoring', 'text' => 'We watch that the site is up'],
                         ['title' => 'Automatic daily backup', 'text' => 'On an external server'],
                         ['title' => 'Security updates', 'text' => ''],
                         ['title' => 'Fast response', 'text' => 'To requests for changes'],
