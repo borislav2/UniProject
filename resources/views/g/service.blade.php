@@ -1,8 +1,8 @@
 @extends('layouts.public')
 
 {{--
-    One service page in design G, built from the owners' brief (18.11.2026): the dark first screen (the title, the text, the button and visual 1),
-    the strip of platforms, the problems, visual 2, the process (visual 3), the short form (#zapitvane), the questions and the latest articles when the service has a blog category of its own.
+    One service page in design G, built from the owners' brief (18.11.2026): the dark first screen (the title, the text, the button and a visual),
+    the strip of platforms, the problems, the process told by Kreo in 3D (partials/g/kreo-story, own scenes per service), the short form (#zapitvane), at most four questions and the latest articles when the service has a blog category of its own.
     Since the video review of 26.12.2026 there is no package box, price link, list of industries, local examples or list of other services here.
     The content is in service_pages.<key>.g_* (config/creatium.php and creatium_en.php); a missing part is simply left out.
 --}}
@@ -14,12 +14,10 @@
     $pad = fn ($n) => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
     $vis = (array) ($page['g_vis'] ?? []);
     $problems = (array) ($page['g_problems'] ?? []);
-    $steps = (array) ($page['g_process'] ?? []);
     $faq = ! empty($page['g_faq']) ? $page['g_faq'] : array_map(fn ($qa) => ['q' => $qa[0], 'a' => $qa[1]], $page['faq']);
     // The button leads to the short form further down the same page.
     $heroVisual = empty($vis['hero']) ? null : view('partials.g.svc.' . $key, ['slot' => 'hero', 'v' => $vis['hero'], 'page' => $page])->render();
     $actions = '<a class="g-btn" href="#zapitvane">' . e($page['g_button'] ?? __('Изпратете запитване')) . '<i></i></a>';
-    $figure = fn ($slot) => empty($vis[$slot]) ? '' : view('partials.g.svc.' . $key, ['slot' => $slot, 'v' => $vis[$slot], 'page' => $page])->render();
 @endphp
 
 @section('content')
@@ -46,43 +44,18 @@
                 <li><span class="g-n g-mono">{{ $pad($loop->iteration) }}</span><h3>{{ $problem['title'] }}</h3><p>{{ $problem['text'] }}</p></li>
             @endforeach
         </ol>
-        @if($key === 'ai_agents')
-            {{-- The three robot team (sales, support, the internal team), a still rendered with tools/kreo; the names on the plates are the departments of the map below --}}
-            <figure class="g-svc-fig g-svc-team">@include('partials.g.kreo-still', ['base' => 'team-' . (app()->getLocale() === 'en' ? 'en' : 'bg'), 'wide' => 1200, 'narrow' => 600, 'height' => 720, 'sizes' => '(min-width: 900px) 640px, calc(100vw - 32px)', 'alt' => __('Kreo и екипът от AI агенти')])</figure>
-        @endif
     </div>
 </section>
 @endif
 
-@if($figure('v2') !== '')
-<section class="g-s g-tight g-svc-sec">
-    <div class="g-wrap">{!! $figure('v2') !!}</div>
-</section>
-@endif
-
-@if($steps)
-<section class="g-s g-tight g-svc-sec" id="protses">
-    <div class="g-wrap">
-        <div class="g-sys">
-            <div class="g-sh">
-                <h2 class="g-h">{{ $page['g_process_title'] ?? __('Какво правим') }}</h2>
-            </div>
-            <ol class="g-rows g-numbered g-svc-rows">
-                @foreach($steps as $step)
-                    <li><span class="g-n g-mono">{{ $pad($loop->iteration) }}</span><h3>{{ $step['title'] }}</h3><p>{{ $step['text'] }}</p></li>
-                @endforeach
-            </ol>
-        </div>
-        @if($figure('v3') !== '')<div class="g-svc-fig g-svc-fig-wide">{!! $figure('v3') !!}</div>@endif
-    </div>
-</section>
-@endif
+@include('partials.g.kreo-story', ['key' => $key])
+@pushOnce('scripts')@vite('resources/js/g-kreo.js')@endPushOnce
 
 <section class="g-s g-tight g-svc-sec g-svc-ask">
     <div class="g-wrap g-svc-ask-in">
         <div class="g-sh">
             <h2 class="g-h">{{ __('Разкажете ни за вашия бизнес') }}</h2>
-            <p class="g-sh-text">{{ __('Стигат ни името на фирмата и имейл. Отговаряме до един работен ден.') }}</p>
+            <p class="g-sh-text">{{ __('Оставете имейл и името на бизнеса. Останалото ще обсъдим заедно.') }}</p>
             @if($key === 'website' && \App\Support\Subscription\PlanCatalog::active())
                 <div class="g-sub-explain"><h3 class="g-h">{{ ((array) site('subscription'))['service_title'] }}</h3><p>{{ \App\Support\Subscription\PlanCatalog::fill(((array) site('subscription'))['service_text']) }}</p></div>
             @endif

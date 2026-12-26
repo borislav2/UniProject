@@ -14,7 +14,7 @@
 @include('partials.g.page-head', [
     'heading' => $done ? __('Благодарим ви') : $name,
     'sub' => $done
-        ? __('Получихме заявката ви за „:offer“. Ще ви пишем в рамките на един работен ден.', ['offer' => $name])
+        ? __('Получихме заявката ви за „:offer“. Ще се свържем с вас, за да започнем.', ['offer' => $name])
         : \App\Support\SiteCheck\Offers::fill((string) ($text['lead'] ?? ''), $offer),
 ])
 <section class="g-s g-last">

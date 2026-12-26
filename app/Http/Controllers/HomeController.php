@@ -201,8 +201,8 @@ class HomeController extends Controller
         $success = $consultationAt
             ? __('Получихме запитването ви. Ще ви се обадим на :time за разговора.', ['time' => Booking::label($consultationAt)])
             : (filled($validated['phone'] ?? null)
-                ? __('Получихме запитването ви. Ще ви се обадим до един работен ден.')
-                : __('Получихме запитването ви. Ще ви отговорим до един работен ден.'));
+                ? __('Получихме запитването ви. Ще ви се обадим.')
+                : __('Получихме запитването ви. Ще се свържем с вас.'));
 
         $success = $validated['success_text'] ?? $success;
 
