@@ -146,3 +146,12 @@
 - [Revid за форматите](https://www.revid.ai/blog/short-form-video-trends) и [Viral.app за дължината](https://viral.app/blog/insights/short-form-video-trends)
 - [Facebook и оригиналното съдържание](https://moveas.app/blog/can-ai-generated-facebook-reels-be-monetized/)
 - [DataReportal, България](https://datareportal.com/reports/digital-2027-bulgaria), [NapoleonCat](https://stats.napoleoncat.com/social-media-users-in-bulgaria/2026/) и [данни по DSA](https://socialmediatransparency.org/countries/bulgaria)
+
+## Готови клипове
+
+**Писмото, което никой не отвори** (28.12.2026, 26 секунди, 1080×1920). Кодът е в `tools/social/spam-clip`: `audio.py` реже записа, прави гласовете, музиката и ефектите, а `scene.html` и `render.mjs` правят картината. Записът и готовият mp4 не са в Git.
+
+```bash
+python tools/social/spam-clip/audio.py raw.wav <папка>
+PLAYWRIGHT_MODULE=<път до playwright/index.mjs> node tools/social/spam-clip/render.mjs <папка> kreo-spam.mp4
+```
