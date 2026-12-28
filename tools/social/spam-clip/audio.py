@@ -8,17 +8,17 @@ src, out = sys.argv[1], sys.argv[2]
 rng = np.random.default_rng(4)
 # id, hero, take number, gap before, semitones, tempo, caption
 LINES = [
-    ('l1', 'letter', 1, .06, 3.0, 1.06, 'Пуснете ме!|Аз съм истинска оферта!'),
-    ('p1', 'prince', 1, .16, -3.5, 1.05, 'И аз това казвам.|От 2003 година!'),
-    ('p2', 'prince', 1, .22, -3.5, 1.05, 'За какво си вътре?'),
-    ('l2', 'letter', 1, .14, 3.0, 1.06, 'Супер оферта.|С три удивителни!'),
-    ('p3', 'prince', 1, .22, -3.5, 1.0, 'Уф!|Тежка статия.'),
+    ('l1', 'letter', 2, .06, 4.0, 1.06, 'Пуснете ме!|Аз съм истинска оферта!'),
+    ('p1', 'prince', 1, .16, -5.0, 1.05, 'И аз това казвам.|От 2003 година!'),
+    ('p2', 'prince', 1, .22, -5.0, 1.05, 'За какво си вътре?'),
+    ('l2', 'letter', 1, .14, 4.0, 1.06, 'Супер оферта.|С три удивителни!'),
+    ('p3', 'prince', 1, .22, -5.0, 1.0, 'Уф!|Тежка статия.'),
     ('k1', 'kreo', 1, .75, 1.0, 1.05, 'Аз съм Крео!|Поемам случая!'),
     ('k2', 'kreo', 1, .22, 1.0, 1.0, 'Вън! Вън!|И ти, вън!'),
     ('k4', 'kreo', 1, .2, 1.0, 1.05, 'Сега пиши като човек.'),
-    ('l3', 'letter', 1, .4, 3.0, 1.03, 'И това ли беше?!'),
+    ('l3', 'letter', 1, .4, 4.0, 1.03, 'И това ли беше?!'),
     ('k3', 'kreo', 1, .12, 1.0, 1.0, 'Свободен си!'),
-    ('p4', 'prince', 1, 1.75, -2.5, 1.08, 'Ей! Кажи им,|че милионите са истински!'),
+    ('p4', 'prince', 1, 1.75, -4.0, 1.08, 'Ей! Кажи им,|че милионите са истински!'),
 ]
 TAIL = 2.0
 
@@ -81,13 +81,7 @@ for r, y in zip(rows, waves):
             run = 0 if c[k] else run + 1
             if run > best: best, cut = run, k + 1
         r['cut'] = round(r['start'] + (cut if best >= 3 else len(e) * .52) / FPS, 3)
-def onsets(r):  # where the sound comes back after a dip: the three „Вън!“
-    e = np.array(r['env']); on, k = [], 0
-    while k < len(e):
-        if e[k] > .45 and (not on or k - on[-1] > 8 and e[on[-1]:k].min() < .3): on.append(k)
-        k += 1
-    return [r['start'] + k / FPS for k in on]
-hits = onsets(L['k2']); bangs = [hits[0], hits[1] if len(hits) > 2 else L['k2']['start'] + .55, hits[-1]]
+bangs = [L['k2']['start'] + x for x in (.08, .40, 1.22)]  # the three „Вън!“ in take 1 of k2
 ev = dict(door=L['k1']['start'] - .62, bangs=bangs, rewrite=L['k4']['start'] + .45, free=L['k3']['end'] + .02, fly=L['k3']['end'] + .3, inbox=L['k3']['end'] + .95, back=L['p4']['start'] - .16)
 for k in range(6): add(fx, .05 + k * .14, clank(420 + 40 * (k % 2), .25), .16)
 add(fx, L['p1']['start'] - .2, whoosh(.3), .5); add(fx, L['l2']['start'] - .1, whoosh(.25), .5); add(fx, L['l2']['start'] + .05, thud(), .6)
@@ -123,8 +117,10 @@ mix = vox + filt(room, 200, 3500) + fx * .33 + mus * .42 * (1 - .55 * np.clip(du
 f = int(.35 * SR); mix[-f:] *= np.linspace(1, 0, f)
 sf.write(f'{out}/premix.wav', mix / np.abs(mix).max() * .9, SR)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{out}/premix.wav', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', str(SR), f'{out}/mix.wav'], check=True)
-for r in rows:  # word times, by length: the captions follow them
-    ws = [w for c in r['caption'] for w in c.split()]; n = np.cumsum([0] + [len(w) + 1 for w in ws]) / sum(len(w) + 1 for w in ws)
-    r['words'] = [round(r['start'] + .03 + k * (r['end'] - r['start'] - .12), 3) for k in n[:-1]]
+for r in rows:  # word times, by length inside each part: the captions follow them
+    r['words'] = []; parts = [r['start'] + .03, *([r['cut']] if 'cut' in r else []), r['end'] - .09]
+    for c, p, q in zip(r['caption'], parts, parts[1:]):
+        n = np.cumsum([0] + [len(w) + 1 for w in c.split()])
+        r['words'] += [round(p + k * (q - p), 3) for k in n[:-1] / n[-1]]
 json.dump(dict(fps=FPS, total=total, frames=round(total * FPS), lines=rows, ev=ev), open(f'{out}/timeline.json', 'w'), ensure_ascii=False)
 print(total, [(r['id'], r['start'], r['end'], r.get('cut')) for r in rows], ev)

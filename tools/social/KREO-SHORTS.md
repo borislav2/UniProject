@@ -149,9 +149,12 @@
 
 ## Готови клипове
 
-**Писмото, което никой не отвори** (28.12.2026, 26 секунди, 1080×1920). Кодът е в `tools/social/spam-clip`: `audio.py` реже записа, прави гласовете, музиката и ефектите, а `scene.html` и `render.mjs` правят картината. Записът и готовият mp4 не са в Git.
+**Писмото, което никой не отвори** (28.12.2026, 25 секунди, 1080×1920). Кодът е в `tools/social/spam-clip`: `voices.py` прави трите български гласа, `audio.py` ги обработва и добавя музиката и ефектите, `scene.html` и `render.mjs` правят картината. Гласовете и готовият mp4 не са в Git.
+
+Гласовете са от OmniVoice-BG (`preslaff/omnivoice-bg`, Apache-2.0), отворен модел, който работи на нашия компютър. Не копират истински човек. Моделът иска ударенията в текста. Аудио частта му (`k2-fsa/OmniVoice`, папка `audio_tokenizer`) е с отделен лиценз на Boson AI, който иска разрешение над 100 000 активни потребители годишно.
 
 ```bash
-python tools/social/spam-clip/audio.py raw.wav <папка>
+python tools/social/spam-clip/voices.py <папка с модела> <гласове>
+python tools/social/spam-clip/audio.py <гласове> <папка>
 PLAYWRIGHT_MODULE=<път до playwright/index.mjs> node tools/social/spam-clip/render.mjs <папка> kreo-spam.mp4
 ```

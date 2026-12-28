@@ -242,7 +242,7 @@ function frame(t) {
         hero.userData.pose({ ...base, y: 0.13, ...holdPlate(0.42), look: [0.35, done ? -0.4 : -0.55], browY: 0.05, open: 0.3 * bump(t, ev.bangs[0], 0.2) * (done ? 0 : 1), sweat: done ? 0 : base.sweat, mood: done ? 0.6 : -1, brow: done ? -0.1 : -0.4 });
         plateAt(0.42, 0.3, done && j < 1 ? Math.sin(j * Math.PI) * 0.06 : 0, done ? 1 + 0.12 * Math.sin(clamp((t - ev.rewrite) / 0.3) * Math.PI) : 1); pf.material.map = done ? texB : texA;
         bangs.forEach((g, i) => { const n = 2 - i, d = t - ev.bangs[n]; if (d > 0) { const h = g.userData.home; g.position.set(h.x + d * (0.7 + 0.35 * n), h.y + d * 3.1 - d * d * 3.2, h.z + d * 1.1); g.rotation.set(d * 6, d * 4, -d * 9); g.visible = d < 1.6; } else g.position.x += Math.sin(t * 60) * 0.004; });
-        const step = t < L.k4.start - 0.12 ? zoomed : 0; aim(0.24 + step * 0.05, 1.18, 7.4 - step * 0.45, 0.24 + step * 0.05, 0.54 + step * 0.05, 0.2);
+        const step = t < L.k4.start - 0.12 ? zoomed : 0; aim(0.24 - step * 0.02, 1.18, 7.4 - step * 0.2, 0.24 - step * 0.02, 0.54 + step * 0.05, 0.2);
     } else if (t < C9) { // 8: „И това ли беше?“
         const k = (t - C8) / (C9 - C8), up = ease(t, L.l3.start - 0.12, L.l3.start + 0.1); hero.position.set(0, 0, 0.3); prince.visible = kreo.visible = false; pf.material.map = texB; bangs.forEach((g) => { g.visible = false; });
         hero.userData.pose({ ...base, y: 0.13, ...holdPlate(0.42), look: [lerp(0, 0.75, up), lerp(-0.8, 0.35, up)], brow: 0.0, browY: 0.03 + 0.05 * up, sweat: 0, mood: 0.5, tilt: 0.1 * up }); plateAt(0.42, 0.3);
@@ -295,11 +295,11 @@ function words(rows, y, px, color, k, max = 900) {
 }
 function karaoke(l, part, t) { // two rows at most; the word that is spoken is big and in the colour of the hero
     const first = part ? l.caption[0].split(' ').length : 0, ws = l.caption[part].split(' ').map((w, i) => ({ w, at: l.words[first + i] })), rows = [];
-    out.font = '800 104px Geo'; const wide = (r) => out.measureText(r.map((x) => x.w).join(' ')).width;
+    out.font = '800 104px Geo'; const wide = (r) => out.measureText(r.map((x) => x.w).join('  ')).width;
     if (wide(ws) > 860 && ws.length > 1) { let k = 1; for (let i = 1; i < ws.length; i++) if (Math.max(wide(ws.slice(0, i)), wide(ws.slice(i))) < Math.max(wide(ws.slice(0, k)), wide(ws.slice(k)))) k = i; rows.push(ws.slice(0, k), ws.slice(k)); } else rows.push(ws);
     const px = 104 * Math.min(1, 880 / Math.max(...rows.map(wide))), active = ws.filter((x) => t >= x.at - 0.04).at(-1) || ws[0];
     out.save(); out.textAlign = 'center'; out.textBaseline = 'middle'; out.lineJoin = 'round';
-    rows.forEach((r, i) => { out.font = `800 ${px}px Geo`; const gap = out.measureText(' ').width; let x = W / 2 - wide2(r, gap) / 2; for (const it of r) { const w = out.measureText(it.w).width, on = it === active, k = on ? 1.02 + 0.12 * bump(t, it.at - 0.06, 0.16) : 1; out.save(); out.translate(x + w / 2, 1300 + i * px * 1.2); out.scale(k, k); out.strokeStyle = '#0C0E12'; out.lineWidth = px * 0.26; out.strokeText(it.w, 0, 0); out.fillStyle = on ? TONE[l.hero] : '#ffffff'; out.fillText(it.w, 0, 0); out.restore(); x += w + gap; } });
+    rows.forEach((r, i) => { out.font = `800 ${px}px Geo`; const gap = out.measureText(' ').width * 1.7; let x = W / 2 - wide2(r, gap) / 2; for (const it of r) { const w = out.measureText(it.w).width, on = it === active, k = on ? 0.92 + 0.1 * bump(t, it.at - 0.06, 0.16) : 1; out.save(); out.translate(x + w / 2, 1300 + i * px * 1.2); out.scale(k, k); out.strokeStyle = '#0C0E12'; out.lineWidth = px * 0.26; out.strokeText(it.w, 0, 0); out.fillStyle = on ? TONE[l.hero] : '#ffffff'; out.fillText(it.w, 0, 0); out.restore(); x += w + gap; } });
     out.restore();
 }
 const wide2 = (r, gap) => r.reduce((s, it) => s + out.measureText(it.w).width, 0) + gap * (r.length - 1);
