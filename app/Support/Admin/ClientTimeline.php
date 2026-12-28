@@ -57,7 +57,7 @@ class ClientTimeline
         }
 
         foreach (ClientPayment::where('project_id', $project->id)->get() as $payment) {
-            $month = Carbon::createFromFormat('Y-m', $payment->period)->locale('bg')->isoFormat('MMMM YYYY');
+            $month = Carbon::createFromFormat('!Y-m', $payment->period)->locale('bg')->isoFormat('MMMM YYYY');
             $items->push(self::item($payment->paid_on?->copy()->shiftTimezone('Europe/Sofia')->startOfDay() ?? $payment->created_at, 'payment', 'Плащане',
                 "Платено за {$month}: " . number_format((float) $payment->amount, 2, ',', ' ') . ' €'));
         }

@@ -40,7 +40,7 @@ class ClientController extends Controller
         ClientPayment::updateOrCreate(['project_id' => $project->id, 'period' => $period], [
             'amount' => $amount, 'paid_on' => now('Europe/Sofia')->toDateString(), 'user_id' => $request->user()->id,
         ]);
-        $month = \Illuminate\Support\Carbon::createFromFormat('Y-m', $period)->locale('bg')->isoFormat('MMMM YYYY');
+        $month = \Illuminate\Support\Carbon::createFromFormat('!Y-m', $period)->locale('bg')->isoFormat('MMMM YYYY');
         $project->notes()->create(['user_id' => $request->user()->id, 'kind' => 'note', 'body' => "Платено за {$month}: " . number_format((float) $amount, 2, ',', ' ') . ' €']);
 
         return back()->with('success', "{$project->name}: отбелязано плащане за {$month}.");

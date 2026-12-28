@@ -41,6 +41,9 @@ class ReplyReader
 {
     public const LOCK_KEY = 'outreach-replies:tick';
 
+    /** След толкова неуспешни опита едно писмо се прескача, за да не спира следващите. */
+    private const MAX_TRIES = 3;
+
     public function __construct(private ?ReplyClassifier $classifier = null, private ?ReplyAgent $agent = null) {}
 
     public static function enabled(): bool
@@ -136,12 +139,26 @@ class ReplyReader
         $last = (int) ($state['last_uid'] ?? 0);
         $inbox = null;
         $matched = 0;
+        $failing = $state['failing'] ?? null;
 
         try {
             $inbox = $this->factory()->make($box['imap']);
             $headers = $inbox->unseen($last, (int) config('creatium.outreach.replies.per_run'));
             foreach ($headers as $header) {
-                $row = $this->handle($box, $header, $inbox, $dryRun);
+                $uid = $header['uid'];
+                try {
+                    $row = $this->handle($box, $header, $inbox, $dryRun);
+                } catch (Throwable $e) {
+                    $tries = ($failing['uid'] ?? null) === $uid ? $failing['tries'] + 1 : 1;
+                    $failing = ['uid' => $uid, 'tries' => $tries];
+                    if ($dryRun || $tries < self::MAX_TRIES) {
+                        throw $e;
+                    }
+                    $error = $this->scrub($box, $e->getMessage());
+                    Log::error('Outreach replies: skipped message', ['box' => $box['id'], 'uid' => $uid, 'error' => $error]);
+                    Telegram::send('⚠️ <b>Непрочетен отговор</b>' . "\n" . 'Писмо от ' . e((string) $header['from']) . ' в ' . e((string) $box['address']) . ' не можа да се прочете. Отворете го в пощата, може да е отписване.');
+                    $row = ['result' => 'error', 'kind' => null, 'prospect' => null, 'error' => $error];
+                }
                 $rows[] = ['box' => $box['id'], 'uid' => $header['uid'], 'from' => $header['from']] + $row;
                 $matched += in_array($row['result'], ['done', 'duplicate'], true) ? 1 : 0;
                 $last = max($last, $header['uid']);
@@ -149,7 +166,7 @@ class ReplyReader
             if (! $dryRun) {
                 self::remember($box['id'], [
                     'last_uid' => $last, 'last_check_at' => now()->toIso8601String(), 'connected' => true,
-                    'last_error' => null, 'matched_total' => (int) ($state['matched_total'] ?? 0) + $matched,
+                    'last_error' => null, 'failing' => null, 'matched_total' => (int) ($state['matched_total'] ?? 0) + $matched,
                 ]);
             }
         } catch (Throwable $e) {
@@ -159,7 +176,7 @@ class ReplyReader
             if (! $dryRun) {
                 // Обработените до грешката писма са отбелязани: следващото пускане продължава оттам.
                 self::remember($box['id'], [
-                    'last_uid' => $last, 'last_check_at' => now()->toIso8601String(), 'connected' => false,
+                    'last_uid' => $last, 'failing' => $failing, 'last_check_at' => now()->toIso8601String(), 'connected' => false,
                     'matched_total' => (int) ($state['matched_total'] ?? 0) + $matched,
                     'last_error' => mb_substr($error, 0, 250), 'last_error_at' => now()->toIso8601String(),
                 ]);

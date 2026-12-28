@@ -86,8 +86,13 @@ class UserController extends Controller
             ->with('success', 'Промените са запазени.');
     }
     
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
+        // Тук влиза само admin: щом не може да изтрие себе си, винаги остава поне един.
+        if ($user->is($request->user())) {
+            return redirect()->route('admin.users.index')->with('error', 'Не можете да изтриете собствения си акаунт.');
+        }
+
         $user->delete();
         
         return redirect()->route('admin.users.index')

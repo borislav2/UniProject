@@ -273,7 +273,8 @@ class OutreachMarketsTest extends TestCase
         $this->withHeader('User-Agent', 'Mozilla/5.0 (Windows NT 10.0) Chrome/120')->get($url)
             ->assertRedirect(route('en.site-check') . '?utm_source=outreach&utm_medium=email&utm_campaign=first-email');
 
-        $this->get(URL::signedRoute('outreach.unsubscribe', ['prospect' => $prospect->id]))->assertOk()->assertSee('You are unsubscribed')->assertDontSee('Отписахте се');
+        $this->get(URL::signedRoute('outreach.unsubscribe', ['prospect' => $prospect->id]))->assertOk()->assertSee('Stop our emails?')->assertDontSee('Отпишете');
+        $this->post(URL::signedRoute('outreach.unsubscribe', ['prospect' => $prospect->id]), ['confirm' => 1])->assertOk()->assertSee('You are unsubscribed')->assertDontSee('Отписахте се');
         $this->assertSame('unsubscribed', $prospect->fresh()->status);
     }
 

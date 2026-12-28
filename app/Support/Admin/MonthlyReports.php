@@ -88,7 +88,7 @@ class MonthlyReports
     {
         $lines = [];
         $pay = $project->paymentState();
-        $period = \Illuminate\Support\Carbon::createFromFormat('Y-m', $pay['period'])->locale('bg')->isoFormat('MMMM YYYY');
+        $period = \Illuminate\Support\Carbon::createFromFormat('!Y-m', $pay['period'])->locale('bg')->isoFormat('MMMM YYYY');
         $lines[] = match ($pay['state']) {
             'paid' => "Плащане за {$period}: платено.",
             'late' => "Плащане за {$period}: закъснява {$pay['days']} " . ($pay['days'] === 1 ? 'ден' : 'дни') . '.',
