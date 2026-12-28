@@ -74,8 +74,9 @@ return [
         'base_url' => env('MISTRAL_BASE_URL') ?: 'https://api.mistral.ai/v1',
     ],
 
-    // Публикуване на статиите от блога в страницата на фирмата в LinkedIn (tools/linkedin/README.md). Ключът изтича на 60 дни.
+    // Публикуване на статиите от блога в LinkedIn (tools/linkedin/README.md): от личен профил, ако има person_id, иначе от страницата на фирмата. Ключът изтича на 60 дни.
     'linkedin' => [
+        'person_id' => env('LINKEDIN_PERSON_ID'),
         'organization_id' => env('LINKEDIN_ORGANIZATION_ID'),
         'token' => env('LINKEDIN_ACCESS_TOKEN'),
         'token_expires' => env('LINKEDIN_TOKEN_EXPIRES'),
