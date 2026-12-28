@@ -43,12 +43,12 @@
 @elseif($paused = $li::paused())
     <div class="mb-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
         <strong>Публикуването в LinkedIn е спряно.</strong> Връзката вероятно трябва да се поднови. Питайте Борислав.
-        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">{{ $paused }}. Свържете страницата пак с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>.</p></details>
+        <details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">{{ $paused }}. Свържете LinkedIn пак с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>.</p></details>
     </div>
 @else
     @php($left = $li::daysLeft())
     <div class="mb-6 rounded-lg border {{ $left !== null && $left < 10 ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-green-200 bg-green-50 text-green-800' }} px-4 py-3 text-sm">
-        Свързано с LinkedIn страницата (организация {{ config('services.linkedin.organization_id') }}): новите статии излизат веднага, по-старите по една на ден (09:00–20:00).
+        {{ $li::personal() ? 'Свързано с личен профил в LinkedIn' : 'Свързано с LinkedIn страницата (организация ' . config('services.linkedin.organization_id') . ')' }}: новите статии излизат веднага, по-старите по една на ден (09:00–20:00).
         @if($left !== null)
             Ключът изтича след <strong>{{ $left }} {{ $left === 1 ? 'ден' : 'дни' }}</strong> ({{ $li::expiresOn()->format('d.m.Y') }})@if($left < 10): кажете на Борислав да го поднови@endif.
             @if($left < 10)<details class="mt-1"><summary class="cursor-pointer font-semibold">За този, който настройва сървъра</summary><p class="mt-1">Подновява се с <code class="rounded bg-white px-1">php artisan creatium:linkedin-connect</code>.</p></details>@endif
