@@ -409,6 +409,7 @@ class OutreachRepliesTest extends TestCase
 
         Carbon::setTestNow(now()->addDays(8));
         $this->assertTrue($p->refresh()->canFollowUp());
+        $this->assertNull(\App\Support\Outreach\FullAutopilot::followUpBlocked($p), 'Автопилотът също напомня след отсъствието.');
     }
 
     // ---------------------------------------------------------------- повторение, суха проба, грешки
@@ -476,6 +477,27 @@ class OutreachRepliesTest extends TestCase
         $this->run_();
         $this->assertSame([1, 2, 2], $this->inbox->bodyReads);
         $this->assertSame(2, ReplyReader::state()['1']['matched_total']);
+    }
+
+    public function test_a_message_that_always_fails_is_skipped_after_three_tries(): void
+    {
+        config(['services.telegram.bot_token' => 'tok', 'services.telegram.chat_id' => '1']);
+        Http::fake(['*' => Http::response(['ok' => true])]);
+        $this->prospect();
+        $other = $this->prospect(['email' => 'b@b-shop.bg', 'website' => 'https://b-shop.bg', 'company' => 'B']);
+        $this->inbox->add(1, 'ivan@salon-ivan.bg', 'Re', 'Счупено')->add(2, 'b@b-shop.bg', 'Re', 'Не ми пишете повече.');
+        $this->inbox->failBodyUid = 1;
+
+        $this->run_();
+        $this->run_();
+        $this->assertSame('sent', $other->fresh()->status);
+        Http::assertNothingSent();
+
+        $this->run_();
+        $this->assertSame('unsubscribed', $other->fresh()->status);
+        $this->assertSame(2, ReplyReader::state()['1']['last_uid']);
+        $this->assertSame([2], $this->inbox->seen, 'Прескоченото остава непрочетено в пощата.');
+        Http::assertSentCount(1);
     }
 
     public function test_connection_error_is_recorded_without_secrets_and_does_not_throw(): void

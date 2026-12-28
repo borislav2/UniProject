@@ -29,7 +29,7 @@ class Sender
      */
     public static function deliver(OutreachProspect $prospect, string $subject, array $data, int $userId): ?string
     {
-        return self::first($prospect, $subject, $data, $userId, false)['error'];
+        return self::once($prospect, fn () => self::first($prospect, $subject, $data, $userId, false))['error'];
     }
 
     /**
@@ -39,13 +39,27 @@ class Sender
      */
     public static function sendAuto(OutreachProspect $prospect, string $subject, array $data): array
     {
-        return self::first($prospect, $subject, $data, null, false, true);
+        return self::once($prospect, fn () => self::first($prospect, $subject, $data, null, false, true));
     }
 
     /** Пълен автопилот: напомняне без човек. @return array{status: string, error: ?string} */
     public static function followUpAuto(OutreachProspect $prospect): array
     {
-        return self::followUp($prospect, null, false, true);
+        return self::once($prospect, fn () => self::followUp($prospect, null, false, true));
+    }
+
+    /**
+     * Един бизнес, едно пращане: втори клик или автопилотът в същия момент не праща второ писмо, а след заключването се гледа актуалният запис.
+     *
+     * @return array{status: string, error: ?string}
+     */
+    private static function once(OutreachProspect $prospect, \Closure $send): array
+    {
+        return Cache::lock('outreach-letter:' . $prospect->id, 120)->get(function () use ($prospect, $send) {
+            $prospect->refresh();
+
+            return $send();
+        }) ?: self::fail('blocked', 'Писмото до този бизнес се изпраща в момента.');
     }
 
     /** Дали последното deliver() остави писмото на опашка (а не го изпрати). */
@@ -120,7 +134,7 @@ class Sender
     /** Едно напомняне до бизнес, който не е отговорил. Връща текста на грешката или null (както deliver, може да остане на опашка). */
     public static function deliverFollowUp(OutreachProspect $prospect, User $user): ?string
     {
-        return self::followUp($prospect, $user, false)['error'];
+        return self::once($prospect, fn () => self::followUp($prospect, $user, false))['error'];
     }
 
     /** @return array{status: string, error: ?string} */
@@ -284,10 +298,10 @@ class Sender
                 $auto = (bool) ($job['auto'] ?? false);
                 if (($job['kind'] ?? 'first') === 'followup') {
                     $user = User::find($job['user_id'] ?? 0);
-                    $outcome = $user || $auto ? self::followUp($prospect, $user, true, $auto) : self::fail('error', 'Няма потребител за напомнянето.');
+                    $outcome = $user || $auto ? self::once($prospect, fn () => self::followUp($prospect, $user, true, $auto)) : self::fail('error', 'Няма потребител за напомнянето.');
                 } else {
                     $uid = $job['user_id'] ?? $prospect->approved_by;
-                    $outcome = self::first($prospect, (string) ($job['subject'] ?? $prospect->draft_subject), (array) ($job['data'] ?? []), $uid === null ? null : (int) $uid, true, $auto);
+                    $outcome = self::once($prospect, fn () => self::first($prospect, (string) ($job['subject'] ?? $prospect->draft_subject), (array) ($job['data'] ?? []), $uid === null ? null : (int) $uid, true, $auto));
                 }
 
                 if ($outcome['status'] === 'sent') {

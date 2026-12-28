@@ -589,7 +589,7 @@ class FullAutopilotTest extends TestCase
     public function test_the_follow_up_is_not_sent_after_a_reply_or_for_human_letters_or_when_off(): void
     {
         $replied = $this->sentByAuto(['replied_at' => now()->subDay(), 'reply_kind' => 'question']);
-        $kind = $this->sentByAuto(['reply_kind' => 'out_of_office', 'replied_at' => now()->subDay()]);
+        $kind = $this->sentByAuto(['reply_kind' => 'out_of_office', 'replied_at' => now()->subDay(), 'followup_not_before' => now()->addDays(6)]); // „Отсъствам“ отлага, не спира
         $human = $this->sentByAuto(['approved_auto' => false]);
         $later = $this->sentByAuto(['followup_not_before' => now()->addDays(3)]);
 

@@ -51,7 +51,7 @@
             <tbody>
                 @foreach($months as $m => $cells)
                     <tr>
-                        <td><b>{{ \Illuminate\Support\Str::ucfirst(\Illuminate\Support\Carbon::createFromFormat('Y-m', $m)->locale('bg')->translatedFormat('F Y')) }}</b></td>
+                        <td><b>{{ \Illuminate\Support\Str::ucfirst(\Illuminate\Support\Carbon::createFromFormat('!Y-m', $m)->locale('bg')->translatedFormat('F Y')) }}</b></td>
                         @foreach($assistants as $a)
                             @php $c = $cells[$a] ?? null; $rate = $c ? $c[1] / $c[0] : null; @endphp
                             <td class="sx-cell {{ $c === null ? 'none' : ($rate >= .5 ? 'high' : ($rate > 0 ? 'mid' : 'low')) }}">@if($c){{ round($rate * 100) }}% <small>({{ $c[1] }} от {{ $c[0] }})</small>@else·@endif</td>

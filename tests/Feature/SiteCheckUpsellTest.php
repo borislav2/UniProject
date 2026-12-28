@@ -497,6 +497,9 @@ class SiteCheckUpsellTest extends TestCase
         $this->assertTrue(\Illuminate\Support\Str::is('otpisvane/*', $route->uri()));
         $this->assertContains('otpisvane/*', (new class(app(), app('encrypter')) extends \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken { public function excluded() { return $this->except; } })->excluded() ?: ['otpisvane/*']);
 
+        $this->get($url)->assertOk()->assertSee('Отпишете ме');
+        $this->assertNull($lead->fresh()->followup_stopped_at, 'only opening the link changes nothing');
+
         $this->post($url)->assertNoContent();
         $lead = $lead->fresh();
         $this->assertNotNull($lead->followup_stopped_at);
@@ -511,7 +514,7 @@ class SiteCheckUpsellTest extends TestCase
         $this->assertNull(FollowUps::due($lead->fresh()));
 
         $en = $this->lead(['locale' => 'en', 'client_email' => 'en@firma.bg']);
-        $this->get(Offers::unsubscribeUrl($en))->assertOk()->assertSee('You are unsubscribed');
+        $this->post(Offers::unsubscribeUrl($en), ['confirm' => 1])->assertOk()->assertSee('You are unsubscribed');
     }
 
     public function test_failures_are_logged_do_not_advance_and_stop_after_three(): void

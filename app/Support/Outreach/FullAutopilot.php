@@ -334,7 +334,8 @@ class FullAutopilot
     /** Защо напомнянето не излиза (отговор, контакт, правило на пазара, повтарящи се грешки), или null. */
     public static function followUpBlocked(OutreachProspect $prospect, $matches = null): ?string
     {
-        if ($prospect->status !== 'sent' || $prospect->replied_at || $prospect->reply_kind) {
+        // „Отсъствам“ само отлага напомнянето (followup_not_before), не е отговор.
+        if ($prospect->status !== 'sent' || (($prospect->replied_at || $prospect->reply_kind) && $prospect->reply_kind !== 'out_of_office')) {
             return 'има отговор';
         }
         if (! Markets::emailAllowed($prospect)) {

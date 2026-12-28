@@ -165,7 +165,11 @@ class OutreachTest extends TestCase
         $url = URL::signedRoute('outreach.unsubscribe', ['prospect' => $prospect->id]);
 
         $this->get('/otpisvane/' . $prospect->id)->assertForbidden();
-        $this->get($url)->assertOk()->assertSee('Отписахте се')->assertSee('office@lozata.bg');
+        // Защитна програма, която само отваря линка, не отписва никого.
+        $this->get($url)->assertOk()->assertSee('Отпишете ме')->assertSee('office@lozata.bg')->assertDontSee('Отписахте се');
+        $this->assertNotSame('unsubscribed', $prospect->fresh()->status);
+        $this->assertFalse(OutreachSuppression::where('email', 'office@lozata.bg')->exists());
+        $this->post($url, ['confirm' => 1])->assertOk()->assertSee('Отписахте се')->assertSee('office@lozata.bg');
         $this->assertSame('unsubscribed', $prospect->fresh()->status);
         $this->assertTrue(OutreachSuppression::where('email', 'office@lozata.bg')->exists());
 

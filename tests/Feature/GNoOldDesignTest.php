@@ -188,7 +188,7 @@ class GNoOldDesignTest extends TestCase
     {
         foreach (['bg' => 'Отписахте се', 'en' => 'You are unsubscribed'] as $language => $heading) {
             $prospect = new OutreachProspect(['email' => 'info@example.bg', 'language' => $language, 'country' => $language === 'en' ? 'gb' : 'bg']);
-            $html = view('outreach-unsubscribed', ['prospect' => $prospect])->render();
+            $html = view('outreach-unsubscribed', ['prospect' => $prospect, 'done' => true])->render();
             $this->assertStringContainsString($heading, $html);
             $this->assertStringContainsString('class="design-g"', $html);
             $this->assertStringContainsString('info@example.bg', $html);
