@@ -158,3 +158,11 @@ python tools/social/spam-clip/voices.py <папка с модела> <гласо
 python tools/social/spam-clip/audio.py <гласове> <папка>
 PLAYWRIGHT_MODULE=<път до playwright/index.mjs> node tools/social/spam-clip/render.mjs <папка> kreo-spam.mp4
 ```
+
+**Баба и роботът** (34 секунди) и **Анонимни сайтове** (27 секунди), 29.12.2026. Правило след мнението на собствениците за първия клип: случката е смешна сама по себе си и не прилича на реклама, Creatium Lab идва чак в последните секунди. Кодът е в `tools/social/shorts`: `stage.js` е общата основа (светлина, Крео, лица, надписи), всеки клип е един файл (`baba.js`, `anon.js`), `audio.py` държи репликите и паузите. Нов клип е нов файл със сцена, нов списък в `LINES` и гласове от `voices.py`.
+
+```bash
+python tools/social/shorts/voices.py <папка с модела> <гласове>
+python tools/social/shorts/audio.py baba <гласове> <папка>
+PLAYWRIGHT_MODULE=<път до playwright/index.mjs> node tools/social/spam-clip/render.mjs <папка> kreo-baba.mp4
+```

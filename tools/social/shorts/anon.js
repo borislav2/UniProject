@@ -1,5 +1,5 @@
 // „Анонимни сайтове“: a support group for abandoned websites. The advert is only the last three seconds, and the slow site ends it.
-import { T, RoundedBoxGeometry, gloss, clamp, lerp, HOT, INK, TL, L, ev, S, key, sky, std, mesh, box, ball, rod, V, bump, ease, blink, tex, label, picture, speak, aim, limb, glove, face, pose, kreo, words, hook, subtitles, run } from './stage.js';
+import { T, RoundedBoxGeometry, gloss, clamp, lerp, HOT, INK, TL, L, ev, S, key, sky, std, mesh, box, ball, rod, V, bump, ease, blink, tex, label, picture, speak, aim, limb, glove, face, pose, kreo, words, subtitles, run } from './stage.js';
 
 // ---- the room ----
 const room = new T.Group(); S.add(room);
@@ -67,7 +67,7 @@ function frame(t) {
     // Kreo, last row
     K.visible = reveal; const up = ease(t, ev.hand, ev.hand + 0.9) * (1 - ease(t, L.ak1.start - 0.15, L.ak1.start + 0.2)); K.userData.set(t, { x: 0, z: -1.9, talk, look: t < ev.hand ? [Math.sin(t * 5) > 0 ? 0.9 : -0.9, 0] : [0, 0], r: [0, 0, 0.25 + 2.5 * up], l: [-0.75, 0, -0.25], head: [0, 0, -0.08 * up], blink: t < ev.hand }); K.userData.arms.r.scale.y = 1 + 1.2 * up; K.userData.hands.r.scale.y = 1 / (1 + 1.2 * up); // the arm grows over the heads
 
-    if (t < L.ah1.start - 0.12) aim(0, 1.05, lerp(5.9, 5.3, ease(t, 0, L.as1.end)), 0, 0.62, 0.35);
+    if (t < L.ah1.start - 0.12) aim(0, 1.15, lerp(6.1, 5.6, ease(t, 0, L.as1.end)), 0, 0.98, 0.35);
     else if (t < ev.load) { wide(0.3 * ease(t, L.ah1.start, ev.load)); }
     else if (t < L.as2.start - 0.12) { const x = slow.position.x; old.visible = false; aim(x - 0.9, 1.15, lerp(2.75, 2.6, t - ev.load), x, 0.88, -1.1); }
     else if (t < L.as3.start - 0.1) aim(0, 0.95, lerp(5.0, 4.6, ease(t, L.as2.start, L.as2.end)), 0, 0.6, 0.35);
@@ -82,7 +82,6 @@ function frame(t) {
 }
 const TONE = { old: '#ffe14d', all: '#ffffff', host: '#ff8a5f', slow: '#8fd3ff', kreo: '#ff8a5f' };
 run(frame, (t) => {
-    if (t < L.as1.end + 0.1) hook(['Сбирка на', 'изоставените сайтове']);
     if (t >= ev.load && t < L.as2.start - 0.12) words(['Зарежда' + '.'.repeat(1 + (Math.floor((t - ev.load) * 4) % 3))], 1290, 96, '#8fd3ff');
     subtitles(t, TONE);
     if (t > END && t < L.al1.start - 0.1) { const k = 0.86 + 0.14 * bump(t, END, 0.28); words(['Не оставяйте', 'сайта си сам.'], 1290, 92, '#fff', k); words(['creatiumlab.com'], 1450, 56, '#ff8a5f', k); }

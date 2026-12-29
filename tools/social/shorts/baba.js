@@ -95,7 +95,7 @@ function frame(t) {
             hat.position.y = 0.23 + (1 - f * f) * 1.6; hat.scale.set(1 + 0.12 * sq, 1 - 0.22 * sq, 1 + 0.12 * sq); aim(0, 1.5, lerp(5.6, 4.6, a), 0, 1.36, 1.25);
         }
     } else {
-        hat.position.y = 0.23; hat.scale.setScalar(1); key.position.set(37.6, 4.4, 5.2); key.target.position.set(40, 0.7, 0); const stare = t > L.bk6.end + 0.05 && t < ev.bite, bite = ease(t, ev.bite - 0.22, ev.bite), after = t > ev.bite;
+        hat.position.y = 0.23; hat.scale.setScalar(1); key.position.set(37.6, 4.4, 5.2); key.target.position.set(40, 0.7, 0); const stare = t > L.bk6.end + 0.05 && t < ev.bite - 0.32, bite = ease(t, ev.bite - 0.22, ev.bite), after = t > ev.bite;
         const close = t >= L.bk6.start - 0.12 && t < L.bk6.end + 0.05, pop = after ? Math.abs(Math.sin((t - ev.bite) * 11)) * Math.exp(-(t - ev.bite) * 0.9) : 0, dance = t < L.bb6.start ? Math.sin(t * 13) : 0;
         K.userData.set(t, { x: 40.52, z: -0.1, talk: after ? 0.55 * pop : talk, eyes: after && t > ev.bite + 0.55 ? 'arc' : 'dot', turn: after || close ? 0 : -0.25, y: 0.05 + 0.02 * Math.abs(dance), look: stare ? [-0.9, 0] : close ? [0, 0] : [-0.7, 0], head: [after ? 0.06 * pop : 0, stare || (t > ev.bite - 0.3 && t < ev.bite + 0.3) ? -0.3 : 0, close ? 0 : 0.05 * dance], l: [-0.7, 0, -0.3], r: [-0.7, 0, 0.3], blink: !stare });
         const reach = lerp(ease(t, L.bb6.start - 0.1, L.bb6.start + 0.12) * 0.55, 1, bite) * (1 - ease(t, ev.bite + 0.15, ev.bite + 0.5)), hr = [lerp(0.4, 0.86, reach), lerp(0.82, 0.98, reach), lerp(0.5, 0.5, reach)];
