@@ -19,7 +19,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 async function open() {
     const page = await browser.newPage();
     page.on('pageerror', (e) => console.error('page error', e.message)); page.on('console', (m) => m.type() === 'error' && console.error(m.text()));
-    await page.goto(`http://127.0.0.1:${server.address().port}/tools/social/spam-clip/scene.html`); await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
+    await page.goto(`http://127.0.0.1:${server.address().port}/tools/social/${tl.clip ? 'shorts/index' : 'spam-clip/scene'}.html`); await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
     return page;
 }
 const shot = async (page, n) => Buffer.from((await page.evaluate((k) => window.shot(k), n)).split(',')[1], 'base64');
