@@ -154,6 +154,8 @@
     @stack('head')
 </head>
 <body class="bg-white text-gray-900 antialiased dark:bg-ink-950 dark:text-gray-100">
+{{-- Cloudflare would replace our email with a /cdn-cgi/ link that is a 404 for search engines and AI assistants. --}}
+<!--email_off-->
 @if($g)<a class="g-skip" href="#main">{{ __('Към съдържанието') }}</a>@endif
     @if(config('creatium.gtm_id'))
         <!-- Google Tag Manager (noscript) -->
@@ -441,5 +443,6 @@
             sync();
         })();
     </script>
+<!--/email_off-->
 </body>
 </html>

@@ -1,0 +1,319 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Geo; font-weight: 800; src: url(/node_modules/@fontsource/geologica/files/geologica-cyrillic-800-normal.woff2); unicode-range: U+0400-04FF; }
+@font-face { font-family: Geo; font-weight: 800; src: url(/node_modules/@fontsource/geologica/files/geologica-latin-800-normal.woff2); unicode-range: U+0000-00FF; }
+body { margin: 0; background: #000 }
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/examples/jsm/":"/node_modules/three/examples/jsm/"}}</script>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="module">
+// „Писмото, което никой не отвори“: every frame is a function of the time only, so frames can be rendered in parallel (render.mjs).
+import * as T from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { makeRobot, gloss, radialTexture } from '/resources/js/kreo/robot.js';
+import { block, drum, slab, clamp, lerp, smooth, HOT, INK } from '/resources/js/kreo/kit.js';
+
+const W = 1080, H = 1920;
+const TL = await (await fetch('/__timeline.json')).json();
+await Promise.all([document.fonts.load('800 60px Geo', 'Абв'), document.fonts.load('800 60px Geo', 'abc!')]);
+const L = Object.fromEntries(TL.lines.map((l) => [l.id, l])), ev = TL.ev;
+const out = document.getElementById('out').getContext('2d');
+const gl = document.createElement('canvas');
+const R = new T.WebGLRenderer({ canvas: gl, antialias: true, preserveDrawingBuffer: true });
+R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+const S = new T.Scene(), cam = new T.PerspectiveCamera(30, W / H, 0.1, 60);
+S.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
+S.environmentIntensity = 0.55;
+const key = new T.DirectionalLight('#fff3e6', 2.4); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02; key.shadow.radius = 5;
+Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3.4, bottom: -1.2, near: 0.5, far: 14 });
+S.add(key, key.target, new T.HemisphereLight('#cfd8ff', '#3a2a24', 0.5));
+const std = (color, roughness = 0.6, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness });
+const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
+const bump = (t, a, d = 0.35) => { const k = (t - a) / d; return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2; }; // pops in with an overshoot
+const ease = (t, a, b) => smooth((t - a) / (b - a));
+const noise = (t, s) => Math.sin(t * 2.1 + s) * 0.5 + Math.sin(t * 3.7 + s * 2.3) * 0.3 + Math.sin(t * 7.3 + s * 5.1) * 0.2;
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
+const label = (x, text, px, cx, cy, max, color) => { x.font = `800 ${px}px Geo`; const k = Math.min(1, max / x.measureText(text).width); x.font = `800 ${px * k}px Geo`; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cx, cy); };
+
+// ---- the cell ----
+const cell = new T.Group(); S.add(cell);
+const bricks = tex(1024, 1024, (x) => {
+    x.fillStyle = '#252a36'; x.fillRect(0, 0, 1024, 1024);
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let r = 0; r < 12; r++) for (let c = -1; c < 7; c++) { const v = rnd(); x.fillStyle = `rgb(${62 + v * 22},${70 + v * 22},${90 + v * 24})`; x.beginPath(); x.roundRect(c * 170 + (r % 2) * 85 + 5, r * 85.3 + 5, 160, 75, 9); x.fill(); }
+});
+bricks.wrapS = bricks.wrapT = T.RepeatWrapping;
+const brick = (rx, ry) => { const t = bricks.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return new T.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 2, roughness: 0.85 }); };
+const DX = 0.4, DW = 1.15, DH = 2.15, BZ = -1.7; // the door in the back wall
+cell.add(mesh(new T.BoxGeometry(3, 5, 0.2), brick(1.5, 2.5), DX - DW / 2 - 1.5, 2.5, BZ), mesh(new T.BoxGeometry(3, 5, 0.2), brick(1.5, 2.5), DX + DW / 2 + 1.5, 2.5, BZ), mesh(new T.BoxGeometry(DW, 5 - DH, 0.2), brick(0.58, 1.42), DX, DH + (5 - DH) / 2, BZ));
+cell.add(mesh(new T.BoxGeometry(0.2, 5, 6), brick(3, 2.5), -2.1, 2.5, 1), mesh(new T.BoxGeometry(0.2, 5, 6), brick(3, 2.5), 2.6, 2.5, 1));
+const floor = mesh(new T.PlaneGeometry(12, 14), std('#4a4f5e', 0.55)); floor.rotation.x = -Math.PI / 2; cell.add(floor);
+const door = new T.Group(); door.position.set(DX - DW / 2, 0, BZ); cell.add(door);
+door.add(mesh(new RoundedBoxGeometry(DW, DH, 0.1, 3, 0.02), std('#6b7384', 0.35, 0.6), DW / 2, DH / 2, 0));
+door.add(mesh(new RoundedBoxGeometry(0.5, 0.16, 0.12, 3, 0.03), std('#1b1e26', 0.5), DW / 2, 1.6, 0.02), mesh(new T.SphereGeometry(0.055, 20, 16), std('#c9ccd4', 0.2, 0.9), DW - 0.14, 1.02, 0.08));
+for (const y of [0.35, 1.25, 1.95]) for (const x of [0.12, DW - 0.12]) door.add(mesh(new T.SphereGeometry(0.025, 12, 10), std('#aab0bd', 0.3, 0.8), x, y, 0.055));
+const beyond = new T.Mesh(new T.PlaneGeometry(4, 5), new T.MeshBasicMaterial({ color: '#fff1dc', toneMapped: false })); beyond.position.set(DX, 1.5, BZ - 1.2); cell.add(beyond);
+const spill = new T.SpotLight('#ffe2bd', 0, 9, 0.6, 0.6, 1.2); spill.position.set(DX, 2.3, BZ - 0.7); spill.target.position.set(DX, 0, 1.6); cell.add(spill, spill.target);
+// the neon sign and the tally on the wall
+const sign = new T.Mesh(new T.PlaneGeometry(1.5, 0.5), new T.MeshBasicMaterial({ transparent: true, toneMapped: false, map: tex(900, 300, (x) => { x.shadowColor = '#ff5a33'; x.shadowBlur = 46; for (let i = 0; i < 3; i++) label(x, 'СПАМ', 190, 450, 158, 820, '#ff7a52'); x.shadowBlur = 0; label(x, 'СПАМ', 190, 450, 158, 820, '#fff0ea'); }) }));
+sign.position.set(DX, 2.72, BZ + 0.13); cell.add(sign);
+const neon = new T.PointLight('#ff5a33', 5, 5, 1.6); neon.position.set(DX, 2.7, BZ + 0.7); cell.add(neon);
+const tally = new T.Mesh(new T.PlaneGeometry(0.9, 0.5), new T.MeshBasicMaterial({ transparent: true, opacity: 0.6, map: tex(450, 250, (x) => { x.strokeStyle = '#d5d9e2'; x.lineWidth = 7; x.lineCap = 'round'; for (let r = 0; r < 2; r++) for (let g = 0; g < 3; g++) { for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(30 + g * 145 + i * 24, 25 + r * 110); x.lineTo(26 + g * 145 + i * 24, 100 + r * 110); x.stroke(); } x.beginPath(); x.moveTo(15 + g * 145, 85 + r * 110); x.lineTo(118 + g * 145, 40 + r * 110); x.stroke(); } }) }));
+tally.position.set(-1.0, 1.75, BZ + 0.12); cell.add(tally);
+// the front bars; `gate` slides away
+const BAR = 1.25, gate = new T.Group(); cell.add(gate);
+const steel = std('#8d95a5', 0.28, 0.85);
+for (let i = -4; i <= 5; i++) gate.add(mesh(new T.CylinderGeometry(0.035, 0.035, 4, 20), steel, i * 0.56 - 0.02, 2, BAR));
+for (const y of [0.16, 2.35]) gate.add(mesh(new T.BoxGeometry(6, 0.09, 0.05), steel, 0.3, y, BAR));
+
+// ---- heroes ----
+const skin = std('#ffffff', 0.5);
+function limb(color) { // an arm or a leg that is bent between two points
+    const m = mesh(new T.BufferGeometry(), std(color, 0.5));
+    m.userData.to = (a, b, bend, r = 0.034) => { m.geometry.dispose(); const mid = a.clone().lerp(b, 0.5).add(bend); m.geometry = new T.TubeGeometry(new T.QuadraticBezierCurve3(a, mid, b), 18, r, 10); };
+    return m;
+}
+function glove() {
+    const g = new T.Group(); const p = mesh(new T.SphereGeometry(0.075, 22, 18), skin); p.scale.set(1, 1, 0.7); g.add(p);
+    for (let i = -1; i <= 1; i++) { const f = mesh(new T.CapsuleGeometry(0.026, 0.06, 6, 12), skin, i * 0.046, 0.075, 0.02); f.rotation.z = -i * 0.18; g.add(f); }
+    const th = mesh(new T.CapsuleGeometry(0.025, 0.04, 6, 12), skin, 0.085, 0.005, 0.02); th.rotation.z = -1; g.add(th);
+    return g;
+}
+function letter({ paper, line, stripes, lid, crown, limbs }) {
+    const g = new T.Group(), b = new T.Group(); g.add(b); b.position.y = 0.78;
+    const bw = 0.98, bh = 0.7;
+    const front = tex(980, 700, (x, w, h) => {
+        x.fillStyle = paper; x.fillRect(0, 0, w, h);
+        if (stripes) { x.save(); x.beginPath(); x.rect(0, 0, w, h); x.rect(30, 30, w - 60, h - 60); x.clip('evenodd'); for (let i = -20; i < 40; i++) { x.fillStyle = stripes[((i % 2) + 2) % 2]; x.beginPath(); x.moveTo(i * 62, 0); x.lineTo(i * 62 + 34, 0); x.lineTo(i * 62 + 34 - h, h); x.lineTo(i * 62 - h, h); x.fill(); } x.restore(); }
+        x.strokeStyle = line; x.lineWidth = 9; x.lineJoin = x.lineCap = 'round';
+        x.beginPath(); x.moveTo(34, 34); x.lineTo(w / 2, h * 0.6); x.lineTo(w - 34, 34); x.stroke();
+        x.globalAlpha = 0.5; x.beginPath(); x.moveTo(34, h - 34); x.lineTo(w * 0.36, h * 0.46); x.moveTo(w - 34, h - 34); x.lineTo(w * 0.64, h * 0.46); x.stroke();
+    });
+    b.add(mesh(new RoundedBoxGeometry(bw, bh, 0.17, 6, 0.06), std(paper, 0.55)));
+    const f = new T.Mesh(new T.PlaneGeometry(bw - 0.07, bh - 0.07), new T.MeshStandardMaterial({ map: front, roughness: 0.6 })); f.position.z = 0.0865; f.receiveShadow = true; b.add(f);
+    const eyes = [], brows = [];
+    for (const s of [-1, 1]) {
+        const e = new T.Group(); e.position.set(s * 0.165, 0.12, 0.09); b.add(e);
+        const white = mesh(new T.SphereGeometry(0.135, 32, 24), gloss('#ffffff', 0.12)); white.scale.set(1, 1.12, 0.55); e.add(white);
+        const pupil = new T.Group(); const pm = new T.Mesh(new T.SphereGeometry(0.066, 24, 18), gloss('#0b0c10', 0.05)); pm.scale.z = 0.4;
+        const hi = new T.Mesh(new T.SphereGeometry(0.02, 12, 10), new T.MeshBasicMaterial({ color: '#fff', toneMapped: false })); hi.position.set(0.024, 0.03, 0.022); pupil.add(pm, hi); e.add(pupil);
+        const lidUp = mesh(new T.SphereGeometry(0.146, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), std(lid, 0.5)); lidUp.scale.set(1, 1.12, 0.6); e.add(lidUp);
+        const lidLow = mesh(new T.SphereGeometry(0.143, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), std(lid, 0.5)); lidLow.scale.set(1, 1.12, 0.6); e.add(lidLow);
+        const br = mesh(new T.CapsuleGeometry(0.022, 0.15, 8, 14), std('#1b1d24', 0.6), s * 0.17, 0.32, 0.12); br.rotation.z = Math.PI / 2; b.add(br);
+        eyes.push({ pupil, lidUp, lidLow }); brows.push(br);
+    }
+    const mouth = new T.Group(); mouth.position.set(0, -0.155, 0.095); b.add(mouth);
+    const hole = new T.Mesh(new T.SphereGeometry(0.1, 32, 22), std('#3a0d10', 0.7)); mouth.add(hole);
+    const tongue = new T.Mesh(new T.SphereGeometry(0.06, 24, 16), gloss('#e2574c', 0.3)); mouth.add(tongue);
+    const lip = new T.Mesh(new T.TorusGeometry(0.08, 0.013, 10, 30, Math.PI), std('#22242c', 0.6)); mouth.add(lip);
+    if (crown) {
+        const gold = new T.MeshPhysicalMaterial({ color: '#ffc02e', metalness: 0.75, roughness: 0.22, clearcoat: 1 });
+        const c = new T.Group(); c.position.set(0.2, 0.4, 0); c.rotation.z = -0.2; b.add(c); g.userData.crown = c;
+        c.add(mesh(new T.CylinderGeometry(0.17, 0.155, 0.1, 40), gold, 0, 0.02, 0));
+        for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; const p = mesh(new T.ConeGeometry(0.062, 0.17, 14), gold, Math.sin(a) * 0.13, 0.14, Math.cos(a) * 0.13); c.add(p, mesh(new T.SphereGeometry(0.026, 14, 12), gloss(i % 2 ? HOT : '#ffffff', 0.1), Math.sin(a) * 0.13, 0.235, Math.cos(a) * 0.13)); }
+        for (const s of [-1, 1]) { const cv = new T.CatmullRomCurve3([[0, 0, 0], [0.09, -0.035, 0.01], [0.17, -0.01, 0], [0.205, 0.055, 0], [0.165, 0.075, 0]].map(([x, y, z]) => new T.Vector3(s * x, y, z))); const m = mesh(new T.TubeGeometry(cv, 30, 0.021, 10), std('#1b1d24', 0.5), 0, -0.075, 0.125); b.add(m); }
+    }
+    const sweat = new T.Mesh(new T.SphereGeometry(0.03, 16, 14), gloss('#8fd3ff', 0.05)); sweat.scale.set(0.8, 1.3, 0.6); b.add(sweat);
+    const arm = { l: limb(limbs), r: limb(limbs) }, leg = { l: limb(limbs), r: limb(limbs) }, hands = { l: glove(), r: glove() }, feet = {};
+    for (const s of ['l', 'r']) { feet[s] = mesh(new T.SphereGeometry(0.1, 24, 18), gloss('#1b1d24', 0.3)); feet[s].scale.set(0.85, 0.55, 1.35); g.add(arm[s], leg[s], hands[s], feet[s]); }
+    hands.l.scale.x = -1;
+    const V = (x, y, z) => new T.Vector3(x, y, z);
+    // pose: every value has a default, so a shot only names what is different
+    g.userData.pose = (p) => {
+        const q = { y: 0, tilt: 0, turn: 0, lean: 0, squash: 0, look: [0, 0], lids: 0, low: 0, brow: 0, browY: 0, open: 0, mood: 1, sweat: 0, hl: [-0.66, 0.5, 0.16], hr: [0.66, 0.5, 0.16], rl: 0, rr: 0, step: 0, ...p };
+        b.position.y = 0.78 + q.y; b.rotation.set(q.lean, q.turn, q.tilt); b.scale.set(1 + q.squash * 0.5, 1 - q.squash, 1);
+        eyes.forEach((e) => { e.pupil.position.set(q.look[0] * 0.062, q.look[1] * 0.07, 0.062 - 0.014 * Math.hypot(...q.look)); const c = clamp(q.lids); e.lidUp.rotation.x = lerp(-1.35, 0.72, c); e.lidUp.visible = c > 0.3; e.lidLow.rotation.x = Math.PI + lerp(1.35, -0.1, clamp(q.low)); e.lidLow.visible = q.low > 0.02; });
+        brows.forEach((br, i) => { const s = i ? 1 : -1; br.rotation.z = Math.PI / 2 + s * q.brow; br.position.y = 0.315 + q.browY; });
+        const o = clamp(q.open); hole.visible = tongue.visible = o > 0.07; lip.visible = !hole.visible;
+        hole.scale.set(1.0 - o * 0.12, 0.18 + o * 0.95, 0.32); tongue.position.set(0, -0.055 * o, 0.012); tongue.scale.set(1, 0.18 + o * 0.6, 0.34);
+        lip.rotation.z = q.mood > 0 ? Math.PI : 0; lip.position.y = q.mood > 0 ? 0.03 : -0.05; lip.scale.y = Math.max(0.12, Math.abs(q.mood) * 0.7);
+        sweat.visible = q.sweat > 0; sweat.position.set(0.42, 0.3 - 0.3 * (q.sweat % 1), 0.1);
+        g.updateMatrixWorld(true); b.updateMatrixWorld(true);
+        const loc = (x, y, z) => g.worldToLocal(b.localToWorld(V(x, y, z)));
+        for (const [s, sx, h, r] of [['l', -1, q.hl, q.rl], ['r', 1, q.hr, q.rr]]) {
+            const hv = V(...h); hands[s].position.copy(hv); hands[s].rotation.z = r;
+            arm[s].userData.to(loc(sx * 0.47, -0.08, 0), hv, V(sx * 0.12, -0.12, 0.02));
+            const fy = 0.055 + Math.max(0, Math.sin(q.step + (sx > 0 ? Math.PI : 0))) * 0.16; feet[s].position.set(sx * 0.2, fy + (q.air || 0), 0.05);
+            leg[s].userData.to(loc(sx * 0.2, -0.33, 0), V(sx * 0.2, fy + 0.03 + (q.air || 0), 0), V(sx * 0.03, 0, 0.03), 0.038);
+        }
+    };
+    return g;
+}
+const hero = letter({ paper: '#fbfaf6', line: '#c3c7d0', stripes: ['#E8431B', '#fbfaf6'], lid: '#e6e3da', limbs: '#e9e6de' }); S.add(hero);
+const prince = letter({ paper: '#ecd9a6', line: '#b79a55', stripes: ['#7d2948', '#2e4a7a'], lid: '#d8bf82', crown: true, limbs: '#d8bf82' }); cell.add(prince);
+// a pill, the third prisoner; it only sleeps and peeks
+const pill = new T.Group(); cell.add(pill);
+{ const a = mesh(new T.CapsuleGeometry(0.17, 0.02, 14, 32), gloss('#ffffff', 0.15), 0, 0.42, 0), c = mesh(new T.CylinderGeometry(0.172, 0.172, 0.22, 36), gloss('#59b38a', 0.2), 0, 0.27, 0), d = mesh(new T.SphereGeometry(0.172, 32, 20), gloss('#59b38a', 0.2), 0, 0.18, 0); pill.add(a, c, d);
+  pill.userData.eyes = [-1, 1].map((s) => { const e = new T.Mesh(new T.SphereGeometry(0.035, 18, 14), gloss('#0b0c10', 0.05)); e.position.set(s * 0.065, 0.45, 0.16); pill.add(e); return e; }); }
+// the name plate of the arrested letter, with three real exclamation marks
+const plate = new T.Group(); hero.add(plate);
+const plateTex = (rows) => tex(1000, 380, (x) => { x.fillStyle = INK; x.fillRect(0, 0, 1000, 380); x.strokeStyle = '#fff'; x.lineWidth = 10; x.strokeRect(22, 22, 956, 336); rows.forEach(([s, px, y, cx, max]) => label(x, s, px, cx, y, max, '#fff')); });
+const texA = plateTex([['СУПЕР', 150, 118, 380, 640], ['ОФЕРТА', 150, 266, 380, 640]]), texB = plateTex([['Офертата,', 140, 118, 500, 880], ['която поискахте', 140, 262, 500, 880]]);
+const pf = new T.Mesh(new T.PlaneGeometry(1.06, 0.403), new T.MeshBasicMaterial({ map: texA, toneMapped: false })); pf.position.z = 0.026;
+plate.add(mesh(new RoundedBoxGeometry(1.09, 0.433, 0.05, 4, 0.02), std(INK, 0.4)), pf);
+const bangs = [0, 1, 2].map((i) => { const g = new T.Group(); const m = gloss(HOT, 0.2); const top = mesh(new T.CylinderGeometry(0.034, 0.02, 0.17, 20), m, 0, 0.045, 0); g.add(top, mesh(new T.SphereGeometry(0.034, 18, 14), m, 0, 0.13, 0), mesh(new T.SphereGeometry(0.03, 18, 14), m, 0, -0.095, 0)); g.userData.home = new T.Vector3(0.3 + i * 0.088, -0.01, 0.06); plate.add(g); return g; });
+// Kreo, the lawyer
+const kreo = makeRobot({ mood: 'happy' }); cell.add(kreo);
+const KU = kreo.userData, talk = new T.Mesh(new RoundedBoxGeometry(0.16, 0.03, 0.02, 4, 0.01), new T.MeshBasicMaterial({ color: '#FF7A52', toneMapped: false })); talk.position.set(0, -0.1, 0.3); KU.head.add(talk);
+{ const tie = new T.Group(); const k = mesh(new RoundedBoxGeometry(0.07, 0.06, 0.04, 3, 0.012), std(INK, 0.4), 0, 0.7, 0.24); const s = new T.Shape(); s.moveTo(-0.025, 0); s.lineTo(0.025, 0); s.lineTo(0.055, -0.22); s.lineTo(0, -0.29); s.lineTo(-0.055, -0.22); const d = mesh(new T.ExtrudeGeometry(s, { depth: 0.02, bevelSize: 0.006, bevelThickness: 0.006 }), std(INK, 0.4), 0, 0.68, 0.262); d.rotation.x = -0.12; tie.add(k, d); kreo.add(tie); }
+const bag = new T.Group(); bag.add(block(0.42, 0.28, 0.12, '#7a4a2b', 0.03), block(0.43, 0.03, 0.125, '#5c3620', 0.01), mesh(new T.TorusGeometry(0.06, 0.014, 10, 24, Math.PI), std('#3b2416', 0.5), 0, 0.14, 0)); bag.children[2].castShadow = true;
+bag.position.set(0, -0.56, 0.02); KU.arms.l.add(bag);
+
+// ---- the inbox: another bright set ----
+const inbox = new T.Group(); inbox.position.x = 40; S.add(inbox);
+const wall = new T.Mesh(new T.PlaneGeometry(14, 14), new T.MeshBasicMaterial({ toneMapped: false, map: tex(64, 1024, (x) => { const g = x.createLinearGradient(0, 0, 0, 1024); g.addColorStop(0, '#ff8a5c'); g.addColorStop(1, '#ffd9b8'); x.fillStyle = g; x.fillRect(0, 0, 64, 1024); }) })); wall.position.set(0, 1.2, -2.5); inbox.add(wall);
+const ph = new T.Group(); ph.position.set(0, 1.25, 0); inbox.add(ph);
+ph.add(mesh(new RoundedBoxGeometry(1.75, 3.1, 0.16, 8, 0.075), gloss('#15171D', 0.2)));
+const scr = new T.Mesh(new T.PlaneGeometry(1.6, 2.94), new T.MeshBasicMaterial({ toneMapped: false, map: tex(800, 1470, (x) => {
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 800, 1470); x.fillStyle = INK; x.beginPath(); x.roundRect(290, 26, 220, 46, 23); x.fill();
+    x.font = '800 92px Geo'; x.textAlign = 'left'; x.fillStyle = INK; x.fillText('Входящи', 56, 220);
+    for (let i = 0; i < 4; i++) { const y = 720 + i * 190; x.fillStyle = '#e6e8ec'; x.beginPath(); x.arc(118, y + 60, 50, 0, 7); x.fill(); x.beginPath(); x.roundRect(200, y + 24, [380, 300, 430, 340][i], 28, 14); x.fill(); x.fillStyle = '#f0f1f4'; x.beginPath(); x.roundRect(200, y + 74, [500, 460, 420, 500][i], 22, 11); x.fill(); }
+}) })); scr.position.z = 0.082; ph.add(scr);
+const row = new T.Mesh(new T.PlaneGeometry(1.5, 0.62), new T.MeshBasicMaterial({ transparent: true, toneMapped: false, map: tex(1200, 496, (x) => { x.fillStyle = '#fff1ec'; x.beginPath(); x.roundRect(6, 6, 1188, 484, 60); x.fill(); x.textAlign = 'left'; x.fillStyle = INK; x.font = '800 78px Geo'; x.fillText('Офертата,', 580, 215); x.fillText('която поискахте', 580, 318, 570); x.fillStyle = HOT; x.beginPath(); x.arc(1120, 90, 28, 0, 7); x.fill(); }) })); row.position.set(0, 0.5, 0.09); ph.add(row);
+
+// ---- time ----
+const env = (id, t) => { const l = L[id], k = (t - l.start) * TL.fps; if (k < 0 || k >= l.env.length) return 0; const a = Math.floor(k); return (l.env[Math.max(0, a - 1)] + l.env[a] * 2 + (l.env[a + 1] || 0)) / 4; };
+const speak = (h, t) => TL.lines.reduce((s, l) => (l.hero === h ? Math.max(s, env(l.id, t)) : s), 0);
+const blink = (t, s) => { const k = ((t + s) % 2.7) / 0.16; return k < 1 ? Math.sin(k * Math.PI) : 0; };
+const C1 = L.p1.start - 0.2, C2 = L.p2.start - 0.22, C3 = L.l2.start - 0.12, C4 = L.p3.start - 0.16, C5 = L.p3.cut - 0.05, C6 = ev.door - 0.04, C7 = L.k2.start - 0.12, C8 = L.l3.start - 0.25, C9 = L.k3.start - 0.08, C10 = ev.free, C11 = ev.fly + 0.28, C12 = ev.back, END = L.p4.end + 0.12;
+const PX = 0.26; // between two bars
+const aim = (px, py, pz, tx, ty, tz) => { cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz); };
+const plateAt = (y, z, tilt = 0, s = 1) => { plate.visible = true; plate.position.set(0, y, z); plate.rotation.set(-0.08, 0, tilt); plate.scale.setScalar(s); };
+const holdPlate = (y) => ({ hl: [-0.57, y, 0.33], hr: [0.57, y, 0.33], rl: 0.2, rr: -0.2 });
+
+function frame(t) {
+    const inCell = !(t >= C11 && t < C12);
+    cell.visible = inCell; inbox.visible = !inCell; plate.visible = false; hero.visible = true; prince.visible = true; kreo.visible = t >= C6 && t < C10 + 0.01; pill.visible = true;
+    if (hero.parent !== S) S.add(hero);
+    hero.scale.setScalar(1); hero.rotation.set(0, 0, 0); prince.rotation.set(0, 0, 0);
+    const o = speak('letter', t), op = speak('prince', t), ok = speak('kreo', t);
+    const flick = Math.sin(t * 43) > 0.93 || (t % 3.1) < 0.05 ? 0.35 : 1; sign.material.opacity = flick; neon.intensity = 5 * flick;
+    key.position.set(-2.2, 4.2, 5.2); key.target.position.set(0.2, 0.8, 0); key.intensity = 2.4; S.background = new T.Color('#10131a');
+    const open = ease(t, ev.door, ev.door + 0.35); door.rotation.y = -open * 1.75 + (t > ev.door + 0.35 ? Math.sin((t - ev.door - 0.35) * 14) * 0.08 * Math.exp(-(t - ev.door - 0.35) * 5) : 0); spill.intensity = open * 90;
+    gate.position.x = 0; gate.visible = t < C2 || t >= C10; gate.position.z = 0;
+    pill.position.set(-1.25, 0, -1.05); pill.rotation.z = Math.sin(t * 1.6) * 0.05; pill.userData.eyes.forEach((e) => e.scale.set(1.15, 0.16, 0.6));
+    const breathe = Math.sin(t * 5) * 0.012;
+    const base = { y: breathe, lids: blink(t, 0.4), open: o, brow: -0.42, browY: 0.03, mood: -1, sweat: t * 0.9 + 0.01 };
+    const pbase = { y: Math.sin(t * 2.6) * 0.012, lids: 0.6 + 0.4 * blink(t, 1.6), open: op, brow: 0.12, mood: 0.8 };
+    prince.position.set(1.0, 0, 0.1); hero.position.set(-0.2, 0, 0.1);
+    bangs.forEach((g) => { g.position.copy(g.userData.home); g.rotation.set(0, 0, 0); g.scale.setScalar(1); g.visible = true; }); pf.material.map = texA;
+
+    if (t < C2) { // 1, 2: behind the bars, then a whip pan to the prince
+        const sh = Math.sin(t * 44) * 0.02 * (t < 1.55 ? 1 : 0.35) * (t < C1 ? 1 : 0.2), cut = L.l1.cut;
+        gate.position.x = sh; hero.position.set(-0.3, 0, 0.92); prince.position.set(1.38, 0, 0.86);
+        const vow = ease(t, cut - 0.08, cut + 0.14); // „Кълна се!“: a hand on the heart
+        hero.userData.pose({ ...base, look: [Math.sin(t * 9) * 0.12 + ease(t, C1, C1 + 0.2) * 0.9, 0.1], tilt: Math.sin(t * 22) * 0.025 + vow * 0.07, browY: 0.045, lids: 0, squash: -0.03 * o,
+            hl: [-0.29 + sh, 0.86, 0.36], hr: [lerp(0.29 + sh, 0.24, vow), lerp(0.86, 0.56, vow), lerp(0.35, 0.22, vow)], rr: vow * 1.1 });
+        const near = ease(t, C1, C1 + 0.3);
+        prince.userData.pose({ ...pbase, look: [lerp(-0.9, -0.35, near), 0], tilt: -0.07 + 0.03 * Math.sin(t * 6) * op, turn: -0.12, brow: 0.1, browY: 0.02 + 0.03 * ease(t, L.p1.start, L.p1.start + 0.3), hr: [0.28, 0.98, 0.42], hl: [-0.5, 0.42, 0.24] });
+        const x = lerp(-0.29, 1.34, near), z = lerp(5.1, 4.72, t < C1 ? t / C1 : 1);
+        aim(x + noise(t * 2, 1) * 0.012, 0.98, z, x, 0.74, 0.9); cam.rotation.z = Math.sin(near * Math.PI) * 0.12;
+        key.target.position.x = x;
+    } else if (t < C3) { // 3: the two of them
+        const k = (t - C2) / (C3 - C2); hero.position.set(-0.2, 0, 0.15); prince.position.set(0.98, 0, 0); hero.rotation.y = 0.35; prince.rotation.y = -0.4;
+        hero.userData.pose({ ...base, look: [0.8, 0.05], tilt: -0.03 }); prince.userData.pose({ ...pbase, look: [-0.8, -0.05], lean: 0.06, tilt: 0.08 * ease(t, C2 + 0.1, C2 + 0.5), lids: 0.25, browY: 0.04, hl: [-0.62, 0.86 + 0.05 * op, 0.32], rl: 0.6 });
+        aim(0.4, 1.1, lerp(7.9, 7.6, k), 0.4, 0.62, 0);
+    } else if (t < C4) { // 4: ashamed, with the plate
+        const k = (t - C3) / (C4 - C3), up = bump(t, C3 + 0.02, 0.32), py = lerp(0.05, 0.42, up); hero.position.set(0, 0, 0.3); prince.visible = false;
+        const shy = ease(t, L.l2.cut, L.l2.cut + 0.2);
+        hero.userData.pose({ ...base, y: 0.13 + breathe, ...holdPlate(py), look: [lerp(0, 0.75, shy), lerp(0.15, -0.35, shy)], tilt: 0.05 * shy, squash: 0.03 * shy, browY: 0.02 });
+        plateAt(py, 0.3, Math.sin(t * 5) * 0.015); bangs.forEach((g, i) => { const s = bump(t, L.l2.cut + 0.1 + 0.16 * i, 0.28); g.visible = s > 0; g.scale.setScalar(Math.max(0.001, s * (1 + 0.12 * Math.sin(t * 16 + i)))); });
+        aim(0, 1.05, lerp(5.3, 5.0, k), 0, 0.46, 0.3);
+    } else if (t < C5) { // 5: the prince nods
+        const k = (t - C4) / (C5 - C4), nod = Math.sin(clamp((t - L.p3.start) / 0.7) * Math.PI * 2); hero.visible = false; prince.position.set(0.4, 0, 0.3);
+        prince.userData.pose({ ...pbase, lids: t < L.p3.cut - 0.1 ? 0 : 0.8, lean: 0.12 * nod, y: -0.03 * nod, brow: -0.1, browY: t < L.p3.cut - 0.1 ? 0.1 : 0.03, hl: [-0.2, 0.5, 0.34], hr: [0.22, 0.46, 0.32] }); aim(0.4, 1.12, lerp(6.2, 4.1, bump(t, C4, 0.22)), 0.4, 0.74, 0.3);
+    } else if (t < C6) { // the two of them, plate still in hand
+        const k = (t - C5) / (C6 - C5); hero.position.set(-0.22, 0, 0.1); prince.position.set(1.0, 0, 0.1); hero.rotation.y = 0.25; prince.rotation.y = -0.3;
+        hero.userData.pose({ ...base, y: 0.1, ...holdPlate(0.4), look: [0.85, 0.1] }); plateAt(0.4, 0.3);
+        prince.userData.pose({ ...pbase, look: [lerp(-0.6, 0.5, ease(t, C5 + 0.5, C5 + 0.8)), 0.35], lids: 0.3, hl: [-0.5, 0.6 + 0.06 * Math.sin(t * 9) * op, 0.34], hr: [0.62, 0.62, 0.3], rl: 0.9, rr: -0.9 });
+        aim(0.4, 1.12, lerp(8.1, 7.9, k), 0.4, 0.5, 0);
+    } else if (t < C7) { // 6: the door
+        const k = ease(t, C6 + 0.5, C7 - 0.2), walk = ease(t, ev.door + 0.3, L.k1.start + 0.1), scare = bump(t, ev.door + 0.02, 0.3) * (1 - ease(t, ev.door + 0.5, ev.door + 0.9));
+        hero.position.set(-0.42, 0, 0.35); prince.position.set(1.22, 0, 0.3); hero.rotation.y = 0.65 + 0.5 * scare; prince.rotation.y = -0.65 - 0.5 * scare;
+        hero.userData.pose({ ...base, y: 0.1 + 0.12 * scare, ...holdPlate(0.4 + 0.1 * scare), look: [0.7, 0.35], browY: 0.06, open: 0.55 * scare, brow: -0.2 }); plateAt(0.4 + 0.1 * scare, 0.3);
+        prince.userData.pose({ ...pbase, y: 0.1 * scare, look: [-0.7, 0.35], lids: 0.1, open: 0.6 * scare, browY: 0.06, hl: [-0.6, 0.5 + 0.5 * scare, 0.2], hr: [0.6, 0.5 + 0.5 * scare, 0.2] });
+        kreo.position.set(DX, Math.abs(Math.sin(walk * Math.PI * 4)) * 0.05, lerp(-2.35, -0.15, walk)); kreo.scale.setScalar(1.12);
+        aim(DX, lerp(1.25, 1.35, k), lerp(8.6, 7.4, k), DX, lerp(0.85, 0.72, k), 0);
+    } else if (t < C8) { // 7: the marks go away
+        const k = (t - C7) / (C8 - C7); hero.position.set(-0.22, 0, 0.3); prince.visible = false; kreo.position.set(0.86, 0, 0.12); kreo.scale.setScalar(1.12); hero.rotation.y = 0.1; pill.visible = false;
+        const zoomed = ev.bangs.filter((b) => t > b).length, done = t > ev.rewrite, j = bump(t, ev.rewrite, 0.35);
+        hero.userData.pose({ ...base, y: 0.13, ...holdPlate(0.42), look: [0.35, done ? -0.4 : -0.55], browY: 0.05, open: 0.3 * bump(t, ev.bangs[0], 0.2) * (done ? 0 : 1), sweat: done ? 0 : base.sweat, mood: done ? 0.6 : -1, brow: done ? -0.1 : -0.4 });
+        plateAt(0.42, 0.3, done && j < 1 ? Math.sin(j * Math.PI) * 0.06 : 0, done ? 1 + 0.12 * Math.sin(clamp((t - ev.rewrite) / 0.3) * Math.PI) : 1); pf.material.map = done ? texB : texA;
+        bangs.forEach((g, i) => { const n = 2 - i, d = t - ev.bangs[n]; if (d > 0) { const h = g.userData.home; g.position.set(h.x + d * (0.7 + 0.35 * n), h.y + d * 3.1 - d * d * 3.2, h.z + d * 1.1); g.rotation.set(d * 6, d * 4, -d * 9); g.visible = d < 1.6; } else g.position.x += Math.sin(t * 60) * 0.004; });
+        const step = t < L.k4.start - 0.12 ? zoomed : 0; aim(0.24 - step * 0.02, 1.18, 7.4 - step * 0.2, 0.24 - step * 0.02, 0.54 + step * 0.05, 0.2);
+    } else if (t < C9) { // 8: „И това ли беше?“
+        const k = (t - C8) / (C9 - C8), up = ease(t, L.l3.start - 0.12, L.l3.start + 0.1); hero.position.set(0, 0, 0.3); prince.visible = kreo.visible = false; pf.material.map = texB; bangs.forEach((g) => { g.visible = false; });
+        hero.userData.pose({ ...base, y: 0.13, ...holdPlate(0.42), look: [lerp(0, 0.75, up), lerp(-0.8, 0.35, up)], brow: 0.0, browY: 0.03 + 0.05 * up, sweat: 0, mood: 0.5, tilt: 0.1 * up }); plateAt(0.42, 0.3);
+        aim(0, 1.05, lerp(5.2, 5.0, k), 0, 0.46, 0.3);
+    } else if (t < C10) { // 9: Kreo
+        hero.visible = prince.visible = pill.visible = false; kreo.position.set(DX, 0, 0.2); kreo.scale.setScalar(1.12); aim(DX, 1.3, 5.0, DX, 0.78, 0.2);
+    } else if (t < C11) { // 10: the gate slides, the letter jumps out
+        const g = ease(t, C10, C10 + 0.3), r = ease(t, C10 + 0.2, C11 + 0.05); gate.position.x = g * 5; kreo.visible = false; prince.position.set(1.05, 0, -0.3);
+        hero.position.set(-0.1, 1.1 * r * r, lerp(0.3, 4.3, r * r)); hero.rotation.z = -0.25 * r;
+        hero.userData.pose({ ...base, sweat: 0, brow: -0.05, browY: 0.07, open: 0.9, lids: 0, look: [0, 0.3], hl: [-0.7, 1.35, 0.1], hr: [0.7, 1.35, 0.1], step: t * 26, air: 0.05 });
+        prince.userData.pose({ ...pbase, look: [-0.7, 0.4], lids: 0.05, open: 0.4, browY: 0.07 }); aim(0.2, 1.1, 7.6, 0.2, 1.0, 0);
+    } else if (t < C12) { // 11: the inbox
+        const f = ease(t, C11, ev.inbox + 0.05), land = bump(t, ev.inbox, 0.4), d = t - ev.inbox; inbox.attach(hero); hero.scale.setScalar(lerp(1.5, 0.56, f)); hero.rotation.set(0, lerp(-0.6, 0, f), lerp(0.9, 0, f));
+        hero.position.set(lerp(-1.6, -0.42, f), lerp(-0.6, 1.31, f) + Math.sin(f * Math.PI) * 0.5, lerp(2.2, 0.28, f));
+        const joy = d > 0 ? Math.abs(Math.sin(d * 9)) * 0.1 * Math.exp(-d) : 0;
+        hero.userData.pose({ ...base, y: joy, squash: d > 0 && d < 0.2 ? 0.16 * Math.sin((d / 0.2) * Math.PI) : 0, sweat: 0, brow: -0.05, browY: 0.06, lids: 0, low: d > 0.1 ? 0.45 : 0, open: 0.75, look: [0.2, 0.1], hl: [-0.68, 1.15 + joy, 0.2], hr: [0.68, 1.15 + joy, 0.2] });
+        row.visible = land > 0; row.scale.setScalar(Math.max(0.001, land)); key.position.set(37.5, 5, 6); key.target.position.set(40, 1, 0);
+        ph.rotation.y = lerp(-0.12, 0.04, (t - C11) / (C12 - C11)); aim(40, 1.3, lerp(7.6, 7.0, ease(t, C11, C12)), 40, 1.12, 0);
+    } else { // 12: the prince has the last word; the same picture as the first one
+        const after = t > END, sh = Math.sin(t * 40) * 0.022 * (t > L.p4.start - 0.05 && t < L.p4.end ? 1 : 0), sad = ease(t, END + 0.1, END + 0.4); hero.visible = kreo.visible = false; gate.position.x = sh; door.rotation.y = 0; spill.intensity = 0;
+        prince.position.set(PX, 0, 0.92);
+        prince.userData.pose({ ...pbase, y: 0.03 * op, tilt: Math.sin(t * 13) * 0.03 * (after ? 0 : 1), lids: after ? lerp(0, 0.5, sad) : 0, look: [after ? 0.0 : Math.sin(t * 2) * 0.2, after ? lerp(0.2, -0.2, sad) : 0.25], brow: -0.35, browY: 0.05, open: op * 1.0, mood: after ? -0.7 : 0.8, hl: [-0.28 + sh, 0.86, 0.36], hr: [0.28 + sh, 0.86, 0.36] });
+        const peek = bump(t, END + 0.5, 0.35); pill.position.set(PX - 0.3, 0, 0.6); pill.position.y = lerp(0.3, 0.92, peek); pill.rotation.z = 0.18 * peek; pill.visible = peek > 0; pill.userData.eyes.forEach((e) => e.scale.set(1, blink(t, 1.3) > 0.4 ? 0.15 : 1.25, 0.6));
+        const j = t > END ? Math.exp(-(t - END) * 9) * 0.05 : 0; aim(PX + Math.sin(t * 90) * j, 0.98 + Math.cos(t * 77) * j, lerp(4.72, 5.1, ease(t, END, END + 1.4)), PX, 0.7, 0.9); key.target.position.x = PX;
+    }
+    if (kreo.visible) {
+        const pull = t >= C7 && t < C8 ? Math.max(...ev.bangs.map((b) => Math.sin(clamp((t - b + 0.12) / 0.26) * Math.PI))) : 0, hi = t < C7 ? ease(t, L.k1.start - 0.05, L.k1.start + 0.2) * (1 - ease(t, L.k1.cut + 0.1, L.k1.cut + 0.35)) : 0, closeup = t >= C9 && t < C10;
+        KU.head.rotation.set(-0.05 * ok + (closeup ? 0.12 * Math.sin(clamp((t - L.k3.start) / 0.35) * Math.PI) : 0), t >= C7 && t < C8 ? -0.55 : 0, 0.05 * Math.sin(t * 5)); KU.eyes.scale.set(1, 1 - 0.85 * blink(t, 0.9), 1);
+        talk.scale.set(0.7 + ok * 0.5, 0.5 + ok * 3.2, 1); talk.visible = true;
+        KU.arms.r.rotation.set(0, 0, 0.18 + 2.35 * hi + 0.2 * Math.sin(t * 18) * hi + (closeup ? 1.1 : 0)); KU.arms.l.rotation.set(0, 0, -0.18); bag.visible = !(t >= C7 && t < C8);
+        if (t >= C7 && t < C8) KU.arms.l.rotation.set(-1.0 - 0.5 * pull, 0, -0.35 - 0.35 * pull);
+        kreo.position.y += 0.012 * Math.sin(t * 6);
+    }
+    // the cut hits: every line and every accent pushes the picture a little, the three „Вън!“ also shake it
+    const hit = (a, amp, d = 7) => (t >= a ? amp * Math.exp(-(t - a) * d) : 0);
+    cam.zoom = 1 + TL.lines.reduce((s, l) => s + hit(l.start, 0.05) + (l.cut ? hit(l.cut, 0.045) : 0), 0) + ev.bangs.reduce((s, b) => s + hit(b, 0.09), 0) + hit(ev.door, 0.08) + hit(ev.inbox, 0.06); cam.updateProjectionMatrix();
+    const q = ev.bangs.reduce((s, b) => s + hit(b, 0.03, 9), hit(ev.door, 0.03, 8)); cam.position.x += Math.sin(t * 95) * q; cam.position.y += Math.cos(t * 83) * q;
+    R.render(S, cam);
+    out.drawImage(gl, 0, 0);
+    const v = out.createRadialGradient(W / 2, H * 0.45, H * 0.32, W / 2, H * 0.45, H * 0.72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, inCell ? 'rgba(4,6,12,.55)' : 'rgba(80,20,0,.12)'); out.fillStyle = v; out.fillRect(0, 0, W, H);
+    if (t >= ev.door && t < ev.door + 0.3) { out.fillStyle = `rgba(255,238,214,${0.55 * (1 - (t - ev.door) / 0.3)})`; out.fillRect(0, 0, W, H); }
+    captions(t);
+}
+const TONE = { letter: '#7fd0ff', prince: '#ffd257', kreo: '#ff7a52' };
+function words(rows, y, px, color, k, max = 900) {
+    out.save(); out.translate(W / 2, y); out.scale(k, k); out.textAlign = 'center'; out.textBaseline = 'middle'; out.lineJoin = 'round';
+    out.font = `800 ${px}px Geo`; const f = Math.min(1, max / Math.max(...rows.map((r) => out.measureText(r).width))); out.font = `800 ${px * f}px Geo`; const gap = px * f * 1.16;
+    rows.forEach((r, i) => { const yy = (i - (rows.length - 1) / 2) * gap; out.shadowColor = 'rgba(0,0,0,.45)'; out.shadowBlur = 22; out.strokeStyle = '#0C0E12'; out.lineWidth = px * f * 0.24; out.strokeText(r, 0, yy); out.shadowBlur = 0; out.fillStyle = color; out.fillText(r, 0, yy); });
+    out.restore();
+}
+function karaoke(l, part, t) { // two rows at most; the word that is spoken is big and in the colour of the hero
+    const first = part ? l.caption[0].split(' ').length : 0, ws = l.caption[part].split(' ').map((w, i) => ({ w, at: l.words[first + i] })), rows = [];
+    out.font = '800 104px Geo'; const wide = (r) => out.measureText(r.map((x) => x.w).join('  ')).width;
+    if (wide(ws) > 860 && ws.length > 1) { let k = 1; for (let i = 1; i < ws.length; i++) if (Math.max(wide(ws.slice(0, i)), wide(ws.slice(i))) < Math.max(wide(ws.slice(0, k)), wide(ws.slice(k)))) k = i; rows.push(ws.slice(0, k), ws.slice(k)); } else rows.push(ws);
+    const px = 104 * Math.min(1, 880 / Math.max(...rows.map(wide))), active = ws.filter((x) => t >= x.at - 0.04).at(-1) || ws[0];
+    out.save(); out.textAlign = 'center'; out.textBaseline = 'middle'; out.lineJoin = 'round';
+    rows.forEach((r, i) => { out.font = `800 ${px}px Geo`; const gap = out.measureText(' ').width * 1.7; let x = W / 2 - wide2(r, gap) / 2; for (const it of r) { const w = out.measureText(it.w).width, on = it === active, k = on ? 0.92 + 0.1 * bump(t, it.at - 0.06, 0.16) : 1; out.save(); out.translate(x + w / 2, 1300 + i * px * 1.2); out.scale(k, k); out.strokeStyle = '#0C0E12'; out.lineWidth = px * 0.26; out.strokeText(it.w, 0, 0); out.fillStyle = on ? TONE[l.hero] : '#ffffff'; out.fillText(it.w, 0, 0); out.restore(); x += w + gap; } });
+    out.restore();
+}
+const wide2 = (r, gap) => r.reduce((s, it) => s + out.measureText(it.w).width, 0) + gap * (r.length - 1);
+function captions(t) {
+    if (t < C2 - 0.05) { // the hook: understood without sound and in the first frame
+        out.save(); out.translate(W / 2, 300); out.rotate(-0.035); out.fillStyle = HOT; out.beginPath(); out.roundRect(-430, -118, 860, 236, 34); out.fill(); out.restore();
+        out.save(); out.translate(W / 2, 300); out.rotate(-0.035); out.textAlign = 'center'; out.textBaseline = 'middle'; out.fillStyle = '#fff'; out.font = '800 92px Geo'; out.fillText('В затвора заради', 0, -46, 780); out.fillText('3 удивителни!!!', 0, 56, 780); out.restore();
+    }
+    for (const [n, l] of TL.lines.entries()) {
+        const next = TL.lines[n + 1]?.start ?? END; if (t < l.start - 0.04 || t > Math.min(l.end + 0.18, next - 0.04)) continue;
+        karaoke(l, l.cut && t >= l.cut - 0.03 ? 1 : 0, t);
+    }
+    if (t > END + 0.2) { const k = 0.85 + 0.15 * bump(t, END + 0.2, 0.25); words(['Кога за последно отвори', 'имейл с три удивителни?'], 1290, 78, '#ffffff', k); words(['creatiumlab.com'], 1425, 42, '#ff7a52', k); }
+}
+window.shot = (n, type = 'image/jpeg', q = 0.93) => { frame(n / TL.fps); return document.getElementById('out').toDataURL(type, q); };
+window.ready = true;
+</script>

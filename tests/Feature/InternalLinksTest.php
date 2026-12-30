@@ -77,6 +77,40 @@ class InternalLinksTest extends TestCase
         $this->assertContains($match->id, InternalLinks::related($old)->pluck('id')->all());
     }
 
+    public function test_every_article_gets_links_from_its_neighbours_and_not_only_the_newest_four(): void
+    {
+        $sites = $this->category('sajtove', 'websites', 'Сайтове', 'Websites');
+        $posts = collect(range(1, 12))->map(fn ($i) => $this->makePost("n-$i", $sites, ['published_at' => now()->subDays($i)]));
+
+        $links = $posts->flatMap(fn ($p) => InternalLinks::related($p)->pluck('id'))->countBy();
+        $this->assertCount(12, $links, 'an article without a link');
+        $this->assertLessThanOrEqual(8, $links->max());
+    }
+
+    public function test_the_2027_article_links_to_the_real_address_of_the_services_article(): void
+    {
+        $this->makePost('kak-da-napishete-stranitsa-uslugi', null);
+        $post = $this->makePost('seo-prez-2027-kakvo-se-promenya', null, ['body' => ['bg' => 'Текст.', 'en' => 'See [this](/en/blog/how-to-write-a-services-page) now.']]);
+        $updated = $post->fresh()->updated_at;
+        $this->travel(1)->days();
+
+        (require database_path('migrations/2026_12_30_000001_fix_services_page_link_in_seo_2027.php'))->up();
+
+        $this->assertSame('See [this](/en/blog/en-kak-da-napishete-stranitsa-uslugi) now.', $post->fresh()->tr('body', 'en'));
+        $this->assertSame('Текст.', $post->fresh()->tr('body', 'bg'));
+        $this->assertEquals($updated, $post->fresh()->updated_at);
+    }
+
+    public function test_public_pages_tell_cloudflare_to_leave_the_email_readable(): void
+    {
+        foreach (['current', 'g'] as $design) {
+            $this->design($design);
+            $html = $this->get('/kontakti')->assertOk()->getContent();
+            $this->assertLessThan(strpos($html, 'mailto:'), strpos($html, '<!--email_off-->'));
+            $this->assertGreaterThan(strrpos($html, 'mailto:'), strpos($html, '<!--/email_off-->'));
+        }
+    }
+
     public function test_related_posts_respect_the_language_and_the_cache_is_flushed_on_save(): void
     {
         $sites = $this->category('sajtove', 'websites', 'Сайтове', 'Websites');

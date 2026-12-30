@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-{{-- /za-nas in design G, in the voice of an agency: who we are, then the team (names, roles and what each does) and the company line. --}}
+{{-- /za-nas in design G (30.12.2026): who we are, the street with our services (partials/g/street), the team side by side, the invitation. Every text is in `about`, `team` and `service_pages`. --}}
 @section('title', __('За нас и екипа зад вашия сайт и маркетинг'))
 @section('meta_description', __('Creatium Lab прави сайтове и маркетинг за бизнеси в България, от първата страница до клиентите, които я намират в Google.'))
 @section('g_lean', 'inner')
@@ -11,7 +11,6 @@
 @endpush
 
 @php
-    $pad = fn ($n) => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
     $intro = array_values(array_filter((array) ($about['g_intro'] ?? []), 'filled'));
     if (! $intro) {
         $intro = array_values(array_filter((array) ($about['paragraphs'] ?? []), 'filled'));
@@ -22,34 +21,34 @@
         $legal['company'] ?? null,
         ! empty($legal['eik']) ? __('ЕИК') . ' ' . $legal['eik'] : null,
         $legal['address'] ?? null,
-        __(config('creatium.contact.city')) . ', ' . __('България'),
     ])->filter()->implode(', ');
 @endphp
 
 @section('content')
-@include('partials.g.page-head', ['heading' => $about['g_intro_title'] ?? __('Дигитална агенция за бизнеси'), 'sub' => $intro[0] ?? null, 'more' => array_slice($intro, 1), 'visualKey' => 'about'])
-
-@if($mission = array_values(array_filter((array) ($about['g_mission'] ?? []), 'filled')))
-<section class="g-s" id="misiya">
+<section class="g-ph g-ph-dark g-ab-head">
     <div class="g-wrap">
-        <div class="g-sh"><h2 class="g-h">{{ $about['g_mission_title'] ?? '' }}</h2></div>
-        <div class="g-prose">
-            @foreach($mission as $paragraph)<p>{{ $paragraph }}</p>@endforeach
+        <h1 class="g-h">{{ $about['g_intro_title'] ?? __('Дигитална агенция за бизнеси') }}</h1>
+        <div class="g-ab-lead">
+            @foreach($intro as $paragraph)<p class="{{ $loop->first ? 'g-lead' : '' }}">{{ $paragraph }}</p>@endforeach
+            <div class="g-cta">
+                <a class="g-btn" href="{{ g_offer_url() }}">{{ __('Изпратете запитване') }}<i></i></a>
+                @foreach(g_phones() as $phone)<a class="g-link" href="{{ \App\Support\Phone::tel($phone) }}">{{ $phone }}</a>@endforeach
+            </div>
         </div>
     </div>
+    @include('partials.g.street')
 </section>
-@endif
 
 @if($founders)
-<section class="g-s" id="ekip">
+<section class="g-s g-ab-team" id="ekip">
     <div class="g-wrap">
-        <div class="g-sh">
+        <div class="g-ab-bar">
             <h2 class="g-h">{{ $about['g_founders_title'] ?? __('Екипът') }}</h2>
             @if(filled($teamLine = \App\Support\Geo\TeamFacts::line($about)))
                 <p class="g-team-line" data-team-line>{{ $teamLine }}</p>
             @endif
         </div>
-        {{-- Team cards (fifth round): photo or initials, name, role, a short description, the longer text, skills and LinkedIn. Horizontal cards, one per row, any number of members. --}}
+        {{-- One card per person, any number of members: photo or initials, name, role, one sentence, a few facts, what to ask about and LinkedIn. --}}
         <div class="g-team" data-g-team>
             @foreach($founders as $member)
                 @php
@@ -57,7 +56,7 @@
                     $initials = collect(preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY))->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
                     $hasPhoto = ! empty($member['image']) && is_file(public_path($member['image']));
                     $linkedin = str_starts_with((string) ($member['linkedin'] ?? ''), 'https://') ? $member['linkedin'] : null;
-                    // Third round (16.11.2026): the owners' own texts for design G (g_role, g_description, g_bio, g_skills); a member without them keeps the normal fields, which the current design uses.
+                    // The g_* texts belong to this design; a member without them keeps the normal fields.
                     $role = filled($member['g_role'] ?? null) ? $member['g_role'] : ($member['role'] ?? '');
                     $lead = filled($member['g_description'] ?? null) ? $member['g_description'] : ($member['description'] ?? '');
                     $bio = array_values(array_filter((array) (! empty($member['g_bio']) ? $member['g_bio'] : ($member['bio'] ?? [])), 'filled'));
@@ -65,19 +64,17 @@
                 @endphp
                 <article class="g-member">
                     @if($hasPhoto)
-                        <img src="{{ asset($member['image']) }}" alt="{{ $name !== '' ? $name : $role }}" width="260" height="260" loading="lazy" decoding="async">
+                        <img src="{{ asset($member['image']) }}" alt="{{ $name !== '' ? $name : $role }}" width="360" height="360" loading="lazy" decoding="async">
                     @else
                         <span class="g-initials" aria-hidden="true">{{ $initials !== '' ? $initials : '·' }}</span>
                     @endif
-                    <div class="g-member-body">
+                    <div class="g-member-id">
                         @if($name !== '')<h3>{{ $name }}</h3>@endif
                         <p class="g-role">{{ $role }}</p>
+                    </div>
+                    <div class="g-member-body">
                         @if(filled($lead))<p class="g-member-lead">{{ $lead }}</p>@endif
-                        @if($bio)
-                            <div class="g-member-bio">
-                                @foreach($bio as $paragraph)<p>{{ $paragraph }}</p>@endforeach
-                            </div>
-                        @endif
+                        @foreach($bio as $paragraph)<p class="g-member-bio">{{ $paragraph }}</p>@endforeach
                         @if($skills)
                             <ul class="g-skills">
                                 @foreach($skills as $skill)<li>{{ $skill }}</li>@endforeach

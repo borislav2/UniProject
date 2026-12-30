@@ -226,11 +226,4 @@ class ReplyAgentTest extends TestCase
         $this->assertStringNotContainsString('дори да не работим заедно', $html);
         $this->assertSame([], PlainCopyTest::offences(PlainCopyTest::visibleText($html)));
     }
-
-    public function test_the_mission_is_on_the_about_page_in_both_languages(): void
-    {
-        config(['creatium.design' => 'g']);
-        $this->get('/za-nas')->assertOk()->assertSee('град Левски')->assertSee('студенти');
-        $this->get('/en/about')->assertOk()->assertSee('Levski')->assertSee('students');
-    }
 }

@@ -565,20 +565,20 @@ class DesignGTest extends TestCase
         $this->withSession(['site_check_sent' => 'a@b.bg'])->get('/proverka-na-sait')->assertOk()->assertSee('Проверката започна')->assertSee('class="g-thanks"', false);
     }
 
-    public function test_g_about_head_shows_the_mechanism_drawing_and_no_faces(): void
+    public function test_g_about_shows_a_street_with_a_link_to_every_service_and_no_origin_story(): void
     {
         config(['creatium.design' => 'g']);
 
-        $html = $this->get('/za-nas')->assertOk()->getContent();
-        $this->assertStringContainsString('g-sv-about', $html);
-        $this->assertStringContainsString('Автоматизации', $html);
-        $this->assertStringContainsString('g-ph-vis-on', $html);
-
-        $en = $this->get('/en/about')->assertOk()->getContent();
-        $this->assertStringContainsString('Your business', $en);
-
-        config(['creatium.design' => 'current']);
-        $this->assertStringNotContainsString('g-sv-about', $this->get('/za-nas')->getContent());
+        foreach (['bg' => '/za-nas', 'en' => '/en/about'] as $locale => $path) {
+            $html = $this->get($path)->assertOk()->assertDontSee('Левски')->assertDontSee('Levski')->getContent();
+            preg_match('~<ul class="g-st">.*?</ul>~s', $html, $street);
+            $this->assertSame(count(site('service_pages')), substr_count($street[0], '<li '), $path);
+            app()->setLocale($locale);
+            foreach (site('service_pages') as $key => $service) {
+                $this->assertStringContainsString('href="' . \App\Http\Controllers\PageController::serviceUrl($key) . '"', $street[0]);
+                $this->assertStringContainsString('<span>' . $service['menu'] . '</span>', $street[0]);
+            }
+        }
     }
 
     public function test_g_about_speaks_as_an_agency_and_shows_the_team_without_method_and_standards(): void
@@ -586,7 +586,7 @@ class DesignGTest extends TestCase
         config(['creatium.design' => 'g']);
 
         $html = $this->get('/za-nas')->assertOk()
-            ->assertSee('Ние сме дигитална агенция от София')
+            ->assertSee('Ние сме дигитална агенция')
             ->assertDontSee('Как работим')->assertDontSee('Разговор и преглед')
             ->assertDontSee('Защо го правим по този начин')->assertDontSee('Не губим време в излишни приказки')
             ->assertSee('Искате да поговорим?')->assertSee('Пишете ни')
@@ -595,7 +595,7 @@ class DesignGTest extends TestCase
         $this->assertStringNotContainsString('двама', $html);
         $this->assertStringNotContainsString('Сайтът е готов, рекламата върви', $html, 'the personal story stays out of the g page');
 
-        $en = $this->get('/en/about')->assertOk()->assertSee('We are a digital agency from Sofia')->assertDontSee('How we work')->assertSee('The team')->assertSee('Would you like to talk?');
+        $en = $this->get('/en/about')->assertOk()->assertSee('We are a digital agency')->assertDontSee('How we work')->assertSee('The team')->assertSee('Would you like to talk?');
         $this->assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', PlainCopyTest::visibleText($en->getContent()));
     }
 
