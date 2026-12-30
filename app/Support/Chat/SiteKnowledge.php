@@ -32,7 +32,7 @@ class SiteKnowledge
             $line = fn ($person) => '- ' . trim(($person['name'] ?? '') . ', ' . ($person['role'] ?? ''), ', ') . ': ' . ($person['description'] ?? '')
                 . (! empty($person['bio']) ? ' ' . implode(' ', (array) $person['bio']) : '')
                 . (! empty($person['skills']) ? ' Skills: ' . implode(', ', (array) $person['skills']) . '.' : '');
-            $out[] = 'Founders and owners of Creatium Lab (they do the work themselves, the client talks directly to them):';
+            $out[] = 'Founders and owners of Creatium Lab (they do the work themselves):';
             foreach (array_slice($team, 0, 2) as $person) {
                 $out[] = $line($person);
             }
