@@ -23,7 +23,6 @@
 .design-g .g-pb-dk .g-link { color: var(--g-band-fg); }
 .design-g .g-pb-lt .g-link { color: var(--g-ink); }
 .design-g .g-pb .g-link.g-sub { color: var(--pb-mute); }
-.design-g .g-pb-cap { margin-top: 14px; font-size: 13px; color: var(--pb-mute); max-width: 34em; }
 
 /* The scene: laptop with the phone laid over its corner (stacked below 700px so both are big enough to read) */
 .design-g .g-pb-scene { position: relative; display: grid; gap: 22px; justify-items: center; }

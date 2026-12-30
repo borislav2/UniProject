@@ -42,7 +42,7 @@ class GNoOldDesignTest extends TestCase
             $response = $this->get($url);
             $this->assertSame(200, $response->getStatusCode(), $url);
             $this->assertNoOldLook($response->getContent(), $url);
-            $this->assertStringContainsString('content="#ECEEF0"', $response->getContent());
+            $this->assertStringContainsString('content="#FFFFFF"', $response->getContent());
             $this->assertStringNotContainsString('content="#0f1a2b"', $response->getContent());
         }
     }

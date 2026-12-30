@@ -18,7 +18,7 @@
             <p class="g-pb-text">{{ ($text ?? null) ?: $project->description }}</p>
             <div class="g-pb-links">
                 @if($project->website_url)<a class="g-link" href="{{ $project->website_url }}" target="_blank" rel="noopener">{{ __('Посетете сайта') }} {{ $host }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
-                @if($caseUrl = \App\Support\CaseStudies::urlForProject($project))<a class="g-link" href="{{ $caseUrl }}">{{ ($caseLabel ?? null) ?: __('Как го направихме') }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
+                @if($caseUrl = \App\Support\CaseStudies::urlForProject($project))<a class="g-link" href="{{ $caseUrl }}">{{ ($caseLabel ?? null) ?: __('Целта на проекта') }}<x-icon name="arrow-right" class="g-ar" /></a>@endif
             </div>
         </div>
         <div>
@@ -46,7 +46,6 @@
                 @endif
                 <button type="button" class="g-pb-tog" data-g-toggle hidden aria-pressed="false" data-pause="{{ __('Пауза') }}" data-resume="{{ __('Продължи') }}">{{ __('Пауза') }}</button>
             </div>
-            <p class="g-pb-cap">{{ __('Снимки на живия сайт') }}</p>
         </div>
     </div>
 </article>

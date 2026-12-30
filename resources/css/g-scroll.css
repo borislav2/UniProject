@@ -17,18 +17,14 @@
 .design-g .g-sc .g-sc-topo { -webkit-mask-image: linear-gradient(180deg, #000 42%, transparent 76%); mask-image: linear-gradient(180deg, #000 42%, transparent 76%); }
 .design-g .g-sc-in { position: relative; }
 
-/* ---- the pin: a teardrop, a white disc, a highlight and a soft glow, all CSS (font-size is its size) ---- */
-.design-g .g-pin { display: block; position: relative; width: 1em; height: 1.21em; pointer-events: none; filter: drop-shadow(0 0 .38em rgba(232, 67, 27, .5)); }
-.design-g .g-pin b { position: absolute; left: 0; top: 0; width: 1em; height: 1em; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: radial-gradient(circle at 50% 16%, #FFAA84 0, #FF6A3F 30%, #E8431B 58%, #A92708 100%); }
-.design-g .g-pin::after { content: ""; position: absolute; left: .17em; top: .09em; width: .24em; height: .12em; border-radius: 50%; background: rgba(255, 255, 255, .6); transform: rotate(-38deg); filter: blur(1px); }
-.design-g .g-pin i { position: absolute; left: .325em; top: .325em; width: .35em; height: .35em; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #FFE3D6 70%, #F3B8A0); box-shadow: inset 0 -.03em .05em rgba(150, 40, 10, .35); }
+/* ---- the dot of the i in the wordmark: a plain round dot (owners, 30.12.2026, instead of a map pin) ---- */
+.design-g .g-dot { position: absolute; left: 50%; top: .02em; width: .2em; height: .2em; border-radius: 50%; background: var(--g-accent); transform: translateX(-50%); }
 
 /* Static hero */
 .design-g .g-sc-hero { min-height: clamp(460px, 67svh, 720px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; z-index: 3; padding: clamp(40px, 6svh, 72px) 0; }
 .design-g .g-sc-wm { font: 700 clamp(2.7rem, 13.5vw, 7.8rem) / 1 'Geologica Mark', var(--g-head); font-synthesis: none; letter-spacing: -.045em; white-space: nowrap; color: var(--g-ink); padding-top: .62em; }
 .design-g .g-sc-wm b { font-weight: 700; color: var(--g-accent); }
 .design-g .g-sc-i { position: relative; display: inline-block; }
-.design-g .g-sc-i .g-pin-rest { position: absolute; left: 50%; top: .43em; font-size: .46em; transform: translate(-50%, -100%); }
 .design-g .g-sc-ht { display: flex; flex-direction: column; align-items: center; margin-top: clamp(16px, 3.2vh, 36px); }
 .design-g .g-sc-hero h1 { font-size: clamp(1.5rem, 3.3vw, 3.1rem); line-height: 1.1; letter-spacing: -.035em; max-width: 19em; }
 .design-g .g-sc-hero h1 em { font-style: normal; color: var(--g-accent); font-weight: 300; }
