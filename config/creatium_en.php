@@ -108,7 +108,7 @@ return [
         'g_intro_title' => 'We are a digital agency',
         'g_intro' => [
             'We help companies in Bulgaria and abroad get found and chosen online. We build the website, the brand, the ads and the automations so that they work together.',
-            'We grew up with technology and we work fast. You talk to us directly, get a clear plan and know every month what has been done.',
+            'We grew up with technology and we work fast. You get a clear plan and know every month what has been done.',
         ],
         'g_method_title' => 'How we work',
         'g_method' => [
@@ -210,12 +210,11 @@ return [
                 'icon' => 'shield-halved',
                 'title' => 'Care every month',
                 'subtitle' => 'Ongoing support and development',
-                'text' => 'We guarantee technical security, up-to-date changes and a direct line to us whenever you need help.',
+                'text' => 'We guarantee technical security, up-to-date changes and help whenever you need it.',
             ],
         ],
         'system_trust' => [
             ['icon' => 'tag', 'text' => 'A fixed price, written in the quote'],
-            ['icon' => 'reply', 'text' => 'You talk to us directly, with no middlemen'],
         ],
         'title' => 'Where are you losing customers?',
         'scenarios' => [
@@ -1297,7 +1296,6 @@ return [
             ['icon' => 'eye', 'text' => 'Approval before launch. You see the website and approve it before it goes live'],
             ['icon' => 'file-contract', 'text' => 'Monthly subscription. You pay only the monthly fee of the package you choose'],
             ['icon' => 'lock', 'text' => 'The domain, profiles and access are in your name'],
-            ['icon' => 'envelope-open-text', 'text' => 'You talk to us directly'],
             ['icon' => 'tag', 'text' => 'A fixed price in the quote'],
         ],
         'items' => [

@@ -31,7 +31,7 @@
         </table>
         @break
     @case('why')
-        {{-- Защо с нас: кратки обещания, които са верни за двама души без посредници. --}}
+        {{-- Защо с нас: кратки обещания, които са верни. --}}
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         @foreach($items as [$title, $text])
             <tr><td width="38" valign="top" style="padding:12px 0;border-top:1px solid #D9DBDE;{{ $fm }}font-size:12px;font-weight:bold;color:#C4300F;">{{ sprintf('%02d', $loop->iteration) }}</td>
