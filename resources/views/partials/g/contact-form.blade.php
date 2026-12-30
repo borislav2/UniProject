@@ -204,6 +204,8 @@
             pick.addEventListener('change', syncPicks);
             pick.addEventListener('toggle', function () { if (pick.open) picks.forEach(function (other) { if (other !== pick) other.open = false; }); });
             pick.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pick.open) { pick.open = false; pick.querySelector('summary').focus(); } });
+            // On a phone the open list pushes the page, so closing the other one can move this one under the sticky header (no scroll anchoring in older Safari).
+            pick.querySelector('summary').addEventListener('click', function () { setTimeout(function () { if (pick.open && pick.getBoundingClientRect().top < 70) pick.closest('fieldset').scrollIntoView({ block: 'start' }); }, 50); });
             // Tab out of the list closes it. Not focusout: a press on an option gives the focus to <main tabindex="-1">, and the list would close before the click.
             pick.addEventListener('keydown', function (e) { if (e.key === 'Tab') setTimeout(function () { if (!pick.contains(document.activeElement)) pick.open = false; }, 0); });
         });
