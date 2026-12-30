@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Пуска статиите от блога в LinkedIn страницата на фирмата (Posts API: POST {api_url}/posts с връзка към статията,
- * LinkedIn показва картата от Open Graph таговете). Същите правила като във Facebook (FacebookPublisher):
+ * Пуска статиите от блога в LinkedIn от личен профил (LINKEDIN_PERSON_ID, право w_member_social) или от страницата на
+ * фирмата (LINKEDIN_ORGANIZATION_ID, w_organization_social). Posts API: POST {api_url}/posts с връзка към статията;
+ * LinkedIn не чете страницата сам, затова заглавието и описанието ги пращаме ние (без снимка). Същите правила като във Facebook (FacebookPublisher):
  * новите статии (по-малко от FRESH_DAYS дни) веднага, по-старите по една на ден между 09:00 и 20:00 в София,
  * от най-старата; само български статии. Грешката се записва на статията и не се опитва пак сама;
  * отговор 401 (невалиден или изтекъл ключ) спира автоматиката за 12 часа. Ключът важи 60 дни (LINKEDIN_TOKEN_EXPIRES):
@@ -25,7 +26,13 @@ class LinkedInPublisher
 
     public static function configured(): bool
     {
-        return filled(config('services.linkedin.organization_id')) && filled(config('services.linkedin.token'));
+        return (self::personal() || filled(config('services.linkedin.organization_id'))) && filled(config('services.linkedin.token'));
+    }
+
+    /** От личен профил ли се публикува; тогава номерът на организацията служи само за споменаване на фирмата. */
+    public static function personal(): bool
+    {
+        return filled(config('services.linkedin.person_id'));
     }
 
     /** Датата, на която ключът изтича (Y-m-d), или null, ако не е записана или не се чете. */
@@ -110,7 +117,7 @@ class LinkedInPublisher
     public function publish(Post $post): ?string
     {
         if (! self::configured()) {
-            return 'LinkedIn не е свързан (LINKEDIN_ORGANIZATION_ID / LINKEDIN_ACCESS_TOKEN).';
+            return 'LinkedIn не е свързан (LINKEDIN_PERSON_ID или LINKEDIN_ORGANIZATION_ID и LINKEDIN_ACCESS_TOKEN).';
         }
         if (self::expired()) {
             return 'Ключът за LinkedIn е изтекъл (' . self::expiresOn()->format('d.m.Y') . '). Подновете го: php artisan creatium:linkedin-connect';
@@ -149,7 +156,7 @@ class LinkedInPublisher
         $excerpt = $post->excerptOrSummary('bg', 400);
 
         return [
-            'author' => 'urn:li:organization:' . config('services.linkedin.organization_id'),
+            'author' => self::personal() ? 'urn:li:person:' . config('services.linkedin.person_id') : 'urn:li:organization:' . config('services.linkedin.organization_id'),
             'commentary' => $this->commentary($post),
             'visibility' => 'PUBLIC',
             'distribution' => ['feedDistribution' => 'MAIN_FEED', 'targetEntities' => [], 'thirdPartyDistributionChannels' => []],
@@ -161,7 +168,11 @@ class LinkedInPublisher
 
     public function commentary(Post $post): string
     {
-        return self::escape(trim($post->tr('title', 'bg') . "\n\n" . $post->excerptOrSummary('bg', 400)));
+        $text = self::escape(trim($post->tr('title', 'bg') . "\n\n" . $post->excerptOrSummary('bg', 400)));
+        $organization = config('services.linkedin.organization_id');
+
+        // Името трябва да е точно като на страницата, иначе LinkedIn го показва като обикновен текст.
+        return self::personal() && filled($organization) ? $text . "\n\n@[Creatium Lab](urn:li:organization:{$organization})" : $text;
     }
 
     /**

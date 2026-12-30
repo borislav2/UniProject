@@ -11,7 +11,7 @@ class LinkedInPublish extends Command
 {
     protected $signature = 'creatium:linkedin-publish {--post= : ID на статия, която да се пусне веднага}';
 
-    protected $description = 'Publish the next blog post (or a given one) to the LinkedIn company page';
+    protected $description = 'Publish the next blog post (or a given one) to LinkedIn';
 
     public function handle(LinkedInPublisher $publisher): int
     {

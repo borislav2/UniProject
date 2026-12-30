@@ -76,8 +76,8 @@ More buying phrases (not tracked yet)
 - shopify или woocommerce за малък магазин
 - google ads или фейсбук реклама за малък бизнес [marketing-byudzhet-2027-za-malak-biznes]
 - seo или платена реклама за нов бизнес
-- имейл маркетинг или социални мрежи
-- сайт или само фейсбук страница
+- имейл маркетинг или социални мрежи [imeyl-marketing-ili-sotsialni-mrezhi]
+- сайт или само фейсбук страница [sayt-ili-samo-feysbuk-stranitsa]
 - домейн .bg или .com за бизнес [domeyn-bg-ili-com-za-biznes]
 - външна агенция или човек в екипа за маркетинг
 
@@ -89,8 +89,8 @@ Website basics
 - колко време отнема изработката на сайт [kolko-vreme-otnema-izrabotkata-na-sayt]
 - как да изберем домейн за фирмата [domeyn-s-istoriya-proverka-predi-pokupka]
 - как да направя фирмен имейл със собствен домейн
-- как да направя сайт на ресторанта си с меню
-- как да направя сайт на къща за гости с резервации
+- как да направя сайт на ресторанта си с меню [kak-da-napravya-sayt-na-restoranta-si-s-menyu]
+- как да направя сайт на къща за гости с резервации [sayt-na-kashta-za-gosti-s-rezervatsii-stapka-po-stapka]
 - какво е gdpr на сайта и бисквитки банер [gdpr-na-sayta-i-baner-za-biskvitki-kakvo-tryabva-da-ima]
 
 Google and local search
@@ -100,15 +100,15 @@ Google and local search
 - как да се появя в google maps [kak-da-se-poyavya-v-google-maps-pred-konkurentsiyata]
 - как да получа повече отзиви в google [poveche-otzivi-v-google-s-gotovi-saobshteniya]
 - как да отговоря на лош отзив в google
-- какво е seo на български
-- какво е локално seo
+- какво е seo на български [kakvo-e-seo-na-balgarski-i-kakvo-da-poiskate]
+- какво е локално seo [kakvo-e-lokalno-seo-proverka-za-edin-chas]
 - как да подобря сайта си за google [sitemap-xml-za-malak-sayt-kak-da-podobrya-sayta-za-google]
 
 Assistants and GEO
 - какво е geo
 - как да се появя в chatgpt [kak-da-se-poyavya-v-chatgpt-kato-malka-firma]
 - видимост в chatgpt за малък бизнес [seo-prez-2027-kakvo-se-promenya]
-- как асистентите препоръчват фирми
+- как асистентите препоръчват фирми [kak-asistentite-preporachvat-firmi-novo-ot-openai]
 - какво е llms.txt [kakvo-e-llms-txt-i-tryabva-li-vi]
 
 Ads and email
@@ -146,9 +146,9 @@ Ads and email
 
 Pattern: `<what we sell> <business type> <city>`. Build phrases only when the business type and the city make sense together, and keep them as a list, not as one article per combination.
 
-- реклама за ресторант София
+- реклама за ресторант София [reklama-za-restorant-sofia-s-kakvo-da-zapochnete]
 - сайт за къща за гости Бургас
-- google профил за салон Пловдив
+- google профил за салон Пловдив [google-profil-za-salon-plovdiv-stapka-po-stapka]
 - сайт и google за зъболекар Варна
 - сайт за адвокат Русе
 - реклама за автосервиз Стара Загора

@@ -39,7 +39,7 @@
         h1 { margin: 0; max-width: 17em; font: 300 clamp(2.2rem, 5vw, 4rem)/1.08 "Geologica", "Onest", system-ui, sans-serif; letter-spacing: -.025em; }
         p.text { margin: 20px 0 0; max-width: 36em; font-size: clamp(1.05rem, 1.3vw, 1.2rem); }
         p.text a { color: var(--ink); text-underline-offset: 3px; }
-        .btn { display: inline-block; margin-top: 32px; padding: 14px 24px; background: var(--btn); color: var(--btn-fg); text-decoration: none; font-size: 15px; border: 1px solid var(--btn); }
+        .btn { display: inline-block; margin-top: 32px; padding: 14px 24px; background: var(--btn); color: var(--btn-fg); text-decoration: none; font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--btn); }
         .btn:hover { background: var(--hover); border-color: var(--hover); color: #fff; }
         .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         hr { border: 0; border-top: 1px solid var(--line); margin: 56px 0 0; opacity: .35; }
@@ -54,6 +54,7 @@
         @php($links = $links ?? $code !== '503')
         <p class="text">{{ $text }} @if($links && filled($code))<a href="mailto:{{ $email }}">{{ $email }}</a>@endif</p>
         @if($links)<a class="btn" href="{{ $home }}">{{ $en ? 'Back to the home page' : 'Към началото' }}</a>@endif
+        @if(filled($confirm ?? null))<form method="POST"><input type="hidden" name="confirm" value="1"><button class="btn">{{ $confirm }}</button></form>@endif
         <hr>
     </main>
 </body>

@@ -24,7 +24,7 @@ class LinkedInPublishTest extends TestCase
         Carbon::setTestNow('2026-11-04 08:00:00'); // 10:00 в София
         config([
             'creatium.blog_enabled' => true,
-            'services.linkedin.organization_id' => '777', 'services.linkedin.token' => 'li-token', 'services.linkedin.token_expires' => '2027-01-01',
+            'services.linkedin.person_id' => null, 'services.linkedin.organization_id' => '777', 'services.linkedin.token' => 'li-token', 'services.linkedin.token_expires' => '2027-01-01',
             'services.linkedin.version' => '202608', 'services.linkedin.api_url' => 'https://api.linkedin.com/rest',
         ]);
     }
@@ -289,6 +289,7 @@ class LinkedInPublishTest extends TestCase
         try {
             $this->artisan('creatium:linkedin-connect')
                 ->expectsQuestion('Ключ за достъп (access token от Developer Portal → Tools → OAuth token generator; не се показва)', 'AQ-secret-token')
+                ->expectsConfirmation('От личен профил ли да се публикува? (не = от страницата на фирмата)', 'no')
                 ->expectsQuestion('Номер на организацията (числото в адреса на страницата: linkedin.com/company/<число>/admin)', '12345678')
                 ->expectsQuestion('До кога важи ключът (ГГГГ-ММ-ДД)', '2027-01-03')
                 ->expectsOutputToContain('Записано.')
@@ -302,11 +303,13 @@ class LinkedInPublishTest extends TestCase
 
             $this->artisan('creatium:linkedin-connect')
                 ->expectsQuestion('Ключ за достъп (access token от Developer Portal → Tools → OAuth token generator; не се показва)', 'x')
+                ->expectsConfirmation('От личен профил ли да се публикува? (не = от страницата на фирмата)', 'no')
                 ->expectsQuestion('Номер на организацията (числото в адреса на страницата: linkedin.com/company/<число>/admin)', 'creatium-lab')
                 ->expectsQuestion('До кога важи ключът (ГГГГ-ММ-ДД)', '2027-01-03')
                 ->assertFailed();
             $this->artisan('creatium:linkedin-connect')
                 ->expectsQuestion('Ключ за достъп (access token от Developer Portal → Tools → OAuth token generator; не се показва)', 'x')
+                ->expectsConfirmation('От личен профил ли да се публикува? (не = от страницата на фирмата)', 'no')
                 ->expectsQuestion('Номер на организацията (числото в адреса на страницата: linkedin.com/company/<число>/admin)', '123')
                 ->expectsQuestion('До кога важи ключът (ГГГГ-ММ-ДД)', '03.01.2027')
                 ->assertFailed();
@@ -322,5 +325,44 @@ class LinkedInPublishTest extends TestCase
 
         $this->artisan('creatium:linkedin-publish', ['--post' => $post->id])->expectsOutputToContain('Публикувано: Статия stara')->assertSuccessful();
         $this->assertSame('urn:li:share:1', $post->fresh()->linkedin_post_id);
+    }
+
+    public function test_a_personal_profile_is_the_author_and_mentions_the_company(): void
+    {
+        $this->fakeApi();
+        config(['services.linkedin.person_id' => 'abC-1']);
+        $this->article('nova', '2026-11-04 06:00:00');
+        $this->article('vtora', '2026-11-04 07:00:00');
+
+        app(LinkedInPublisher::class)->run();
+        config(['services.linkedin.organization_id' => null]);
+        app(LinkedInPublisher::class)->run();
+
+        Http::assertSent(fn (Request $r) => $r['author'] === 'urn:li:person:abC-1' && str_ends_with($r['commentary'], "nova.\n\n@[Creatium Lab](urn:li:organization:777)"));
+        Http::assertSent(fn (Request $r) => $r['author'] === 'urn:li:person:abC-1' && str_ends_with($r['commentary'], 'vtora.'));
+        $this->actingAs($this->admin())->get('/admin/posts')->assertSee('Свързано с личен профил в LinkedIn');
+    }
+
+    public function test_connect_reads_the_personal_profile_and_stores_nothing_for_a_bad_token(): void
+    {
+        $env = base_path('.env');
+        $backup = is_file($env) ? file_get_contents($env) : null;
+        Http::fake(['api.linkedin.com/v2/userinfo' => Http::sequence()->push(['message' => 'Invalid'], 401)->push(['sub' => 'abC-1', 'name' => 'Борислав'])]);
+        $connect = fn () => $this->artisan('creatium:linkedin-connect')
+            ->expectsQuestion('Ключ за достъп (access token от Developer Portal → Tools → OAuth token generator; не се показва)', 'AQ-personal')
+            ->expectsConfirmation('От личен профил ли да се публикува? (не = от страницата на фирмата)', 'yes')
+            ->expectsQuestion('Номер на организацията (числото в адреса на страницата: linkedin.com/company/<число>/admin), за да се споменава фирмата; Enter = без', '')
+            ->expectsQuestion('До кога важи ключът (ГГГГ-ММ-ДД)', '2027-01-03');
+
+        try {
+            $connect()->expectsOutputToContain('Нищо не е записано')->assertFailed()->run();
+            $this->assertStringNotContainsString('AQ-personal', is_file($env) ? file_get_contents($env) : '');
+
+            $connect()->expectsOutputToContain('Профил: Борислав')->assertSuccessful()->run();
+            $this->assertStringContainsString('LINKEDIN_PERSON_ID="abC-1"', file_get_contents($env));
+            Http::assertSent(fn (Request $r) => $r->header('Authorization') === ['Bearer AQ-personal']);
+        } finally {
+            $backup === null ? @unlink($env) : file_put_contents($env, $backup);
+        }
     }
 }

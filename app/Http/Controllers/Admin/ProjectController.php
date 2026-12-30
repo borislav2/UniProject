@@ -234,6 +234,12 @@ class ProjectController extends Controller
     
     public function destroy(Project $project)
     {
+        // Плащанията се трият заедно с проекта (cascade), а са история на приходите.
+        if ($project->payments()->exists()) {
+            return redirect()->route('admin.projects.show', $project)
+                ->with('error', 'Проект със записани плащания не може да се изтрие. Сменете статуса му на „Отказан“.');
+        }
+
         // Delete file if exists
         if ($project->file_path && file_exists(public_path($project->file_path))) {
             unlink(public_path($project->file_path));
