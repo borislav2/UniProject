@@ -276,20 +276,55 @@ html.js.design-g .g-presets { display: grid; }
 @media (max-width: 520px) { .design-g .g-panel-out .g-btn { justify-self: stretch; } .design-g .g-switches button { grid-template-columns: 24px minmax(0, 1fr) 44px; } .design-g .g-sw-state { display: none; } .design-g .g-panel-msg { min-height: 0; } }
 
 /* Team on /za-nas: hairline rows, a portrait (4:5, cropped from the top) and the text in a readable measure */
-.design-g .g-team { display: grid; gap: 0; }
-.design-g .g-member { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 28px 0; min-width: 0; align-items: start; }
-@media (min-width: 760px) { .design-g .g-member { grid-template-columns: 220px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); } }
-.design-g .g-member > img, .design-g .g-initials { width: 100%; max-width: 240px; aspect-ratio: 4 / 5; height: auto; object-fit: cover; object-position: 50% 18%; border: 1px solid var(--g-line); display: block; }
-@media (min-width: 760px) { .design-g .g-member > img, .design-g .g-initials { max-width: none; } }
-.design-g .g-initials { display: grid; place-items: center; background: var(--g-ink); color: var(--g-on-ink); font: 300 3.2rem var(--g-head); letter-spacing: -.02em; }
-.design-g .g-member-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 64ch; }
-.design-g .g-member h3 { font: 400 1.6rem/1.2 var(--g-head); letter-spacing: -.02em; }
-.design-g .g-role { font-size: 15px; color: var(--g-mute); margin-top: -8px; }
-.design-g .g-member-lead { font: 400 1.15rem/1.45 var(--g-head); letter-spacing: -.01em; }
-.design-g .g-member-bio { display: grid; gap: 8px; color: var(--g-mute); font-size: 16px; line-height: 1.6; }
-.design-g .g-skills { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-.design-g .g-skills li { border: 1px solid var(--g-line-strong); padding: 4px 12px; font-size: 14px; color: var(--g-ink); }
+/* „За нас“: the street with a shop per service. The lights come on one after another; without animation they are simply on. */
+.design-g .g-ab-head { padding-bottom: clamp(32px, 4vw, 56px); }
+.design-g .g-st { list-style: none; display: flex; overflow-x: auto; scrollbar-width: none; max-width: 1500px; margin: clamp(36px, 5vw, 72px) auto 0; padding: 0 20px; }
+.design-g .g-st li { flex: 0 0 min(39vw, 160px); }
+@media (min-width: 640px) { .design-g .g-st { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 0; overflow: visible; } }
+@media (min-width: 1000px) { .design-g .g-st { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); } }
+.design-g .g-st a { display: block; color: var(--g-ink); text-decoration: none; }
+.design-g .g-st > li > a > svg { display: block; width: 100%; height: auto; overflow: visible; border-bottom: 1px solid var(--g-line-strong); }
+.design-g .g-st span { display: block; padding: 12px 4px 0; text-align: center; font-size: 15px; line-height: 1.35; text-wrap: balance; }
+.design-g .g-st a:focus-visible { outline-offset: -3px; }
+.design-g .g-st a:hover span { text-decoration: underline; text-decoration-color: var(--g-accent); text-underline-offset: 4px; }
+.st-wall { fill: #2A2729; } .st-roof { fill: #3B3536; } .st-win { fill: #FFC58A; } .st-icon { fill: #5A2413; } .st-awn { fill: #E8431B; } .st-lamp { fill: #FFF1DC; }
+.st-halo { fill: #FFC58A; opacity: .3; }
+.g-st a:hover .st-win { fill: #FFE0B8; } .g-st a:hover .st-halo { opacity: .6; }
+@media (prefers-reduced-motion: no-preference) {
+    .g-st .st-win, .g-st .st-awn, .g-st .st-lamp { animation: g-lights .6s linear calc(.5s + var(--n) * .22s) backwards; }
+    @keyframes g-lights { 0% { fill: #14171D; } 15% { fill: #FFC58A; } 30% { fill: #14171D; } 45% { fill: #FFC58A; } 55% { fill: #14171D; } }
+}
+.design-g .g-ab-head h1 { max-width: 13em; }
+.design-g .g-ab-lead { display: grid; gap: 14px; margin-top: 28px; max-width: 36em; }
+.design-g .g-ab-lead .g-lead { margin: 0; }
+.design-g .g-ab-lead .g-cta { margin-top: 10px; align-items: center; }
+@media (min-width: 1000px) {
+    .design-g .g-ab-head .g-wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; }
+    .design-g .g-ab-lead { margin-top: 0; }
+}
+.design-g .g-ph + .g-ab-team { padding-top: clamp(40px, 5vw, 72px); }
+.design-g .g-ab-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; margin-bottom: 24px; }
+.design-g .g-ab-bar h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
+.design-g .g-ab-bar .g-team-line { margin: 0; max-width: none; font-size: 1.05rem; color: var(--g-mute); }
+.design-g .g-team { display: grid; gap: 44px; }
+/* Phone: a small photo beside the name, the text below. From 800px: a column per person with a large photo. */
+.design-g .g-member { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: center; align-content: start; min-width: 0; }
+.design-g .g-member-body { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; }
+.design-g .g-member > img, .design-g .g-initials { width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; display: block; }
+.design-g .g-initials { display: grid; place-items: center; background: var(--g-ink); color: var(--g-on-ink); font: 300 2.4rem var(--g-head); }
+.design-g .g-member h3 { font: 400 1.5rem/1.2 var(--g-head); letter-spacing: -.02em; }
+.design-g .g-role { margin-top: 4px; font-size: 15px; color: var(--g-mute); }
+.design-g .g-member-lead { font-size: 17px; line-height: 1.5; }
+.design-g .g-member-bio { color: var(--g-mute); font-size: 16px; line-height: 1.6; }
+.design-g .g-skills { list-style: none; margin-top: 6px; }
+.design-g .g-skills li { padding: 9px 0; border-bottom: 1px solid var(--g-line); font-size: 15.5px; }
+.design-g .g-skills li:first-child { border-top: 1px solid var(--g-line); }
 .design-g .g-member-link { margin-top: 0; align-self: flex-start; }
+@media (min-width: 800px) {
+    .design-g .g-team { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 48px clamp(24px, 3vw, 44px); }
+    .design-g .g-member { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+    .design-g .g-initials { font-size: 4rem; }
+}
 
 /* About: method (four cards in a row) and standards (two columns). No sticky column, the heading sits on top. */
 .design-g .g-cards { list-style: none; display: grid; gap: 16px; grid-template-columns: 1fr; }

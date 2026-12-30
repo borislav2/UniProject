@@ -197,7 +197,7 @@ class GUxTest extends TestCase
         foreach (['/uslugi', '/uslugi/izrabotka-na-sait', '/uslugi/seo-i-ai-vidimost', '/en/services'] as $path) {
             $this->assertStringContainsString('g-ph-dark', $this->get($path)->assertOk()->getContent(), $path);
         }
-        foreach (['/paketi', '/za-nas', '/kontakti'] as $path) {
+        foreach (['/paketi', '/kontakti'] as $path) { // /za-nas is dark on purpose since 30.12.2026 (the street)
             $this->assertStringNotContainsString('g-ph-dark', $this->get($path)->assertOk()->getContent(), $path);
         }
         config(['creatium.design' => 'current']);

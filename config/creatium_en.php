@@ -110,12 +110,6 @@ return [
             'We help companies in Bulgaria and abroad get found and chosen online. We build the website, the brand, the ads and the automations so that they work together.',
             'We grew up with technology and we work fast. You talk to us directly, get a clear plan and know every month what has been done.',
         ],
-        'g_mission_title' => 'Why we started',
-        'g_mission' => [
-            'We were walking around Levski, a small Bulgarian town, and saw that the smaller businesses there did not even have a Google profile. The people behind them work every day, yet nobody outside the town knows they exist.',
-            'So we chose to work with small and medium businesses, in Bulgaria and abroad. We want good work to be seen, whether the company is in a capital city or in a small town.',
-            'We also help people who are just starting, students and new businesses. At the beginning you are often alone, with nobody to ask. It is very different when someone beside you can show you the way. Ask us.',
-        ],
         'g_method_title' => 'How we work',
         'g_method' => [
             ['title' => 'Conversation and review', 'text' => 'We listen to your goals and review your current website, Google profile and ads. You get a clear offer with a fixed price.'],
