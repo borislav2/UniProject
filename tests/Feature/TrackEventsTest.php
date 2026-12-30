@@ -47,6 +47,10 @@ class TrackEventsTest extends TestCase
         $script = substr($html, strpos($html, "event: 'audit_complete'") - 40, 120);
         $this->assertStringNotContainsString('klient@example.com', $script);
         $this->assertStringNotContainsString('primer.bg', $script);
+        // A free check and an enquiry are different leads for GTM.
+        $this->withSession(['lead_created' => true, 'site_check_sent' => 'klient@example.com'])->get('/proverka-na-sait')->assertSee("lead_source: 'site_check'", false);
+        $this->flushSession();
+        $this->withSession(['lead_created' => true])->get('/kontakti')->assertSee("lead_source: 'contact_form'", false);
         $this->flushSession();
         $this->assertStringNotContainsString("event: 'audit_complete'", $this->get('/proverka-na-sait')->getContent());
     }

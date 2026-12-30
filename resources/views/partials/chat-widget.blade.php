@@ -186,7 +186,7 @@
                 try { sessionStorage.setItem(KEY, conversation); } catch (e) {}
                 dots.remove();
                 bubble('assistant', data.reply);
-                if (data.lead) push('generate_lead', { lead_service: 'Чат' });
+                if (data.lead) push('generate_lead', { lead_source: 'chat', lead_service: 'Чат' });
             }).catch(function (e) {
                 dots.remove();
                 bubble('assistant', e.message === 'busy' ? root.dataset.busy : root.dataset.error);

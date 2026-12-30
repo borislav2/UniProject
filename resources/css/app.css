@@ -6,6 +6,7 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source not '../../.claude';
 
 /* Dark theme is a class on <html> (set before paint by the script in layouts/public), not the OS media query alone. */
 @custom-variant dark (&:where(.dark, .dark *));
