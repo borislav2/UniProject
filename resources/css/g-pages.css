@@ -12,6 +12,11 @@
 .design-g .g-textbtn { border: 0; background: none; padding: 0; color: var(--g-ink); text-decoration: underline; text-decoration-color: var(--g-line-strong); text-underline-offset: 4px; cursor: pointer; font: 500 14px var(--g-body); }
 
 /* Page head: one headline, one lead, optionally more paragraphs; the same size on every page */
+/* The way back under the header (partials/g/back) */
+.design-g .g-back { border-bottom: 1px solid var(--g-line); }
+.design-g .g-back a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--g-ink); font-size: 15px; text-decoration: none; }
+.design-g .g-back a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.design-g .g-back svg { transform: scaleX(-1); color: var(--g-accent-text); }
 .design-g .g-ph { padding: clamp(48px, 7vw, 96px) 0 clamp(36px, 4.5vw, 56px); }
 .design-g .g-ph h1 { font-size: clamp(2.2rem, 4.4vw, 3.9rem); max-width: 17em; }
 .design-g .g-ph .g-lead { max-width: 36em; }
@@ -371,7 +376,10 @@ html.design-g.dark .g-sv { --sv-card: #1A1D25; --sv-card2: #20242D; --sv-t: colo
 .design-g .g-sv .sv-txt { font: 500 11px var(--g-mono); fill: var(--g-ink); letter-spacing: 0; }
 .design-g .g-sv .sv-txt.sv-faint { fill: var(--g-mute); }
 .design-g .g-svc-vis, .design-g .g-ph-vis { min-width: 0; }
-.design-g .g-svc-vis a { display: block; }
+.design-g .g-svc-vis { background: var(--g-surface); }
+.design-g .g-svc-vis img { width: 100%; height: auto; }
+.design-g .g-svc-kreo { margin: 18px 0 8px; padding-left: 18px; border-left: 2px solid var(--g-accent); max-width: 36em; display: grid; gap: 6px; }
+.design-g .g-svc-kreo .g-mono { color: var(--g-accent-text); }
 
 @media (prefers-reduced-motion: no-preference) {
     .design-g .g-sv .sv-cur { animation: sv-click 4.5s ease-in-out infinite; fill: var(--g-ink); stroke: var(--g-surface); stroke-width: 1.5; }

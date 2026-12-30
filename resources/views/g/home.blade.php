@@ -34,7 +34,7 @@
     $parts = collect((array) ($trust['g_parts'] ?? []))->filter(fn ($p) => filled($p['title'] ?? null))->map(fn ($p) => [
         'label' => $p['title'],
         'text' => $p['text'] ?? '',
-        'icon' => $servicePages[$p['service'] ?? '']['icon'] ?? 'crown',
+        'still' => ['ai_agents' => 'svc-ai-agents-2', 'shopping' => 'svc-shopping-1', 'software' => 'svc-software-2', 'website' => 'kreo-2', 'seo' => 'svc-seo-1', 'google' => 'svc-google-3', 'email' => 'svc-email-4', 'support' => 'svc-support-3'][$p['service'] ?? ''] ?? 'svc-ai-agents-3',
         'href' => filled($p['service'] ?? null) && isset($servicePages[$p['service']]) ? \App\Http\Controllers\PageController::serviceUrl($p['service']) : lroute('services'),
     ])->values();
     // Empty by default (the owners, 26.12.2026): the headline goes straight to the buttons. The line shows only when it is filled in the admin.
@@ -62,7 +62,7 @@
             <div class="g-wrap">
                 <div class="g-sc-in">
                     <div class="g-sc-hero">
-                        <div class="g-sc-wm" aria-hidden="true">Creat<span class="g-sc-i">ı<span class="g-pin g-pin-rest"><b></b><i></i></span></span>um <b>Lab</b></div>
+                        <div class="g-sc-wm" aria-hidden="true">Creat<span class="g-sc-i">ı<span class="g-dot"></span></span>um <b>Lab</b></div>
                         <div class="g-sc-ht">
                             @if($subOn)
                             @php $subAccent = \App\Support\Subscription\PlanCatalog::fill($subText['hero_accent']); @endphp

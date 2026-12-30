@@ -10,12 +10,12 @@ class GFixBTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_design_g_has_two_theme_color_metas(): void
+    public function test_design_g_is_light_by_default_and_the_browser_bar_follows_the_toggle(): void
     {
         config(['creatium.design' => 'g']);
         $html = $this->get('/paketi')->assertOk()->getContent();
-        $this->assertStringContainsString('<meta name="theme-color" content="#ECEEF0" media="(prefers-color-scheme: light)">', $html);
-        $this->assertStringContainsString('<meta name="theme-color" content="#0B0C0F" media="(prefers-color-scheme: dark)">', $html);
+        $this->assertStringContainsString('<meta name="theme-color" content="#FFFFFF">', $html);
+        $this->assertStringNotContainsString('prefers-color-scheme', $html);
         $this->assertStringContainsString("querySelectorAll('meta[name=\"theme-color\"]')", $html);
     }
 

@@ -290,7 +290,7 @@ return [
         ],
         'g_projects_title' => 'Projects built with growth in mind',
         'g_projects_subtitle' => 'Explore some of our custom solutions for different industries. Every project is built with a focus on speed, design and high conversion.',
-        'g_projects_real_text' => 'Websites of our clients, shown on a computer and on a phone.',
+        'g_projects_real_text' => 'Websites of our clients.',
         'g_portfolio_title' => 'Our projects. Open them and try them.',
         'g_portfolio_lead' => 'Websites of companies we worked for, and ideas for how the website of a business like yours can look and work.',
         'g_ideas_title' => 'Ideas for your industry',
@@ -479,7 +479,7 @@ return [
             'title' => 'Pokrivi Burgas, a website for a roofing company in Burgas',
             'lead' => 'A website for a roof repair company that shows real jobs, explains how the work goes and takes an inspection request with a photo.',
             'facts' => [['Business', 'Roofing services'], ['City', 'Burgas and the region'], ['Website', 'pokrivi-burgas.eu']],
-            'task_title' => 'What the website had to do',
+            'task_title' => 'The goal of the project',
             'task' => [
                 'A customer of a roofing company pays a large sum and wants to see real jobs before calling. So the website had to show finished work, explain each service on its own and make the first step, an inspection request, easy.',
                 'People search for their exact problem, for example replacing tiles, waterproofing or gutters, together with the city. The website needed an answer for each of these needs.',
@@ -516,7 +516,7 @@ return [
             'title' => 'LasePro, a website for laser cleaning in Varna',
             'lead' => 'A website for a laser cleaning company that explains what can be cleaned, shows the difference before and after and gives a contact with one button.',
             'facts' => [['Business', 'Laser cleaning'], ['City', 'Varna'], ['Website', 'lasepro.bg']],
-            'task_title' => 'What the website had to do',
+            'task_title' => 'The goal of the project',
             'task' => [
                 'Laser cleaning is a service many people do not know yet. The website had to explain simply what is cleaned, how it differs from chemicals and sandblasting, and show real results.',
                 'Customers come from different backgrounds, from owners of cars and metal structures to those cleaning facades, monuments and wood. The website had to guide them to the right type of cleaning.',
@@ -556,6 +556,7 @@ return [
             'seo_description' => 'AI agents connected to your CRM, calendar and email take over routine work and customer service. Priced by offer after a conversation.',
             'lead' => 'We design and deploy AI agents that do not just answer questions but complete whole workflows.',
             'g_what' => 'AI agents that answer your customers and do the repetitive work inside your systems.',
+            'g_kreo' => 'Picture a colleague who never sleeps and never forgets. A customer asks at ten in the evening whether you have a free slot. The agent checks your calendar, offers a time and books it. If the question is about a discount or a complaint, it does not guess, it calls a person. You decide what it may do alone.',
             'g_only' => true,
             'problems' => ['Enquiries in the evening and at weekends wait until the next working day', 'Repetitive tasks take your team hours every week', 'Information is passed by hand between the CRM, the calendar and email'],
             'includes' => [
@@ -606,6 +607,7 @@ return [
             'seo_description' => 'Get ready for Google Shopping in Bulgaria. We prepare the feed, Merchant Center, policies and tracking so you are ready on launch day.',
             'lead' => 'Google Shopping is expected in Bulgaria, but there is no official date. The shops that have their data ready on launch day win. We get yours ready.',
             'g_what' => 'Your products with a photo and a price right in the Google results.',
+            'g_kreo' => 'Google Shopping shows a photo, a price and a shop before a person has opened any website. So your catalogue has to look like a well kept shop window. We write clear names, check the prices and photos and clear the errors. Then we see which products earn and give the budget to them, not to everything at once.',
             'problems' => [
                 'You don\'t know what Google checks in your shop. Without clear contacts and policies the account can be suspended',
                 'Product data is incomplete or differs between the website and other places',
@@ -673,6 +675,7 @@ return [
             'seo_description' => 'Web applications, internal systems, integrations and automations built around your needs. Priced by offer after a talk about the scope.',
             'lead' => 'We build web applications, internal systems and integrations when off the shelf programs do not fit the way you work.',
             'g_what' => 'Systems and automations made exactly for the way you work.',
+            'g_kreo' => 'When the orders are in a notebook, the prices in a spreadsheet and the bookings in someone\'s head, work stops the day that person goes on holiday. We bring it all into one place. First we walk through an ordinary working day with you, then we draw the screens around it. You try them before the system is finished.',
             'g_only' => true,
             'problems' => ['You move data by hand between spreadsheets and different programs', 'Off the shelf software does not fit the way you work', 'Your systems do not talk to each other and you lose time on repetitive tasks'],
             'includes' => [
@@ -725,6 +728,7 @@ return [
             'seo_description' => 'A fast, modern website with enquiry forms, bookings and online payments. Fixed price [[plan:0:from]] [[plan:0:monthly]] a month and your approval before launch.',
             'lead' => 'A fast, modern website that turns visitors into enquiries. You see it on a demo before it goes live.',
             'g_what' => 'A fast website that opens well on a phone and leads people to a call, an enquiry or a booking.',
+            'g_kreo' => 'We do not start with colours but with a question. What should a person do once your website opens? Call, book or buy? We build every page around that answer. You open a working website on your own phone, tell us what to change, and only then does it go live.',
             'problems' => ['The site is slow or breaks on phones', 'People can\'t find how to call or write to you', 'Every change waits weeks for a developer'],
             'includes' => [
                 'Mobile-first design that loads in seconds',
@@ -780,6 +784,7 @@ return [
             'seo_description' => 'Show up in Google, Google Maps and in ChatGPT and Gemini answers when customers search for what you offer.',
             'lead' => 'SEO and AI visibility for small businesses. People now ask Google and ChatGPT for "the best one nearby". We make sure the answer is you.',
             'g_what' => 'Customers find you in Google, in Google Maps and in the answers of ChatGPT.',
+            'g_kreo' => 'Ask ChatGPT for a company like yours and see whom it recommends. If it is not you, the reason is often simple. The website does not say clearly what you do, where you work and what it costs. We collect the questions your customers ask on the phone and write answers that both people and machines understand.',
             'problems' => ['Competitors show up before you on Google Maps', 'You have a website, but nobody finds it', 'You don\'t know where customers come from'],
             'includes' => [
                 'Local SEO for Google Maps and "near me" searches',
@@ -842,6 +847,7 @@ return [
             'seo_description' => 'A complete Google Business Profile, a reply to every review and more new reviews. Rank higher on Google Maps.',
             'lead' => 'For many customers the first impression is not your website but your Google Maps profile. We make it win.',
             'g_what' => 'We look after your Google Maps profile and answer your reviews, so more people choose you.',
+            'g_kreo' => 'A person looks for a service nearby, sees a few names and calls one. The photos, the reviews and the opening hours decide which. We go through your profile as if we were your customer and fix whatever would stop them. We answer the reviews in human words, the kind ones and the angry ones.',
             'problems' => ['Reviews go unanswered and bad ones scare new customers away', 'Opening hours, photos or phone are out of date', 'A competitor with a better profile shows up first'],
             'includes' => [
                 'Full Google Business Profile setup',
@@ -913,6 +919,7 @@ return [
             'seo_description' => 'Automatic emails after an enquiry, booking or purchase. Bring customers back without manual work.',
             'lead' => 'Finding a new customer is expensive. Email brings back the ones who already know you, automatically.',
             'g_what' => 'Short emails to the companies and customers you want to start a conversation with.',
+            'g_kreo' => 'We write the way you would. Short, with one thought and one button. A new enquiry gets an automatic reply, the forgotten cart reminds people of itself, and last year\'s customer learns that you have something new. Anyone who does not want emails leaves with one click.',
             'problems' => ['Customers come once and forget you', 'You answer enquiries by hand, and late', 'Your contact list sits unused'],
             'includes' => [
                 'Forms and a pop-up that collect subscribers',
@@ -971,6 +978,7 @@ return [
             'seo_description' => '24/7 monitoring, daily backups, security and fast response. Hosting, domain and site changes in one monthly plan.',
             'lead' => 'Your website works every day, and we look after it. You don\'t have to think about the tech.',
             'g_what' => 'We take over the hosting, the security and the changes while you run your business.',
+            'g_kreo' => 'Good support goes unnoticed. The website opens, the form reaches you and yesterday\'s copy is safe. If something stops, we look into it, not you. When a price or a photo changes, you send us one message and carry on with your work.',
             'problems' => ['The site goes down and you hear it from a customer', 'An expired domain or certificate', 'Prices need changing and nobody can do it'],
             'includes' => [
                 '24/7 monitoring and fast response to outages',

@@ -633,14 +633,11 @@ class DesignGTest extends TestCase
 
         $list = $this->get('/uslugi')->assertOk()->getContent();
         $this->assertSame(8, substr_count($list, 'class="g-svc-vis"'));
-        $this->assertSame(8, substr_count($list, 'class="g-sv"'));
-        preg_match_all('#<svg class="g-sv".*?</svg>#s', $list, $svgs);
-        foreach ($svgs[0] as $svg) {
-            $this->assertLessThan(8192, strlen($svg), 'a service illustration is too big');
-        }
+        // Owners, 30.12.2026: Kreo and his own short explanation instead of the drawings.
+        $this->assertSame(8, substr_count($list, 'class="g-svc-kreo"'));
 
         foreach ($services as $key => $service) {
-            $this->assertMatchesRegularExpression('/data-g-service="' . $key . '">\s*<div class="g-svc-vis"><svg class="g-sv"/', $list, "no visual for {$key} on /uslugi");
+            $this->assertMatchesRegularExpression('/data-g-service="' . $key . '">\s*<div class="g-svc-vis">\s*<img class="g-kreo-light" src="[^"]*images\/kreo\//', $list, "no visual for {$key} on /uslugi");
 
             // The page: the first screen of the brief has its own visual (the website page has the form, its visual sits beside the problems).
             $page = $this->get(\App\Http\Controllers\PageController::serviceUrl($key))->assertOk()->getContent();

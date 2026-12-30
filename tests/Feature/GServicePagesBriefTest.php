@@ -85,7 +85,9 @@ class GServicePagesBriefTest extends TestCase
         $this->assertStringContainsString('We work with the leading platforms', $this->get('/en/services')->getContent());
         $css = file_get_contents(resource_path('css/g-svc.css'));
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $css);
-        $this->assertStringContainsString('animation-play-state: paused', $css);
+        // Owners, 30.12.2026: the strip turns all the time, no button and no stop on hover.
+        $this->assertStringNotContainsString('animation-play-state', $css);
+        $this->assertStringNotContainsString('data-g-plat-toggle', $html);
     }
 
     public function test_the_short_form_is_on_every_service_page_and_creates_a_lead(): void

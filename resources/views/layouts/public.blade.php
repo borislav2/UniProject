@@ -21,13 +21,13 @@
     @foreach((array) config('creatium.bing_site_verification') as $bingCode)
         <meta name="msvalidate.01" content="{{ $bingCode }}">
     @endforeach
-    {{-- Runs before the CSS so there is no flash: saved choice first, otherwise the device setting. --}}
+    {{-- Runs before the CSS so there is no flash: light unless the visitor chose dark here (owners, 30.12.2026). --}}
     <script>
         document.documentElement.classList.add('js');
         (function () {
             var theme = null;
             try { theme = localStorage.getItem('creatium-theme'); } catch (e) {}
-            if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            if (theme === 'dark') {
                 document.documentElement.classList.add('dark');
             }
         })();
@@ -110,7 +110,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="{{ $ogImage }}">
     <meta name="twitter:image:alt" content="{{ $seo['og_title'] ?? 'Creatium Lab' }}">
-    {{-- G: two metas, the browser bar follows light and dark (JS keeps both in step with the site's theme toggle). --}}{!! $g ? '<meta name="theme-color" content="#ECEEF0" media="(prefers-color-scheme: light)">' . "\n    " . '<meta name="theme-color" content="#0B0C0F" media="(prefers-color-scheme: dark)">' : '<meta name="theme-color" content="#0f1a2b">' !!}
+    {{-- G: the browser bar follows the site's theme toggle (JS). --}}<meta name="theme-color" content="{{ $g ? '#FFFFFF' : '#0f1a2b' }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
     <link rel="icon" type="image/png" href="{{ asset('favicon-64.png') }}?v=2">
@@ -303,7 +303,9 @@
     </header>
     @endif
 
-    @if($g)<main id="main" tabindex="-1">@else<main>@endif
+    @if($g)<main id="main" tabindex="-1">
+        @include('partials.g.back')
+@else<main>@endif
 
         @yield('content')
     </main>
@@ -420,7 +422,7 @@
             var root = document.documentElement;
             var buttons = document.querySelectorAll('[data-theme-toggle]');
             var labels = {dark: @json(__('Светла тема')), light: @json(__('Тъмна тема'))};
-            function sync() {{!! $g ? " document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function (m) { m.setAttribute('content', root.classList.contains('dark') ? '#0B0C0F' : '#ECEEF0'); });" : '' !!}
+            function sync() {{!! $g ? " document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function (m) { m.setAttribute('content', root.classList.contains('dark') ? '#0B0C0F' : '#FFFFFF'); });" : '' !!}
                 var dark = root.classList.contains('dark');
                 buttons.forEach(function (b) {
                     b.setAttribute('aria-pressed', dark ? 'true' : 'false');
@@ -433,12 +435,6 @@
                     try { localStorage.setItem('creatium-theme', dark ? 'dark' : 'light'); } catch (e) {}
                     sync();
                 });
-            });
-            // Follow the device setting until the visitor picks a theme here.
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
-                var saved = null;
-                try { saved = localStorage.getItem('creatium-theme'); } catch (err) {}
-                if (!saved) { root.classList.toggle('dark', e.matches); sync(); }
             });
             sync();
         })();

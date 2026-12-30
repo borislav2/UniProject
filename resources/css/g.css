@@ -19,8 +19,8 @@
 
 /* Tokens. The dark theme is the site's `.dark` class on <html> (set before paint by the script in layouts/public). */
 html.design-g {
-    --g-bg: #ECEEF0;
-    --g-surface: #F7F8F9;
+    --g-bg: #FFFFFF;
+    --g-surface: #F4F5F7;
     --g-field: #FFFFFF;
     --g-ink: #0C0E12;
     --g-mute: #353A42;
@@ -167,12 +167,14 @@ html.chat-open .g-preview { display: none; }
 
 /* The six services under the hero: two columns of hairline rows, a real title and a readable text each */
 .design-g .g-svc-home { padding-block: 0 !important; }
-.design-g .g-parts { display: grid; grid-template-columns: 1fr; column-gap: 64px; border-top: 1px solid var(--g-line); border-bottom: 1px solid var(--g-line); }
-@media (min-width: 800px) { .design-g .g-parts { grid-template-columns: 1fr 1fr; } }
-.design-g .g-parts a { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; padding: 20px 0; color: var(--g-mute); text-decoration: none; }
+.design-g .g-parts { display: grid; grid-template-columns: 1fr; gap: 40px 32px; padding: 48px 0; border-bottom: 1px solid var(--g-line); }
+@media (min-width: 640px) { .design-g .g-parts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .design-g .g-parts { grid-template-columns: 1fr 1fr 1fr; gap: 56px 40px; padding: 72px 0; } }
+.design-g .g-parts a { display: grid; gap: 14px; align-content: start; color: var(--g-mute); text-decoration: none; }
 .design-g .g-parts a b { font: 400 clamp(1.2rem, 1.7vw, 1.45rem)/1.25 var(--g-head); letter-spacing: -.02em; color: var(--g-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 6px; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
-.design-g .g-part-i { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--g-line-strong); color: var(--g-accent-text); font-size: 18px; transition: background .2s, color .2s; }
-.design-g .g-parts a:hover .g-part-i, .design-g .g-parts a:focus-visible .g-part-i { background: var(--g-ink); border-color: var(--g-ink); color: var(--g-on-ink); }
+.design-g .g-part-i { background: var(--g-surface); overflow: hidden; }
+.design-g .g-part-i img { width: 100%; height: auto; transition: transform .4s ease; }
+.design-g .g-parts a:hover .g-part-i img, .design-g .g-parts a:focus-visible .g-part-i img { transform: scale(1.03); }
 .design-g .g-part-t { display: grid; gap: 8px; align-content: start; }
 .design-g .g-parts small { font-size: 15.5px; line-height: 1.55; max-width: 34em; }
 
