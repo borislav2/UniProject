@@ -143,21 +143,21 @@ class GFixATest extends TestCase
         $this->assertStringNotContainsString('fetchpriority="high"', substr($html, strpos($html, 'id="proekti"'), 6000));
     }
 
-    public function test_the_g_fonts_are_three_faces_in_six_small_files(): void
+    public function test_the_g_fonts_are_eight_small_files(): void
     {
         $css = file_get_contents(resource_path('css/g.css'));
         $this->assertStringNotContainsString('@fontsource', $css);
-        $this->assertSame(6, substr_count($css, '@font-face'));
-        $this->assertSame(6, substr_count($css, 'font-display: swap'));
+        $this->assertSame(8, substr_count($css, '@font-face'));
+        $this->assertSame(8, substr_count($css, 'font-display: swap'));
         preg_match_all("~url\('\.\./fonts/g/([a-z0-9-]+\.woff2)'\)~", $css, $m);
-        $this->assertCount(6, array_unique($m[1]));
+        $this->assertCount(8, array_unique($m[1]));
         $total = 0;
         foreach ($m[1] as $file) {
             $this->assertFileExists(resource_path('fonts/g/' . $file));
             $total += filesize(resource_path('fonts/g/' . $file));
         }
-        $this->assertLessThan(60 * 1024, $total, 'about 55 KB for all six');
-        // Mono keeps its Cyrillic file (Bulgarian labels). All six files paint the first screen, so all six are preloaded (see GPerformanceTest).
+        $this->assertLessThan(80 * 1024, $total, 'about 72 KB for all eight');
+        // Mono keeps its Cyrillic file (Bulgarian labels). The six files of the first screen are preloaded, the two bold ones are not (see GPerformanceTest).
         $this->assertStringContainsString('jetbrains-mono-cyrillic-500.woff2', $css);
         $layout = file_get_contents(resource_path('views/layouts/public.blade.php'));
         $this->assertStringContainsString("['geologica-cyrillic-300', 'onest-cyrillic-400', 'geologica-latin-300', 'onest-latin-400', 'jetbrains-mono-cyrillic-500', 'jetbrains-mono-latin-500']", $layout);

@@ -1,10 +1,13 @@
-// Static contours at the edges of the hero. Only redraw when its size changes.
+// Static contours at the edges of the hero. Only redraw when its size or the theme changes.
 const canvas = document.querySelector('[data-g-scene] .g-sc-topo');
 const ctx = canvas?.getContext('2d');
 if (ctx) {
     const draw = () => {
         const { clientWidth: w, clientHeight: h } = canvas;
         const scale = Math.min(window.devicePixelRatio || 1, 2);
+        const css = getComputedStyle(document.documentElement);
+        const line = `rgba(${css.getPropertyValue('--g-canvas-ink')}, .14)`;
+        const accent = `rgba(${css.getPropertyValue('--g-canvas-accent')}, .55)`;
         canvas.width = w * scale;
         canvas.height = h * scale;
         ctx.scale(scale, scale);
@@ -19,13 +22,15 @@ if (ctx) {
                 ctx.moveTo(x * .8, -1);
                 ctx.bezierCurveTo(x * .1, h * .21, x * 1.6, h * .33, x * .55, h * .54);
                 ctx.bezierCurveTo(-x * .3, h * .72, x * .9, h * .85, x * .3, h);
-                ctx.strokeStyle = i === 9 ? 'rgba(255,90,51,.55)' : 'rgba(205,219,240,.12)';
+                ctx.strokeStyle = i === 9 ? accent : line;
                 ctx.stroke();
             }
             ctx.restore();
         }
     };
     draw();
+    // The theme switch changes the class on <html>.
+    new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['class'] });
     if ('ResizeObserver' in window) new ResizeObserver(draw).observe(canvas);
     else window.addEventListener('resize', draw, { passive: true });
 }

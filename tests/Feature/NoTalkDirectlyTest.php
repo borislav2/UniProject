@@ -38,7 +38,8 @@ class NoTalkDirectlyTest extends TestCase
 
         $this->assertEqualsCanonicalizing(['plans/bg', 'about/bg'], NoTalkDirectly2026::apply());
         $this->assertSame(['trust' => [['icon' => 'eye', 'text' => 'Наш ред']]], ContentBlock::where('key', 'plans')->first()->value);
-        $this->assertSame(['Наш абзац', config('creatium.about.g_intro.1')], ContentBlock::where('key', 'about')->first()->value['g_intro']);
+        $texts = NoTalkDirectly2026::TEXTS;
+        $this->assertSame(['Наш абзац', reset($texts)], ContentBlock::where('key', 'about')->first()->value['g_intro']);
         $this->assertCount(2, ContentBlock::where('key', 'plans:' . NoTalkDirectly2026::BACKUP)->first()->value['trust']);
         $this->assertSame([], NoTalkDirectly2026::apply());
     }

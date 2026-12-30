@@ -9,7 +9,7 @@ mkdir -p "$OUT"
 UNICODES="U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B7,U+00BB,U+00D7,U+2013,U+2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212"
 FEATURES="kern,liga,ccmp,locl,mark,mkmk,calt,case,tnum,zero"
 # family:weight (one file stands in for the neighbouring weights, see the @font-face rules in resources/css/g.css)
-for item in geologica:300 onest:400 jetbrains-mono:500; do
+for item in geologica:300 onest:400 onest:600 jetbrains-mono:500; do
     family="${item%%:*}"
     weight="${item##*:}"
     cp "$SRC/$family/files/$family-cyrillic-$weight-normal.woff2" "$OUT/$family-cyrillic-$weight.woff2"

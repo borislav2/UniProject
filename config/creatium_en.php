@@ -105,10 +105,10 @@ return [
     'about' => [
         'subtitle' => '',
         'paragraphs' => [],
-        'g_intro_title' => 'We are a digital agency',
+        'g_intro_title' => 'Website, ads and automations from one team',
         'g_intro' => [
-            'We help companies in Bulgaria and abroad get found and chosen online. We build the website, the brand, the ads and the automations so that they work together.',
-            'We grew up with technology and we work fast. You get a clear plan and know every month what has been done.',
+            'Creatium Lab is a digital agency for companies in Bulgaria and abroad.',
+            'A clear plan before the start. A report every month. Everything we make stays yours.',
         ],
         'g_method_title' => 'How we work',
         'g_method' => [

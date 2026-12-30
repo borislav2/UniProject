@@ -17,7 +17,7 @@
 .design-g .g-pb-t, .design-g .g-pb-g > div { min-width: 0; }
 .design-g .g-pb-k { display: inline-flex; align-items: center; gap: 10px; color: var(--pb-mute); }
 .design-g .g-pb-k::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--g-accent); }
-.design-g .g-pb-name { margin: 16px 0 12px; font: 300 clamp(2.6rem, 6.4vw, 6rem)/1.02 var(--g-head); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.design-g .g-pb-name { margin: 16px 0 12px; font: 300 clamp(2.6rem, 6.4vw, 6rem)/1.02 var(--g-head); letter-spacing: -.0225em; overflow-wrap: anywhere; }
 .design-g .g-pb-text { max-width: 30em; color: var(--pb-mute); font-size: clamp(1.02rem, 1.3vw, 1.18rem); line-height: 1.5; }
 .design-g .g-pb-links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 20px; }
 .design-g .g-pb-dk .g-link { color: var(--g-band-fg); }
@@ -78,7 +78,7 @@
 .design-g .g-idea-im img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 600; object-fit: cover; transition: transform .5s ease; }
 .design-g .g-idea:hover .g-idea-im img { transform: scale(1.04); }
 .design-g .g-idea-ind { margin-top: 6px; color: var(--g-mute); }
-.design-g .g-idea-name { font: 400 clamp(1.3rem, 1.8vw, 1.6rem)/1.2 var(--g-head); letter-spacing: -.02em; }
+.design-g .g-idea-name { font: 400 clamp(1.3rem, 1.8vw, 1.6rem)/1.2 var(--g-head); letter-spacing: -.01em; }
 .design-g .g-idea-text { color: var(--g-mute); font-size: 16px; max-width: 30em; }
 .design-g .g-idea .g-case-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .design-g .g-idea .g-link { color: var(--g-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }

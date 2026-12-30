@@ -23,7 +23,7 @@ class GScrollHeroTest extends TestCase
         // The headline is plain server text (the LCP); the wordmark is decorative and not a heading.
         $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html));
         $this->assertMatchesRegularExpression('/<h1 class="g-h">Изработваме дигитални услуги, които помагат на бизнеса ви да печели <em>клиенти<\/em>\.<\/h1>/u', $html);
-        $this->assertMatchesRegularExpression('/<div class="g-sc-wm" aria-hidden="true">Creat<span class="g-sc-i">ı<span class="g-dot">/u', $html);
+        $this->assertMatchesRegularExpression('/<div class="g-sc-wm" aria-hidden="true">Creatıum <b>Lab<\/b>/u', $html);
         $this->assertStringNotContainsString('g-sc-stk', $html);
         $this->assertStringNotContainsString('Клиентът ви търси', $html);
         $this->assertStringNotContainsString('счетоводна кантора София', $html);
@@ -55,9 +55,9 @@ class GScrollHeroTest extends TestCase
         $this->assertStringNotContainsString('requestAnimationFrame', $js);
         $this->assertStringNotContainsString("addEventListener('scroll'", $js);
         $this->assertStringContainsString('ResizeObserver', $js);
-        // The dot of the i is CSS and no map pin (owners, 30.12.2026); no three.js on the home page.
+        // The i has no dot, like the logo (owners, 30.12.2026); no three.js on the home page.
         $this->assertStringNotContainsString('three.', strtolower($js));
-        $this->assertStringContainsString('.g-dot {', $css);
+        $this->assertStringNotContainsString('g-dot', $css);
         $this->assertStringNotContainsString('g-pin', $css);
     }
 

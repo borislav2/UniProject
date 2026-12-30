@@ -100,6 +100,6 @@ class LocalizationTest extends TestCase
     {
         $html = $this->get('/')->assertSee('data-theme-toggle', false)->getContent();
 
-        $this->assertLessThan(strpos($html, '<style>') ?: strpos($html, '<link rel="icon"'), strpos($html, "localStorage.getItem('creatium-theme')"));
+        $this->assertLessThan(strpos($html, '<style>') ?: strpos($html, '<link rel="icon"'), strpos($html, "localStorage.getItem('creatium-tema')"));
     }
 }
