@@ -1,7 +1,7 @@
 {{--
     The one contact section of design G (home #kontakt, /kontakti, /paketi #oferta): the heading, the short text and the promise beside the form, then the phone and the email.
     $anchor = the id of the section ('kontakt' or 'oferta'; the other one is an empty alias so both links work everywhere), $asH1 = the heading is the page's h1 (/kontakti),
-    $full = phones with call, Viber and WhatsApp links plus the city (/kontakti).
+    $full = phones with call, Viber and WhatsApp links (/kontakti).
 --}}
 @php
     $anchor = $anchor ?? 'kontakt';
@@ -27,9 +27,6 @@
                     @endforeach
                 @endif
                 <div><span class="g-lbl">{{ __('Имейл') }}</span><a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a></div>
-                @if(! empty($full))
-                    <div><span class="g-lbl">{{ __('Град') }}</span><p>{{ __(config('creatium.contact.city')) }}, {{ __('България') }}</p></div>
-                @endif
             </div>
         </div>
         <div class="g-ct-form">@include('partials.g.contact-form', ['stepTag' => ! empty($asH1) ? 'h2' : 'h3'])</div>

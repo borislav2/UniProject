@@ -21,7 +21,6 @@
         $legal['company'] ?? null,
         ! empty($legal['eik']) ? __('ЕИК') . ' ' . $legal['eik'] : null,
         $legal['address'] ?? null,
-        __(config('creatium.contact.city')) . ', ' . __('България'),
     ])->filter()->implode(', ');
 @endphp
 

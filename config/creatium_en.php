@@ -93,7 +93,7 @@ return [
         ['q' => 'Will I see the site before it goes live?', 'a' => 'Yes. Before launch you get a demo version to review on your computer and phone. We make the changes and launch only after you approve it.', 'group' => 'Build and timing'],
         ['q' => 'Can you update our current site instead of building a new one?', 'a' => 'Yes. We start by reviewing your current site and tell you what is worth keeping and what to rework. Sometimes updating is the faster and cheaper way.', 'group' => 'Build and timing'],
         ['q' => 'Do you build online shops?', 'a' => 'Yes. We build online shops with card payments (Stripe, myPOS, Apple Pay, Google Pay), order tracking and automatic emails after purchase.', 'group' => 'Build and timing'],
-        ['q' => 'Do you work with businesses outside Sofia?', 'a' => 'Yes. We work with businesses all over Bulgaria. Calls and reviews happen online, so location does not matter.', 'group' => 'Build and timing'],
+        ['q' => 'Do you work with businesses all over Bulgaria?', 'a' => 'Yes. Calls and reviews happen online, so location does not matter.', 'group' => 'Build and timing'],
         ['q' => 'Why are the website and the marketing done together?', 'a' => 'When the website and the marketing go to different contractors, communication often slows down and things do not line up. The marketing strategy runs into technical limits of the platform, and the website lacks tracking codes and the right structure. When they are designed together, the website is built with analytics, email funnels and SEO architecture in place from the very start.', 'group' => 'Google, ads and AI'],
         ['q' => 'Do you guarantee first place in Google?', 'a' => 'No honest specialist guarantees a ranking. We guarantee the work and a clear monthly report on what has changed.', 'group' => 'Google, ads and AI'],
         ['q' => 'What is visibility in AI assistants?', 'a' => 'More and more people ask ChatGPT or Gemini for a recommendation. AI assistants recommend businesses that clearly describe what they do and where. We structure your site and profiles so they understand them.', 'group' => 'Google, ads and AI'],
@@ -105,7 +105,7 @@ return [
     'about' => [
         'subtitle' => '',
         'paragraphs' => [],
-        'g_intro_title' => 'We are a digital agency from Sofia',
+        'g_intro_title' => 'We are a digital agency',
         'g_intro' => [
             'We help companies in Bulgaria and abroad get found and chosen online. We build the website, the brand, the ads and the automations so that they work together.',
             'We grew up with technology and we work fast. You talk to us directly, get a clear plan and know every month what has been done.',
@@ -125,7 +125,7 @@ return [
             ['title' => 'Everything we build stays with you', 'text' => 'We do not believe in artificial lock-in and hidden loopholes. All the accounts, data, systems and resources we create together are entirely yours from day one.'],
         ],
         'g_founders_title' => 'The team',
-        'g_team_line' => 'Creatium Lab is a team of {count} people in Sofia, {names}.',
+        'g_team_line' => 'Creatium Lab is a team of {count} people, {names}.',
         'story_title' => 'Why we do it',
         'story' => [
             'The website is ready, the ads are running, and the phone stays silent.',

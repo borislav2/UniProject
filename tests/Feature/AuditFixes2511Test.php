@@ -50,8 +50,8 @@ class AuditFixes2511Test extends TestCase
     public function test_about_page_in_design_g_says_how_many_we_are_in_both_languages(): void
     {
         $this->design('g');
-        $this->get('/za-nas')->assertOk()->assertSee('Creatium Lab е екип от трима души в София, Борислав, Владимир и Мария.', false);
-        $this->get('/en/about')->assertOk()->assertSee('Creatium Lab is a team of three people in Sofia, Borislav, Vladimir and Maria.', false);
+        $this->get('/za-nas')->assertOk()->assertSee('Creatium Lab е екип от трима души, Борислав, Владимир и Мария.', false);
+        $this->get('/en/about')->assertOk()->assertSee('Creatium Lab is a team of three people, Borislav, Vladimir and Maria.', false);
 
         foreach ([config('creatium.about.g_team_line'), config('creatium_en.about.g_team_line')] as $line) {
             $this->assertDoesNotMatchRegularExpression('/[–—:]| - /u', str_replace(['{count}', '{names}'], '', $line));
@@ -66,7 +66,7 @@ class AuditFixes2511Test extends TestCase
         $this->assertSame(3, TeamFacts::count());
 
         config(['creatium.team' => array_slice(config('creatium.team'), 0, 2)]);
-        $this->assertSame('Creatium Lab е екип от двама души в София, Борислав и Владимир.', TeamFacts::line());
+        $this->assertSame('Creatium Lab е екип от двама души, Борислав и Владимир.', TeamFacts::line());
     }
 
     public function test_the_team_line_is_an_editable_key_with_a_label(): void

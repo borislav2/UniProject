@@ -586,7 +586,7 @@ class DesignGTest extends TestCase
         config(['creatium.design' => 'g']);
 
         $html = $this->get('/za-nas')->assertOk()
-            ->assertSee('Ние сме дигитална агенция от София')
+            ->assertSee('Ние сме дигитална агенция')
             ->assertDontSee('Как работим')->assertDontSee('Разговор и преглед')
             ->assertDontSee('Защо го правим по този начин')->assertDontSee('Не губим време в излишни приказки')
             ->assertSee('Искате да поговорим?')->assertSee('Пишете ни')
@@ -595,7 +595,7 @@ class DesignGTest extends TestCase
         $this->assertStringNotContainsString('двама', $html);
         $this->assertStringNotContainsString('Сайтът е готов, рекламата върви', $html, 'the personal story stays out of the g page');
 
-        $en = $this->get('/en/about')->assertOk()->assertSee('We are a digital agency from Sofia')->assertDontSee('How we work')->assertSee('The team')->assertSee('Would you like to talk?');
+        $en = $this->get('/en/about')->assertOk()->assertSee('We are a digital agency')->assertDontSee('How we work')->assertSee('The team')->assertSee('Would you like to talk?');
         $this->assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', PlainCopyTest::visibleText($en->getContent()));
     }
 
