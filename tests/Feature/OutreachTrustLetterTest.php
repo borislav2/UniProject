@@ -55,6 +55,7 @@ class OutreachTrustLetterTest extends TestCase
                 $this->assertStringContainsString('linkedin.com/in/', $body);
                 $this->assertStringContainsString($fix, $body);
                 $this->assertStringContainsString($language === 'bg' ? 'дори да не работим заедно' : 'even if we never work together', $body);
+                $this->assertDoesNotMatchRegularExpression('/София|Sofia/u', $body);
             }
             foreach ($this->bodies(new OutreachFollowUpMail($p, $data, $letter['subject'])) as $body) {
                 $this->assertStringNotContainsString($fix, $body);

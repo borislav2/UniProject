@@ -43,10 +43,10 @@ class Signer
         $name = self::person($sender, $language)['name'];
         if ($language === 'en') {
             return ($team ? 'We are Creatium Lab.' : "My name is $name from Creatium Lab.")
-                . " There are $count of us in Sofia, Bulgaria, and we help small and medium businesses get found online by the people who need them.";
+                . " There are $count of us in Bulgaria, and we help small and medium businesses get found online by the people who need them.";
         }
 
         return ($team ? 'Пишем ви от Creatium Lab.' : "Казвам се $name от Creatium Lab.")
-            . " Ние сме екип от $count души в София и помагаме на малки и средни фирми да бъдат намирани в интернет от хората, които имат нужда от тях.";
+            . " Ние сме екип от $count души и помагаме на малки и средни фирми да бъдат намирани в интернет от хората, които имат нужда от тях.";
     }
 }
