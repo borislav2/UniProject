@@ -21,8 +21,10 @@ class GPerformanceTest extends TestCase
         $css = $this->source('resources/css/g.css');
         preg_match_all("~url\('\.\./fonts/g/([a-z0-9-]+)\.woff2'\)~", $css, $m);
 
-        $this->assertCount(6, array_unique($m[1]));
-        foreach (array_unique($m[1]) as $file) {
+        // The two bold files paint only the chat, the cookie banner and strong words, so they are not preloaded.
+        $files = array_filter(array_unique($m[1]), fn ($file) => ! str_starts_with($file, 'onest-') || ! str_ends_with($file, '-600'));
+        $this->assertCount(6, $files);
+        foreach ($files as $file) {
             $this->assertStringContainsString("'" . $file . "'", $layout, $file . ' is declared in g.css and must be preloaded');
         }
         // The URL comes from the Vite manifest (hashed), as a font with crossorigin, never a hand-written path.

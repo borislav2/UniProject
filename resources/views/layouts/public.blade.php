@@ -21,12 +21,12 @@
     @foreach((array) config('creatium.bing_site_verification') as $bingCode)
         <meta name="msvalidate.01" content="{{ $bingCode }}">
     @endforeach
-    {{-- Runs before the CSS so there is no flash: light unless the visitor chose dark here (owners, 30.12.2026). --}}
+    {{-- Runs before the CSS so there is no flash: light unless the visitor chose dark here (owners, 30.12.2026). The key is new, so an old saved dark choice does not count. --}}
     <script>
         document.documentElement.classList.add('js');
         (function () {
             var theme = null;
-            try { theme = localStorage.getItem('creatium-theme'); } catch (e) {}
+            try { theme = localStorage.getItem('creatium-tema'); } catch (e) {}
             if (theme === 'dark') {
                 document.documentElement.classList.add('dark');
             }
@@ -432,7 +432,7 @@
             buttons.forEach(function (b) {
                 b.addEventListener('click', function () {
                     var dark = root.classList.toggle('dark');
-                    try { localStorage.setItem('creatium-theme', dark ? 'dark' : 'light'); } catch (e) {}
+                    try { localStorage.setItem('creatium-tema', dark ? 'dark' : 'light'); } catch (e) {}
                     sync();
                 });
             });

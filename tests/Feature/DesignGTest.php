@@ -586,7 +586,7 @@ class DesignGTest extends TestCase
         config(['creatium.design' => 'g']);
 
         $html = $this->get('/za-nas')->assertOk()
-            ->assertSee('Ние сме дигитална агенция')
+            ->assertSee('Сайт, реклама и автоматизации от един екип')
             ->assertDontSee('Как работим')->assertDontSee('Разговор и преглед')
             ->assertDontSee('Защо го правим по този начин')->assertDontSee('Не губим време в излишни приказки')
             ->assertSee('Искате да поговорим?')->assertSee('Пишете ни')
@@ -595,7 +595,7 @@ class DesignGTest extends TestCase
         $this->assertStringNotContainsString('двама', $html);
         $this->assertStringNotContainsString('Сайтът е готов, рекламата върви', $html, 'the personal story stays out of the g page');
 
-        $en = $this->get('/en/about')->assertOk()->assertSee('We are a digital agency')->assertDontSee('How we work')->assertSee('The team')->assertSee('Would you like to talk?');
+        $en = $this->get('/en/about')->assertOk()->assertSee('Website, ads and automations from one team')->assertDontSee('How we work')->assertSee('The team')->assertSee('Would you like to talk?');
         $this->assertDoesNotMatchRegularExpression('/\p{Cyrillic}/u', PlainCopyTest::visibleText($en->getContent()));
     }
 
@@ -856,7 +856,7 @@ class DesignGTest extends TestCase
         $this->assertStringContainsString('Превръщам бизнес целите и идеите ви в бърза, сигурна и надеждна уеб среда.', $html);
         $this->assertStringContainsString('<li>Системна архитектура и уеб разработка</li>', $html);
         $this->assertStringContainsString('href="https://www.linkedin.com/in/borislav-kostadinov-7ba990285/"', $html);
-        $this->assertStringContainsString('Профил в LinkedIn', $html);
+        $this->assertStringContainsString('<span class="g-sr">Профил в LinkedIn, Борислав Костадинов</span></a>', $html, 'the icon beside the name');
         $this->assertStringContainsString('images/team/borislav-kostadinov.webp', $html);
 
         // A fourth member without a photo gets initials in a circle (square) instead of a broken image.

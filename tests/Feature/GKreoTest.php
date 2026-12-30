@@ -197,13 +197,15 @@ class GKreoTest extends TestCase
         $this->assertStringContainsString("import('./story.js')", $stage);
     }
 
-    public function test_the_ai_agents_and_software_heads_show_a_dark_kreo_still_and_the_current_design_has_nothing(): void
+    public function test_the_ai_agents_and_software_heads_show_a_kreo_still_per_theme_and_the_current_design_has_nothing(): void
     {
         $this->g();
         foreach (['bg', 'en'] as $lang) {
             foreach (['ai_agents' => ["team-$lang", 1200, 600, 720], 'software' => ['svc-software-3', 720, 480, 540]] as $key => [$base, $wide, $narrow, $height]) {
                 $html = $this->get(PageController::serviceUrl($key, $lang))->assertOk()->getContent();
-                $this->assertMatchesRegularExpression('#<figure class="g-bv g-bv-still"><img src="[^"]*/images/kreo/' . $base . '-' . $wide . '-dark\.webp\?v=\d+" srcset="[^"]*' . $base . '-' . $narrow . '-dark\.webp\?v=\d+ ' . $narrow . 'w, [^"]* ' . $wide . 'w"[^>]*alt="[^"]+" width="' . $wide . '" height="' . $height . '" fetchpriority="high"#', $html, "$key $lang");
+                foreach (['light' => ['', 'fetchpriority="high"'], 'dark' => ['-dark', 'loading="lazy"']] as $theme => [$suffix, $loading]) {
+                    $this->assertMatchesRegularExpression('#<img class="g-kreo-' . $theme . '" src="[^"]*/images/kreo/' . $base . '-' . $wide . $suffix . '\.webp\?v=\d+" srcset="[^"]*' . $base . '-' . $narrow . $suffix . '\.webp\?v=\d+ ' . $narrow . 'w, [^"]* ' . $wide . 'w"[^>]*alt="[^"]+" width="' . $wide . '" height="' . $height . '" ' . $loading . '#', $html, "$key $lang $theme");
+                }
             }
         }
 

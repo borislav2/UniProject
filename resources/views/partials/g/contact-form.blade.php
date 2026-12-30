@@ -204,7 +204,8 @@
             pick.addEventListener('change', syncPicks);
             pick.addEventListener('toggle', function () { if (pick.open) picks.forEach(function (other) { if (other !== pick) other.open = false; }); });
             pick.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pick.open) { pick.open = false; pick.querySelector('summary').focus(); } });
-            pick.addEventListener('focusout', function (e) { if (e.relatedTarget && !pick.contains(e.relatedTarget)) pick.open = false; });
+            // Tab out of the list closes it. Not focusout: a press on an option gives the focus to <main tabindex="-1">, and the list would close before the click.
+            pick.addEventListener('keydown', function (e) { if (e.key === 'Tab') setTimeout(function () { if (!pick.contains(document.activeElement)) pick.open = false; }, 0); });
         });
         document.addEventListener('click', function (e) { picks.forEach(function (pick) { if (!pick.contains(e.target)) pick.open = false; }); });
         syncPicks();

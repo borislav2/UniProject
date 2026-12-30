@@ -12,7 +12,7 @@
 .design-g .g-kreo-still { margin: 0 0 14px; line-height: 0; -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, #000 82%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, #000 82%, transparent); mask-composite: intersect; }
 .design-g .g-kreo-still img { width: 100%; height: auto; }
 .design-g .g-kreo-step .g-n { color: var(--g-accent-text); }
-.design-g .g-kreo-step h3 { font: 400 1.3rem/1.25 var(--g-head); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+.design-g .g-kreo-step h3 { font: 400 1.3rem/1.25 var(--g-head); letter-spacing: -.005em; margin: 0; text-wrap: balance; }
 .design-g .g-kreo-step p { color: var(--g-mute); margin: 0; max-width: 34em; }
 .design-g .g-kreo-stage, .design-g .g-kreo-bar { display: none; }
 
@@ -26,7 +26,7 @@
 .design-g .g-kreo-3d .g-kreo-step { grid-area: 1 / 1; gap: 6px; opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease; pointer-events: none; }
 .design-g .g-kreo-3d .g-kreo-step.is-active { opacity: 1; transform: none; pointer-events: auto; }
 .design-g .g-kreo-3d .g-kreo-still { display: none; }
-.design-g .g-kreo-3d .g-kreo-step .g-n { font: 300 1.9rem/1 var(--g-head); letter-spacing: -.03em; }
+.design-g .g-kreo-3d .g-kreo-step .g-n { font: 300 1.9rem/1 var(--g-head); letter-spacing: -.015em; }
 .design-g .g-kreo-3d .g-kreo-step h3 { font-size: 1.3rem; line-height: 1.15; }
 .design-g .g-kreo-3d .g-kreo-step p { font-size: 15px; line-height: 1.45; }
 .design-g .g-kreo-3d .g-kreo-bar { display: block; grid-row: 3; grid-column: 1; position: relative; height: 2px; margin-bottom: 10px; background: var(--g-line); }

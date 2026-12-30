@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\PageController;
 use App\Models\ContentBlock;
+use App\Support\AboutShort2026;
 use App\Support\OwnersNotes2026;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -55,5 +56,34 @@ class OwnersNotesTest extends TestCase
         $this->assertSame('Наш текст', $bg['g_projects_title']);
         $this->assertSame('Our own words.', ContentBlock::where(['key' => 'home_trust', 'locale' => 'en'])->first()->value['g_projects_real_text']);
         $this->assertSame(1, ContentBlock::where('key', 'home_trust:' . OwnersNotes2026::BACKUP)->count());
+    }
+
+    public function test_the_choice_in_the_form_survives_the_press_on_an_option(): void
+    {
+        // <main tabindex="-1"> takes the focus on a press, so a list that closes on focusout is gone before the click.
+        config(['creatium.design' => 'g']);
+        $html = $this->get('/kontakti')->assertOk()->getContent();
+        $this->assertStringContainsString('<main id="main" tabindex="-1"', $html);
+        $this->assertStringNotContainsString("pick.addEventListener('focusout'", $html);
+    }
+
+    public function test_every_service_has_its_own_building_on_the_about_page(): void
+    {
+        config(['creatium.design' => 'g']);
+        preg_match_all('~<svg viewBox="0 0 200 244"[^>]*>(.*?)</svg>~s', $this->get('/za-nas')->assertOk()->getContent(), $m);
+        $this->assertCount(count(site('service_pages')), $m[1]);
+        $this->assertCount(count($m[1]), array_unique($m[1]));
+    }
+
+    public function test_the_saved_about_intro_is_shortened_only_where_it_is_the_old_default(): void
+    {
+        [$title, $first] = array_keys(AboutShort2026::TEXTS);
+        ContentBlock::create(['key' => 'about', 'locale' => 'bg', 'value' => ['g_intro_title' => $title, 'g_intro' => [$first, 'Наш текст'], 'subtitle' => $title]]);
+
+        AboutShort2026::apply();
+
+        $about = ContentBlock::where('key', 'about')->first()->value;
+        $this->assertSame([config('creatium.about.g_intro_title'), [config('creatium.about.g_intro.0'), 'Наш текст'], $title], [$about['g_intro_title'], $about['g_intro'], $about['subtitle']]);
+        $this->assertSame($title, ContentBlock::where('key', 'about:' . AboutShort2026::BACKUP)->first()->value['g_intro_title']);
     }
 }

@@ -197,9 +197,11 @@ class GUxTest extends TestCase
         foreach (['/uslugi', '/uslugi/izrabotka-na-sait', '/uslugi/seo-i-ai-vidimost', '/en/services'] as $path) {
             $this->assertStringContainsString('g-ph-dark', $this->get($path)->assertOk()->getContent(), $path);
         }
-        foreach (['/paketi', '/kontakti'] as $path) { // /za-nas is dark on purpose since 30.12.2026 (the street)
+        foreach (['/paketi', '/kontakti', '/za-nas'] as $path) {
             $this->assertStringNotContainsString('g-ph-dark', $this->get($path)->assertOk()->getContent(), $path);
         }
+        // White in the light theme, dark only with the dark theme (owners, 30.12.2026).
+        $this->assertDoesNotMatchRegularExpression('/^\.design-g \.g-ph-dark \{[^}]*background/m', file_get_contents(resource_path('css/g-pages.css')));
         config(['creatium.design' => 'current']);
         $this->assertStringNotContainsString('g-ph-dark', $this->get('/uslugi')->getContent());
     }

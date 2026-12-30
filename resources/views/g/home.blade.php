@@ -62,7 +62,7 @@
             <div class="g-wrap">
                 <div class="g-sc-in">
                     <div class="g-sc-hero">
-                        <div class="g-sc-wm" aria-hidden="true">Creat<span class="g-sc-i">ı<span class="g-dot"></span></span>um <b>Lab</b></div>
+                        <div class="g-sc-wm" aria-hidden="true">Creatıum <b>Lab</b></div>
                         <div class="g-sc-ht">
                             @if($subOn)
                             @php $subAccent = \App\Support\Subscription\PlanCatalog::fill($subText['hero_accent']); @endphp

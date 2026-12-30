@@ -16,7 +16,7 @@ class GAudit4Test extends TestCase
         $html = $this->get('/za-nas')->assertOk()->getContent();
         $team = strpos($html, 'id="ekip"');
         $this->assertNotFalse($team);
-        $this->assertLessThan($team, strpos($html, 'Помагаме на фирми в България'));
+        $this->assertLessThan($team, strpos($html, 'Creatium Lab е дигитална агенция за фирми'));
         $this->assertStringNotContainsString('Как работим', $html);
         $this->assertStringNotContainsString('Защо го правим по този начин', $html);
     }

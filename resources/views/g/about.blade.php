@@ -25,9 +25,9 @@
 @endphp
 
 @section('content')
-<section class="g-ph g-ph-dark g-ab-head">
+<section class="g-ph g-ab-head">
     <div class="g-wrap">
-        <h1 class="g-h">{{ $about['g_intro_title'] ?? __('Дигитална агенция за бизнеси') }}</h1>
+        <h1 class="g-h">{{ $about['g_intro_title'] ?? __('Сайт, реклама и автоматизации от един екип') }}</h1>
         <div class="g-ab-lead">
             @foreach($intro as $paragraph)<p class="{{ $loop->first ? 'g-lead' : '' }}">{{ $paragraph }}</p>@endforeach
             <div class="g-cta">
@@ -69,18 +69,25 @@
                         <span class="g-initials" aria-hidden="true">{{ $initials !== '' ? $initials : '·' }}</span>
                     @endif
                     <div class="g-member-id">
-                        @if($name !== '')<h3>{{ $name }}</h3>@endif
+                        <div class="g-member-name">
+                            @if($name !== '')<h3>{{ $name }}</h3>@endif
+                            @if($linkedin)<a class="g-member-in" href="{{ $linkedin }}" target="_blank" rel="noopener">{!! \App\Support\BrandIcons::svg('LinkedIn') !!}<span class="g-sr">{{ __('Профил в LinkedIn') }}, {{ $name }}</span></a>@endif
+                        </div>
                         <p class="g-role">{{ $role }}</p>
                     </div>
                     <div class="g-member-body">
                         @if(filled($lead))<p class="g-member-lead">{{ $lead }}</p>@endif
-                        @foreach($bio as $paragraph)<p class="g-member-bio">{{ $paragraph }}</p>@endforeach
                         @if($skills)
                             <ul class="g-skills">
                                 @foreach($skills as $skill)<li>{{ $skill }}</li>@endforeach
                             </ul>
                         @endif
-                        @if($linkedin)<a class="g-link g-member-link" href="{{ $linkedin }}" target="_blank" rel="noopener">{{ __('Профил в LinkedIn') }}</a>@endif
+                        @if($bio)
+                            <details class="g-member-more">
+                                <summary>{{ __('Още за работата') }}</summary>
+                                @foreach($bio as $paragraph)<p class="g-member-bio">{{ $paragraph }}</p>@endforeach
+                            </details>
+                        @endif
                     </div>
                 </article>
             @endforeach

@@ -328,7 +328,7 @@ class GAudit3Test extends TestCase
     {
         $this->g();
         $html = $this->get('/za-nas')->assertOk()->getContent();
-        $this->assertStringContainsString('Помагаме на фирми в България и в чужбина да ги намират и избират онлайн.', $html);
+        $this->assertStringContainsString('Creatium Lab е дигитална агенция за фирми в България и в чужбина.', $html);
         // The method and the standards left the page after the video review (26.12.2026); the texts stay in the config.
         foreach (['Защо го правим по този начин', 'Не губим време в излишни приказки', 'Как работим'] as $gone) {
             $this->assertStringNotContainsString($gone, $html);
