@@ -190,7 +190,7 @@ GTM + Consent Mode v2: `creatium.gtm_id` (`GTM_ID`, defaults to the real id only
 
 ## Frontend
 
-Tailwind v4 via Vite; brand tokens and custom utilities in `resources/css/app.css` (current design). Icons are inline SVG, `<x-icon name="...">`, paths in `App\Support\Icons::ICONS` (Font Awesome Free solid paths; no package). The public layout inlines the built CSS when `creatium.inline_css` is true; the admin links it. The public layout supports light and dark (`.dark` on `<html>` from `creatium-theme`), so every new current-design view needs `dark:` classes (see `DESIGN.md`).
+Tailwind v4 via Vite; brand tokens and custom utilities in `resources/css/app.css` (current design). Icons are inline SVG, `<x-icon name="...">`, paths in `App\Support\Icons::ICONS` (Font Awesome Free solid paths; no package). The public layout inlines the built CSS when `creatium.inline_css` is true; the admin links it. The public layout supports light and dark (`.dark` on `<html>` from `creatium-tema`), so every new current-design view needs `dark:` classes (see `DESIGN.md`).
 
 ## Deployment
 
