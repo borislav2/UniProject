@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Internal links that weave themselves: nothing here edits a post body.
- *  - related(): „Свързани статии“ under a post (same category, shared focus keyword words, then recency);
+ *  - related(): „Свързани статии“ under a post (same category, shared focus keyword words, then the neighbours in time);
  *  - readMore(): the latest posts of a blog category for service, industry, packages and site check pages;
  *  - hub() / startHere(): the topic hub that a blog category page shows (config `blog_hubs`, keyed by the Bulgarian category slug).
  * Only ids are cached (one hour), under a version key that a saved or deleted Post bumps, so a new article shows up at once.
@@ -38,16 +38,20 @@ class InternalLinks
         $locale ??= app()->getLocale();
         $ids = self::cached("related:{$post->id}:$locale:$limit", function () use ($post, $locale, $limit) {
             $mine = self::stems($post->tr('focus_keyword', $locale));
+            $since = $post->published_at?->getTimestamp() ?? 0;
 
             return Post::visible($locale)->whereKeyNot($post->id)
                 ->get(['id', 'post_category_id', 'focus_keyword', 'published_at'])
-                ->map(function (Post $other) use ($post, $mine, $locale) {
+                ->map(function (Post $other) use ($post, $mine, $locale, $since) {
                     $shared = count(array_intersect($mine, self::stems($other->tr('focus_keyword', $locale))));
                     $score = ($post->post_category_id && $other->post_category_id === $post->post_category_id ? 100 : 0) + min($shared, 3) * 20;
 
-                    return [$other->id, $score, $other->published_at?->getTimestamp() ?? 0];
+                    $time = $other->published_at?->getTimestamp() ?? 0;
+
+                    // Equal score: the posts published just before this one, then the newest, so every article gets links and not only the latest four.
+                    return [$other->id, $score, $time <= $since ? 1 : 0, $time];
                 })
-                ->sortByDesc(fn ($row) => [$row[1], $row[2]])
+                ->sortByDesc(fn ($row) => [$row[1], $row[2], $row[3]])
                 ->take($limit)
                 ->pluck(0)
                 ->all();
