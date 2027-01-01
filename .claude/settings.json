@@ -6,9 +6,39 @@
         "repo": "DietrichGebert/ponytail",
         "ref": "v5.4.0"
       }
+    },
+    "chrome-devtools-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "ChromeDevTools/chrome-devtools-mcp",
+        "ref": "chrome-devtools-mcp-v1.17.0"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
     }
   },
   "enabledPlugins": {
-    "ponytail@ponytail": true
+    "ponytail@ponytail": true,
+    "chrome-devtools-mcp@chrome-devtools-plugins": true,
+    "superpowers@claude-plugins-official": true
+  },
+  "env": {
+    "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$CLAUDE_CODE_REMOTE\" != true ] || [ -f ~/.config/cd4a/config.json ] || { mkdir -p ~/.config/cd4a && echo '{\"headless\":true}' > ~/.config/cd4a/config.json; }"
+          }
+        ]
+      }
+    ]
   }
 }
