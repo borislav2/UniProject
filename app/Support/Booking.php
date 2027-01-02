@@ -7,7 +7,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Свободните часове за консултация във формата за контакт (creatium.booking):
- * работни дни от утре нататък, фиксирани часове в българско време, без часовете, вече заявени от друго запитване.
+ * работни дни от утре нататък (без официалните празници), фиксирани часове в българско време, без часовете, вече заявени от друго запитване.
  */
 class Booking
 {
@@ -25,7 +25,7 @@ class Booking
         $day = now($tz)->startOfDay();
         while (count($days) < $config['days']) {
             $day = $day->copy()->addDay();
-            if ($day->isWeekend()) {
+            if ($day->isWeekend() || self::isHoliday($day)) {
                 continue;
             }
             $days[] = [
@@ -39,6 +39,36 @@ class Booking
         }
 
         return $days;
+    }
+
+    /**
+     * Официален почивен ден по чл. 154 от Кодекса на труда. Празник в събота или неделя се пренася на следващия
+     * работен ден, без Великденските. 1 ноември е почивен само за учебните заведения.
+     * shortcut: дни, обявени с решение на Министерския съвет, не се знаят, добавете ги тук, ако има такива.
+     */
+    public static function isHoliday(Carbon $date): bool
+    {
+        $year = $date->year;
+
+        // Православен Великден (алгоритъм на Меюс, +13 дни между двата календара, вярно до 2099).
+        $d = (19 * ($year % 19) + 15) % 30;
+        $e = (2 * ($year % 4) + 4 * ($year % 7) - $d + 34) % 7;
+        $easter = Carbon::create($year, 3, 22)->addDays($d + $e + 13);
+
+        $fixed = ['01-01', '03-03', '05-01', '05-06', '05-24', '09-06', '09-22', '12-24', '12-25', '12-26'];
+        $off = [...$fixed, ...array_map(fn ($days) => $easter->copy()->addDays($days)->format('m-d'), [-2, -1, 0, 1])];
+
+        foreach ($fixed as $holiday) {
+            $day = Carbon::parse("$year-$holiday");
+            if ($day->isWeekend()) {
+                while ($day->isWeekend() || in_array($day->format('m-d'), $off, true)) {
+                    $day->addDay();
+                }
+                $off[] = $day->format('m-d');
+            }
+        }
+
+        return in_array($date->format('m-d'), $off, true);
     }
 
     /** A free slot in Sofia time ("2026-10-16 11:00") as a UTC moment, or null if it is not offered or already taken. */

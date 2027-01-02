@@ -42,6 +42,23 @@ class BookingTest extends TestCase
         }
     }
 
+    public function test_official_holidays_are_never_offered(): void
+    {
+        $holidays = fn (int $year) => collect(range(0, 364))
+            ->map(fn ($i) => Carbon::create($year, 1, 1)->addDays($i))
+            ->filter(fn ($day) => ! $day->isWeekend() && Booking::isHoliday($day))
+            ->map->format('m-d')->values()->all();
+
+        // 2027: Великден е на 2 май, а 1 май, 25 и 26 декември са в почивни дни и се пренасят.
+        $this->assertSame(['01-01', '03-03', '04-30', '05-03', '05-04', '05-06', '05-24', '09-06', '09-22', '12-24', '12-27', '12-28'], $holidays(2027));
+        // 2026: Великден е на 12 април, а 24 май, 6 септември и 26 декември се пренасят.
+        $this->assertSame(['01-01', '03-03', '04-10', '04-13', '05-01', '05-06', '05-25', '09-07', '09-22', '12-24', '12-25', '12-28'], $holidays(2026));
+
+        $this->travelTo(Carbon::parse('2026-12-31 12:00', 'UTC'));
+        $this->assertSame('2027-01-04', Booking::days()[0]['date']->format('Y-m-d'));
+        $this->assertNull(Booking::resolve('2027-01-01 11:00'));
+    }
+
     public function test_booking_a_slot_saves_it_and_emails_the_client_and_the_team(): void
     {
         Mail::fake();
