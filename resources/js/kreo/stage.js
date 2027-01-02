@@ -43,7 +43,8 @@ export async function mount({ section, stageEl, getT, onLost, lite = false }) {
 
     function frame(now) {
         raf = requestAnimationFrame(frame);
-        const dt = Math.min(0.1, (now - last) / 1000);
+        // A frame can carry a time before `last` (set by run()); a negative step would push the scene before its first one and break the camera.
+        const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
         last = now;
         // The scene follows the scroll with a little lag, so a fast flick still glides.
         t += (getT() - t) * (1 - Math.exp(-dt * 7));

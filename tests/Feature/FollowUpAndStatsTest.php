@@ -115,6 +115,19 @@ class FollowUpAndStatsTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_a_reply_without_a_click_never_gives_more_than_100_percent(): void
+    {
+        $this->sentProspect('a@clicked.bg', 2, ['clicked_at' => now()]);
+        $this->sentProspect('b@replied.bg', 2, ['status' => 'replied']);
+        $this->sentProspect('c@replied.bg', 2, ['status' => 'replied']);
+        $this->sentProspect('d@silent.bg', 2);
+
+        // 2 отговорили при 1 кликнал: 50% от изпратените, не 200% от кликналите.
+        $this->actingAs($this->admin())->get('/admin/statistika')->assertOk()
+            ->assertSeeInOrder(['Изпратени първи писма', '4', 'Кликнали', '25%', 'Отговорили или запитване', '50%'])
+            ->assertDontSee('200%');
+    }
+
     public function test_stats_show_the_funnels_and_lost_reasons(): void
     {
         $admin = $this->admin();

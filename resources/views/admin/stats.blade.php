@@ -21,7 +21,7 @@
     </form>
 </nav>
 
-{{-- Две фунии една до друга: всяка стъпка с броя и процента от предишната. --}}
+{{-- Две фунии една до друга: всяка стъпка с броя и процента от първата. --}}
 <div class="mb-6 grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
     @foreach([['Писма до бизнеси', $emails, 'bg-brand-500'], ['Обаждания', $calls, 'bg-brand-950'], ['LinkedIn', $linkedin, 'bg-gray-500']] as [$title, $steps, $bar])
         <section class="rounded-lg bg-white p-5 shadow">
@@ -32,7 +32,7 @@
                     <div>
                         <div class="flex items-baseline justify-between text-sm">
                             <span class="text-gray-700">{{ $label }}</span>
-                            <span><strong class="text-gray-900">{{ $value }}</strong>@if($i > 0) <span class="text-gray-500">· {{ $pct($value, $steps[$i - 1][1]) }}</span>@endif</span>
+                            <span><strong class="text-gray-900">{{ $value }}</strong>@if($i > 0) <span class="text-gray-500">· {{ $pct($value, $steps[0][1]) }}</span>@endif</span>
                         </div>
                         <div class="mt-1 h-2.5 rounded-full bg-gray-100"><div class="h-full rounded-full {{ $bar }}" style="width: {{ $value ? max(3, round($value / $top * 100)) : 0 }}%"></div></div>
                     </div>
@@ -42,7 +42,7 @@
                 <p class="mt-3 text-xs font-semibold text-brand-700">Само {{ \App\Support\Outreach\Markets::label($country) }}</p>
             @endif
             @if($title === 'Писма до бизнеси')
-                <p class="mt-4 text-xs text-gray-500">Напомняния в периода: {{ $followups }}. Процентът е спрямо предишния ред.</p>
+                <p class="mt-4 text-xs text-gray-500">Напомняния в периода: {{ $followups }}. Процентът е спрямо първия ред.</p>
             @elseif($title === 'LinkedIn')
                 <p class="mt-4 text-xs text-gray-500">От контактите, добавени в периода; всяка стъпка се брои, щом е стигната, дори статусът после да е друг.</p>
             @else
