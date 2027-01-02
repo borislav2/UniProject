@@ -23,7 +23,7 @@
             }
             $short = filled($item['audience'] ?? null) ? $item['audience'] : $card['audience'];
             $tier = $card['tag'] !== '' ? mb_convert_case($card['tag'], MB_CASE_TITLE, 'UTF-8') : '';
-            $label = filled($item['button'] ?? null) ? $item['button'] : __('Изпратете запитване');
+            $label = filled($item['button'] ?? null) ? $item['button'] : __('Обсъдете проекта си');
             $hasYear = $card['yearly'] !== null;
         @endphp
         <article id="paket-{{ $card['index'] }}" class="g-pk-card {{ $isRec ? 'is-ft' : '' }}" data-plan="{{ $card['index'] }}" data-pk-rv>

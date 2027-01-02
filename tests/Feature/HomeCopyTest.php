@@ -16,7 +16,7 @@ class HomeCopyTest extends TestCase
         $this->get('/')->assertOk()
             ->assertDontSee('Рекламните кодове са настроени')
             ->assertDontSee('Правим това от 4 години.')
-            ->assertSee('Изработваме дигитални услуги, които помагат на бизнеса ви да печели')
+            ->assertSee('Дигитални решения, съобразени с бизнеса ви.')
             ->assertSee('Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google')
             ->assertSee('Работим с бизнеси, които имат продукт или услуга с потенциал')
             ->assertSee('Цялостен подход към дигиталното ви присъствие')
@@ -33,7 +33,7 @@ class HomeCopyTest extends TestCase
     public function test_home_page_hero_and_the_four_squares(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('<span class="text-accent">клиенти</span>', false)
+            ->assertSee('<span class="text-accent">бизнеса ви</span>', false)
             ->assertSee('href="' . url('/paketi') . '#oferta"', false)
             ->assertSeeTextInOrder(['Партньор, който ви води стъпка по стъпка', 'Не ви оставяме сами в нито един момент.', 'Прецизен контрол над данните и бюджета', 'Лесно управление и пълна поддръжка', 'Изградено по доказан процес и световен стандарт']);
         $this->get('/en')->assertOk()->assertSeeText('A partner who guides you step by step')->assertSeeText('Built on a proven process and a global standard');

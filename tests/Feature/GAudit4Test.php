@@ -37,11 +37,11 @@ class GAudit4Test extends TestCase
         $this->assertStringContainsString('/uslugi/izrabotka-na-sait', $html);
     }
 
-    public function test_contact_heading_has_an_exclamation_mark_in_both_languages(): void
+    public function test_contact_heading_is_the_final_copy_in_both_languages(): void
     {
         config(['creatium.design' => 'g']);
-        $this->get('/kontakti')->assertOk()->assertSee('Обсъдете проекта си с нас!');
-        $this->get('/en/contact')->assertOk()->assertSee('Discuss your project with us!');
+        $this->get('/kontakti')->assertOk()->assertSee('Обсъдете следващия си дигитален проект с Creatium Lab');
+        $this->get('/en/contact')->assertOk()->assertSee('Discuss your next digital project with Creatium Lab');
     }
 
     public function test_decorative_rules_are_gone_from_the_g_css(): void

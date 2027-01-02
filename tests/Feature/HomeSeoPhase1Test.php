@@ -17,23 +17,23 @@ class HomeSeoPhase1Test extends TestCase
         foreach (['current', 'g'] as $design) {
             config(['creatium.design' => $design]);
             $html = $this->get('/')->assertOk()->getContent();
-            $this->assertStringContainsString('<title>Изработка на сайтове и маркетинг | Creatium Lab</title>', $html);
-            $this->assertStringContainsString('content="Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви."', $html);
+            $this->assertStringContainsString($design === 'g' ? '<title>Уеб разработка и дигитален маркетинг | Creatium Lab</title>' : '<title>Изработка на сайтове и маркетинг | Creatium Lab</title>', $html);
+            $this->assertStringContainsString($design === 'g' ? 'content="Уеб разработка, SEO, Google Maps, дигитална реклама и бранд комуникация за компании' : 'content="Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви."', $html);
             $this->assertSame(1, substr_count($html, '<h1'));
             preg_match('/<h1[^>]*>(.*?)<\/h1>/su', $html, $h1);
-            $this->assertStringStartsWith("Изработваме дигитални услуги, които помагат на бизнеса ви да печели клиенти.", trim(preg_replace('/\s+/u', ' ', strip_tags($h1[1]))));
+            $this->assertStringStartsWith("Дигитални решения, съобразени с бизнеса ви.", trim(preg_replace('/\s+/u', ' ', strip_tags($h1[1]))));
         }
         config(['creatium.design' => 'g']);
         $html = $this->get('/')->getContent();
-        foreach (['/proekti', '/paketi', '/uslugi'] as $path) {
+        foreach (['/proekti', '/paketi', '/proverka-na-sait'] as $path) {
             $this->assertStringContainsString('href="'.url($path).'"', $html);
         }
         $this->assertStringContainsString('g-sc-links', $html);
-        $this->assertStringContainsString('class="g-btn g-ghost" href="'.url('/proverka-na-sait').'"', $html);
+        $this->assertStringContainsString('class="g-btn g-ghost" href="'.url('/uslugi').'"', $html);
 
         $en = $this->get('/en')->assertOk()->getContent();
-        $this->assertStringContainsString('We create digital services that help your business win', $en);
-        $this->assertStringContainsString('<title>Website Design and Marketing | Creatium Lab</title>', $en);
+        $this->assertStringContainsString('Digital solutions built around', $en);
+        $this->assertStringContainsString('<title>Web Development and Digital Marketing | Creatium Lab</title>', $en);
     }
 
     public function test_saved_overrides_are_only_replaced_when_they_are_the_old_defaults(): void
@@ -44,9 +44,9 @@ class HomeSeoPhase1Test extends TestCase
         $this->assertEqualsCanonicalizing(['home_hero/bg', 'seo:home/bg'], HomeHero2026::apply());
 
         $hero = ContentBlock::where(['key' => 'home_hero', 'locale' => 'bg'])->first()->value;
-        $this->assertSame('Изработваме дигитални услуги, които помагат на бизнеса ви да печели клиенти.', $hero['title']);
+        $this->assertSame('Дигитални решения, съобразени с бизнеса ви.', $hero['title']);
         $this->assertSame('Ръчно написан текст.', $hero['highlight']);
-        $this->assertSame(['клиенти'], $hero['accent']);
+        $this->assertSame(['бизнеса ви'], $hero['accent']);
         $seo = ContentBlock::where(['key' => 'seo:home', 'locale' => 'bg'])->first()->value;
         $this->assertSame('Нашето собствено заглавие', $seo['meta_title']);
         $this->assertStringStartsWith('Създаваме бързи уебсайтове', $seo['meta_description']);

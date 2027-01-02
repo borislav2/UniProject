@@ -171,7 +171,9 @@ html.chat-open .g-preview { display: none; }
 .design-g .g-svc-home { padding-block: 0 !important; }
 .design-g .g-parts { display: grid; grid-template-columns: 1fr; gap: 40px 32px; padding: 48px 0; border-bottom: 1px solid var(--g-line); }
 @media (min-width: 640px) { .design-g .g-parts { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1000px) { .design-g .g-parts { grid-template-columns: 1fr 1fr 1fr; gap: 56px 40px; padding: 72px 0; } }
+@media (min-width: 1000px) { .design-g .g-parts { gap: 64px 48px; padding: 72px 0; } }
+.design-g .g-paras { display: grid; gap: 14px; }
+.design-g .g-sh-split:has(.g-paras) { align-items: start; }
 .design-g .g-parts a { display: grid; gap: 14px; align-content: start; color: var(--g-mute); text-decoration: none; }
 .design-g .g-parts a b { font: 400 clamp(1.2rem, 1.7vw, 1.45rem)/1.25 var(--g-head); letter-spacing: -.01em; color: var(--g-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 6px; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
 .design-g .g-part-i { background: var(--g-surface); overflow: hidden; }

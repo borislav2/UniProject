@@ -76,7 +76,7 @@ class GNoOldDesignTest extends TestCase
 
     public function test_the_share_image_is_the_new_g_file_in_both_languages(): void
     {
-        foreach (['/' => 'og-g-v2.png', '/en' => 'og-g-en-v2.png', '/paketi' => 'og-g-v2.png', '/en/packages' => 'og-g-en-v2.png', '/blog' => 'og-g-v2.png'] as $url => $file) {
+        foreach (['/' => 'og-g-v3.png', '/en' => 'og-g-en-v3.png', '/paketi' => 'og-g-v3.png', '/en/packages' => 'og-g-en-v3.png', '/blog' => 'og-g-v3.png'] as $url => $file) {
             $html = $this->get($url)->assertOk()->getContent();
             $this->assertSame(asset('images/' . $file), $this->meta($html, 'property', 'og:image'), $url);
             $this->assertSame(asset('images/' . $file), $this->meta($html, 'name', 'twitter:image'), $url);
@@ -88,7 +88,7 @@ class GNoOldDesignTest extends TestCase
             $this->assertStringContainsString('name="twitter:card" content="summary_large_image"', $html);
         }
 
-        foreach (['og-g-v2.png', 'og-g-en-v2.png'] as $file) {
+        foreach (['og-g-v3.png', 'og-g-en-v3.png'] as $file) {
             $path = public_path('images/' . $file);
             $this->assertFileExists($path);
             $this->assertSame([1200, 630], array_slice(getimagesize($path), 0, 2), $file);
@@ -100,7 +100,7 @@ class GNoOldDesignTest extends TestCase
     {
         $html = $this->get('/')->getContent();
         $this->assertMatchesRegularExpression('#"logo":\s*"[^"]*images\\\\?/logo-g\.png"#', $html);
-        $this->assertStringContainsString('"image":"' . asset('images/og-g-v2.png') . '"', $html);
+        $this->assertStringContainsString('"image":"' . asset('images/og-g-v3.png') . '"', $html);
         $this->assertFileExists(public_path('images/logo-g.png'));
         $this->assertSame(asset('images/logo-g.png'), Schema::logoUrl());
     }

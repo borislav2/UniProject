@@ -7,8 +7,8 @@ No claims and no numbers.
 
 | File | Language | Used on |
 | --- | --- | --- |
-| `public/images/og-g-v2.png` | Bulgarian | every page without its own share image (root URLs) |
-| `public/images/og-g-en-v2.png` | English | every page under `/en` |
+| `public/images/og-g-v3.png` | Bulgarian | every page without its own share image (root URLs) |
+| `public/images/og-g-en-v3.png` | English | every page under `/en` |
 
 Both are 1200 x 630 and under 300 KB. `App\Support\Schema::shareImage()` picks the file; `layouts/public` writes `og:image`, `og:image:width/height/type/alt`
 and `twitter:image(:alt)`; the Organization JSON-LD `image` and the blog posts without a cover use it too. A post or SEO page with its own

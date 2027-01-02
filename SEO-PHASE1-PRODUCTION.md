@@ -33,10 +33,10 @@ for u in / /en /proekti/pokrivi-burgas /proekti/lasepro /en/projects/pokrivi-bur
   curl -s https://creatiumlab.com$u | grep -oE '<title>[^<]*</title>|rel="canonical" href="[^"]*"|name="description" content="[^"]{0,120}|og:image" content="[^"]*"'
 done
 curl -s https://creatiumlab.com/sitemap.xml | grep -c "proekti/\|projects/"      # 4
-curl -sI https://creatiumlab.com/images/og-g-v2.png | head -1                      # 200
-curl -sI https://creatiumlab.com/images/og-g-en-v2.png | head -1                   # 200
+curl -sI https://creatiumlab.com/images/og-g-v3.png | head -1                      # 200
+curl -sI https://creatiumlab.com/images/og-g-en-v3.png | head -1                   # 200
 ```
-Очаквано: заглавието на началната е „Изработка на сайтове и маркетинг | Creatium Lab“ (една марка), `og:image` е `og-g-v2.png` (BG) и `og-g-en-v2.png` (EN). Старите `og-g.png` и `og-g-en.png` остават на място за вече споделени връзки.
+Очаквано: заглавието на началната е „Изработка на сайтове и маркетинг | Creatium Lab“ (една марка), `og:image` е `og-g-v3.png` (BG) и `og-g-en-v3.png` (EN). Старите `og-g.png` и `og-g-en.png` остават на място за вече споделени връзки.
 
 ## 5. Търсачки и социални мрежи
 1. IndexNow за новите адреси: `php artisan creatium:indexnow --all` (веднъж).
@@ -58,7 +58,7 @@ curl -sI https://creatiumlab.com/images/og-g-en-v2.png | head -1                
    SET a.value = b.value WHERE a.`key` IN ('home_hero', 'seo:home');
    ```
    после `php artisan cache:forget content_blocks` и `php artisan view:clear`.
-4. **Целият код**: `git revert -m 1 <merge комит>` в `main`, push, деплоят се пуска сам. Миграцията няма `down` (копията са в базата), новите таблици няма. Новите файлове `og-g-v2.png` са безвредни.
+4. **Целият код**: `git revert -m 1 <merge комит>` в `main`, push, деплоят се пуска сам. Миграцията няма `down` (копията са в базата), новите таблици няма. Новите файлове `og-g-v3.png` са безвредни.
 5. Ако има грешка само в измерването: премахнете `@include('partials/track-events')` от `partials/gtm-head.blade.php` и деплойте.
 6. Ако нещо в базата е счупено: `gunzip -c /var/backups/creatium/db-<дата>.sql.gz | mysql -u... -p <база>` (само като последна мярка, губи всичко от после).
 

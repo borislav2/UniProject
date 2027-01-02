@@ -1,8 +1,8 @@
 @extends('layouts.public')
 
 {{-- /uslugi in design G: the eight services with a Kreo scene, one sentence, Kreo's own short explanation and at most four inclusions each (no price or package here since 26.12.2026), then the interactive panel and the next step. The funnel is gone (third round, 16.11.2026). --}}
-@section('title', __('Изработка на сайт, SEO, Google профил и имейл маркетинг'))
-@section('meta_description', __('Сайт, който продава, SEO и видимост в ChatGPT, Google профил и отзиви, имейл кампании и поддръжка. Всичко за онлайн клиенти, от един екип.'))
+@section('title', __('Уеб разработка, SEO и дигитален маркетинг'))
+@section('meta_description', __('Услуги на Creatium Lab за уебсайтове, онлайн магазини, SEO, GEO, Google Maps, реклама, съдържание, поддръжка и автоматизации.'))
 @section('g_lean', 'inner')
 
 @php
@@ -19,7 +19,7 @@
 @endphp
 
 @section('content')
-@include('partials.g.page-head', ['heading' => filled($gPage['g_title'] ?? null) ? $gPage['g_title'] : $page['title'], 'sub' => filled($gPage['g_text'] ?? null) ? $gPage['g_text'] : $page['intro'], 'actions' => $gJump, 'dark' => true])
+@include('partials.g.page-head', ['heading' => filled($gPage['g_title'] ?? null) ? $gPage['g_title'] : $page['title'], 'sub' => filled($gPage['g_text'] ?? null) ? $gPage['g_text'] : $page['intro'], 'more' => (array) ($gPage['g_more'] ?? []), 'actions' => $gJump, 'dark' => true])
 
 @include('partials.g.platforms')
 
@@ -31,8 +31,8 @@
                     <div class="g-svc-vis">@include('partials.g.kreo-still', ['base' => $gStills[$key], 'wide' => 720, 'height' => 540, 'alt' => __('Роботът Крео показва услугата') . ' ' . $service['menu']])</div>
                     <div class="g-svc-body">
                     <div class="g-svc-main">
-                        <h2 class="g-h">{{ $service['menu'] }}</h2>
-                        <p class="g-svc-tag">{{ filled($service['g_what'] ?? null) ? $service['g_what'] : $service['lead'] }}</p>
+                        <h2 class="g-h">{{ $service['g_card_title'] ?? $service['menu'] }}</h2>
+                        @if(filled($service['g_card'] ?? null))<p class="g-svc-card">{{ $service['g_card'] }}</p>@else<p class="g-svc-tag">{{ filled($service['g_what'] ?? null) ? $service['g_what'] : $service['lead'] }}</p>@endif
                         @if(filled($service['g_kreo'] ?? null))
                         <div class="g-svc-kreo"><p class="g-mono">{{ __('Крео обяснява') }}</p><p>{{ $service['g_kreo'] }}</p></div>
                         @endif
@@ -47,6 +47,25 @@
                     </div>
                 </article>
             @endforeach
+            {{-- A service without a page of its own: the button leads to the form. --}}
+            @if(filled($gPage['g_brand']['title'] ?? null))
+                <article id="brand" class="g-svc" data-g-service-brand>
+                    <div class="g-svc-vis">@include('partials.g.kreo-still', ['base' => 'svc-ai-agents-3', 'wide' => 720, 'height' => 540, 'alt' => __('Роботът Крео показва услугата') . ' ' . $gPage['g_brand']['title']])</div>
+                    <div class="g-svc-body">
+                    <div class="g-svc-main">
+                        <h2 class="g-h">{{ $gPage['g_brand']['title'] }}</h2>
+                        <p class="g-svc-card">{{ $gPage['g_brand']['text'] ?? '' }}</p>
+                        <a class="g-link" href="{{ g_offer_url() }}">{{ __('Обсъдете проекта си') }}</a>
+                    </div>
+                    <div class="g-svc-inc">
+                        <h3 class="g-mono g-mute">{{ __('Какво правим') }}</h3>
+                        <ul class="g-list">
+                            @foreach((array) ($gPage['g_brand']['includes'] ?? []) as $item)<li><span>{{ $item }}</span></li>@endforeach
+                        </ul>
+                    </div>
+                    </div>
+                </article>
+            @endif
         </div>
     </div>
 </section>

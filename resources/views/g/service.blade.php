@@ -18,7 +18,7 @@
     $faq = array_slice($faq, 0, 4); // at most four questions (owners, 27.12.2026)
     // The button leads to the short form further down the same page.
     $heroVisual = empty($vis['hero']) ? null : view('partials.g.svc.' . $key, ['slot' => 'hero', 'v' => $vis['hero'], 'page' => $page])->render();
-    $actions = '<a class="g-btn" href="#zapitvane">' . e($page['g_button'] ?? __('Изпратете запитване')) . '<i></i></a>';
+    $actions = '<a class="g-btn" href="#zapitvane">' . e($page['g_button'] ?? __('Обсъдете проекта си')) . '<i></i></a>';
 @endphp
 
 @push('head')

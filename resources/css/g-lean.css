@@ -8,3 +8,17 @@
 @import './g-scroll.css';
 @import './g-portfolio.css';
 @import './g-pk.css';
+
+/* Home: the team and why Creatium Lab (partials/g/home-team) */
+.design-g .g-hteam { display: grid; gap: 32px 40px; margin: 0; padding: 0; list-style: none; }
+.design-g .g-hteam li { display: grid; gap: 4px; align-content: start; }
+.design-g .g-hteam img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 12px; }
+.design-g .g-hteam b { font: 400 1.4rem/1.2 var(--g-head); color: var(--g-ink); }
+.design-g .g-hteam span { color: var(--g-mute); }
+.design-g .g-why { display: grid; gap: 36px 48px; }
+.design-g .g-why > div { border-top: 1px solid var(--g-line); padding-top: 22px; }
+.design-g .g-why h3 { font-size: 1.4rem; line-height: 1.25; margin-bottom: 12px; }
+.design-g .g-why p { color: var(--g-mute); }
+@media (max-width: 639px) { .design-g .g-hteam li { grid-template-columns: 96px 1fr; column-gap: 18px; align-content: center; } .design-g .g-hteam img { grid-row: span 2; margin: 0; } .design-g .g-hteam b { align-self: end; } }
+@media (min-width: 640px) { .design-g .g-hteam { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .design-g .g-why { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

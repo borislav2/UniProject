@@ -83,7 +83,7 @@ class OwnersNotesTest extends TestCase
         AboutShort2026::apply();
 
         $about = ContentBlock::where('key', 'about')->first()->value;
-        $this->assertSame([config('creatium.about.g_intro_title'), [config('creatium.about.g_intro.0'), 'Наш текст'], $title], [$about['g_intro_title'], $about['g_intro'], $about['subtitle']]);
+        $this->assertSame([config('creatium.about.g_intro_title'), [AboutShort2026::TEXTS[$first], 'Наш текст'], $title], [$about['g_intro_title'], $about['g_intro'], $about['subtitle']]);
         $this->assertSame($title, ContentBlock::where('key', 'about:' . AboutShort2026::BACKUP)->first()->value['g_intro_title']);
     }
 }

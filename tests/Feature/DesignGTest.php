@@ -129,9 +129,9 @@ class DesignGTest extends TestCase
         // Section 03 is „Нашата цел“ now (the old „Агенцията“ title stays in config, unused by g).
         $this->assertStringContainsString('Да <em>подадем ръка</em> на всеки бизнес', $html);
         $this->assertStringNotContainsString('Стратегия, дизайн, технологии и маркетинг <em>под един покрив</em>.', $html);
-        $this->assertStringContainsString('Обсъдете проекта си с нас', $html);
+        $this->assertStringContainsString('Обсъдете следващия си дигитален проект с Creatium Lab', $html);
         $this->assertStringContainsString('data-contact-form', $html);
-        $this->assertStringContainsString('<em>клиенти</em>.', $html);
+        $this->assertStringContainsString('<em>бизнеса ви</em>.', $html);
         // SEO of the home page is the same: the JSON-LD blocks are still there.
         $this->assertSame(2, substr_count($html, 'application/ld+json'));
     }
@@ -141,7 +141,7 @@ class DesignGTest extends TestCase
         config(['creatium.design' => 'g']);
         $html = $this->get('/en')->assertOk()->getContent();
 
-        foreach (['Brand identity and positioning', 'Digital platforms and websites', 'Online reputation and location', 'Digital support and protection'] as $part) {
+        foreach (['Web Development and Digital Solutions', 'SEO, Local and AI Search Visibility', 'Digital Marketing and Brand Communication', 'Technical Support and Automation'] as $part) {
             $this->assertStringContainsString("<b>{$part}</b>", $html);
         }
         $this->assertStringNotContainsString('data-concept-chip', $html);
@@ -154,7 +154,7 @@ class DesignGTest extends TestCase
         $this->assertStringContainsString('/month', $html);
         $this->assertStringContainsString('€2,000', $html);
         $this->assertStringContainsString('To <em>lend a hand</em> to every business', $html);
-        $this->assertStringContainsString('Discuss your project with us', $html);
+        $this->assertStringContainsString('Discuss your next digital project with Creatium Lab', $html);
         // No Bulgarian text on the English page (the footer's industry row is Bulgarian only and is not shown in English).
         $this->assertDoesNotMatchRegularExpression('/[А-Яа-я]/u', PlainCopyTest::visibleText($html));
     }
@@ -198,7 +198,7 @@ class DesignGTest extends TestCase
         $this->assertStringContainsString('data-g-bar', $html);
         $this->assertStringContainsString('Обадете се', $html);
         $this->assertMatchesRegularExpression('/class="g-bar-call" href="tel:\+?[0-9]+" title="Обадете се"><svg.*<span class="g-sr">Обадете се<\/span><\/a>/s', $html);
-        $this->assertStringContainsString('class="g-bar-offer" href="#kontakt">Изпратете запитване', $html);
+        $this->assertStringContainsString('class="g-bar-offer" href="#kontakt">Обсъдете проекта си', $html);
         // The free website check sits in the phone bar and in the header.
         $this->assertStringContainsString('class="g-bar-check" href="' . url('/proverka-na-sait') . '">Проверете сайта си', $html);
         $this->assertStringContainsString('g-check" href="' . url('/proverka-na-sait') . '"', $html);
@@ -206,7 +206,7 @@ class DesignGTest extends TestCase
 
         // Inner pages carry it too, in English as well.
         $this->get('/paketi')->assertOk()->assertSee('data-g-bar', false);
-        $this->get('/en')->assertOk()->assertSee('Call us')->assertSee('Send inquiry');
+        $this->get('/en')->assertOk()->assertSee('Call us')->assertSee('Discuss your project');
     }
 
     public function test_the_hero_has_no_eyebrow_and_both_buttons(): void
@@ -217,32 +217,29 @@ class DesignGTest extends TestCase
         $hero = substr($html, strpos($html, 'class="g-sc"'), strpos($html, 'id="proekti"') - strpos($html, 'class="g-sc"'));
         $this->assertStringNotContainsString('g-eyebrow', $hero);
         $this->assertStringNotContainsString('Дигитална агенция', $hero);
-        $this->assertStringContainsString('Изпратете запитване', $hero);
+        $this->assertStringContainsString('Обсъдете проекта си', $hero);
         $this->assertStringContainsString('/proverka-na-sait"', $hero);
 
-        // The header uses the logo image (a white one for the dark theme), and every CTA reads „Изпратете запитване“.
+        // The header uses the logo image (a white one for the dark theme), and every CTA reads „Обсъдете проекта си“.
         $this->assertStringContainsString('class="g-logo-d" src="' . asset('images/logo-g.webp') . '"', $html);
         $this->assertStringContainsString('class="g-logo-w" src="' . asset('images/logo-g-dark.webp') . '"', $html);
         $this->assertStringNotContainsString('Получете оферта', $html);
-        $this->assertStringContainsString('class="g-btn g-sm g-offer" href="#kontakt">Изпратете запитване', $html);
+        $this->assertStringContainsString('class="g-btn g-sm g-offer" href="#kontakt">Обсъдете проекта си', $html);
     }
 
-    public function test_the_six_services_have_the_owners_titles_and_link_to_their_service_pages(): void
+    public function test_the_four_directions_have_the_owners_titles_and_link_to_their_service_pages(): void
     {
         config(['creatium.design' => 'g']);
         // The icon in front of every service is decorative; it is taken out so the link and its title can be compared.
         $html = preg_replace('~(<span class="g-part-i" aria-hidden="true">).*?(</span>)~s', '$1$2', $this->get('/')->assertOk()->getContent());
 
-        $this->assertStringContainsString('<a href="' . url('/uslugi') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Бранд идентичност и позициониране</b>', $html);
-        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('website') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Дигитални платформи &amp; Сайтове</b><small>', $html);
-        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('google') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Онлайн репутация &amp; Локация</b>', $html);
-        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('seo') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Кампании за запитвания &amp; Продажби</b>', $html);
-        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('email') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Задържане &amp; Връзка с клиентите</b>', $html);
-        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('support') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Дигитална поддръжка &amp; Защита</b>', $html);
-        $this->assertStringContainsString('стимулират повторни поръчки', $html);
+        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('website') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Уеб разработка и дигитални решения</b>', $html);
+        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('seo') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>SEO, локална и AI видимост</b>', $html);
+        $this->assertStringContainsString('<a href="' . url('/uslugi') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Дигитален маркетинг и бранд комуникация</b>', $html);
+        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('support') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Техническа поддръжка и автоматизации</b>', $html);
 
         $en = preg_replace('~(<span class="g-part-i" aria-hidden="true">).*?(</span>)~s', '$1$2', $this->get('/en')->assertOk()->getContent());
-        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('website', 'en') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Digital platforms and websites</b>', $en);
+        $this->assertStringContainsString('<a href="' . PageController::serviceUrl('website', 'en') . '"><span class="g-part-i" aria-hidden="true"></span><span class="g-part-t"><b>Web Development and Digital Solutions</b>', $en);
     }
 
     public function test_the_proof_block_is_hidden_without_data_and_shown_with_a_review_count(): void
@@ -516,8 +513,8 @@ class DesignGTest extends TestCase
 
         $html = $this->get('/kontakti')->assertOk()
             ->assertSee('id="g-contact-form"', false)->assertSee('id="contact-form"', false)->assertSee('id="konsultatsiya"', false)
-            ->assertSee('Обсъдете проекта си с нас')
-            ->assertSee('Разкажете ни накратко за бизнеса си. Ще прегледаме текущото ви присъствие и ще ви предложим конкретни стъпки за растеж.')
+            ->assertSee('Обсъдете следващия си дигитален проект с Creatium Lab')
+            ->assertSee('Запитванията могат да бъдат изпратени на български или английски.')
             ->assertDontSee('работен ден')
             ->assertSee('Ако имате сайт, ще го прегледаме предварително, за да сме максимално полезни в разговора.')
             ->assertSee('Оставете номер, ако предпочитате да ви се обадим или да се свържем с вас по Viber или WhatsApp.')
@@ -603,7 +600,7 @@ class DesignGTest extends TestCase
     {
         foreach (['creatium', 'creatium_en'] as $file) {
             $about = config("$file.about");
-            $this->assertCount(2, $about['g_intro'], $file);
+            $this->assertCount(4, $about['g_intro'], $file);
             $this->assertCount(4, $about['g_method'], $file);
             $this->assertGreaterThanOrEqual(3, count($about['g_standards']), $file);
             foreach (array_merge($about['g_method'], $about['g_standards']) as $item) {
@@ -632,7 +629,7 @@ class DesignGTest extends TestCase
         $this->assertCount(8, $services);
 
         $list = $this->get('/uslugi')->assertOk()->getContent();
-        $this->assertSame(8, substr_count($list, 'class="g-svc-vis"'));
+        $this->assertSame(9, substr_count($list, 'class="g-svc-vis"')); // the eight and the brand service without a page of its own
         // Owners, 30.12.2026: Kreo and his own short explanation instead of the drawings.
         $this->assertSame(8, substr_count($list, 'class="g-svc-kreo"'));
 
@@ -690,7 +687,7 @@ class DesignGTest extends TestCase
 
     public function test_g_hero_has_no_line_under_the_title_unless_g_highlight_is_filled_and_the_old_design_keeps_highlight(): void
     {
-        \App\Models\ContentBlock::create(['key' => 'home_hero', 'locale' => 'bg', 'value' => ['title' => 'Мое заглавие', 'highlight' => 'Стар админ текст.', 'accent' => []]]);
+        \App\Models\ContentBlock::create(['key' => 'home_hero', 'locale' => 'bg', 'value' => ['title' => 'Мое заглавие', 'highlight' => 'Стар админ текст.', 'g_highlight' => '', 'accent' => []]]);
         app(\App\Support\Content::class)->flush();
 
         config(['creatium.design' => 'g']);
@@ -730,7 +727,7 @@ class DesignGTest extends TestCase
 
         $this->assertStringContainsString('g-ct-info', $html);
         $this->assertStringContainsString('id="kontakt"', $html);
-        $this->assertStringContainsString('Обсъдете проекта си с нас', $html);
+        $this->assertStringContainsString('Обсъдете следващия си дигитален проект с Creatium Lab', $html);
         $this->assertStringContainsString('id="g-contact-form"', $html);
         $this->assertStringContainsString('name="budget"', $html);
         // The text block comes before the form in the markup (so phones read it first), CSS puts the form on the left on desktop.
@@ -827,12 +824,12 @@ class DesignGTest extends TestCase
             $this->assertStringContainsString('data-g-service="' . $key . '"', $html);
             $this->assertStringContainsString('href="' . PageController::serviceUrl($key) . '"', $html);
         }
-        $this->assertSame(8, substr_count($html, 'Какво правим'));
+        $this->assertSame(9, substr_count($html, 'Какво правим'));
         // Video review, 26.12.2026: the order of the owners, at most four inclusions a service, no package and no price line.
         preg_match_all('/data-g-service="([a-z_]+)"/', $html, $order);
         $this->assertSame(['ai_agents', 'shopping', 'software', 'website', 'seo', 'google', 'email', 'support'], $order[1]);
         foreach (config('creatium.service_pages') as $service) {
-            $this->assertStringContainsString(e($service['g_what']), $html);
+            $this->assertStringContainsString(e($service['g_card'] ?? $service['g_what']), $html);
         }
         foreach (array_slice(explode('class="g-svc-inc"', $html), 1) as $part) {
             $this->assertLessThanOrEqual(4, substr_count(strstr($part, '</ul>', true), '<li>'));
@@ -914,7 +911,7 @@ class DesignGTest extends TestCase
         $this->assertSame('Основатели', \App\Models\ContentBlock::where('key', 'about:backup-2026-11-13')->first()->value['g_founders_title']);
 
         // Every new text is the current default in config.
-        foreach (\App\Support\GAudit2026::CHANGES as $key => $paths) {
+        foreach (\Illuminate\Support\Arr::except(\App\Support\GAudit2026::CHANGES, 'home_trust') as $key => $paths) { // the services were rewritten on 02.01.2027
             foreach ($paths as $path => $map) {
                 foreach ($map as $old => $new) {
                     $this->assertTrue(

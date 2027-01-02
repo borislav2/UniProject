@@ -140,6 +140,7 @@
 .design-g .g-get p:first-child { font: 400 14px/1.4 var(--g-body); letter-spacing: 0; text-transform: none; color: var(--g-mute); }
 .design-g .g-get p:last-child { margin-top: 2px; font-size: 16.5px; line-height: 1.5; color: var(--g-ink); }
 .design-g .g-get-line { margin-top: 24px; }
+.design-g .g-svc-card { margin-top: 12px; max-width: 36em; line-height: 1.6; }
 .design-g .g-svc-pkg { margin-top: 12px; font-size: 15.5px; color: var(--g-ink); }
 .design-g .g-svc-pkg b { font-weight: 500; }
 .design-g .g-svc-pkg .g-mono { font: 400 14px var(--g-body); letter-spacing: 0; text-transform: none; }

@@ -1,8 +1,8 @@
 @extends('layouts.public')
 
 {{-- /za-nas in design G (30.12.2026): who we are, the street with our services (partials/g/street), the team side by side, the invitation. Every text is in `about`, `team` and `service_pages`. --}}
-@section('title', __('За нас и екипа зад вашия сайт и маркетинг'))
-@section('meta_description', __('Creatium Lab прави сайтове и маркетинг за бизнеси в България, от първата страница до клиентите, които я намират в Google.'))
+@section('title', __('Дигитална агенция за бизнеса'))
+@section('meta_description', __('Creatium Lab е дигитална агенция, която обединява уеб разработка, маркетинг и онлайн видимост за компании в България и чужбина.'))
 @section('g_lean', 'inner')
 
 @push('head')
@@ -31,7 +31,7 @@
         <div class="g-ab-lead">
             @foreach($intro as $paragraph)<p class="{{ $loop->first ? 'g-lead' : '' }}">{{ $paragraph }}</p>@endforeach
             <div class="g-cta">
-                <a class="g-btn" href="{{ g_offer_url() }}">{{ __('Изпратете запитване') }}<i></i></a>
+                <a class="g-btn" href="{{ g_offer_url() }}">{{ __('Обсъдете проекта си') }}<i></i></a>
                 @foreach(g_phones() as $phone)<a class="g-link" href="{{ \App\Support\Phone::tel($phone) }}">{{ $phone }}</a>@endforeach
             </div>
         </div>

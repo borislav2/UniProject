@@ -1,4 +1,4 @@
-// Renders the design G share images (1200 x 630) to public/images/og-g-v2.png (Bulgarian) and og-g-en-v2.png (English).
+// Renders the design G share images (1200 x 630) to public/images/og-g-v3.png (Bulgarian) and og-g-en-v3.png (English).
 // Run from the repository root: node tools/og/render.mjs   (needs Playwright, import path below).
 // The headline texts mirror config home_hero.title and home_hero.accent (config/creatium.php and creatium_en.php);
 // tests/Feature/GNoOldDesignTest.php fails when they drift apart.
@@ -10,8 +10,8 @@ import { pathToFileURL } from 'node:url';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
 const VARIANTS = [
-    { lang: 'bg', file: 'og-g-v2.png', title: 'Изработваме дигитални услуги, които помагат на бизнеса ви да печели клиенти.', accent: 'клиенти' },
-    { lang: 'en', file: 'og-g-en-v2.png', title: 'We create digital services that help your business win customers.', accent: 'customers' },
+    { lang: 'bg', file: 'og-g-v3.png', title: 'Дигитални решения, съобразени с бизнеса ви.', accent: 'бизнеса ви' },
+    { lang: 'en', file: 'og-g-en-v3.png', title: 'Digital solutions built around your business.', accent: 'your business' },
 ];
 
 const dir = mkdtempSync(join(tmpdir(), 'og-'));

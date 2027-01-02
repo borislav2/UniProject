@@ -1,8 +1,8 @@
 @extends('layouts.public')
 
 {{-- Home page of the redesign (concept G). The same content blocks and SEO as the current home page, a different layout. --}}
-@section('title', __('Изработка на сайтове и маркетинг'))
-@section('meta_description', __('Създаваме бързи уебсайтове, оптимизираме присъствието ви в Google и проследяваме откъде идват запитванията ви.'))
+@section('title', __('Уеб разработка и дигитален маркетинг'))
+@section('meta_description', __('Уеб разработка, SEO, Google Maps, дигитална реклама и бранд комуникация за компании в България и чужбина.'))
 
 @section('g_lean', '1')
 
@@ -29,7 +29,7 @@
         return $text;
     };
 
-    // The six services of the first screen (owners' audit, November 2026): number, title, text and the service page each one links to (empty = all services).
+    // The main directions under the first screen: title, text and the service page each one links to (empty = all services).
     $servicePages = (array) config('creatium.service_pages');
     $parts = collect((array) ($trust['g_parts'] ?? []))->filter(fn ($p) => filled($p['title'] ?? null))->map(fn ($p) => [
         'label' => $p['title'],
@@ -37,7 +37,6 @@
         'still' => ['ai_agents' => 'svc-ai-agents-2', 'shopping' => 'svc-shopping-1', 'software' => 'svc-software-2', 'website' => 'kreo-2', 'seo' => 'svc-seo-1', 'google' => 'svc-google-3', 'email' => 'svc-email-4', 'support' => 'svc-support-3'][$p['service'] ?? ''] ?? 'svc-ai-agents-3',
         'href' => filled($p['service'] ?? null) && isset($servicePages[$p['service']]) ? \App\Http\Controllers\PageController::serviceUrl($p['service']) : lroute('services'),
     ])->values();
-    // Empty by default (the owners, 26.12.2026): the headline goes straight to the buttons. The line shows only when it is filled in the admin.
     $heroLead = $hero['g_highlight'] ?? null;
 
     // Proof: only what really exists. A Google rating needs a review count, testimonials a quote, results a value and a text.
@@ -84,13 +83,13 @@
                             <h1 class="g-h">{!! $accent($hero['title'], $hero['accent'] ?? []) !!}</h1>
                             @if(filled($heroLead))<p class="g-sc-lead">{{ $heroLead }}</p>@endif
                             <div class="g-sc-btns">
-                                <a class="g-btn" href="{{ g_offer_url() }}">{{ __('Изпратете запитване') }}<i></i></a>
-                                <a class="g-btn g-ghost" href="{{ lroute('site-check') }}">{{ __('Проверете сайта си') }}<i></i></a>
+                                <a class="g-btn" href="{{ g_offer_url() }}">{{ __('Обсъдете проекта си') }}<i></i></a>
+                                <a class="g-btn g-ghost" href="{{ lroute('services') }}">{{ __('Разгледайте услугите') }}<i></i></a>
                             </div>
                             <nav class="g-sc-links" aria-label="{{ __('Още от нас') }}">
                                 <a href="{{ lroute('portfolio') }}"><x-icon name="display" />{{ __('Проекти') }}</a>
                                 <a href="{{ lroute('packages') }}"><x-icon name="tags" />{{ __('Цени и пакети') }}</a>
-                                <a href="{{ lroute('services') }}"><x-icon name="rocket" />{{ __('Основни услуги') }}</a>
+                                <a href="{{ lroute('site-check') }}"><x-icon name="magnifying-glass" />{{ __('Проверете сайта си') }}</a>
                             </nav>
                             @endif
                         </div>
@@ -212,6 +211,10 @@ $industryLink = g_industry_link($demo);
 @if($subOn)
 @include('partials.g.home-services')
 @endif
+
+@unless($subOn)
+@include('partials.g.home-team')
+@endunless
 
 {{-- How we work: the four steps of the website service told with Kreo (a sticky 3D story on a wide screen, a list with stills elsewhere) --}}
 @include('partials.g.kreo-story')

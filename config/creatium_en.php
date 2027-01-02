@@ -107,8 +107,10 @@ return [
         'paragraphs' => [],
         'g_intro_title' => 'Website, ads and automations from one team',
         'g_intro' => [
-            'Creatium Lab is a digital agency for companies in Bulgaria and abroad.',
-            'A clear plan before the start. A report every month. Everything we make stays yours.',
+            'Creatium Lab was founded on the belief that small and medium-sized businesses should have access to high-quality web development, marketing and digital expertise without having to build a large in-house team.',
+            'The idea behind the agency is to bring together professional capabilities that businesses would otherwise need to source separately. Web development, search visibility, advertising, content and technical support are interconnected parts of a company’s digital presence. When planned and delivered in a coordinated way, they provide a clearer process and a stronger foundation for development.',
+            'The Creatium Lab team combines expertise in web development and technical solutions, SEO and digital marketing, as well as brand communication and content. This allows us to take on individual assignments and projects that require coordination across several specialist disciplines.',
+            'Founded in Bulgaria, we work with businesses locally and internationally. Our aim is to strengthen the digital presence of the companies we work with through professional delivery, realistic recommendations and consistent execution.',
         ],
         'g_method_title' => 'How we work',
         'g_method' => [
@@ -136,11 +138,11 @@ return [
     ],
 
     'home_hero' => [
-        'title' => 'We create digital services that help your business win customers.',
+        'title' => 'Digital solutions built around your business.',
         'highlight' => 'We build fast websites, improve your presence on Google and track where your inquiries come from.',
-        'g_highlight' => '',
+        'g_highlight' => 'Creatium Lab is a digital agency for businesses looking for a reliable partner in web development, online visibility and digital marketing. We build websites and online stores, improve search and Google Maps presence, and develop content and campaigns around business objectives.',
         'button' => 'Get a quote',
-        'accent' => ['customers'],
+        'accent' => ['your business'],
     ],
 
     'home_problem' => [
@@ -281,18 +283,33 @@ return [
         // Design G, fourth round (the owners' audit, November 2026): read only by the g views.
         'g_hero_points' => ['Transparent budget planning', 'AI for marketing and creative', 'Strategic branding'],
         'g_parts' => [
-            ['title' => 'Brand identity and positioning', 'text' => 'We build a look and a tone of voice that make your brand recognisable and preferred by customers and business partners.', 'service' => ''],
-            ['title' => 'Digital platforms and websites', 'text' => 'A fast, clear and easy online presence that leads the visitor step by step to the contact or buy button.', 'service' => 'website'],
-            ['title' => 'Online reputation and location', 'text' => 'We optimise your Google Maps and search profile, so every new customer finds you easily and sees your good reviews.', 'service' => 'google'],
-            ['title' => 'Campaigns for enquiries and sales', 'text' => 'We show your offer only to people who search for your solutions in Google and AI search, with full tracking of every enquiry.', 'service' => 'seo'],
-            ['title' => 'Retention and customer contact', 'text' => 'We send automated, useful emails that keep your audience interested and encourage repeat orders and new enquiries.', 'service' => 'email'],
-            ['title' => 'Digital support and protection', 'text' => 'We take over the hosting, security and updates of the site, so it works flawlessly every day while you grow your business.', 'service' => 'support'],
+            ['title' => 'Web Development and Digital Solutions', 'text' => 'We design and develop corporate websites, online stores and functional digital solutions around business requirements. Our work covers structure, user experience, technical implementation and integrations, ensuring that the website communicates the offer clearly and serves a defined purpose.', 'service' => 'website'],
+            ['title' => 'SEO, Local and AI Search Visibility', 'text' => 'We improve how businesses are represented and discovered across Google, Google Maps and AI-powered search. This includes technical and content optimisation, local presence, structured information and search analysis. The approach is based on the market, competitive landscape and the website’s current condition.', 'service' => 'seo'],
+            ['title' => 'Digital Marketing and Brand Communication', 'text' => 'We develop marketing messages and content, plan advertising campaigns and support communication with target audiences. The objective is to present the value of a company’s products and services consistently across the selected channels.', 'service' => ''],
+            ['title' => 'Technical Support and Automation', 'text' => 'We provide agreed website maintenance, hosting, integrations and automation. For more specialised requirements, we develop solutions that connect systems and streamline repetitive processes.', 'service' => 'support'],
+        ],
+        // Финални текстове (02.01.2027): подходът над направленията, защо Creatium Lab и екипът на началната страница.
+        'g_approach_title' => 'A strong digital presence takes more than an attractive website.',
+        'g_approach' => [
+            'It depends on clear service positioning, technical reliability, visibility across relevant channels and consistent communication with potential customers.',
+            'That is why we bring complementary capabilities together within one team. Web development provides the foundation, SEO and local optimisation improve discoverability, while content and advertising help reach relevant audiences. Ongoing support and automation keep these solutions working over time.',
+            'The scope is shaped around the actual business requirement. It may involve a new website or a specific SEO engagement. In other cases, several disciplines need to be coordinated as part of a broader project.',
+        ],
+        'g_why_title' => 'Why Creatium Lab',
+        'g_why' => [
+            ['title' => 'Complementary Expertise, Working Towards Shared Objectives', 'text' => 'Web development, marketing and communication deliver the greatest value when they are planned together. We coordinate these disciplines within one team, making multi-disciplinary projects easier to manage and reducing the need for clients to oversee several separate providers.'],
+            ['title' => 'Clear Scope and Expectations', 'text' => 'Before work begins, we agree on objectives, scope, timelines and responsibilities. Our recommendations are based on the business context and the actual requirements, not on a preselected package of services.'],
+            ['title' => 'Professional Accountability', 'text' => 'We work to the agreed plan, monitor delivery and raise issues that may affect the project in a timely manner. Performance is assessed against metrics relevant to the work, without presenting external factors as outcomes within our control.'],
+        ],
+        'g_team_text' => [
+            'We bring technical development, marketing and communication together in a coordinated approach. This ensures that individual activities support the wider priorities of the business rather than operating as disconnected tasks.',
+            'We work with small and medium-sized businesses in Bulgaria and internationally, delivering individual projects and providing ongoing digital support.',
         ],
         'g_projects_title' => 'Projects built with growth in mind',
         'g_projects_subtitle' => 'Explore some of our custom solutions for different industries. Every project is built with a focus on speed, design and high conversion.',
         'g_projects_real_text' => 'Websites of our clients.',
         'g_portfolio_title' => 'Our projects. Open them and try them.',
-        'g_portfolio_lead' => 'Websites of companies we worked for, and ideas for how the website of a business like yours can look and work.',
+        'g_portfolio_lead' => 'The Creatium Lab portfolio features websites and digital projects delivered with the involvement of our team. Below them are ideas for how the website of a business like yours can look and work.',
         'g_ideas_title' => 'Ideas for your industry',
         'g_ideas_text' => 'Every idea is a page of its own that you can open and try.',
         'testimonials' => [['quote' => '', 'name' => '', 'business' => '']],
@@ -600,6 +617,8 @@ return [
             'g_vis' => ['hero' => ['label' => 'Three robots working as a team']],
         ],
         'shopping' => [
+            'g_card_title' => 'Digital advertising and Google Shopping',
+            'g_card' => 'We plan and manage advertising campaigns around the product or service, target audience, market and budget. Our work covers campaign structure, ad messaging, tracking configuration and performance analysis. Where the data allows, we assess not only traffic but also enquiry quality and customer acquisition value. Media spend is agreed and paid separately.',
             'blog_category' => 'onlayn-targoviya',
             'slug' => 'google-shopping-readiness', 'icon' => 'bag-shopping', 'menu' => 'Google Shopping',
             'title' => 'Get your online shop ready for Google Shopping',
@@ -669,6 +688,8 @@ return [
             ],
         ],
         'software' => [
+            'g_card_title' => 'Software, integrations and AI automation',
+            'g_card' => 'We develop integrations and tailored solutions when existing platforms do not meet a specific business requirement. This may involve connecting systems, automating repetitive operations or building internal tools. We begin by reviewing the process, constraints and intended outcome before defining the appropriate technical implementation.',
             'slug' => 'software-development', 'icon' => 'cogs', 'menu' => 'Software development',
             'title' => 'Custom software for your business',
             'seo_title' => 'Custom software development | Creatium Lab',
@@ -721,6 +742,8 @@ return [
             'g_vis' => ['hero' => ['label' => 'Kreo builds a system from separate modules']],
         ],
         'website' => [
+            'g_card_title' => 'Websites and online stores',
+            'g_card' => 'We develop corporate websites and online stores with clear structure, consistent design and functionality tailored to the way the business operates. Projects can include forms, integrations and analytics, alongside essential technical and SEO foundations. Each build is scoped around the required content, functionality and maintenance needs.',
             'blog_category' => 'sajtove',
             'slug' => 'website-design', 'icon' => 'code', 'menu' => 'Website design',
             'title' => 'A website that sells',
@@ -777,6 +800,8 @@ return [
             ],
         ],
         'seo' => [
+            'g_card_title' => 'SEO, GEO and AI search visibility',
+            'g_card' => 'We improve organic visibility through technical optimisation, site structure, keyword research and content aligned with search intent. GEO and AI search optimisation focus on making a business and its information clear and accessible in environments where users receive answers and recommendations from AI systems. We do not guarantee specific rankings or mentions, as these also depend on algorithms and factors beyond an agency’s control.',
             'blog_category' => 'google-i-ai-tarsene',
             'slug' => 'seo-and-ai-visibility', 'icon' => 'magnifying-glass', 'menu' => 'SEO and AI visibility',
             'title' => 'Visibility in Google, Google Maps and AI assistants',
@@ -840,6 +865,8 @@ return [
             ],
         ],
         'google' => [
+            'g_card_title' => 'Google Business Profile and Google Maps',
+            'g_card' => 'We optimise and maintain Google Business Profile to ensure that company information is accurate, complete and consistent. This includes categories, services, business descriptions, opening hours, photos and other profile elements. Where relevant, we align local optimisation with the website and wider SEO strategy.',
             'blog_category' => 'google-i-ai-tarsene',
             'slug' => 'google-business-profile', 'icon' => 'location-dot', 'menu' => 'Google profile and reviews',
             'title' => 'Google Business Profile and reviews',
@@ -912,6 +939,8 @@ return [
             ],
         ],
         'email' => [
+            'g_card_title' => 'Email marketing and automation',
+            'g_card' => 'We create email campaigns and automated sequences for communicating with prospective and existing customers. Our work includes segmentation, content, sending logic and performance measurement. Configurations take applicable data protection and marketing consent requirements into account.',
             'blog_category' => 'imeyl-kampanii',
             'slug' => 'email-marketing', 'icon' => 'envelope-open-text', 'menu' => 'Email marketing',
             'title' => 'Email marketing and automation',
@@ -971,6 +1000,8 @@ return [
             ],
         ],
         'support' => [
+            'g_card_title' => 'Maintenance, hosting and security',
+            'g_card' => 'We provide website maintenance and hosting under an agreed scope. Services may include updates, monitoring, backups, security checks and recovery procedures. Maintenance frequency, response times and included hours or changes are defined in the agreement so that the level of support is clear.',
             'blog_category' => 'poddrazhka-i-sigurnost',
             'slug' => 'maintenance-and-hosting', 'icon' => 'shield-halved', 'menu' => 'Maintenance and hosting',
             'title' => 'Maintenance, hosting and monitoring',
@@ -1068,8 +1099,13 @@ return [
         'cta_title' => 'Do you need the complete system or a single component?',
         'cta_button' => 'Discuss your project with us',
         // Нов дизайн Г, трети кръг: заглавие и текст на страницата и интерактивният панел (само g-изгледите).
-        'g_title' => 'AI agents, ads, software and websites that work together',
-        'g_text' => 'Everything that brings you customers, in one place and from one team. Choose where to start and we add the rest when you need it.',
+        'g_title' => 'Web development, SEO and digital marketing',
+        'g_text' => 'We provide web development, digital marketing and online visibility services, supported by brand communication, technical maintenance and automation. You can engage us for an individual service or combine several disciplines within one project.',
+        'g_more' => [
+            'The work is selected around your objectives, market and current business situation. Before recommending a solution, we establish what needs to be achieved, what scope is required and which activities should take priority.',
+        ],
+        // Услуга без отделна страница: стои в списъка на /uslugi и води към формата.
+        'g_brand' => ['title' => 'Brand strategy, content and social media', 'text' => 'We develop a clear communication framework for how a company presents itself, its products and its services. This includes brand messaging and content for websites and social channels, shaped around the audience and the nature of the business. Where required, we also support content planning and the management of social posts and campaigns.', 'includes' => ['Brand messaging', 'Website copy and content', 'Content for social channels', 'Planning of posts and campaigns']],
         'g_panel' => [
             'title' => 'Check how your system works right now',
             'text' => 'Pick the channels and tools you already use from the list. The system will show how well they work together and where you have room to grow.',

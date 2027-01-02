@@ -75,7 +75,7 @@ class GAudit3Test extends TestCase
         }
         $contact = $this->get('/kontakti')->assertOk()->getContent();
         $this->assertSame(1, preg_match_all('/<form [^>]*data-contact-form/', $contact));
-        $this->assertStringContainsString('<h1 class="g-h g-ct-h">Обсъдете проекта си с нас!</h1>', $contact);
+        $this->assertStringContainsString('<h1 class="g-h g-ct-h">Обсъдете следващия си дигитален проект с Creatium Lab</h1>', $contact);
         $this->assertStringNotContainsString('quote-form', $contact);
         $this->assertStringNotContainsString('action="' . url('/paketi/oferta') . '"', $packs);
     }
@@ -284,11 +284,11 @@ class GAudit3Test extends TestCase
     {
         $this->g();
         $this->get('/uslugi')->assertOk()
-            ->assertSee('AI агенти, реклама, софтуер и сайтове, които работят заедно')
+            ->assertSee('Уеб разработка, SEO и дигитален маркетинг')
             ->assertDontSee('Спрете да купувате дигитални услуги')
-            ->assertSee('Изберете с какво да започнем');
+            ->assertSee('Можете да възложите отделна услуга');
         ContentBlock::create(['key' => 'services_page', 'locale' => 'bg', 'value' => ['title' => 'Старо', 'intro' => 'Старо въведение', 'cta_title' => 'Х', 'cta_button' => 'Ъ']]);
-        $this->get('/uslugi')->assertOk()->assertSee('AI агенти, реклама, софтуер и сайтове, които работят заедно')->assertSee('data-g-panel', false);
+        $this->get('/uslugi')->assertOk()->assertSee('Уеб разработка, SEO и дигитален маркетинг')->assertSee('data-g-panel', false);
         $this->get('/en/services')->assertOk()->assertSee('Check how your system works right now');
     }
 
@@ -328,7 +328,7 @@ class GAudit3Test extends TestCase
     {
         $this->g();
         $html = $this->get('/za-nas')->assertOk()->getContent();
-        $this->assertStringContainsString('Creatium Lab е дигитална агенция за фирми в България и в чужбина.', $html);
+        $this->assertStringContainsString('Creatium Lab е създадена с убеждението', $html);
         // The method and the standards left the page after the video review (26.12.2026); the texts stay in the config.
         foreach (['Защо го правим по този начин', 'Не губим време в излишни приказки', 'Как работим'] as $gone) {
             $this->assertStringNotContainsString($gone, $html);
@@ -366,7 +366,7 @@ class GAudit3Test extends TestCase
             $this->assertCount(6, $c['contact_budgets_g'], $file);
             $this->assertCount(8, $c['contact_directions_g'], $file);
             $this->assertCount(4, $c['about']['g_standards'], $file);
-            $this->assertCount(2, $c['about']['g_intro'], $file);
+            $this->assertCount(4, $c['about']['g_intro'], $file);
             foreach ($c['team'] as $member) {
                 foreach (['g_role', 'g_description', 'g_bio', 'g_skills'] as $field) {
                     $this->assertNotEmpty($member[$field], "$file {$member['name']} $field");
